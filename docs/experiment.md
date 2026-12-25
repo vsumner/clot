@@ -57,13 +57,19 @@ On an Apple M5 Pro with 18 cores and 64 GiB, macOS 27.3.1 arm64, Nix 2.36.0 inst
 | pnpm peer contexts | Five archives produce six instances. The same adapter archive loads leaf 1 for red and 2 for blue. |
 | Repeated npm location | A derived lock adds a second copy of leaf 1 under `clot-a`. Frozen npm keeps two real paths. Clot originally coalesced them. Its Nix key now includes the location when one archive occurs multiple times. |
 
-The last case matters even when both versions print the same value. Node keys its module cache by resolved filename. A separate local experiment symlinked just `index.js` to an archive outside its dependency directory. Node could no longer find the leaf. Each Clot instance therefore contains its own package files and symlinks to its declared dependencies.
+The last case matters even when both versions print the same value. [Node keys its CommonJS cache by resolved filename](https://nodejs.org/api/modules.html#module-caching-caveats). A separate local experiment symlinked just `index.js` to an archive outside its dependency directory. Node could no longer find the leaf. Each Clot instance therefore contains its own package files and symlinks to its declared dependencies.
 
 ### Offline and recovery boundaries
 
 The mirror is an explicit directory of tarballs. [Nix](../nix/archive.nix) copies each requested file into the store and compares SHA-512 with the lock-derived SRI. The plan is an ordinary evaluation input. Nix reads it, creates one derivation per effective instance and verifies the regenerated Blood plan byte for byte during the root build. No generated plan is imported from a derivation. The direct Nix path spent build work on a deliberately stale plan, then refused to produce a root. The CLI compares the plan before asking Nix to build.
 
-The qualification builds used `--offline` with `allow-import-from-derivation=false`. The local Nix daemon did not enforce network isolation. A separate `sandbox-exec` replay first observed `EPERM` on a loopback connection, then reproduced the bytes and symlink targets of 16 distinct package and root steps using their recorded inputs. This checks the materializer with networking denied. It does not attest to daemon isolation or bit-for-bit compilation of the toolchain.
+The qualification builds used `--offline` with `allow-import-from-derivation=false`. The local Nix daemon did not enforce network isolation. A separate `sandbox-exec` replay first observed `EPERM` on a loopback connection, then reproduced the bytes and symlink targets of 16 distinct package and root steps using their recorded inputs. This checks the materializer with networking denied. It does not attest to daemon isolation.
+
+The flake check evaluated four check targets but scheduled zero builds on the populated store. To require actual work we ran [Nix rebuild comparisons](https://nix.dev/manual/nix/stable/command-ref/new-cli/nix3-build) separately. The nine package instances, seven roots, npm reference, compiled Blood core and packaged executable all matched their existing store outputs. That is 19 observed matches on this host. We did not rebuild the Blood compiler or test a second OS.
+
+```sh
+PATH="$PWD/.clot/references/bin:$PATH" python3 -B tests/install.py --rebuild
+```
 
 The one-writer protocol realizes a candidate, registers a [Nix store root](https://nix.dev/manual/nix/2.36/command-ref/nix-store/realise), rechecks the inputs, stages a symlink and renames it into place. It retains previous generations. The [Blood model](../src/publication_tests.blood) exhausted nine states and thirteen edges. A published candidate must be complete and retained. Four uninterrupted steps after a restart suffice in the model. Skipping retention produced the witness **build → stage → rename**. This is a finite model with an atomic rename and successful primitive operations. The live kill test covers one particular interruption. Neither establishes power-loss durability, simultaneous writers, GC under load or safe extraction of hostile archives.
 

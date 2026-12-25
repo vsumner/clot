@@ -1,3 +1,4 @@
+import argparse
 import base64
 import hashlib
 import json
@@ -40,12 +41,21 @@ def compare(directory, other):
         raise AssertionError(f"wrong bytes or links for {directory}")
 
 
-def replay(entries, tmp):
+def replay(entries, tmp, rebuild, reference):
     drv = output(["nix-store", "--query", "--deriver", *entries]).splitlines()
     data = json.loads(output([*NIX, "derivation", "show", *drv]))
     envs = {Path(d["env"]["out"]): d["env"] for d in data.get("derivations", data).values()}
     if set(envs) != entries:
         raise AssertionError("incomplete derivation coverage")
+    if rebuild:
+        extras = {Path(env["clot"]) for env in envs.values() if "clot" in env}
+        extras.update([reference, (ROOT / ".clot/build").resolve(strict=True)])
+        drv.extend(output(["nix-store", "--query", "--deriver", *sorted(extras)]).splitlines())
+        if len(set(drv)) != len(entries) + len(extras) or any(not d.endswith(".drv") for d in drv):
+            raise AssertionError("missing or ambiguous derivation for rebuild")
+        subprocess.run([*NIX, "build", "--no-link", "--rebuild", *[d + "^out" for d in drv]],
+                       check=True, cwd=ROOT, timeout=300)
+        print(f"{len(drv)} Nix outputs matched after forced rebuild")
     print(output([*DENY, "node", "tests/denied.cjs"]))
     for store, env in sorted(envs.items()):
         fresh = tmp / store.name
@@ -107,7 +117,7 @@ def failures(tmp):
     return Path(output([*args, "--print-out-paths"]))
 
 
-def verify(tmp):
+def verify(tmp, rebuild):
     targets = [manager + {"base": "", "change": "-change", "peers": "-peers"}[case]
                for case, manager in JOBS]
     outputs = output([*NIX, "build", "--no-link", "--print-out-paths",
@@ -143,12 +153,15 @@ def verify(tmp):
         else:
             print("reused", key, before[key].name)
     print("three of four package paths reused, only clot-b changed, peer instances distinct")
-    replay(records, tmp)
+    replay(records, tmp, rebuild, Path(outputs[-1]))
     if failures(tmp) != Path(outputs[0]):
         raise AssertionError("project location invalidated equivalent output")
     print("repaired project in a different directory reused the original root")
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rebuild", action="store_true", help="force Nix to rebuild and compare the checked outputs")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="install-") as folder:
-        verify(Path(folder))
+        verify(Path(folder), args.rebuild)
