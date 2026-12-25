@@ -1,0 +1,49 @@
+namespace clot
+
+test "names cannot inject a path" {
+    assert valid_name("clot-leaf")
+    assert !valid_name("../other")
+    assert !valid_name("node_modules")
+    assert !valid_name("@scope/name")
+}
+
+test "only exact numeric versions" {
+    assert exact("1.0.0")
+    assert !exact("01.2.3")
+    assert !exact("^1.0.0")
+    assert !exact("1.0.0-beta")
+}
+
+priv fn sample(id: str, name: str, version: str) -> Slot {
+    let source = Archive { name: name.clone(), version: version.clone(), integrity: id.clone() }
+    Slot { id: id.clone(), source, dependencies: [] }
+}
+
+test "nearest package wins across generated ancestor chains" (seed: u64, mut t: std.Tape) {
+    let depth = t.pick(12) + 1
+    let shadow = t.pick(depth)
+    let slots: Vec<Slot> = [sample("leaf", "leaf", "1.0.0")]
+    let parent: str = "project"
+    for i in 0..depth {
+        parent.push("/child$i")
+        if i == shadow {
+            slots.push(sample("$parent/leaf", "leaf", "2.0.0"))
+        }
+    }
+    if seed % 2 == 0 { parent.push("/child") }
+    assert nearest(slots, parent, "leaf") == .Some(1)
+    assert nearest(slots, "unrelated", "leaf") == .Some(0)
+    assert nearest(slots, parent, "absent").is_none()
+}
+
+test "a stale request cannot fall back to a matching ancestor" {
+    let slots: Vec<Slot> = [sample("leaf", "leaf", "1.0.0"), sample("a/leaf", "leaf", "2.0.0")]
+    let want: Vec<Pin> = [Pin { name: "leaf", version: "1.0.0" }]
+    assert (try resolve(slots, "a", want, false)).is_err()
+}
+
+test "Bun separators inside strings are data" {
+    let original = "{\"s\":\"x,} y,] z\\\",}\", \"a\":[1,],}"
+    assert text_field(parse_json(without_trailing_commas(original))?, "s")? == "x,} y,] z\",}"
+    assert (try parse_json(without_trailing_commas("[,]"))).is_err()
+}

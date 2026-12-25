@@ -1,0 +1,60 @@
+{
+  description = "Clot frozen installer experiment";
+  inputs = {
+    nixpkgs.url = "tarball+https://codeload.github.com/NixOS/nixpkgs/tar.gz/c6886d43ba48ee635b6fdd0959ce725b4d72efd2";
+    blood = {
+      url = "tarball+https://codeload.github.com/anomalyco/blood/tar.gz/refs/tags/v0.0.23";
+      flake = false;
+    };
+  };
+
+  outputs = { nixpkgs, blood, ... }:
+    let
+      system = "aarch64-darwin";
+      pkgs = import nixpkgs { inherit system; };
+      tools = pkgs.runCommand "blood-0.0.23" {
+        archive = pkgs.fetchurl {
+          url = "https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-macos-arm64.tar.gz";
+          hash = "sha256-8hGHioWeLCMKlSCSoQsHl5eDr8GNaKsyH06pJ8PjQ1U=";
+        };
+      } ''
+        mkdir -p "$out/bin" "$out/pkg"
+        tar -xzf "$archive" -C "$out/bin" blood std-store
+        cp -R ${blood}/pkg/{yaml,verify} "$out/pkg/"
+        "$out/bin/blood" --version
+      '';
+      clot = pkgs.stdenv.mkDerivation {
+        name = "clot";
+        dontUnpack = true;
+        dontStrip = true;
+        nativeBuildInputs = [ tools ];
+        buildPhase = ''
+          export HOME="$TMPDIR/home" BLOOD_CACHE_DIR="$TMPDIR/cache" BLOOD_OFFLINE=1
+          mkdir -p "$HOME" project
+          cd project
+          cp -R ${./src} src
+          cp -R ${tools}/pkg pkg
+          cp ${./workspace.blood} workspace.blood
+          blood load --stage-only .
+          blood check src
+          blood lint src
+          blood test --engine vm src
+          blood build --release clot.main -o clot
+        '';
+        installPhase = ''
+          install -Dm755 clot "$out/bin/clot"
+        '';
+      };
+      node = pkgs.nodejs_26;
+    in {
+      packages.${system} = {
+        inherit tools node clot;
+        default = clot;
+        references = pkgs.buildEnv {
+          name = "clot-references";
+          paths = [ node pkgs.pnpm pkgs.bun pkgs.python3 ];
+          pathsToLink = [ "/bin" ];
+        };
+      };
+    };
+}

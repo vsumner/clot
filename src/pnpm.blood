@@ -1,0 +1,114 @@
+namespace clot
+
+priv fn yaml_node(doc: yaml.Doc, id: yaml.NodeId) -> std.json.Value fails { Invalid } {
+    require(doc.anchor(id).is_none() && doc.tag(id).is_none(), "unsupported YAML anchor or tag")?
+    if doc.kind(id) is .Scalar {
+        let .Some(value) = doc.as_str(id) else { fail Invalid { reason: "bad scalar" } }
+        if doc.scalar_style(id) is .Plain {
+            if value == "true" { return .Bool { value: true } }
+            if value == "false" { return .Bool { value: false } }
+            require(doc.as_f64(id).is_none() && !doc.is_null(id), "expected YAML text, quote numeric values")?
+        }
+        return .Str { value }
+    }
+    require(doc.kind(id) is .Map && doc.pair_count(id) <= 128, "expected a small YAML map")?
+    let obj = std.json.object()
+    for i in 0..doc.pair_count(id) {
+        let .Some(key) = doc.at(id, 2 * i) else { fail Invalid { reason: "missing YAML key" } }
+        let .Some(value) = doc.at(id, 2 * i + 1) else { fail Invalid { reason: "missing YAML value" } }
+        require(doc.kind(key) is .Scalar, "expected a scalar YAML key")?
+        obj.push(string(yaml_node(doc, key)?)?, yaml_node(doc, value)?)
+    }
+    obj.finish()
+}
+
+priv fn pnpm_lock(text: str) -> std.json.Value fails { Invalid } {
+    let options = yaml.Options { max_depth: 16, max_nodes: 16384, allow_duplicate_keys: false, validate_aliases: true }
+    let doc = yaml.parse_with(text, options) catch {
+        yaml.Error { line, msg, .. } => fail Invalid { reason: "YAML line $line: $msg" }
+    }
+    let .Some(root) = doc.root_id() else { fail Invalid { reason: "expected one YAML document" } }
+    let lock = yaml_node(doc, root)?
+    fields(lock, ["lockfileVersion", "settings", "importers", "packages", "snapshots"])?
+    require(text_field(lock, "lockfileVersion")? == "9.0", "expected pnpm lockfileVersion 9.0")?
+    let settings = field(lock, "settings")?
+    fields(settings, ["autoInstallPeers", "excludeLinksFromLockfile"])?
+    require(field(settings, "autoInstallPeers")?.as_bool() == .Some(true)
+            && field(settings, "excludeLinksFromLockfile")?.as_bool() == .Some(false), "unsupported pnpm settings")?
+    lock
+}
+
+priv fn snapshot_pins(deps: std.json.Value, importer: bool) -> Vec<Pin> fails { Invalid } {
+    let result: Vec<Pin> = []
+    for name in keys(deps)? {
+        let entry = field(deps, name)?
+        let version = if importer {
+            fields(entry, ["specifier", "version"])?
+            let selected = text_field(entry, "version")?
+            require(text_field(entry, "specifier")? == selected.split("(")[0], "unsupported pnpm specifier for $name")?
+            selected
+        } else { string(entry)? }
+        require(valid_name(name) && exact(version.split("(")[0]), "unsupported pin $name@$version")?
+        result.push(Pin { name: name.clone(), version })
+    }
+    for pin in result {
+        let parts = pin.version.split("(")
+        if parts.len() == 1 { continue }
+        require(parts.len() == 2 && parts[1].ends_with(")"), "unsupported peer context")?
+        let found = false
+        for sibling in result {
+            if parts[1] == "${sibling.name}@${sibling.version})" { found = true }
+        }
+        require(found, "peer context missing from parent of ${pin.name}")?
+    }
+    result
+}
+
+priv fn pnpm_slot(id: str, metadata: std.json.Value, snapshot: std.json.Value) -> Slot fails { Invalid } {
+    let base = id.split("(")[0]
+    let parts = base.split("@")
+    require(parts.len() == 2, "unsupported package key '$id'")?
+    fields(metadata, ["resolution", "peerDependencies"])?
+    fields(snapshot, ["dependencies"])?
+    let resolution = field(metadata, "resolution")?
+    fields(resolution, ["integrity"])?
+    let source = archive(parts[0], parts[1], text_field(resolution, "integrity")?)?
+    let deps = optional_map(snapshot, "dependencies")
+    let peers = optional_map(metadata, "peerDependencies")
+    let names = keys(peers)?
+    if names.is_empty() {
+        require(id == base, "unexpected peer context '$id'")?
+    } else {
+        let peer = names[0]
+        require(names.len() == 1 && text_field(peers, peer)? == "*", "only one wildcard peer is supported")?
+        let binding = text_field(deps, peer)?
+        require(exact(binding) && id == "$base($peer@$binding)", "peer binding mismatch '$id'")?
+    }
+    Slot { id: id.clone(), source, dependencies: snapshot_pins(deps, false)? }
+}
+
+priv fn pnpm(project: std.json.Value, text: str, policy: Policy) -> Plan fails { Invalid } {
+    let lock = pnpm_lock(text)?
+    let importers = field(lock, "importers")?
+    fields(importers, ["."])?
+    let root = field(importers, ".")?
+    fields(root, ["dependencies"])?
+    let requested = snapshot_pins(field(root, "dependencies")?, true)?
+    let declared = pins(field(project, "dependencies")?)?
+    require(requested.len() == declared.len(), "stale pnpm importer")?
+    for i in 0..declared.len() {
+        require(declared[i].name == requested[i].name && declared[i].version == requested[i].version.split("(")[0],
+                "stale pnpm importer")?
+    }
+    let packages = field(lock, "packages")?
+    let snapshots = field(lock, "snapshots")?
+    let used: Vec<str> = []
+    let slots: Vec<Slot> = []
+    for id in keys(snapshots)? {
+        let base = id.split("(")[0]
+        slots.push(pnpm_slot(id, field(packages, base)?, field(snapshots, id)?)?)
+        if !used.contains(base) { used.push(base.clone()) }
+    }
+    require(keys(packages)?.len() == used.len(), "unused pnpm archive metadata")?
+    assemble("pnpm", policy, requested, slots)?
+}

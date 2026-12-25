@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "registry": "http://127.0.0.1:48737",
+  "layout": "isolated",
+  "scripts": "deny"
+}

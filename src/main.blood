@@ -1,0 +1,49 @@
+namespace clot
+
+priv struct Frozen {
+    adapter: str
+    manifest: str
+    lock: str
+    config: str
+}
+
+priv fn plan(input: Frozen) -> Plan fails { Invalid } {
+    require(input.manifest.len() <= 65536 && input.lock.len() <= 1048576 && input.config.len() <= 4096,
+            "input exceeds prototype limit")?
+    let policy = policy_from(input.config)?
+    let project = project_from(input.manifest)?
+    match input.adapter {
+        "pnpm" => pnpm(project, input.lock, policy)?,
+        "npm" | "bun" => locations(input.adapter, project, input.lock, policy)?,
+        _ => fail Invalid { reason: "unsupported lock adapter '${input.adapter}'" }
+    }
+}
+
+priv fn run(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
+    require(args.len() == 5 && args[0] == "plan", "usage: clot plan <npm|pnpm|bun> MANIFEST LOCK POLICY")?
+    let manifest = std.sys.Fs.read_text(args[2])?
+    let lock = std.sys.Fs.read_text(args[3])?
+    let config = std.sys.Fs.read_text(args[4])?
+    let result = plan(Frozen { adapter: args[1].clone(), manifest, lock, config })?
+    std.sys.Stdio.write_out("${std.json.encode_pretty(result)}\n")?
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run(std.os.args()) catch {
+            Invalid { reason } => {
+                std.sys.Stdio.eprintln("clot: $reason")
+                return 2
+            },
+            std.Malformed {} => {
+                std.sys.Stdio.eprintln("clot: invalid UTF-8")
+                return 2
+            },
+            std.sys.IoError { path, kind, .. } => {
+                std.sys.Stdio.eprintln("clot: $path ($kind)")
+                return 1
+            }
+        }
+        0
+    }
+}
