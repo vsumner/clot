@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 if [ ! -e .clot/tools/bin/blood ]; then
     mkdir -p .clot
-    nix build --option allow-import-from-derivation false .#tools -o .clot/tools
+    nix --extra-experimental-features 'nix-command flakes' build --option allow-import-from-derivation false .#tools -o .clot/tools
 fi
 if [ ! -e pkg ]; then
     cp -R .clot/tools/pkg .
