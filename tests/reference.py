@@ -1,4 +1,3 @@
-"""Regenerate or check real upstream locks against an isolated, synthetic registry."""
 import argparse
 import base64
 import contextlib

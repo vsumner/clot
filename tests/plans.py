@@ -1,4 +1,3 @@
-"""Compare the CLI output against hand-specified links and the actual archive bytes."""
 import argparse
 import base64
 import hashlib

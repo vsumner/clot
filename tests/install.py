@@ -1,4 +1,3 @@
-"""Check Nix outputs, shared package identities, frozen failures and offline replay."""
 import base64
 import hashlib
 import json

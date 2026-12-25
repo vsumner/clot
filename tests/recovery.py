@@ -1,4 +1,3 @@
-"""Exercise publication through the release CLI, including a real process kill."""
 import argparse
 import json
 from pathlib import Path
@@ -60,7 +59,7 @@ exit 1
         try:
             while not (gate / "ready").exists():
                 if process.poll() is not None:
-                    raise AssertionError(process.communicate())
+                    raise AssertionError(("installer exited before retaining the root", process.communicate()))
                 if time.monotonic() > deadline:
                     raise TimeoutError("nix-store never registered the root")
                 time.sleep(0.02)

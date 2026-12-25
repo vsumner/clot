@@ -1,4 +1,3 @@
-"""Measure frozen commands against verified synthetic projects. See docs/experiment.md."""
 import argparse
 import contextlib
 import hashlib
@@ -100,7 +99,7 @@ def trial(binary, tmp, stamp, index, tools):
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description="Measure verified frozen installs. See docs/experiment.md.")
     parser.add_argument("binary", type=Path)
     parser.add_argument("--stamp", type=int, required=True, help="first gzip mtime, choose an unused range")
     parser.add_argument("--runs", type=int, default=5)
