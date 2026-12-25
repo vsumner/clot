@@ -1,12 +1,11 @@
-{ pkgs, node }:
+{ pkgs, node, fixture ? ../fixtures/base, mirror ? ../fixtures/archives }:
 let
-  fixture = ../fixtures/base;
   lock = builtins.fromJSON (builtins.readFile (fixture + "/package-lock.json"));
   pinned = pkgs.importNpmLock {
     package = builtins.fromJSON (builtins.readFile (fixture + "/package.json"));
     packageLock = lock;
     packageSourceOverrides = builtins.mapAttrs (location: entry:
-      import ../nix/archive.nix ../fixtures/archives {
+      import ../nix/archive.nix mirror {
         name = builtins.baseNameOf location;
         inherit (entry) version integrity;
       }
@@ -20,5 +19,4 @@ pkgs.runCommand "clot-import-npm-lock" { nativeBuildInputs = [ node ]; } ''
   npm ci --offline --ignore-scripts --no-fund --no-audit
   cp package.json "$out/"
   mv node_modules "$out/"
-  node ${./oracle.cjs} "$out" base
 ''
