@@ -64,7 +64,8 @@ def failures(tmp):
     plan.write_bytes(original)
     mirror = tmp / "archives"
     shutil.copytree(FIXTURES / "archives", mirror)
-    args = [*NIX, "build", "--no-link", "-L", "--file", "nix/project.nix",
+    backend = (ROOT / ".clot/build/share/clot/nix/project.nix").resolve(strict=True)
+    args = [*NIX, "build", "--no-link", "-L", "--file", backend,
             "--argstr", "project", project, "--argstr", "adapter", "npm",
             "--argstr", "mirror", mirror, "--argstr", "policy", POLICY]
 

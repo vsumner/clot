@@ -53,9 +53,14 @@ priv fn realize(job: Install, state: str) -> str needs { std.sys.Fs, std.sys.Pro
         require(link.starts_with("/nix/store/") && parts.len() == 4 && generation_name(parts[3]),
                 "refusing to replace unmanaged candidate")?
     }
+    let exe = std.sys.Fs.resolve(std.sys.Process.self_path()?)?
+    let suffix = "/bin/clot"
+    require(exe.starts_with("/nix/store/") && exe.ends_with(suffix), "install requires the Nix package")?
+    let prefix = exe[0..exe.len() - suffix.len()]
+    let backend = std.sys.Fs.resolve("$prefix/share/clot/nix/project.nix")?
     let tree = execute("nix", [
         "--extra-experimental-features", "nix-command flakes", "--option", "allow-import-from-derivation", "false",
-        "build", "--offline", "--out-link", pending.clone(), "--print-out-paths", "--file", "nix/project.nix",
+        "build", "--offline", "--out-link", pending.clone(), "--print-out-paths", "--file", backend.clone(),
         "--argstr", "project", job.project.clone(), "--argstr", "adapter", job.adapter.clone(),
         "--argstr", "mirror", job.mirror.clone(), "--argstr", "policy", job.policy.clone()
     ])?

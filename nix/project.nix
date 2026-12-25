@@ -1,6 +1,8 @@
 { project, adapter, mirror, policy }:
 let
-  flake = builtins.getFlake ("git+file://" + toString ../.);
+  source = toString ../.;
+  flake = assert builtins.match "/nix/store/[^/]+" source != null;
+    builtins.getFlake ("path:" + source);
   files = { npm = "package-lock.json"; pnpm = "pnpm-lock.yaml"; bun = "bun.lock"; };
   dir = /. + project;
 in

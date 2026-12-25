@@ -26,7 +26,7 @@ def run(args, failure=None):
     project = args[3]
     inputs = [project / name for name in ["package.json", LOCKS[args[2]], args[2] + ".plan.json"]]
     before = [path.read_bytes() for path in inputs]
-    result = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, timeout=120)
+    result = subprocess.run(args, cwd=project, capture_output=True, text=True, timeout=120)
     if before != [path.read_bytes() for path in inputs]:
         raise AssertionError("install mutated the inputs")
     if failure:
@@ -53,7 +53,7 @@ exit 1
     wrapper.chmod(0o700)
     env = dict(os.environ, REAL_STORE=shutil.which("nix-store"), GATE=str(gate),
                PATH=str(gate) + os.pathsep + os.environ["PATH"])
-    with subprocess.Popen(args, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    with subprocess.Popen(args, cwd=args[3], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                           text=True) as process:
         deadline = time.monotonic() + 60
         try:
@@ -85,6 +85,8 @@ def test(binary, tmp):
     live = project / "node_modules"
     args = command(binary, project, "npm")
     prepare(project, "npm", "base")
+    (project / "nix").mkdir()
+    (project / "nix/project.nix").write_text('throw "project-supplied build code was read"')
     live.mkdir()
     run(args, "refusing to replace unmanaged")
     live.rmdir()

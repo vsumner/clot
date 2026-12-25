@@ -23,6 +23,10 @@
         cp -R ${blood}/pkg/{yaml,verify} "$out/pkg/"
         "$out/bin/blood" --version
       '';
+      backend = pkgs.lib.fileset.toSource {
+        root = ./.;
+        fileset = pkgs.lib.fileset.unions [ ./flake.nix ./flake.lock ./nix ./src ./workspace.blood ];
+      };
       clot = pkgs.stdenv.mkDerivation {
         name = "clot";
         dontUnpack = true;
@@ -43,6 +47,8 @@
         '';
         installPhase = ''
           install -Dm755 clot "$out/bin/clot"
+          mkdir "$out/share"
+          ln -s ${backend} "$out/share/clot"
         '';
       };
       node = pkgs.nodejs_26;
