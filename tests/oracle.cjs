@@ -9,7 +9,13 @@ const expectations = {
   change:  { "clot-a": "1.0.0/1.0.0", "clot-b": "1.1.0/2.0.0" },
   peers:   { "clot-red": "1.0.0/1.0.0", "clot-blue": "1.0.0/2.0.0" },
 };
-const expected = expectations[scenario];
+if (scenario === "twins") {
+  const viaA = createRequire(load.resolve("clot-a"));
+  assert.equal(load("clot-leaf"), "1.0.0");
+  assert.equal(viaA("clot-leaf"), "1.0.0");
+  assert.notEqual(load.resolve("clot-leaf"), viaA.resolve("clot-leaf"), "locations collapsed");
+}
+const expected = expectations[scenario === "twins" ? "base" : scenario];
 const actual = Object.fromEntries(Object.keys(expected).map(name => [name, load(name)]));
 assert.deepStrictEqual(actual, expected);
 console.log(JSON.stringify(actual));

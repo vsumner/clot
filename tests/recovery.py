@@ -1,5 +1,6 @@
 """Exercise publication through the release CLI, including a real process kill."""
 import argparse
+import json
 from pathlib import Path
 import os
 import shutil
@@ -8,8 +9,8 @@ import subprocess
 import tempfile
 import time
 
-from plans import JOBS, POLICY
-from reference import FIXTURES, LOCKS, ROOT, check_tree, seed
+from plans import JOBS, POLICY, invoke
+from reference import FIXTURES, LOCKS, ROOT, check_tree, seed, twins
 
 
 def prepare(project, manager, case):
@@ -81,6 +82,16 @@ exit 1
 
 
 def test(binary, tmp):
+    repeated = tmp / "twins"
+    twins(repeated)
+    result = invoke(binary, "npm", repeated)
+    result.check_returncode()
+    plan = json.loads(result.stdout)
+    if len(plan["archives"]) != 4 or len(plan["instances"]) != 5:
+        raise AssertionError("wrong repeated-location inventory")
+    (repeated / "npm.plan.json").write_bytes(result.stdout)
+    run(command(binary, repeated, "npm"))
+    print("cli npm twins", check_tree(repeated, "twins", os.environ))
     project = tmp / "work tree"
     live = project / "node_modules"
     args = command(binary, project, "npm")

@@ -139,6 +139,19 @@ def seed(directory, manager, case, fixtures=FIXTURES):
         shutil.copyfile(fixtures / case / filename, directory / filename)
 
 
+def twins(project, fixtures=FIXTURES):
+    seed(project, "npm", "base", fixtures)
+    manifest = project / "package.json"
+    lock = project / LOCKS["npm"]
+    doc = json.loads(lock.read_bytes())
+    root = json.loads(manifest.read_bytes())
+    table = doc["packages"]
+    table[""]["dependencies"]["clot-leaf"] = root["dependencies"]["clot-leaf"] = "1.0.0"
+    table["node_modules/clot-a/node_modules/clot-leaf"] = table["node_modules/clot-leaf"]
+    manifest.write_bytes(encode(root))
+    lock.write_bytes(encode(doc))
+
+
 def generate(work, update, fixtures=FIXTURES, stamp=0):
     def accept(target, data):
         if update:
@@ -174,6 +187,15 @@ def generate(work, update, fixtures=FIXTURES, stamp=0):
             if (dest / filename).read_bytes() != (fixtures / case / filename).read_bytes():
                 raise ValueError(f"{manager} rewrote {filename}")
         print("offline", manager, case, check_tree(dest, case, env), flush=True)
+
+    repeated = work / "offline/npm/twins"
+    twins(repeated, fixtures)
+    lock = repeated / LOCKS["npm"]
+    original = lock.read_bytes()
+    run(command("npm", True), repeated, env)
+    if lock.read_bytes() != original:
+        raise AssertionError("npm rewrote the repeated-location lock")
+    print("offline npm twins", check_tree(repeated, "twins", env))
 
     base = work / "offline/npm/base"
     nested = base / "node_modules/clot-b/node_modules/clot-leaf"

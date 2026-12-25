@@ -27,8 +27,8 @@
         root = ./.;
         fileset = pkgs.lib.fileset.unions [ ./flake.nix ./flake.lock ./nix ./src ./workspace.blood ];
       };
-      clot = pkgs.stdenv.mkDerivation {
-        name = "clot";
+      core = pkgs.stdenv.mkDerivation {
+        name = "clot-core";
         dontUnpack = true;
         dontStrip = true;
         nativeBuildInputs = [ tools ];
@@ -47,12 +47,15 @@
         '';
         installPhase = ''
           install -Dm755 clot "$out/bin/clot"
-          mkdir "$out/share"
-          ln -s ${backend} "$out/share/clot"
         '';
       };
+      clot = pkgs.runCommand "clot" {} ''
+        install -Dm755 ${core}/bin/clot "$out/bin/clot"
+        mkdir "$out/share"
+        ln -s ${backend} "$out/share/clot"
+      '';
       node = pkgs.nodejs_26;
-      install = import ./nix/install.nix { inherit pkgs clot node; };
+      install = import ./nix/install.nix { inherit pkgs node; clot = core; };
       inputsFor = scenario: adapter:
         let
           dir = ./fixtures + "/${scenario}";

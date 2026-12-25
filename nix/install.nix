@@ -13,6 +13,7 @@ let
     builtins.listToAttrs (map (entry: { name = entry.${key}; value = value entry; }) entries);
   archives = indexed "integrity" lib.id plan.archives;
   nodes = indexed "id" lib.id plan.instances;
+  occurrences = builtins.groupBy (instance: instance.archive) plan.instances;
 
   source = import ./archive.nix mirror;
 
@@ -29,12 +30,14 @@ let
     let
       archive = archives.${instance.archive};
     in
-    build "clot-${archive.name}-${archive.version}" {
+    build "clot-${archive.name}-${archive.version}" ({
       inherit (plan) schema;
       tarball = source archive;
       identity = builtins.toJSON { inherit (archive) name version; };
       dependencies = links instance.links;
-    }
+    } // lib.optionalAttrs (builtins.length occurrences.${instance.archive} > 1) {
+      occurrence = instance.id;
+    })
   ) plan.instances;
 in
 assert builtins.elem adapter [ "npm" "pnpm" "bun" ];
