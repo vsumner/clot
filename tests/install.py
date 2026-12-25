@@ -1,4 +1,6 @@
 """Check Nix outputs, shared package identities, frozen failures and offline replay."""
+import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -6,8 +8,8 @@ import shutil
 import subprocess
 import tempfile
 
-from plans import JOBS, POLICY
-from reference import FIXTURES, ROOT, check_tree, seed
+from plans import JOBS, POLICY, invoke
+from reference import FIXTURES, ROOT, archive as pack, check_tree, seed
 
 NIX = ["nix", "--extra-experimental-features", "nix-command flakes",
        "--option", "allow-import-from-derivation", "false", "--offline"]
@@ -86,6 +88,22 @@ def failures(tmp):
     stale["instances"].reverse()
     plan.write_text(json.dumps(stale))
     reject("stale plan")
+    lock = project / "package-lock.json"
+    locked = lock.read_bytes()
+    for key, value in [("scripts", {}), ("os", ["linux"])]:
+        manifest = {"name": "clot-a", "version": "1.0.0", "dependencies": {"clot-leaf": "1.0.0"}, key: value}
+        other = pack(manifest, "module.exports = 0;\n", 0)
+        archive.write_bytes(other)
+        sri = "sha512-" + base64.b64encode(hashlib.sha512(other).digest()).decode()
+        doc = json.loads(locked)
+        doc["packages"]["node_modules/clot-a"]["integrity"] = sri
+        lock.write_text(json.dumps(doc))
+        new_plan = invoke(ROOT / ".clot/build/bin/clot", "npm", project)
+        new_plan.check_returncode()
+        plan.write_bytes(new_plan.stdout)
+        reject("unsupported archive field " + key)
+    archive.write_bytes(data)
+    lock.write_bytes(locked)
     plan.write_bytes(original)
     return Path(output([*args, "--print-out-paths"]))
 
@@ -118,6 +136,13 @@ def verify(tmp):
     peers = installed["pnpm-peers"]
     if peers["clot-blue/clot-adapter"] == peers["clot-red/clot-adapter"]:
         raise AssertionError("peer instances collapsed")
+    for key in sorted(before):
+        if key in changed:
+            versions = [json.loads((tree_paths[key] / "package.json").read_bytes())["version"]
+                        for tree_paths in (before, after)]
+            print("rebuilt", key, "locked version", " -> ".join(versions))
+        else:
+            print("reused", key, before[key].name)
     print("three of four package paths reused, only clot-b changed, peer instances distinct")
     replay(records, tmp)
     if failures(tmp) != Path(outputs[0]):

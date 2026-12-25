@@ -70,7 +70,13 @@ def cases():
     yield "npm", npm.replace("node_modules/clot-a", "node_modules/.."), "invalid npm"
     yield "npm", npm.replace("http://127.0.0.1", "http://other.invalid"), "unexpected archive"
     yield "npm", npm.replace("sha512-", "sha256-", 1), "expected SHA-512"
-    yield "npm", npm.replace('"version": "1.0.0"', '"optional": true, "version": "1.0.0"', 1), "unsupported field"
+    for key, value in [("optional", True), ("hasInstallScript", True), ("os", ["linux"]), ("link", True)]:
+        doc = json.loads(npm)
+        doc["packages"]["node_modules/clot-a"][key] = value
+        yield "npm", json.dumps(doc), "unsupported field"
+    yield "npm", npm.replace("sha512-x", "sha512-!", 1), "invalid integrity"
+    yield "npm", npm.replace("1.0.0.tgz", "2.0.0.tgz", 1), "unexpected archive"
+    yield "npm", npm.replace('"clot-leaf": "2.0.0"', '"@scope/clot-leaf": "2.0.0"'), "unsupported dependency"
     yield "npm", npm.replace('"clot-leaf": "2.0.0"', '"clot-leaf": "1.0.0"'), "version mismatch"
     doc = json.loads(npm)
     del doc["packages"]["node_modules/clot-leaf"]
@@ -87,6 +93,9 @@ def cases():
     yield "pnpm", pnpm.replace("'9.0'", "'8.0'"), "lockfileVersion 9.0"
     yield "pnpm", pnpm.replace("1.0.0", "^1.0.0", 1), "specifier"
     yield "pnpm", pnpm.replace("snapshots:", "snapshots: {}\nsnapshots:"), "YAML"
+    yield "pnpm", pnpm.replace("snapshots:", "snapshots: &context"), "anchor"
+    yield "pnpm", pnpm + "\n---\nsnapshots: {}\n", "YAML"
+    yield "pnpm", peers.replace("clot-leaf: '*'", "clot-leaf: '^1.0.0'"), "one wildcard peer"
     yield "pnpm", pnpm.replace("autoInstallPeers: true", "autoInstallPeers: false"), "settings"
     yield "pnpm", pnpm.replace("  clot-leaf@2.0.0: {}", ""), "unused pnpm archive"
     yield "pnpm", pnpm.replace("clot-leaf: 2.0.0", "clot-leaf: 3.0.0"), "missing clot-leaf"
@@ -96,6 +105,8 @@ def cases():
     yield "bun", bun.replace("clot-a@1", "other@1"), "alias"
     yield "bun", bun.replace("clot-b/clot-leaf", "../clot-leaf"), "invalid Bun"
     yield "bun", bun.replace('"packages": {', '"packages": { "clot-a": [],'), "duplicate key"
+    yield "bun", bun.replace('"packages": {', '"overrides": {}, "packages": {'), "unsupported field"
+    yield "bun", bun.replace('"clot-a": [', '"clot-a": [null,'), "unsupported Bun tuple"
     yield "bun", bun[:-4], "malformed JSON"
 
 
