@@ -34,6 +34,19 @@ def measure(args, cwd, env):
     return dict(ms=round(elapsed, 3), rss_bytes=rss, builds=len(builds))
 
 
+def linked_worktree(original, directory, files, env):
+    git = ["git", "-c", "core.hooksPath=/dev/null", "-c", "credential.helper=",
+           "-c", "user.name=Clot fixture", "-c", "user.email=fixture@localhost"]
+    run([*git, "init", "-q", "--template="], original, env)
+    run([*git, "add", "--", *files], original, env)
+    run([*git, "commit", "-q", "-m", "Synthetic changed lock"], original, env)
+    directory.parent.mkdir(exist_ok=True)
+    run([*git, "worktree", "add", "-q", "--detach", str(directory), "HEAD"], original, env)
+    if not (directory / ".git").is_file() or any(
+            (original / name).read_bytes() != (directory / name).read_bytes() for name in files):
+        raise AssertionError("worktree did not preserve frozen inputs")
+
+
 def trial(binary, tmp, stamp, index, tools):
     fixtures = tmp / "fixtures"
     with contextlib.redirect_stdout(io.StringIO()):
@@ -52,15 +65,17 @@ def trial(binary, tmp, stamp, index, tools):
             directory = work[tool] if step != "second" else tmp / "second" / tool
             is_clot = tool in ("clot", "clot-nix")
             manager = tool if tool in LOCKS else "npm"
-            if step != "unchanged":
-                seed(directory, manager, case, fixtures)
-            inputs = [directory / "package.json", directory / LOCKS[manager]]
+            files = ["package.json", LOCKS[manager]]
             if is_clot:
-                plan = directory / "npm.plan.json"
-                if step != "unchanged":
-                    text = run([binary, "plan", manager, *inputs, POLICY], ROOT, env)
-                    plan.write_text(text + "\n")
-                inputs.append(plan)
+                files.append("npm.plan.json")
+            inputs = [directory / name for name in files]
+            if step == "second":
+                linked_worktree(work[tool], directory, files, env)
+            elif step != "unchanged":
+                seed(directory, manager, case, fixtures)
+                if is_clot:
+                    text = run([binary, "plan", manager, *inputs[:2], POLICY], ROOT, env)
+                    inputs[2].write_text(text + "\n")
             tree = directory
             if tool in PAIR:
                 tree = directory / "result"
