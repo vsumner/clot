@@ -31,7 +31,7 @@ def encode(value):
     return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
 
 
-def archive(manifest, module):
+def archive(manifest, module, stamp):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
         for path, data in [("package.json", encode(manifest)), ("index.js", module.encode())]:
@@ -39,17 +39,17 @@ def archive(manifest, module):
             info.size = len(data)
             tar.addfile(info, io.BytesIO(data))
     out = io.BytesIO()
-    with gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as f:
+    with gzip.GzipFile(fileobj=out, mode="wb", mtime=stamp) as f:
         f.write(buf.getvalue())
     return out.getvalue()
 
 
-def registry_data():
+def registry_data(stamp):
     files, packages = {}, {}
 
     def add(name, version, body, **fields):
         manifest = dict(name=name, version=version, **fields)
-        data = archive(manifest, f"module.exports = {body};\n")
+        data = archive(manifest, f"module.exports = {body};\n", stamp)
         path = f"/{name}/-/{name}-{version}.tgz"
         files[path] = data
         integrity = "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode()
@@ -133,13 +133,13 @@ def check_tree(directory, case, env):
     return run(["node", str(ROOT / "tests/oracle.cjs"), str(directory), case], directory, env)
 
 
-def seed(directory, manager, case):
+def seed(directory, manager, case, fixtures=FIXTURES):
     directory.mkdir(parents=True, exist_ok=True)
     for filename in ["package.json", LOCKS[manager]]:
-        shutil.copyfile(FIXTURES / case / filename, directory / filename)
+        shutil.copyfile(fixtures / case / filename, directory / filename)
 
 
-def generate(work, update):
+def generate(work, update, fixtures=FIXTURES, stamp=0):
     def accept(target, data):
         if update:
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -147,10 +147,10 @@ def generate(work, update):
         elif target.read_bytes() != data:
             raise ValueError(f"upstream output differs for {target}")
 
-    files = registry_data()
+    files = registry_data(stamp)
     for path, data in files.items():
         if path.endswith(".tgz"):
-            accept(FIXTURES / "archives" / Path(path).name, data)
+            accept(fixtures / "archives" / Path(path).name, data)
     env = environment(work / "home")
     for manager in LOCKS:
         print(manager, run([manager, "--version"], work, env), flush=True)
@@ -163,15 +163,15 @@ def generate(work, update):
             (dest / "package.json").write_bytes(manifest)
             run(command(manager, False), dest, env)
             check_tree(dest, case, env)
-            accept(FIXTURES / case / "package.json", manifest)
-            accept(FIXTURES / case / LOCKS[manager], (dest / LOCKS[manager]).read_bytes())
+            accept(fixtures / case / "package.json", manifest)
+            accept(fixtures / case / LOCKS[manager], (dest / LOCKS[manager]).read_bytes())
 
     for manager, case in jobs:
         dest = work / "offline" / manager / case
-        seed(dest, manager, case)
+        seed(dest, manager, case, fixtures)
         run(command(manager, True), dest, env)
         for filename in ["package.json", LOCKS[manager]]:
-            if (dest / filename).read_bytes() != (FIXTURES / case / filename).read_bytes():
+            if (dest / filename).read_bytes() != (fixtures / case / filename).read_bytes():
                 raise ValueError(f"{manager} rewrote {filename}")
         print("offline", manager, case, check_tree(dest, case, env), flush=True)
 
