@@ -1,0 +1,110 @@
+namespace clot
+
+@derive(Copy, Eq, Hash)
+priv enum Phase { Idle, Built, Retained, Staged }
+
+@derive(Copy, Eq, Hash)
+priv struct Publication {
+    phase: Phase = .Idle
+    complete: bool = false
+    retained: bool = false
+    staged: bool = false
+    published: bool = false
+}
+
+@derive(Copy, Eq, Show)
+priv enum Action { Build, Retain, Stage, Rename, Interrupt, Collect }
+
+@derive(Copy)
+priv struct Protocol { skip_retention: bool = false }
+
+priv fn progress(protocol: Protocol, s: Publication) -> Action {
+    match s.phase {
+        .Idle => .Build,
+        .Built => if protocol.skip_retention { .Stage } else { .Retain },
+        .Retained => .Stage,
+        .Staged => .Rename,
+    }
+}
+
+priv fn transition(s: Publication, a: Action) -> Publication {
+    let next = s
+    match a {
+        .Build => {
+            next.staged = false
+            next.complete = true
+            next.phase = .Built
+        },
+        .Retain => {
+            next.retained = true
+            next.phase = .Retained
+        },
+        .Stage => {
+            next.staged = true
+            next.phase = .Staged
+        },
+        .Rename => {
+            next.published = next.staged
+            next.staged = false
+            next.phase = .Idle
+        },
+        .Interrupt => next.phase = .Idle,
+        .Collect => next.complete = false,
+    }
+    next
+}
+
+impl verify.Model<Publication, Action> for Protocol {
+    fn init(_m: Self, mut out: Vec<Publication>) { out.push(Publication {}) }
+
+    fn actions(m: Self, s: Publication, mut out: Vec<Action>) {
+        if !s.published { out.push(progress(m, s)) }
+        if s.phase != .Idle { out.push(.Interrupt) }
+        if s.phase == .Idle && !s.retained && s.complete { out.push(.Collect) }
+    }
+
+    fn step(m: Self, s: Publication, a: Action) -> Option<Publication> {
+        let actions: Vec<Action> = []
+        verify.Model.actions(m, s, mut actions)
+        if actions.contains(a) { .Some(transition(s, a)) } else { .None }
+    }
+
+    fn check(_m: Self, s: Publication, mut broken: Vec<verify.FailureId>) {
+        if s.published && (!s.complete || !s.retained) {
+            broken.push(verify.FailureId.invariant("node_modules", .Custom("unretained tree")))
+        }
+    }
+}
+
+test "publication never exposes an incomplete or unretained tree" {
+    let spec = verify.spec<Protocol, Publication, Action>(Protocol {})
+    let explored = spec.try_explore(.{ name: "publication" })
+    explored.verdict.assert_proved()
+    assert explored.space.is_exhausted()
+    for i in 0..explored.space.states_len() {
+        let .Some(state) = explored.space.get_cloned(i) else {
+            assert false
+            return
+        }
+        if state.published { continue }
+        let restart = transition(state, .Interrupt)
+        for _ in 0..4 {
+            restart = transition(restart, progress(Protocol {}, restart))
+        }
+        assert restart.published && restart.complete && restart.retained && !restart.staged
+    }
+    assert explored.space.states_len() == 9
+    assert explored.space.generated_edges() == 13
+}
+
+test "publishing without retention produces a three step counterexample" {
+    let mutant = verify.spec<Protocol, Publication, Action>(Protocol { skip_retention: true })
+    let result = mutant.try_explore(.{ name: "skip retention" })
+    result.verdict.assert_violated()
+    let .Violated { witness: .Trace { steps, .. }, .. } = result.verdict else {
+        assert false
+        return
+    }
+    let expected: Vec<Action> = [.Build, .Stage, .Rename]
+    assert steps == expected
+}

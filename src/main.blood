@@ -1,5 +1,6 @@
 namespace clot
 
+@derive(Eq)
 priv struct Frozen {
     adapter: str
     manifest: str
@@ -19,8 +20,20 @@ priv fn plan(input: Frozen) -> Plan fails { Invalid } {
     }
 }
 
-priv fn run(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio } fails { Invalid, std.sys.IoError, std.Malformed } {
-    require(args.len() == 5 && args[0] == "plan", "usage: clot plan <npm|pnpm|bun> MANIFEST LOCK POLICY")?
+priv fn run(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio, std.sys.Process } fails { Invalid, std.sys.IoError, std.Malformed } {
+    let usage = "usage: clot plan <npm|pnpm|bun> MANIFEST LOCK POLICY\n       clot install <npm|pnpm|bun> PROJECT MIRROR POLICY"
+    require(args.len() == 5, usage)?
+    if args[0] == "install" {
+        let job = Install {
+            adapter: args[1].clone()
+            project: std.sys.Fs.resolve(args[2])?
+            mirror: std.sys.Fs.resolve(args[3])?
+            policy: std.sys.Fs.resolve(args[4])?
+        }
+        install(job)?
+        return
+    }
+    require(args[0] == "plan", usage)?
     let manifest = std.sys.Fs.read_text(args[2])?
     let lock = std.sys.Fs.read_text(args[3])?
     let config = std.sys.Fs.read_text(args[4])?

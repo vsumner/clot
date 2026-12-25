@@ -1,0 +1,116 @@
+namespace clot
+
+priv struct Install {
+    project: str
+    adapter: str
+    mirror: str
+    policy: str
+}
+
+priv fn managed_dir(path: str) needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+    if std.sys.Fs.exists(path)? {
+        require(std.sys.Fs.stat(path)?.kind is .Dir, "expected a real directory at $path")?
+    } else {
+        std.sys.Fs.create_dir_mode(path, 448)?
+    }
+}
+
+priv fn generation_name(name: str) -> bool {
+    let parts = name.split("-")
+    parts.len() == 4 && parts[0].len() == 32 && valid_name(parts[0])
+        && parts[1] == "clot" && (parts[2] == "npm" || parts[2] == "pnpm" || parts[2] == "bun")
+        && parts[3] == "tree"
+}
+
+priv fn prior_link(path: str) -> Option<str> needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+    if !std.sys.Fs.exists(path)? { return .None }
+    require(std.sys.Fs.stat(path)?.kind is .Symlink, "refusing to replace unmanaged $path")?
+    let link = std.sys.Fs.read_link(path)?
+    let parts = link.split("/")
+    require(parts.len() == 4 && parts[0] == ".clot" && parts[1] == "roots"
+            && generation_name(parts[2]) && parts[3] == "node_modules",
+            "refusing to replace unmanaged link at $path")?
+    .Some(link)
+}
+
+priv fn execute(program: str, args: Vec<str>) -> str needs { std.sys.Process } fails { Invalid, std.sys.IoError } {
+    let cmd = std.sys.command(program)
+    cmd.args = args.clone()
+    cmd.stderr = .Inherit
+    let result = std.sys.Process.run(cmd) catch {
+        std.sys.Nonzero { .. } => fail Invalid { reason: "$program failed, no tree published" },
+        _ => ?
+    }
+    result.stdout.trim()
+}
+
+priv fn realize(job: Install, state: str) -> str needs { std.sys.Fs, std.sys.Process } fails { Invalid, std.sys.IoError } {
+    let pending = "$state/candidate"
+    if std.sys.Fs.exists(pending)? {
+        require(std.sys.Fs.stat(pending)?.kind is .Symlink, "refusing to replace unmanaged candidate")?
+        let link = std.sys.Fs.read_link(pending)?
+        let parts = link.split("/")
+        require(link.starts_with("/nix/store/") && parts.len() == 4 && generation_name(parts[3]),
+                "refusing to replace unmanaged candidate")?
+    }
+    let tree = execute("nix", [
+        "--extra-experimental-features", "nix-command flakes", "--option", "allow-import-from-derivation", "false",
+        "build", "--offline", "--out-link", pending.clone(), "--print-out-paths", "--file", "nix/project.nix",
+        "--argstr", "project", job.project.clone(), "--argstr", "adapter", job.adapter.clone(),
+        "--argstr", "mirror", job.mirror.clone(), "--argstr", "policy", job.policy.clone()
+    ])?
+    let parts = tree.split("/")
+    require(parts.len() == 4 && tree.starts_with("/nix/store/") && generation_name(parts[3])
+            && tree.ends_with("-clot-${job.adapter}-tree") && std.sys.Fs.read_link(pending)? == tree,
+            "unexpected Nix output")?
+    let generation = parts[3]
+    let root = "$state/roots/$generation"
+    if std.sys.Fs.exists(root)? {
+        require(std.sys.Fs.stat(root)?.kind is .Symlink && std.sys.Fs.read_link(root)? == tree, "invalid retained root")?
+    }
+    let _ = execute("nix-store", ["--option", "substitute", "false", "--realise", tree.clone(), "--add-root", root.clone()])?
+    require(std.sys.Fs.read_link(root)? == tree && std.sys.Fs.exists("$tree/node_modules")?, "root not retained")?
+    generation.clone()
+}
+
+priv fn frozen_inputs(job: Install) -> Frozen needs { std.sys.Fs }
+    fails { Invalid, std.sys.IoError, std.Malformed } {
+    let file = match job.adapter {
+        "npm" => "package-lock.json",
+        "pnpm" => "pnpm-lock.yaml",
+        "bun" => "bun.lock",
+        _ => fail Invalid { reason: "unsupported lock adapter" }
+    }
+    Frozen {
+        adapter: job.adapter.clone()
+        manifest: std.sys.Fs.read_text("${job.project}/package.json")?
+        lock: std.sys.Fs.read_text("${job.project}/$file")?
+        config: std.sys.Fs.read_text(job.policy)?
+    }
+}
+
+priv fn install(job: Install) needs { std.sys.Fs, std.sys.Stdio, std.sys.Process }
+    fails { Invalid, std.sys.IoError, std.Malformed } {
+    let initial = frozen_inputs(job)?
+    let plan_file = "${job.project}/${job.adapter}.plan.json"
+    let planned = "${std.json.encode_pretty(plan(initial)?)}\n"
+    require(std.sys.Fs.read_text(plan_file)? == planned, "stale plan")?
+    let state = "${job.project}/.clot"
+    let live = "${job.project}/node_modules"
+    let next = "$state/next"
+    let previous = prior_link(live)?
+    managed_dir(state)?
+    managed_dir("$state/roots")?
+    if prior_link(next)?.is_some() { std.sys.Fs.remove(next)? }
+    let generation = realize(job, state)?
+    let target = ".clot/roots/$generation/node_modules"
+    require(frozen_inputs(job)? == initial && std.sys.Fs.read_text(plan_file)? == planned
+            && std.sys.Fs.read_text("$state/roots/$generation/clot-plan.json")? == planned,
+            "frozen inputs changed during install")?
+    require(prior_link(live)? == previous, "node_modules changed during install")?
+    if previous != .Some(target.clone()) {
+        std.sys.Fs.symlink(target, next)?
+        std.sys.Fs.rename(next, live)?
+    }
+    std.sys.Stdio.write_out("$live -> $target\n")?
+}
