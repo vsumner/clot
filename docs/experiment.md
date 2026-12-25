@@ -4,22 +4,22 @@
 
 ## Measured results
 
-Each cell is the median in milliseconds with the minimum and maximum in parentheses. Each tool completed five rounds per scenario. All 120 timed commands passed their Node and frozen-input checks. [The individual measurements](measurements.csv) include elapsed time, maximum resident set size, derivation counts and a digest of the archives for each round.
+Each cell is the median in milliseconds with the minimum and maximum in parentheses. Each tool completed five rounds per scenario. All 120 timed commands in the linked Git worktree comparison passed their Node and frozen-input checks. A separate 120-command series used plain directories and also passed. [The individual measurements](measurements.csv) include elapsed time, maximum resident set size, derivation counts and a digest of the archives for each round.
 
-| Command | Fresh project | Unchanged | Change one pin | Second directory | Fresh RSS, MiB |
+| Command | Fresh project | Unchanged | Change one pin | Linked worktree | Fresh RSS, MiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Clot CLI | 4700 (2508–5725) | 1949 (1232–2622) | 3072 (2166–3959) | 1702 (1577–2223) | 188.8 |
-| npm ci | 288 (199–373) | 247 (214–311) | 319 (238–365) | 279 (262–379) | 93.5 |
-| pnpm | 100 (76–128) | 32 (25–45) | 102 (72–168) | 86 (77–98) | 28.7 |
-| Bun | 14 (13–19) | 14 (13–19) | 16 (12–19) | 16 (15–21) | 8.6 |
-| Clot Nix build | 4992 (4325–6566) | 1755 (1424–3342) | 3357 (2130–5861) | 1599 (1164–2708) | 190.6 |
-| importNpmLock | 4834 (2644–6332) | 1512 (1463–2884) | 4057 (2663–5683) | 1929 (1194–2792) | 190.5 |
+| Clot CLI | 4911 (3094–6119) | 1777 (1668–2332) | 2943 (2341–3211) | 1861 (1304–2657) | 188.9 |
+| npm ci | 316 (260–355) | 286 (273–318) | 316 (240–449) | 378 (261–500) | 93.3 |
+| pnpm | 95 (82–169) | 45 (36–48) | 100 (83–129) | 93 (83–109) | 28.7 |
+| Bun | 16 (13–32) | 16 (15–19) | 16 (15–19) | 16 (12–18) | 8.6 |
+| Clot Nix build | 3896 (3324–4994) | 1475 (1349–1666) | 2784 (2356–3072) | 1427 (1204–1861) | 190.5 |
+| importNpmLock | 3386 (2668–4249) | 1438 (1166–1939) | 3496 (3014–4163) | 1606 (1352–2290) | 190.5 |
 
 The first four rows time complete frozen install commands, including startup. Clot consumed the npm lock and published a retained generation. Each upstream manager used its own native lock and cache. npm ci replaces a populated tree. These timings describe user-visible workflows with different semantics.
 
-The last two rows use the same `nix build --offline --out-link` entry point, npm lock, verified mirror, Node and project contents. Both deliver a loadable tree. Clot built 5, 0, 2 and 0 derivations respectively. The Nixpkgs path built 2, 0, 2 and 0. Both reused the same root for unchanged and second-directory installs. The ranges overlap for every pair, including the update. Neither measured run establishes which approach scales better.
+The last two rows use the same `nix build --offline --out-link` entry point, npm lock, verified mirror, Node and project contents. Both deliver a loadable tree. Clot built 5, 0, 2 and 0 derivations respectively. The Nixpkgs path built 2, 0, 2 and 0. Both reused the same root for unchanged and linked worktree installs. Clot took longer on all five fresh pairs and finished sooner on four of five updates. The ranges overlap in every scenario. Five pairs on a busy Mac do not establish which approach scales better.
 
-**Cold means new materialization after acquisition.** Each round used a fresh directory and changed only a gzip timestamp to force new archive identities without clearing any caches. Manager caches were prefilled, the Clot mirror and plan were ready, and all compilers and tooling were present. We excluded lock generation, initial plan emission, acquisition and the post-install oracle. Clot still recomputed and compared the plan at install. The second directory used the changed graph. We rotated command order, timed one process at a time around `/usr/bin/time -lp` and rejected unexpected Nix work. Client RSS excludes the independent Nix daemon. This was a busy machine with one-minute load averages of 26–31 at the measurement boundaries.
+**Cold means a new install after acquisition.** Each round used a fresh directory and changed only a gzip timestamp to force new archive identities without clearing any caches. Manager caches were prefilled, the Clot mirror and plan were ready, and all compilers and tooling were present. We excluded lock generation, initial plan emission, acquisition and the post-install oracle. Clot still recomputed and compared the plan at install. The second checkout was a fresh detached Git worktree of the changed graph. We checked its inputs byte for byte and excluded Git setup from the timing. We rotated command order, timed one process at a time around `/usr/bin/time -lp` and rejected unexpected Nix work. Client RSS excludes the independent Nix daemon. This was a busy machine with one-minute load averages of 21–31 at the measurement boundaries.
 
 Five extra instrumented warm installs took a median 1.247 s (1.051–2.065). The `nix build` subprocess took 1.110 s (0.920–1.800) and `nix-store` took 0.100 s (0.100–0.110). These are a separate sample. A scratch evaluator using already-realized tool paths reproduced the imports but changed Nix output identities. We kept one shared builder. The next experiment should reduce evaluation cost while requiring byte-identical plans, identical store paths for CLI and flake, and zero new derivations on an unchanged install. Repeat the paired measurement before considering another cache or a resolver.
 
@@ -30,12 +30,12 @@ Run from the checkout. First acquire tools with `./check`, then use the followin
 ```sh
 ./check --offline
 export PATH="$PWD/.clot/references/bin:$PATH"
-python3 -B tests/bench.py .clot/build/bin/clot --stamp 1698012200 --runs 5
-python3 -B tests/bench.py .clot/build/bin/clot --nix-pair --stamp 1698012300 --runs 5
+python3 -B tests/bench.py .clot/build/bin/clot --stamp 1698020100 --runs 5
+python3 -B tests/bench.py .clot/build/bin/clot --nix-pair --stamp 1698020200 --runs 5
 python3 -B tests/dispatch.py .clot/build/bin/clot
 ```
 
-These are the recorded stamp ranges. Use two new non-overlapping ranges of five integers on a store that already contains the measurements. Reusing one causes the cold-work check to fail. The measured harness and implementation are in `6fbfc85`, release store basename `qw4w8xbsq6j8asfanc3ym541l5lqjasf-clot`. The summary omits an earlier run before the packaged backend and repeated-location fix.
+These are the recorded stamp ranges. If they are already in the store, use two fresh ranges of five integers, each starting at a different unused gzip timestamp. The harness rejects warm results on the cold path. The linked-worktree harness is in `0da1d71`. The directory-only series used `6fbfc85` with stamps 1698012200 and 1698012300. Both used the same release with store basename `qw4w8xbsq6j8asfanc3ym541l5lqjasf-clot`. The directory-only series is labeled `directory` in the CSV and excluded from the table.
 
 ## What ran
 
@@ -46,7 +46,7 @@ On an Apple M5 Pro with 18 cores and 64 GiB, macOS 27.3.1 arm64, Nix 2.36.0 inst
 1. [The reference harness](../tests/reference.py) builds deterministic local tarballs, starts a loopback registry, generates locks with the three real managers and demands byte agreement with committed fixtures. It stops the registry before clean frozen installs. The ordinary check restricts outbound reference traffic to that endpoint. All use `--ignore-scripts`.
 2. [The planner oracle](../tests/plans.py) checks exact expected links, SHA-512 computed independently from the tarballs and byte-stable plans. Seven paths passed. It rejected 39 invalid inputs, including lock drift, conflicting pins, ambiguity, unsupported fields, bad peers and unsupported policy.
 3. [The Nix check](../tests/install.py) loads every tree using [Node](../tests/oracle.cjs). It compares equivalent paths, tests missing and corrupt inputs, a stale plan and correctly hashed archives carrying `scripts` or `os`. After repair the same output path is reused from another directory.
-4. [The publication check](../tests/recovery.py) drives the installed command from a separate project, including a decoy `nix/project.nix`, an unmanaged directory and a dangling link. It repeats a successful install without replacing the link, kills the test installer after retention, edits a lock during a second attempt, then retries with an abandoned stage. The original generation stays readable.
+4. [The publication check](../tests/recovery.py) drives the installed command from a separate project, including a decoy `nix/project.nix`, an unmanaged directory and a dangling link. It repeats a successful install without replacing the link, kills the test installer after retention, edits a lock during a second attempt, then retries with an abandoned stage. The original generation stays readable. In a disposable clone we replaced root registration with a plain symlink. The real test caught the missing call. Restoring the source made it pass.
 
 ### What the Node checks exposed
 
@@ -61,9 +61,9 @@ The last case matters even when both versions print the same value. Node keys it
 
 ### Offline and recovery boundaries
 
-The mirror is an explicit directory of tarballs. [Nix](../nix/archive.nix) copies each requested file into the store and compares SHA-512 with the lock-derived SRI. The plan is an ordinary evaluation input. Nix reads it, creates one derivation per effective instance and verifies the regenerated Blood plan byte for byte during the root build. No generated plan is imported from a derivation. A forged or stale plan can spend build work on the direct Nix path, but cannot publish a successful root. The CLI compares the plan before asking Nix to build.
+The mirror is an explicit directory of tarballs. [Nix](../nix/archive.nix) copies each requested file into the store and compares SHA-512 with the lock-derived SRI. The plan is an ordinary evaluation input. Nix reads it, creates one derivation per effective instance and verifies the regenerated Blood plan byte for byte during the root build. No generated plan is imported from a derivation. The direct Nix path spent build work on a deliberately stale plan, then refused to produce a root. The CLI compares the plan before asking Nix to build.
 
-All project builds used `--offline` with `allow-import-from-derivation=false`. The local Nix daemon did not enforce network isolation. A separate `sandbox-exec` replay first observed `EPERM` on a loopback connection, then reproduced the bytes and symlink targets of 16 distinct package and root steps using their recorded inputs. This checks the materializer with networking denied. It does not attest to daemon isolation or bit-for-bit compilation of the toolchain.
+The qualification builds used `--offline` with `allow-import-from-derivation=false`. The local Nix daemon did not enforce network isolation. A separate `sandbox-exec` replay first observed `EPERM` on a loopback connection, then reproduced the bytes and symlink targets of 16 distinct package and root steps using their recorded inputs. This checks the materializer with networking denied. It does not attest to daemon isolation or bit-for-bit compilation of the toolchain.
 
 The one-writer protocol realizes a candidate, registers a [Nix store root](https://nix.dev/manual/nix/2.36/command-ref/nix-store/realise), rechecks the inputs, stages a symlink and renames it into place. It retains previous generations. The [Blood model](../src/publication_tests.blood) exhausted nine states and thirteen edges. A published candidate must be complete and retained. Four uninterrupted steps after a restart suffice in the model. Skipping retention produced the witness **build → stage → rename**. This is a finite model with an atomic rename and successful primitive operations. The live kill test covers one particular interruption. Neither establishes power-loss durability, simultaneous writers, GC under load or safe extraction of hostile archives.
 
