@@ -1,0 +1,22 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "clot-fixture",
+      "dependencies": {
+        "clot-a": "1.0.0",
+        "clot-b": "1.0.0",
+      },
+    },
+  },
+  "packages": {
+    "clot-a": ["clot-a@1.0.0", "http://127.0.0.1:48737/clot-a/-/clot-a-1.0.0.tgz", { "dependencies": { "clot-leaf": "1.0.0" } }, "sha512-xNirV3sQUnUJ0wt/tACGBPW2JXsnNdMjKefZkFxg+yquh/bQESLWW7G6PtpgF41s4q/1KX2m1K17oZLOJUyl+Q=="],
+
+    "clot-b": ["clot-b@1.0.0", "http://127.0.0.1:48737/clot-b/-/clot-b-1.0.0.tgz", { "dependencies": { "clot-leaf": "2.0.0" } }, "sha512-GD6hVO9kUYH+g9KTRSqKx4N2PBr4Ov7aETdJPF3xADCNxvgoHw/OTKjJyXQTK4oPSTVbRMYFNwVk6cMm+iIwIA=="],
+
+    "clot-leaf": ["clot-leaf@1.0.0", "http://127.0.0.1:48737/clot-leaf/-/clot-leaf-1.0.0.tgz", {}, "sha512-Q5KMhXTOPJxwHlCMVf4uYLEYzbWSpmOO4laaA7GSPMlZhkrSGJZWcuHfdzTAR3NQn3kxiVE2Xxkf+mNi05NuvA=="],
+
+    "clot-b/clot-leaf": ["clot-leaf@2.0.0", "http://127.0.0.1:48737/clot-leaf/-/clot-leaf-2.0.0.tgz", {}, "sha512-F5Ub4By06s/XKmsIXMy0o52crAgSENz1PUXewC40Y20bwr7vx6oF+zxY0J6t2yAVfCLa3GUbaU5rJQgJ/paYBg=="],
+  }
+}
