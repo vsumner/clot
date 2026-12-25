@@ -46,10 +46,31 @@
         '';
       };
       node = pkgs.nodejs_26;
+      install = import ./nix/install.nix { inherit pkgs clot node; };
+      inputsFor = scenario: adapter:
+        let
+          dir = ./fixtures + "/${scenario}";
+          files = { npm = "package-lock.json"; pnpm = "pnpm-lock.yaml"; bun = "bun.lock"; };
+        in {
+          inherit adapter;
+          manifest = dir + "/package.json";
+          lock = dir + "/${files.${adapter}}";
+          planFile = dir + "/${adapter}.plan.json";
+          policy = ./policy.json;
+          mirror = ./fixtures/archives;
+        };
+      fixture = scenario: adapter: install (inputsFor scenario adapter);
+      trees = scenario: pkgs.lib.genAttrs [ "npm" "pnpm" "bun" ] (fixture scenario);
     in {
-      packages.${system} = {
+      lib.${system}.install = install;
+      checks.${system} = trees "base" // { pnpm-peers = fixture "peers" "pnpm"; };
+      packages.${system} = trees "base" // pkgs.lib.mapAttrs' (name: value:
+        pkgs.lib.nameValuePair "${name}-change" value
+      ) (trees "change") // {
+        pnpm-peers = fixture "peers" "pnpm";
         inherit tools node clot;
         default = clot;
+        import-npm-lock = import ./tests/import-npm-lock.nix { inherit pkgs node; };
         references = pkgs.buildEnv {
           name = "clot-references";
           paths = [ node pkgs.pnpm pkgs.bun pkgs.python3 ];

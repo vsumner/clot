@@ -1,0 +1,129 @@
+"""Check Nix outputs, shared package identities, frozen failures and offline replay."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from plans import JOBS, POLICY
+from reference import FIXTURES, ROOT, check_tree, seed
+
+NIX = ["nix", "--extra-experimental-features", "nix-command flakes",
+       "--option", "allow-import-from-derivation", "false", "--offline"]
+DENY = ["/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)(deny network*)"]
+
+
+def output(args, **kwargs):
+    return subprocess.check_output(args, text=True, cwd=ROOT, **kwargs).strip()
+
+
+def paths(root):
+    def walk(directory, prefix):
+        for child in sorted((directory / "node_modules").iterdir()):
+            if not child.is_symlink():
+                raise AssertionError(child)
+            name = prefix + child.name
+            yield name, child.resolve(strict=True)
+            yield from walk(child.resolve(), name + "/")
+
+    return dict(walk(root, ""))
+
+
+def compare(directory, other):
+    def contents(root):
+        return {path.relative_to(root): os.readlink(path) if path.is_symlink()
+                else path.read_bytes() if path.is_file() else None for path in root.rglob("*")}
+
+    if contents(directory) != contents(other):
+        raise AssertionError(f"wrong bytes or links for {directory}")
+
+
+def replay(entries, tmp):
+    drv = output(["nix-store", "--query", "--deriver", *entries]).splitlines()
+    data = json.loads(output([*NIX, "derivation", "show", *drv]))
+    envs = {Path(d["env"]["out"]): d["env"] for d in data.get("derivations", data).values()}
+    if set(envs) != entries:
+        raise AssertionError("incomplete derivation coverage")
+    print(output([*DENY, "node", "tests/denied.cjs"]))
+    for store, env in sorted(envs.items()):
+        fresh = tmp / store.name
+        selected = {key: env[key] for key in ("adapter", "clot", "manifest", "lock", "planFile",
+                    "policy", "tarball", "identity", "dependencies", "node", "linker") if key in env}
+        selected.update(out=str(fresh), PATH="/usr/bin:/bin", HOME=str(tmp))
+        output([*DENY, "/bin/bash", "nix/build.sh"], env=selected)
+        compare(store, fresh)
+    print(f"{len(entries)} build steps reproduced with network denied, identical bytes and symlinks")
+
+
+def failures(tmp):
+    project = tmp / "project with spaces"
+    seed(project, "npm", "base")
+    plan = project / "npm.plan.json"
+    original = (FIXTURES / "base/npm.plan.json").read_bytes()
+    plan.write_bytes(original)
+    mirror = tmp / "archives"
+    shutil.copytree(FIXTURES / "archives", mirror)
+    args = [*NIX, "build", "--no-link", "-L", "--file", "nix/project.nix",
+            "--argstr", "project", project, "--argstr", "adapter", "npm",
+            "--argstr", "mirror", mirror, "--argstr", "policy", POLICY]
+
+    def reject(message):
+        result = subprocess.run(args, cwd=ROOT, text=True, capture_output=True, timeout=60)
+        if not result.returncode or message not in result.stderr:
+            raise AssertionError((message, result.stderr[-600:]))
+        print("rejected", message)
+
+    archive = mirror / "clot-a-1.0.0.tgz"
+    data = archive.read_bytes()
+    archive.unlink()
+    reject("missing archive")
+    archive.write_bytes(data + b"tampered")
+    reject("integrity mismatch")
+    archive.write_bytes(data)
+    stale = json.loads(original)
+    stale["instances"].reverse()
+    plan.write_text(json.dumps(stale))
+    reject("stale plan")
+    plan.write_bytes(original)
+    return Path(output([*args, "--print-out-paths"]))
+
+
+def verify(tmp):
+    targets = [manager + {"base": "", "change": "-change", "peers": "-peers"}[case]
+               for case, manager in JOBS]
+    outputs = output([*NIX, "build", "--no-link", "--print-out-paths",
+                      *[".#" + t for t in targets], ".#import-npm-lock"]).splitlines()
+    if len(outputs) != len(targets) + 1:
+        raise AssertionError(outputs)
+    installed = {}
+    records = set()
+    for (case, manager), target, path in zip(JOBS, targets, outputs):
+        tree = Path(path)
+        if (tree / "clot-plan.json").read_bytes() != (FIXTURES / case / f"{manager}.plan.json").read_bytes():
+            raise AssertionError(f"plan mismatch for {target}")
+        print(target, path, check_tree(tree, case, os.environ))
+        installed[target] = paths(tree)
+        records.add(tree)
+        records.update(installed[target].values())
+    print("importNpmLock", check_tree(Path(outputs[-1]), "base", os.environ))
+    for suffix in ["", "-change"]:
+        if not installed["npm" + suffix] == installed["bun" + suffix] == installed["pnpm" + suffix]:
+            raise AssertionError("equivalent packages diverged across formats")
+    before, after = installed["npm"], installed["npm-change"]
+    changed = {key for key in before if before[key] != after[key]}
+    if changed != {"clot-b"} or len(before) != 4:
+        raise AssertionError(changed)
+    peers = installed["pnpm-peers"]
+    if peers["clot-blue/clot-adapter"] == peers["clot-red/clot-adapter"]:
+        raise AssertionError("peer instances collapsed")
+    print("three of four package paths reused, only clot-b changed, peer instances distinct")
+    replay(records, tmp)
+    if failures(tmp) != Path(outputs[0]):
+        raise AssertionError("project location invalidated equivalent output")
+    print("repaired project in a different directory reused the original root")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="install-") as folder:
+        verify(Path(folder))
