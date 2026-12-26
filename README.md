@@ -1,8 +1,23 @@
 # Clot 🩸
 
-Clot is an experimental JavaScript package manager written in [Blood](https://github.com/anomalyco/blood). It turns an existing npm, pnpm or Bun lock into an isolated `node_modules` tree using Nix and local archives. An optional `clot.lock` pins the exact generation for a second checkout. Clot can explain which packages an update actually reused.
+Clot is an experimental JavaScript package manager in [Blood](https://github.com/anomalyco/blood). It reads an existing npm, pnpm or Bun lock and uses Nix to build an isolated `node_modules` tree from local archives. The native managers still resolve dependencies.
 
-**Apple Silicon macOS, synthetic packages only.** Blood is pre-alpha. Keep untrusted tarballs, production projects and credentials out of this experiment. The installer has no resolver, script runner or network fallback.
+## Start with the local study
+
+The [portable install study](docs/portable.md) tests a public TypeScript project on Apple Silicon macOS and x86-64 Linux. It also follows a synthetic app's dependencies across three separate npm locks. The current recommendation is to keep the upstream locks and store verified realizations privately. The study includes a separate Python host, pure Blood planners and its own opt-in commands. All execution of dependency lifecycle scripts is disabled.
+
+For 16 linked checkouts of the same public fixture, the Mac study measured a [22.01× paired median](docs/portable.md#mac-results) against sequential scripts-off npm ci, including Clot's first registration. The first checkout by itself was 1.04×. This comparison uses a primed npm cache and existing Nix outputs. Clot shares one read-only tree.
+
+```sh
+./check --portable-results
+./check --portable-results --html
+```
+
+These commands validate the recorded evidence with Python 3.10+ and write an interactive comparison to `.lab/portable/review.html`. On the original Mac, `./check --portable-results --live` checks the measured store objects while they remain available. To reproduce the public and synthetic workflows, run `./check --portable-fetch`, then `./check --portable`, `./check --zones` or `./check --portable-worktrees`.
+
+## Original three-format experiment
+
+**Apple Silicon macOS, synthetic packages only.** Blood is pre-alpha. Keep untrusted tarballs, production projects and credentials out of these experiments. The original CLI can explain which packages an edit reused. Its optional `clot.lock` pins an exact generation for another checkout.
 
 Run `./check --results` with Python 3 to validate the [archived Mac trials](docs/companion.md) locally without invoking Nix. Add `--json` for the full summary. If the measured outputs are still in the local Nix 2.36.0 daemon, `./check --paths` verifies the same 134 paths and derivations and asks Nix to verify their contents and trust. The [395-byte peer example](docs/verified/clot.lock) shows exactly what the companion records.
 
@@ -164,11 +179,11 @@ The inspection commands emit schema 2 JSON. They check installed Nix contents, a
 | pnpm | `pnpm-lock.yaml` v9.0 | Full snapshot key, including one direct wildcard peer |
 | Bun | Text `bun.lock` v2, config v1 | Package path and registry tuple, including trailing commas |
 
-The supported subset has one importer, up to 128 acyclic instances, lowercase unscoped names, exact numeric pins and SHA-512 integrities. The planner accepts up to 64 KiB of manifest text, 1 MiB of lock text and 4 KiB of policy. The [policy](policy.json) selects a registry identity, isolated layout and disabled scripts. Clot rejects unsupported graph features.
+The original CLI supports one importer, up to 128 acyclic instances, lowercase unscoped names, exact numeric pins and SHA-512 integrities. The planner accepts up to 64 KiB of manifest text, 1 MiB of lock text and 4 KiB of policy. The [policy](policy.json) selects a registry identity, isolated layout and disabled scripts. Clot rejects unsupported graph features.
 
-Workspaces, aliases, bins, optional or native packages, general semver, binary Bun locks, arbitrary hooks and general JSONC are outside the experiment. Declared imports are the compatibility target. Upstream hoisting and undeclared imports may differ.
+Workspaces, aliases, bins, optional or native packages, general semver, binary Bun locks, arbitrary hooks and general JSONC are outside the original three-format CLI. [The separate portable study](docs/portable.md) covers a small npm project with optional native packages and executable links. Declared imports are the compatibility target. Upstream hoisting and undeclared imports may differ.
 
-A separate [Python acquisition experiment](tools/acquire.py) accepts `clot-acquire --loopback PROJECT` or `clot-acquire --offline PROJECT`. It uses a temporary fixture profile and simulated token helpers. Run `./check --isolated` to exercise it safely. It accepts scoped npm downloads. The Blood installer still requires unscoped names. There is no production registry client.
+A separate [Python acquisition experiment](tools/acquire.py) accepts `clot-acquire --loopback PROJECT` or `clot-acquire --offline PROJECT`. It uses a temporary fixture profile and simulated token helpers. Run `./check --isolated` to exercise it safely. It accepts scoped npm downloads. The original Blood installer still requires unscoped names. There is no production registry client.
 
 ## Use Nix directly
 
