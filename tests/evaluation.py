@@ -15,6 +15,23 @@ from recovery import command, prepare, run
 from reference import FIXTURES, LOCKS, REGISTRY, ROOT, archive, check_tree, encode, twins
 
 
+def check_control(before, after):
+    if before.resolve() == after.resolve():
+        raise AssertionError("choose two different installed releases")
+    if before.read_bytes() == after.read_bytes():
+        return
+
+    def validator(binary):
+        entry = binary.resolve().parents[1] / "share/clot/nix/project.nix"
+        keyword, _, hint = entry.read_text().split()
+        if keyword != "import" or not hint.endswith("-clot-builder.json"):
+            raise AssertionError("missing prepared builder")
+        return json.loads(Path(hint).read_text())["core"]
+
+    if validator(before) != validator(after):
+        raise AssertionError("choose two hosts built with the identical plan validator")
+
+
 def expression(project, manager, binary, mirror=FIXTURES / "archives"):
     entry = (binary.parent.parent / "share/clot/nix/project.nix").resolve(strict=True)
     return ["--file", entry, "--argstr", "project", project, "--argstr", "adapter", manager,
@@ -160,8 +177,7 @@ if __name__ == "__main__":
     print(json.dumps(dict(load=os.getloadavg(), nix=output(["nix", "--version"]),
                           binaries={k: p.parent.parent.name for k, p in binaries.items()})))
     try:
-        if args.before.read_bytes() != args.after.read_bytes():
-            raise AssertionError("compiled Blood binaries differ")
+        check_control(args.before, args.after)
         with tempfile.TemporaryDirectory(dir=ROOT, prefix="compare-") as scratch:
             count = verify(binaries, Path(scratch))
             measured = compare(binaries, Path(scratch) / "warm", args.runs, args.width) if args.runs else 0

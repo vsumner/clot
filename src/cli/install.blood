@@ -50,7 +50,7 @@ priv fn execute(program: str, args: Vec<str>) -> str needs { std.sys.Process } f
 }
 
 priv linear struct Permit {}
-priv linear struct Realized { permit: Permit, tree: str, pending: str }
+priv linear struct Realized { permit: Permit, tree: str, temporary: Option<str> }
 priv linear struct Retained { permit: Permit, tree: str, target: str }
 priv linear struct Staged { permit: Permit, tree: str, target: str, changed: bool }
 priv struct Published { target: str }
@@ -88,34 +88,66 @@ priv fn backend() -> str needs { std.sys.Fs, std.sys.Process } fails { InstallEr
     std.sys.Fs.resolve("$prefix/share/clot/nix/project.nix")?
 }
 
-priv fn realize(job: Install, session: Session) -> Realized
+priv fn matching_root(session: Session, snapshot: Snapshot) -> Option<str>
+    needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
+    let .Some(previous) = session.previous else { return .None }
+    let name = previous.split("/")[2]
+    let root = "${session.state}/roots/$name"
+    let tree = "${session.store}/$name"
+    if !std.sys.Fs.exists(root)? { return .None }
+    require(std.sys.Fs.stat(root)?.kind is .Symlink && std.sys.Fs.read_link(root)? == tree,
+            "invalid retained root")?
+    if !std.sys.Fs.exists("$tree/clot-plan.json")?
+            || std.sys.Fs.read_text("$tree/clot-plan.json")? != snapshot.planned
+            || std.sys.Fs.read_text("$tree/package.json")? != snapshot.inputs.manifest { return .None }
+    .Some(tree)
+}
+
+priv fn build(job: Install, link: str, expected: str) -> Option<str>
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let tree = execute("nix", [
+        "--extra-experimental-features", "nix-command flakes", "--option", "allow-import-from-derivation", "false",
+        "build", "--offline", "--out-link", link.clone(), "--print-out-paths", "--file", backend()?,
+        "--argstr", "project", job.project.clone(), "--argstr", "adapter", job.adapter.clone(),
+        "--argstr", "mirror", job.mirror.clone(), "--argstr", "policy", job.policy.clone(),
+        "--argstr", "expected", expected.clone()
+    ])?
+    if tree.is_empty() { .None } else { .Some(tree) }
+}
+
+priv fn realize(job: Install, session: Session, snapshot: Snapshot) -> Realized
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
+    if matching_root(session, snapshot)? is .Some(expected) {
+        let name = expected[session.store.len()+1..expected.len()]
+        let link = "${session.state}/roots/$name"
+        if build(job, link, expected)? is .Some(tree) {
+            require(tree == expected && std.sys.Fs.read_link(link)? == tree, "unexpected refresh output")?
+            return Realized { permit: Permit {}, tree: tree.clone(), temporary: .None }
+        }
+    }
     let (pid, seed) = std.sys.Fs.temp_seed("candidate")
     let pending = "${session.state}/candidate-$pid-$seed"
     require(!std.sys.Fs.exists(pending)?, "fresh candidate path required")?
-    let tree = execute("nix", [
-        "--extra-experimental-features", "nix-command flakes", "--option", "allow-import-from-derivation", "false",
-        "build", "--offline", "--out-link", pending.clone(), "--print-out-paths", "--file", backend()?,
-        "--argstr", "project", job.project.clone(), "--argstr", "adapter", job.adapter.clone(),
-        "--argstr", "mirror", job.mirror.clone(), "--argstr", "policy", job.policy.clone()
-    ])?
+    let .Some(tree) = build(job, pending, "")? else { fail InstallError { reason: "missing Nix output" } }
     require(valid_tree(tree, session.store) && tree.ends_with("-clot-${job.adapter}-tree")
             && std.sys.Fs.read_link(pending)? == tree, "unexpected Nix output")?
-    Realized { permit: Permit {}, tree, pending }
+    Realized { permit: Permit {}, tree, temporary: .Some(pending) }
 }
 
 priv fn retain(move built: Realized, session: Session) -> Retained
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
-    let Realized { permit, tree, pending } = move built
+    let Realized { permit, tree, temporary } = move built
     errdefer abort(move permit)
     let name = tree[session.store.len()+1..tree.len()]
     let root = "${session.state}/roots/$name"
     if std.sys.Fs.exists(root)? {
         require(std.sys.Fs.stat(root)?.kind is .Symlink && std.sys.Fs.read_link(root)? == tree, "invalid retained root")?
     }
-    let _ = execute("nix-store", ["--option", "substitute", "false", "--realise", tree.clone(), "--add-root", root.clone()])?
+    if temporary.is_some() {
+        let _ = execute("nix-store", ["--option", "substitute", "false", "--realise", tree.clone(), "--add-root", root.clone()])?
+    }
     require(std.sys.Fs.read_link(root)? == tree && std.sys.Fs.exists("$tree/node_modules")?, "root not retained")?
-    std.sys.Fs.remove(pending)?
+    if temporary is .Some(pending) { std.sys.Fs.remove(pending)? }
     let target = ".clot/roots/$name/node_modules"
     Retained { permit: move permit, tree, target }
 }
@@ -195,7 +227,7 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     managed_dir("$state/roots")?
     let session = Session { state, live, previous, store }
     recover(session)?
-    let built = realize(job, session)?
+    let built = realize(job, session, snapshot)?
     let held = retain(move built, session)?
     let ready = stage(move held, session)?
     let result = publish(move ready, job, snapshot, session)?

@@ -1,5 +1,5 @@
 hint:
-{ project, adapter, mirror, policy }:
+{ project, adapter, mirror, policy, expected ? "" }:
 let
   source = toString ../.;
   inherit (builtins.fromJSON (builtins.readFile hint)) defaults core;
@@ -19,14 +19,16 @@ let
       (builtins.getFlake ("path:" + source)).lib.${builtins.currentSystem}.install;
   files = { npm = "package-lock.json"; pnpm = "pnpm-lock.yaml"; bun = "bun.lock"; };
   dir = /. + project;
+  tree = install {
+    inherit adapter;
+    manifest = dir + "/package.json";
+    lock = dir + "/${files.${adapter}}";
+    planFile = dir + "/${adapter}.plan.json";
+    policy = /. + policy;
+    mirror = /. + mirror;
+  };
 in
 assert builtins.match "/nix/store/[^/]+" source != null;
 assert builtins.hasAttr adapter files;
-install {
-  inherit adapter;
-  manifest = dir + "/package.json";
-  lock = dir + "/${files.${adapter}}";
-  planFile = dir + "/${adapter}.plan.json";
-  policy = /. + policy;
-  mirror = /. + mirror;
-}
+if expected == "" || tree.outPath == expected then tree
+else []

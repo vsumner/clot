@@ -10,6 +10,7 @@ priv enum Owner { None, Left, Right, Both }
 priv struct Publication {
     phase: Phase = .Idle
     writer: Owner = .None
+    current: bool = false
     temporary: bool = false
     complete: bool = false
     retained: bool = false
@@ -18,22 +19,23 @@ priv struct Publication {
 }
 
 @derive(Copy, Eq, Show)
-priv enum Action { Left, Right, Recover, Build, Retain, DropHold, Stage, Rename, Interrupt, Collect }
+priv enum Action { Left, Right, Recover, Build, Retain, DropHold, Refresh, Confirm, Stage, Rename, Interrupt, Collect }
 
 @derive(Copy)
 priv struct Protocol {
     skip_retention: bool = false
     skip_lock: bool = false
+    trust_link: bool = false
 }
 
 priv fn progress(m: Protocol, s: Publication) -> Action {
     match s.phase {
         .Idle => .Left,
         .Claimed => .Recover,
-        .Ready => .Build,
+        .Ready => if s.current && s.complete { .Refresh } else { .Build },
         .Built => if m.skip_retention { .DropHold } else { .Retain },
         .Retained => .DropHold,
-        .Released => .Stage,
+        .Released => if s.current { .Confirm } else { .Stage },
         .Staged => .Rename,
     }
 }
@@ -70,6 +72,15 @@ priv fn transition(m: Protocol, s: Publication, a: Action) -> Publication {
             next.temporary = false
             next.phase = .Released
         },
+        .Refresh => {
+            if !m.trust_link { next.retained = true }
+            next.phase = .Released
+        },
+        .Confirm => {
+            next.published = true
+            next.phase = .Idle
+            next.writer = .None
+        },
         .Stage => {
             next.staged = true
             next.phase = .Staged
@@ -90,7 +101,11 @@ priv fn transition(m: Protocol, s: Publication, a: Action) -> Publication {
 }
 
 impl verify.Model<Publication, Action> for Protocol {
-    fn init(_m: Self, mut out: Vec<Publication>) { out.push(Publication {}) }
+    fn init(_m: Self, mut out: Vec<Publication>) {
+        out.push(Publication {})
+        out.push(Publication { current: true, complete: true, retained: true })
+        out.push(Publication { current: true, complete: true })
+    }
 
     fn actions(m: Self, s: Publication, mut out: Vec<Action>) {
         if !s.published {
@@ -134,13 +149,14 @@ test "publication excludes a second writer and recovers every interrupted phase"
         if state.published { continue }
         let restart = transition(protocol, state, .Interrupt)
         for _ in 0..7 {
+            if restart.published { break }
             restart = transition(protocol, restart, progress(protocol, restart))
         }
         assert restart.published && restart.complete && restart.retained
         assert !restart.staged && !restart.temporary && restart.writer == .None
     }
-    assert explored.space.states_len() == 35
-    assert explored.space.generated_edges() == 101
+    assert explored.space.states_len() == 63
+    assert explored.space.generated_edges() == 182
 }
 
 priv fn counterexample(protocol: Protocol, expected: Vec<Action>) needs { std.test.Asserts } {
@@ -160,4 +176,8 @@ test "publication requires a permanent root before releasing the hold" {
 
 test "publication requires mutual exclusion" {
     counterexample(Protocol { skip_lock: true }, [.Left, .Right])
+}
+
+test "publication cannot trust a moved symlink for retention" {
+    counterexample(Protocol { trust_link: true }, [.Left, .Recover, .Refresh, .Confirm])
 }

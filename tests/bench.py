@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import time
 
-from evaluation import check_release
+from evaluation import check_control, check_release
 from install import NIX, paths
 from plans import POLICY
 from reference import LOCKS, ROOT, check_tree, command, environment, generate, run, seed
@@ -106,6 +106,9 @@ def trial(binary, tmp, stamp, index, tools, other=None):
             if is_clot:
                 actual = paths(tree)
                 if other and step in ("fresh", "changed"):
+                    alternate = run([other, "plan", manager, *inputs[:2], POLICY], ROOT, env)
+                    if (alternate + "\n").encode() != snapshot[2]:
+                        raise AssertionError("the two installers disagree on plan bytes")
                     row["recipe"] = check_release(other, directory, mirror)
                 if step == "changed":
                     if {k for k in before if before[k] != actual[k]} != {"clot-b"}:
@@ -114,6 +117,24 @@ def trial(binary, tmp, stamp, index, tools, other=None):
                     raise AssertionError("no reuse")
                 before = actual
             yield dict(tool=tool, step=step, stamp=stamp, archives=digest, observed=json.loads(observed), **row)
+
+    if other:
+        directory = work["clot"]
+        prior = (directory / "node_modules").resolve(strict=True).parent
+        lock = directory / LOCKS["npm"]
+        lock.write_bytes(lock.read_bytes() + b"\n")
+        inputs = [directory / name for name in ["package.json", LOCKS["npm"], "npm.plan.json"]]
+        snapshot = [p.read_bytes() for p in inputs]
+        row = measure([binary, "install", "npm", directory, mirror, POLICY], directory, env)
+        current = (directory / "node_modules").resolve(strict=True).parent
+        old = (directory / ".clot/roots" / prior.name).resolve(strict=True)
+        if current == prior or prior != old or paths(directory) != before or row["builds"] != 1:
+            raise AssertionError("incorrect reuse with a byte-only change")
+        if [p.read_bytes() for p in inputs] != snapshot:
+            raise AssertionError("mutated inputs")
+        row["recipe"] = check_release(other, directory, mirror)
+        observed = check_tree(directory, "change", env)
+        yield dict(tool="clot", step="near", stamp=stamp, archives=digest, observed=json.loads(observed), **row)
 
 
 def main():
@@ -132,8 +153,7 @@ def main():
     baseline = args.baseline.resolve(strict=True) if args.baseline else None
     jobs = [(binary, tools, baseline)]
     if baseline:
-        if baseline == binary or binary.read_bytes() != baseline.read_bytes():
-            parser.error("choose different releases with identical Blood executables")
+        check_control(baseline, binary)
         jobs.append((baseline, ["clot"], binary))
         tools = [*tools, "clot-before"]
     history = []
@@ -153,10 +173,10 @@ def main():
     except Exception:
         print(json.dumps(dict(errors=1, passed=len(history))))
         raise
-    if len(history) != len(STEPS) * len(tools) * args.runs:
+    if len(history) != (len(STEPS) * len(tools) + (2 if baseline else 0)) * args.runs:
         raise AssertionError("missing runs")
     for tool in tools:
-        for step in STEPS:
+        for step in (STEPS + ["near"] if baseline and tool in ["clot", "clot-before"] else STEPS):
             rows = [r for r in history if (r["tool"], r["step"]) == (tool, step)]
             times = [row["ms"] for row in rows]
             rss = [row["rss_bytes"] / 1048576 for row in rows]

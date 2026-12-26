@@ -1,0 +1,66 @@
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+
+from recovery import prepare
+from reference import FIXTURES, ROOT, check_tree
+
+BINARY = (ROOT / ".clot/build/bin/clot").resolve(strict=True)
+
+
+def verify(folder):
+    project = folder / "work"
+    mirror = folder / "mirror"
+    tools = folder / "bin"
+    log = folder / "calls"
+    tools.mkdir()
+    shutil.copytree(FIXTURES / "archives", mirror)
+    for tool in ["nix", "nix-store"]:
+        path = tools / tool
+        path.write_text(f'#!/bin/sh\nprintf "%s\\n" {tool} >> "$CALL_LOG"\nexec "{shutil.which(tool)}" "$@"\n')
+        path.chmod(0o700)
+    env = dict(os.environ, PATH=str(tools) + ":" + os.environ["PATH"], CALL_LOG=str(log))
+    args = [BINARY, "install", "npm", project, mirror, ROOT / "policy.json"]
+    live = project / "node_modules"
+
+    def install(label, expected, case="base", error=None):
+        log.write_text("")
+        before = {p: p.read_bytes() for p in project.glob("*.json")}
+        result = subprocess.run(args, cwd=project, env=env, capture_output=True, text=True, timeout=90)
+        calls = log.read_text().splitlines()
+        if calls != expected or result.returncode != (2 if error else 0) or (error and error not in result.stderr):
+            raise AssertionError((label, calls, result.returncode, result.stderr[-900:]))
+        if before != {p: p.read_bytes() for p in project.glob("*.json")}:
+            raise AssertionError("frozen inputs changed")
+        print(label, calls, check_tree(project, case, env))
+        return live.resolve(strict=True).parent
+
+    prepare(project, "npm", "base")
+    first = install("fresh", ["nix", "nix-store"])
+    inode = live.lstat().st_ino
+    if install("refresh", ["nix"]) != first or live.lstat().st_ino != inode:
+        raise AssertionError("lost identical generation")
+    archive = mirror / "clot-a-1.0.0.tgz"
+    valid = archive.read_bytes()
+    archive.write_bytes(valid + b"broken")
+    if install("modified archive", ["nix"], error="integrity mismatch") != first:
+        raise AssertionError("replaced live tree after integrity failure")
+    archive.write_bytes(valid)
+    lock = project / "package-lock.json"
+    lock.write_bytes(lock.read_bytes() + b"\n")
+    other = install("identical plan with new lock bytes", ["nix", "nix", "nix-store"])
+    if first == other or (project / ".clot/roots" / first.name).resolve(strict=True) != first:
+        raise AssertionError("redirected an existing root")
+    prepare(project, "npm", "change")
+    changed = install("new pin", ["nix", "nix-store"], "change")
+    if changed in [first, other] or install("new pin refresh", ["nix"], "change") != changed:
+        raise AssertionError("wrong new generation")
+    check_tree(first, "base", env)
+    check_tree(other, "base", env)
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="incremental-") as tmp:
+        verify(Path(tmp))
