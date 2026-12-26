@@ -28,7 +28,7 @@ let
     mirror = /. + mirror;
   };
 in
-assert builtins.match "/nix/store/[^/]+" source != null;
+assert builtins.elem (builtins.dirOf source) [ builtins.storeDir "/nix/store" ];
 assert builtins.hasAttr adapter files;
 if expected == "" || tree.outPath == expected then tree
 else []

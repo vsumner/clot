@@ -1,0 +1,49 @@
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+from reference import ROOT, run
+from store import LocalStore, NIX, STORE
+
+
+def release(store):
+    blood = ROOT / ".clot/tools/bin/blood"
+    verifier = store.root / "verifier"
+    (verifier / "bin").mkdir(parents=True)
+    cli = store.root / "clot"
+    env = dict(store.env, BLOOD_OFFLINE="1", BLOOD_NO_VERDICT_CACHE="1")
+    with tempfile.TemporaryDirectory(prefix="clot-isolated-", dir="/tmp") as tmp:
+        env["BLOOD_CACHE_DIR"] = os.environ.get("BLOOD_CACHE_DIR", tmp)
+        run([blood, "check", "src"], ROOT, env)
+        run([blood, "build", "--release", "clotverify.main", "-o", verifier / "bin/clot"], ROOT, env)
+        run([blood, "build", "--release", "clot.main", "-o", cli], ROOT, env)
+    store.validate()
+    package = Path(store.call(NIX, "build", "--offline", "--print-out-paths", "--out-link", store.root / "package",
+                              "--file", ROOT / "tests/isolated.nix", "--argstr", "verifier", verifier,
+                              "--argstr", "cli", cli, "--argstr", "python", Path(sys.executable).resolve(),
+                              "--argstr", "node", Path(shutil.which("node")).resolve().parents[1]))
+    assert package.parent == store.store and (store.root / "package").resolve(strict=True) == package
+    store.env["CLOT_TEST_PACKAGE"] = str(package)
+    for program in (NIX, STORE):
+        wrapper = store.root / "bin" / program.name
+        wrapper.write_text(f'#!/bin/sh\nexec "{program}" --store "{store.uri}" "$@"\n')
+        wrapper.chmod(0o700)
+    store.env["PATH"] = str(store.root / "bin") + os.pathsep + store.env["PATH"]
+    print("built CLI and verification package in isolated store", package.name, flush=True)
+    return package
+
+
+def drive(store, *args):
+    subprocess.run([sys.executable, "-B", "-u", *args], cwd=ROOT, env=store.env, check=True, timeout=200)
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("run without -O")
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="store-test-") as folder:
+        local = LocalStore(Path(folder))
+        pkg = release(local)
+        drive(local, "tests/incremental.py")

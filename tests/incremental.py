@@ -7,7 +7,7 @@ import tempfile
 from recovery import prepare
 from reference import FIXTURES, ROOT, check_tree
 
-BINARY = (ROOT / ".clot/build/bin/clot").resolve(strict=True)
+BINARY = Path(os.environ.get("CLOT_TEST_PACKAGE", ROOT / ".clot/build")) / "bin/clot"
 
 
 def verify(folder):
@@ -57,7 +57,7 @@ def verify(folder):
     if first == other or (project / ".clot/roots" / first.name).resolve(strict=True) != first:
         raise AssertionError("redirected an existing root")
     lock.write_bytes(lock.read_bytes().removesuffix(b"\n"))
-    hint.write_bytes(hint.read_bytes().replace(b"v1 ", b"v0 "))
+    hint.write_bytes(b"v1 1 2")
     if install("obsolete observation", ["nix", "nix-store"]) != first:
         raise AssertionError("observation redirected install")
     first_hint = hint.read_bytes()
@@ -84,6 +84,27 @@ def verify(folder):
     if install("unwritable hint", ["nix"]) != first or not hint.is_dir():
         raise AssertionError("install depends on hint write")
     hint.rmdir()
+    for content in (b"notes", b"v0 0 0", b"v1 01 1", b"v1 1 18446744073709551616", b"\xff", valid_policy):
+        hint.write_bytes(content)
+        if content == valid_policy:
+            args[-1] = hint
+        install("foreign observation or policy", ["nix", "nix", "nix-store"] if content == valid_policy else ["nix"])
+        assert hint.read_bytes() == content
+    args[-1] = policy
+    hint.unlink()
+    hint.symlink_to("missing")
+    install("dangling observation", ["nix", "nix", "nix-store"])
+    assert os.readlink(hint) == "missing"
+    hint.unlink()
+    state = project / ".clot"
+    unrelated = [state / name for name in ["candidate-docs", "candidate-0-9", "candidate-1-2-notes",
+                                            "candidate-01-2", "candidate-1-18446744073709551616"]]
+    stale = [state / name for name in ["candidate", "candidate-1-0", "candidate-12-18446744073709551615"]]
+    for link in stale + unrelated:
+        link.symlink_to(first)
+    install("only managed temporary holds removed", ["nix"])
+    assert all(link.resolve(strict=True) == first for link in unrelated)
+    assert not any(link.is_symlink() for link in stale)
     prepare(project, "npm", "change")
     changed = install("new pin", ["nix", "nix-store"], "change")
     if changed in [first, other] or install("new pin refresh", ["nix"], "change") != changed:

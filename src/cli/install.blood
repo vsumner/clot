@@ -68,11 +68,24 @@ priv fn valid_tree(tree: str, store: str) -> bool {
     tree.starts_with("$store/") && generation_name(tree[store.len()+1..tree.len()])
 }
 
+priv fn unsigned(text: str) -> bool {
+    let number = std.num.parse_u64(text) ?? return false
+    text == "$number"
+}
+
+priv fn candidate_name(name: str) -> bool {
+    if name == "candidate" { return true }
+    let parts = name.split("-")
+    if parts.len() != 3 || parts[0] != "candidate" { return false }
+    let pid = std.num.parse_i32(parts[1]) ?? return false
+    pid > 0 && "$pid" == parts[1] && unsigned(parts[2])
+}
+
 priv fn recover(session: Session) needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
     let next = "${session.state}/next"
     if prior_link(next)?.is_some() { std.sys.Fs.remove(next)? }
     for item in std.sys.Fs.list(session.state)? {
-        if !item.name.starts_with("candidate-") && item.name != "candidate" { continue }
+        if !candidate_name(item.name) { continue }
         let path = "${session.state}/${item.name}"
         require(item.kind is .Symlink && valid_tree(std.sys.Fs.read_link(path)?, session.store),
                 "refusing to replace unmanaged candidate")?
@@ -80,11 +93,14 @@ priv fn recover(session: Session) needs { std.sys.Fs } fails { InstallError, std
     }
 }
 
-priv fn backend() -> str needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+priv fn backend(store: str) -> str needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
     let exe = std.sys.Fs.resolve(std.sys.Process.self_path()?)?
     let suffix = "/bin/clot"
-    require(exe.starts_with("/nix/store/") && exe.ends_with(suffix), "install requires the Nix package")?
+    let base = if exe.starts_with("/nix/store/") { "/nix/store" } else { store.clone() }
+    require(exe.starts_with("$base/") && exe.ends_with(suffix) && exe.len() > base.len() + 1 + suffix.len(),
+            "install requires the Nix package")?
     let prefix = exe[0..exe.len() - suffix.len()]
+    require(prefix[base.len()+1..prefix.len()].clone().split("/").len() == 1, "invalid package directory")?
     std.sys.Fs.resolve("$prefix/share/clot/nix/project.nix")?
 }
 
@@ -94,10 +110,14 @@ priv fn observation(inputs: clotplan.Frozen) -> str {
     "v1 $lock $policy"
 }
 
-priv fn previous_observation(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+priv fn previous_observation(path: str) -> Option<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    if !std.sys.Fs.exists(path)? { return .Some("") }
     let info = std.sys.Fs.stat(path)?
-    if !(info.kind is .File) || info.len > 64 { return "" }
-    std.sys.Fs.read_text(path)?
+    if !(info.kind is .File) || info.len > 64 { return .None }
+    let text = std.sys.Fs.read_text(path)?
+    let parts = text.split(" ")
+    if parts.len() != 3 || parts[0] != "v1" || !unsigned(parts[1]) || !unsigned(parts[2]) { return .None }
+    .Some(text)
 }
 
 priv fn matching_root(session: Session, snapshot: Snapshot) -> Option<str>
@@ -116,11 +136,11 @@ priv fn matching_root(session: Session, snapshot: Snapshot) -> Option<str>
     .Some(tree)
 }
 
-priv fn build(job: Install, link: str, expected: str) -> Option<str>
+priv fn build(job: Install, store: str, link: str, expected: str) -> Option<str>
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
     let tree = execute("nix", [
         "--extra-experimental-features", "nix-command flakes", "--option", "allow-import-from-derivation", "false",
-        "build", "--offline", "--out-link", link.clone(), "--print-out-paths", "--file", backend()?,
+        "build", "--offline", "--out-link", link.clone(), "--print-out-paths", "--file", backend(store)?,
         "--argstr", "project", job.project.clone(), "--argstr", "adapter", job.adapter.clone(),
         "--argstr", "mirror", job.mirror.clone(), "--argstr", "policy", job.policy.clone(),
         "--argstr", "expected", expected.clone()
@@ -133,7 +153,7 @@ priv fn realize(job: Install, session: Session, snapshot: Snapshot) -> Realized
     if matching_root(session, snapshot)? is .Some(expected) {
         let name = expected[session.store.len()+1..expected.len()]
         let link = "${session.state}/roots/$name"
-        if build(job, link, expected)? is .Some(tree) {
+        if build(job, session.store, link, expected)? is .Some(tree) {
             require(tree == expected && std.sys.Fs.read_link(link)? == tree, "unexpected refresh output")?
             return Realized { permit: Permit {}, tree: tree.clone(), temporary: .None }
         }
@@ -141,7 +161,7 @@ priv fn realize(job: Install, session: Session, snapshot: Snapshot) -> Realized
     let (pid, seed) = std.sys.Fs.temp_seed("candidate")
     let pending = "${session.state}/candidate-$pid-$seed"
     require(!std.sys.Fs.exists(pending)?, "fresh candidate path required")?
-    let .Some(tree) = build(job, pending, "")? else { fail InstallError { reason: "missing Nix output" } }
+    let .Some(tree) = build(job, session.store, pending, "")? else { fail InstallError { reason: "missing Nix output" } }
     require(valid_tree(tree, session.store) && tree.ends_with("-clot-${job.adapter}-tree")
             && std.sys.Fs.read_link(pending)? == tree, "unexpected Nix output")?
     Realized { permit: Permit {}, tree, temporary: .Some(pending) }
@@ -247,14 +267,15 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     let session = Session { state, live, previous, store }
     recover(session)?
     let path = "${session.state}/observation"
-    let hint = previous_observation(path) ?? ""
+    let prior: Option<str> = if path == job.policy { .None } else { previous_observation(path) ?? .None }
+    let hint = prior.clone() ?? ""
     let observed = observation(inputs)
     let snapshot = Snapshot { inputs, plan_file, planned, hint, observed }
     let built = realize(job, session, snapshot)?
     let held = retain(move built, session)?
     let ready = stage(move held, session)?
     let result = publish(move ready, job, snapshot, session)?
-    if snapshot.hint != snapshot.observed {
+    if prior.is_some() && snapshot.hint != snapshot.observed && (previous_observation(path) ?? .None) == prior {
         std.sys.Fs.write_atomic(path, snapshot.observed) ?? ()
     }
     std.sys.Stdio.write_out("${session.live} -> ${result.target}\n")?
