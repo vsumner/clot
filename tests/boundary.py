@@ -5,7 +5,7 @@ import shutil
 import subprocess
 import tempfile
 
-from reference import ROOT
+from reference import FIXTURES, ROOT
 
 BLOOD = ROOT / ".clot/tools/bin/blood"
 EDGES = {("src/plan", "pkg/yaml"), ("src/plan", "pkg/yaml/doc"), ("src/verify", "src/plan"),
@@ -31,20 +31,66 @@ def pure(folder):
                 raise ValueError(f"{source}:{n}: planner cannot request host effects")
 
 
-def graph():
-    data = json.loads(blood(ROOT, "--json", "map", "src", "--sig", "--deps", "--all", "--limit", "100000"))
+SURFACE = {
+    "clotplan.render": "pub fn render(input: Frozen) -> str fails { Invalid }",
+    "clotplan.Frozen": "pub struct Frozen",
+    "clotplan.Invalid": "pub struct Invalid",
+}
+RECORDS = {"Frozen": "adapter: str manifest: str lock: str config: str", "Invalid": "reason: str"}
+
+
+def graph(root=ROOT):
+    data = json.loads(blood(root, "--json", "map", "src", "--sig", "--deps", "--all", "--limit", "100000"))
     edges = {(e["from"], e["to"]) for e in data["deps"]}
-    exports = [s for s in data["sigs"] if s["module"] == "src/plan" and s["kind"] == "fn"]
-    if edges != EDGES or data["cycles"] or data["skipped"] or not exports:
-        raise AssertionError((edges, data["cycles"], data["skipped"], exports))
-    if any("needs" in s["sig"] for s in exports):
-        raise AssertionError(exports)
-    plan = ROOT / "src/plan"
+    exports = {s["name"]: s for s in data["sigs"] if s["module"] == "src/plan" and s["kind"] != "impl"}
+    if edges != EDGES or data["cycles"] or data["skipped"]:
+        raise AssertionError((edges, data["cycles"], data["skipped"]))
+    actual = {name: item["sig"] for name, item in exports.items()}
+    if actual != SURFACE:
+        raise ValueError(f"planner interface changed: {actual}")
+    for name, fields in RECORDS.items():
+        file = root / exports["clotplan." + name]["file"]
+        decl = re.search(rf"\bpub\s+struct\s+{name}\s*\{{([^{{}}]*)\}}", file.read_text())
+        if not decl or " ".join(decl[1].split()) != fields:
+            raise ValueError(f"planner input or error fields changed: {name}")
+    plan = root / "src/plan"
     if not re.search(r"(?m)^\s*caps:\s*\[\]\s*$", (plan / "package.blood").read_text()):
         raise AssertionError("planner must explicitly declare caps: []")
     pure(plan)
-    pure(ROOT / "pkg/yaml")
-    print(f"compiler map: {len(edges)} directed edges, {len(exports)} effect-free planner exports")
+    pure(root / "pkg/yaml")
+    print(f"compiler map: {len(edges)} directed edges, one planner operation with data-only inputs")
+
+
+def callbacks(tmp):
+    def replace(path, old, new):
+        target = tmp / "src" / path
+        text = target.read_text()
+        if text.count(old) != 1:
+            raise AssertionError(("callback control no longer bound", path))
+        target.write_text(text.replace(old, new))
+
+    replace("plan/plan.blood", "render(input: Frozen)", "render(input: Frozen, read: str -> str)")
+    replace("plan/plan.blood", '    "${std.json.encode_pretty',
+            '    let data = read("workspace.blood")\n    "$data${std.json.encode_pretty')
+    replace("verify/main.blood", "clotplan.render(frozen)",
+            'clotplan.render(frozen, { path => std.sys.Stdio.eprintln(std.sys.Fs.read_text(path) ?? "")\n            "" })')
+    replace("cli/install.blood", "clotplan.render(inputs)", 'clotplan.render(inputs, { _ => "" })')
+    blood(tmp, "check", "src")
+    try:
+        graph(tmp)
+    except ValueError as error:
+        if not str(error).startswith("planner interface changed:") or "read: str -> str" not in str(error):
+            raise
+    else:
+        raise AssertionError("planner accepted a foreign callback")
+    base = FIXTURES / "base"
+    probe = subprocess.run([BLOOD, "run", "clotverify.main", "--", "plan", "npm",
+                            base / "package.json", base / "package-lock.json", ROOT / "policy.json"],
+                           cwd=tmp, text=True, capture_output=True, timeout=90, check=True)
+    if (probe.stderr.strip() != (tmp / "workspace.blood").read_text().strip()
+            or probe.stdout != (base / "npm.plan.json").read_text()):
+        raise AssertionError("callback control did not both read workspace and preserve output")
+    print("compiler allowed an effectful callback with identical output, interface gate rejected it")
 
 
 def effects(tmp):
@@ -123,6 +169,7 @@ def transitions(tmp):
         print("compiler rejected", name, expected[name])
     source.write_text(valid)
     blood(tmp, "check", "src")
+    callbacks(tmp)
 
 
 if __name__ == "__main__":
