@@ -6,8 +6,8 @@ case "$*" in
     --offline) mode=--offline ;;
     --paths) PATH="$PWD/.clot/references/bin:$PATH" exec python3 -B tests/live_paths.py ;;
     --results|"--results --json") shift; PATH="$PWD/.clot/references/bin:$PATH" exec python3 -B tests/results.py "$@" ;;
-    --isolated|--demo|--worktrees) mode=$1 ;;
-    *) echo 'usage: ./check [--offline|--isolated|--demo|--results [--json]|--paths|--worktrees]' >&2; exit 2 ;;
+    --isolated|--demo|--worktrees|--formats) mode=$1 ;;
+    *) echo 'usage: ./check [--offline|--isolated|--demo|--formats|--results [--json]|--paths|--worktrees]' >&2; exit 2 ;;
 esac
 export BLOOD_CACHE_DIR="${BLOOD_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/clot/blood}"
 export HOME="$PWD/.clot/home" NIX_USER_CONF_FILES=/dev/null
@@ -32,7 +32,7 @@ if [ "$mode" = --worktrees ]; then
     exec python3 -B -u tests/hundred.py .clot/worktree-demo/bin/clot
 fi
 
-if [ "$mode" = --isolated ] || [ "$mode" = --demo ]; then
+if [ "$mode" = --isolated ] || [ "$mode" = --demo ] || [ "$mode" = --formats ]; then
     test -x .clot/tools/bin/blood && test -x .clot/references/bin/python3 || {
         echo 'isolated verification needs the pinned tools and references from ./check' >&2
         exit 1
@@ -47,6 +47,9 @@ fi
 
 export PATH="$PWD/.clot/references/bin:$PATH"
 ./dev --version
+if [ "$mode" = --formats ]; then
+    exec python3 -B -u tests/packet.py
+fi
 if [ "$mode" = --demo ]; then
     exec python3 -B -u tests/demo.py
 fi
