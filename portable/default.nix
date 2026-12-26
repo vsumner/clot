@@ -1,7 +1,10 @@
 { system ? builtins.currentSystem, snapshot ? "", mirror ? "", expected ? "", expectedDrv ? "" }:
 let
-  pins = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.nixpkgs.locked;
-  source = builtins.fetchTarball { inherit (pins) url; sha256 = pins.narHash; };
+  locked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes;
+  fetch = pin: builtins.fetchTarball { inherit (pin) url; sha256 = pin.narHash; };
+  pins = locked.nixpkgs.locked;
+  compilerSource = locked.blood.locked;
+  source = fetch pins;
   pkgs = import source { inherit system; config = {}; overlays = []; };
   inherit (pkgs) lib;
   blood = {
@@ -15,14 +18,27 @@ let
     };
   };
   release = blood.${system};
+  linux = pkgs.stdenv.hostPlatform.isLinux;
+  linuxEnv = lib.optionalString linux ''
+    export PATH="${pkgs.llvmPackages.clang}/bin:${pkgs.llvmPackages.lld}/bin:${pkgs.stdenv.cc.bintools}/bin:$PATH"
+    export BLOOD_LIBLLVM="${pkgs.llvmPackages.llvm.lib}/lib/libLLVM.so"
+  '';
   tools = pkgs.runCommand "clot-portable-blood-0.0.23" {
     archive = pkgs.fetchurl {
       url = "https://github.com/anomalyco/blood/releases/download/v0.0.23/${release.filename}";
       inherit (release) hash;
     };
   } ''
-    mkdir -p "$out/bin"
-    tar -xzf "$archive" -C "$out/bin" blood std-store
+    export HOME="$TMPDIR/home" BLOOD_CACHE_DIR="$TMPDIR/cache" BLOOD_OFFLINE=1
+    mkdir -p "$HOME" "$out/bin"
+    tar -xzf "$archive" -C "$out/bin" blood ${lib.optionalString (!linux) "std-store"}
+    ${lib.optionalString linux ''
+      ${pkgs.patchelf}/bin/patchelf --set-interpreter "${pkgs.stdenv.cc.bintools.dynamicLinker}" \
+        --set-rpath "${pkgs.glibc}/lib" "$out/bin/blood"
+      ${linuxEnv}
+      cd ${fetch compilerSource}
+      "$out/bin/blood" build --std-store "$out/bin/std-store"
+    ''}
     "$out/bin/blood" --version
   '';
 
@@ -33,6 +49,7 @@ let
     dontStrip = true;
     nativeBuildInputs = [ tools ];
     buildPhase = ''
+      ${linuxEnv}
       export HOME="$TMPDIR/home" BLOOD_CACHE_DIR="$TMPDIR/cache" BLOOD_OFFLINE=1 BLOOD_NO_VERDICT_CACHE=1
       mkdir -p "$HOME" project
       cd project
@@ -63,7 +80,7 @@ let
   pinsFile = builtins.toFile "clot-tools.json" (builtins.unsafeDiscardStringContext
     (builtins.toJSON (builtins.mapAttrs (_: capture) inputs)));
   recipe = builtins.hashString "sha256" (builtins.toJSON {
-    inherit pins blood;
+    inherit pins blood compilerSource;
     plan = builtins.baseNameOf (toString selector);
     files = map (builtins.hashFile "sha256") [ ./workspace.blood ./default.nix ./tree.nix ./build.py ];
   });

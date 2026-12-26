@@ -7,7 +7,10 @@ import sys
 
 if platform.machine() != "x86_64" or sys.platform != "linux" or len(sys.argv) < 2:
     raise SystemExit("requires a Linux x64 command")
-lib = c.CDLL("libseccomp.so.2")
+try:
+    lib = c.CDLL("libseccomp.so.2")
+except OSError:
+    lib = c.CDLL("/usr/lib/x86_64-linux-gnu/libseccomp.so.2")
 lib.seccomp_init.argtypes = [c.c_uint32]
 lib.seccomp_init.restype = c.c_void_p
 lib.seccomp_rule_add.argtypes = [c.c_void_p, c.c_uint32, c.c_int, c.c_uint]
