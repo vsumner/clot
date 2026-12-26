@@ -88,9 +88,14 @@ def reference(oracles, options, store):
 def install(run, projects, mode, *, force=False, tracked=False, changes=None, targets=None):
     prefix = BLOCK if tracked else DAEMON
     env = dict(run.env, PATH="/no-programs") if tracked else run.env
-    args = [*prefix, run.cli, "install-many", mode, *(["--nix"] if force else []), *projects.values()]
-    out, cost = measure(args, run.work, env, derivations=True)
-    receipts = json.loads(out)["installs"]
+    flags = ["--nix"] if force else []
+    if len(projects) == 1:
+        args = ["install", *projects.values(), mode, *flags]
+    else:
+        args = ["install-many", mode, *flags, *projects.values()]
+    out, cost = measure([*prefix, run.cli, *args], run.work, env, derivations=True)
+    reply = json.loads(out)
+    receipts = [reply] if len(projects) == 1 else reply["installs"]
     rows, changed = {}, set()
     for key, row in zip(projects, receipts, strict=True):
         assert row["mode"] == mode[2:] and row["observations"] == 11

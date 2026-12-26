@@ -43,6 +43,12 @@ for key in ("command", "capture", "archives", "check_bindings", "admitted", "pub
 for key in ("verify_all", "realize_many", "compile_checkouts"):
     watch(group_install, key)
 watch(host.Checkout, "confirm")
+if "--live" in sys.argv:
+    import projection
+    for key in ("inspect_view", "aliases", "prepare", "install", "stage", "confirm"):
+        watch(projection.LiveCheckout, key)
+    for key in ("check_contents", "retire"):
+        watch(projection, key)
 result = json.loads(host.main(sys.argv[2:]))
 summary = {k: dict(calls=len(ts), sumMs=round(sum(b-a for a, b in ts)/1e6, 3),
                    spanMs=round((max(b for a, b in ts)-min(a for a, b in ts))/1e6, 3))

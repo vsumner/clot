@@ -2,8 +2,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-  --portable|--portable-fetch|--zones|--zones-gc|--live|--live-gc|--live-worktrees|--branches|--branches-builds|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench|--portable-worktrees) ;;
-  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --live, --live-gc, --live-worktrees, --branches, --branches-builds, --branches-bench, --twins-fetch, --twins, --twins-gc, --unified, --unified-formats, --unified-roots, --unified-gc, --unified-bench or --portable-worktrees' >&2; exit 2 ;;
+  --portable|--portable-fetch|--zones|--zones-gc|--live|--live-gc|--live-worktrees|--live-bench|--branches|--branches-builds|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench|--portable-worktrees) ;;
+  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --live, --live-gc, --live-worktrees, --live-bench, --branches, --branches-builds, --branches-bench, --twins-fetch, --twins, --twins-gc, --unified, --unified-formats, --unified-roots, --unified-gc, --unified-bench or --portable-worktrees' >&2; exit 2 ;;
 esac
 umask 077
 lab="$PWD/.lab/portable"
@@ -31,9 +31,13 @@ else
     --out-link "$tools" -f portable/tools.nix
 fi
 path="$tools/python/bin:$tools/node/bin:$tools/tools/bin:$path"
-if [ "$1" = --live-worktrees ]; then
+if [ "$1" = --live-worktrees ] || [ "$1" = --live-bench ]; then
+  case "$1" in
+    --live-worktrees) driver=live_worktrees ;;
+    --live-bench) driver=live_bench ;;
+  esac
   shift
-  run_isolated python3 -B -u portable/test/live_worktrees.py "$tools/clot/bin/clot" "$@"
+  run_isolated python3 -B -u "portable/test/$driver.py" "$tools/clot/bin/clot" "$@"
 elif [ "$1" = --branches ] || [ "$1" = --branches-builds ] || [ "$1" = --branches-bench ]; then
   case "$1" in
     --branches) driver=branches ;;
