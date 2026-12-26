@@ -114,7 +114,14 @@ def failures(tmp):
     archive.write_bytes(data)
     lock.write_bytes(locked)
     plan.write_bytes(original)
-    return Path(output([*args, "--print-out-paths"]))
+    normal = Path(output([*args, "--print-out-paths"]))
+    fallback = ["tests/missing-input.nix" if arg == backend else arg for arg in args]
+    result = subprocess.run([*fallback, "--print-out-paths"], cwd=ROOT, text=True,
+                            capture_output=True, check=True, timeout=60)
+    if "evaluating pinned flake" not in result.stderr or Path(result.stdout.strip()) != normal:
+        raise AssertionError(("failed to recover missing recipe", result.stderr, result.stdout))
+    print("missing builder input used the pinned flake and reproduced the original root")
+    return normal
 
 
 def verify(tmp, rebuild):

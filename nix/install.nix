@@ -1,9 +1,9 @@
-{ pkgs, clot, node }:
+{ runCommand, clot }:
 { adapter, manifest, lock, planFile, policy, mirror }:
 let
-  inherit (pkgs) lib;
-  build = name: inputs: pkgs.runCommand name (inputs // {
-    inherit node policy;
+  id = x: x;
+  build = name: inputs: runCommand name (inputs // {
+    inherit policy;
     linker = ./link.cjs;
   }) ''
     bash ${./build.sh}
@@ -11,8 +11,8 @@ let
   plan = builtins.fromJSON (builtins.readFile planFile);
   indexed = key: value: entries:
     builtins.listToAttrs (map (entry: { name = entry.${key}; value = value entry; }) entries);
-  archives = indexed "integrity" lib.id plan.archives;
-  nodes = indexed "id" lib.id plan.instances;
+  archives = indexed "integrity" id plan.archives;
+  nodes = indexed "id" id plan.instances;
   occurrences = builtins.groupBy (instance: instance.archive) plan.instances;
 
   source = import ./archive.nix mirror;
@@ -35,9 +35,9 @@ let
       tarball = source archive;
       identity = builtins.toJSON { inherit (archive) name version; };
       dependencies = links instance.links;
-    } // lib.optionalAttrs (builtins.length occurrences.${instance.archive} > 1) {
+    } // (if builtins.length occurrences.${instance.archive} > 1 then {
       occurrence = instance.id;
-    })
+    } else {}))
   ) plan.instances;
 in
 assert builtins.elem adapter [ "npm" "pnpm" "bun" ];

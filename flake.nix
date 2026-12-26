@@ -49,13 +49,14 @@
           install -Dm755 clot "$out/bin/clot"
         '';
       };
+      runCommand = name: inputs: pkgs.runCommand name (inputs // { inherit node; });
+      entry = import ./nix/prepare.nix { inherit backend core runCommand; };
       clot = pkgs.runCommand "clot" {} ''
         install -Dm755 ${core}/bin/clot "$out/bin/clot"
-        mkdir "$out/share"
-        ln -s ${backend} "$out/share/clot"
+        install -Dm444 ${entry} "$out/share/clot/nix/project.nix"
       '';
       node = pkgs.nodejs_26;
-      install = import ./nix/install.nix { inherit pkgs node; clot = core; };
+      install = import ./nix/install.nix { inherit runCommand; clot = core; };
       inputsFor = scenario: adapter:
         let
           dir = ./fixtures + "/${scenario}";
