@@ -47,7 +47,7 @@ def oracle(project, plan, case):
             manifest = json.loads((actual / "package.json").read_text())
             archive, = [a for a in plan["archives"] if a["integrity"] == item["archive"]]
             assert name == manifest["name"] == archive["name"] and manifest["version"] == archive["version"]
-            row = dict(**item, name=name, version=manifest["version"], path=actual.name, nar_hash=digest(actual))
+            row = dict(**item, name=name, version=manifest["version"], path=actual.name, entry="index.js", nar_hash=digest(actual))
             if key in outputs:
                 assert outputs[key] == row
                 continue
@@ -56,7 +56,8 @@ def oracle(project, plan, case):
 
     visit(root, plan["roots"])
     assert len(nodes) == len({r["path"] for r in outputs.values()})
-    return dict(schema=1, adapter=plan["adapter"], policy=plan["policy"], root=root.name, nar_hash=digest(root),
+    return dict(schema=2, verification="nix-contents-links-node-resolution",
+                adapter=plan["adapter"], policy=plan["policy"], root=root.name, nar_hash=digest(root),
                 roots=plan["roots"], instances=[outputs[k] for k in sorted(nodes)])
 
 
@@ -142,6 +143,40 @@ console.log(JSON.stringify([root, parent.resolve("clot-leaf")]));
         assert delta["bindings"] == [expected] and delta["reused_paths"] == paths
 
 
+def entries(folder):
+    project, mirror = folder / "entry-resolution", folder / "entry-archives"
+    prepare(project, "npm", "base")
+    shutil.copytree(FIXTURES / "archives", mirror)
+    leaf = mirror / "clot-leaf-1.0.0.tgz"
+    lock = project / "package-lock.json"
+    doc = json.loads(lock.read_bytes())
+    guard = folder / "forbidden.cjs"
+    guard.write_text("throw new Error('preloads must not execute');\n")
+    for main in ("missing.cjs", "actual.cjs"):
+        manifest = dict(name="clot-leaf", version="1.0.0", main=main)
+        data = archive(manifest, "throw new Error('dependency must not execute');\n", 0, entry="actual.cjs")
+        leaf.write_bytes(data)
+        pin = doc["packages"]["node_modules/clot-leaf"]
+        pin["integrity"] = "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode()
+        lock.write_text(json.dumps(doc))
+        plan = invoke(CLI, "npm", project)
+        plan.check_returncode()
+        (project / "npm.plan.json").write_bytes(plan.stdout)
+        run(command(CLI, project, "npm", mirror))
+        probe = 'require("node:module").createRequire(require.resolve("clot-a")).resolve("clot-leaf")'
+        node = subprocess.run(["node", "-e", probe], cwd=project, text=True, capture_output=True)
+        if main == "missing.cjs":
+            assert node.returncode != 0 and "MODULE_NOT_FOUND" in node.stderr
+            inspect(project, error="unresolvable package entry")
+            print("proof refused a complete Nix closure with a missing Node entry")
+        else:
+            assert node.returncode == 0
+            env = dict(os.environ, NODE_OPTIONS=f"--require={guard}")
+            result = json.loads(inspect(project, "why", "clot-leaf", env=env))
+            assert result["instance"]["entry"] == "actual.cjs"
+            print("resolved a non-default main without executing an ambient preload or the module")
+
+
 def test(folder):
     prior = {}
     for case, adapter in JOBS:
@@ -209,3 +244,4 @@ if __name__ == "__main__":
         test(Path(folder))
         repack(Path(folder))
         bindings(Path(folder))
+        entries(Path(folder))

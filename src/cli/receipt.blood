@@ -36,12 +36,14 @@ priv struct Evidence {
     archive: str
     links: Vec<Edge>
     path: str
+    entry: str = ""
     nar_hash: str
 }
 
 @derive(std.Json)
 priv struct Receipt {
-    schema: u64 = 1
+    schema: u64 = 2
+    verification: str = "nix-contents-links-node-resolution"
     root: str
     nar_hash: str
     adapter: str
@@ -124,6 +126,21 @@ priv fn outputs(plan: Recorded, tree: str, paths: std.Map<str, Nar>, store: str)
     found
 }
 
+priv fn resolve_entries(tree: str, store: str, mut instances: Vec<Evidence>)
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let resources = package_dir(store)?
+    let result = execute("/usr/bin/env", ["-i", "$resources/node", "--no-addons", "--no-global-search-paths",
+                                          "$resources/resolve.cjs", tree.clone()])?
+    let entries = decoded<std.Map<str, str>>(result)?
+    require(entries.len() == instances.len(), "unexpected Node resolution count")?
+    for i in 0..instances.len() {
+        let .Some(file) = entries.get_cloned_str(instances[i].path) else {
+            fail InstallError { reason: "missing Node resolution" }
+        }
+        instances[i].entry = file
+    }
+}
+
 priv fn receipt(project: str, root: str, store: str) -> Receipt
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
     require(generation_name(root), "expected a generation name from clot proof")?
@@ -141,6 +158,7 @@ priv fn receipt(project: str, root: str, store: str) -> Receipt
             && plan.policy.layout == "isolated" && root.ends_with("-clot-${plan.adapter}-tree")
             && plan.instances.len() <= 128, "unsupported installed plan")?
     let instances = outputs(plan, tree, paths, store)?
+    resolve_entries(tree, store, mut instances)?
     require(std.sys.Fs.read_link(link)? == tree, "generation changed during observation")?
     Receipt { root: root.clone(), nar_hash: hash, adapter: plan.adapter, policy: plan.policy, roots: plan.roots, instances }
 }

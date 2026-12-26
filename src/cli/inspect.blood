@@ -2,7 +2,7 @@ namespace clot
 
 @derive(std.Json)
 priv struct Explanation {
-    schema: u64 = 1
+    schema: u64 = 2
     root: str
     instance: Evidence
     direct: bool

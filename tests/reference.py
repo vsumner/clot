@@ -36,10 +36,10 @@ def encode(value):
     return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
 
 
-def archive(manifest, module, stamp):
+def archive(manifest, module, stamp, *, entry="index.js"):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
-        for path, data in [("package.json", encode(manifest)), ("index.js", module.encode())]:
+        for path, data in [("package.json", encode(manifest)), (entry, module.encode())]:
             info = tarfile.TarInfo("package/" + path)
             info.size = len(data)
             tar.addfile(info, io.BytesIO(data))

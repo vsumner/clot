@@ -60,6 +60,8 @@
       clot = pkgs.runCommand "clot" {} ''
         install -Dm755 ${cli}/bin/clot "$out/bin/clot"
         install -Dm444 ${entry} "$out/share/clot/nix/project.nix"
+        install -Dm444 ${./tools/resolve.cjs} "$out/share/clot/resolve.cjs"
+        ln -s ${node}/bin/node "$out/share/clot/node"
       '';
       node = pkgs.nodejs_26;
       install = import ./nix/install.nix { inherit runCommand; clot = core; };

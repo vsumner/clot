@@ -93,15 +93,15 @@ priv fn recover(session: Session) needs { std.sys.Fs } fails { InstallError, std
     }
 }
 
-priv fn backend(store: str) -> str needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+priv fn package_dir(store: str) -> str needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
     let exe = std.sys.Fs.resolve(std.sys.Process.self_path()?)?
     let suffix = "/bin/clot"
     let base = if exe.starts_with("/nix/store/") { "/nix/store" } else { store.clone() }
     require(exe.starts_with("$base/") && exe.ends_with(suffix) && exe.len() > base.len() + 1 + suffix.len(),
-            "install requires the Nix package")?
+            "command requires the Nix package")?
     let prefix = exe[0..exe.len() - suffix.len()]
     require(prefix[base.len()+1..prefix.len()].clone().split("/").len() == 1, "invalid package directory")?
-    std.sys.Fs.resolve("$prefix/share/clot/nix/project.nix")?
+    "$prefix/share/clot"
 }
 
 priv fn observation(inputs: clotplan.Frozen) -> str {
@@ -138,9 +138,10 @@ priv fn matching_root(session: Session, snapshot: Snapshot) -> Option<str>
 
 priv fn build(job: Install, store: str, link: str, expected: str) -> Option<str>
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let resources = package_dir(store)?
     let tree = execute("nix", [
         "--extra-experimental-features", "nix-command flakes", "--option", "allow-import-from-derivation", "false",
-        "build", "--offline", "--out-link", link.clone(), "--print-out-paths", "--file", backend(store)?,
+        "build", "--offline", "--out-link", link.clone(), "--print-out-paths", "--file", std.sys.Fs.resolve("$resources/nix/project.nix")?,
         "--argstr", "project", job.project.clone(), "--argstr", "adapter", job.adapter.clone(),
         "--argstr", "mirror", job.mirror.clone(), "--argstr", "policy", job.policy.clone(),
         "--argstr", "expected", expected.clone()
