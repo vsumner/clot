@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import tempfile
 
+from companion import invoke as locked
 from isolated import release
 from plans import POLICY, expected, invoke
 from recovery import command
@@ -52,9 +53,32 @@ def install(store, project, adapter, case, mirror=MIRROR):
     return evidence(store, tree, case)
 
 
+def replay_bundle(store, project, adapter, *, reject=False):
+    """Test-only transport of a graph and its authoritative original lock, with no staging files."""
+    assert not any((project / name).exists() for name in LOCKS.values()) and not list(project.glob("*.plan.json"))
+    entry = store.binary.parents[1] / "share/clot/nix/project.nix"
+    bundle = json.loads((project / "clot.lock").read_bytes())
+    assert set(bundle) == {"schema", "graph", "upstream"} and bundle["schema"] == 1
+    packet = encode(dict(manifest=(project / "package.json").read_text(), lock=bundle["upstream"],
+                         policy=POLICY.read_text(), plan=encode(bundle["graph"]).decode()))
+    link = project / ("refused" if reject else "result")
+    args = [NIX, "--store", store.uri, "build", "--offline", "--print-build-logs", "--print-out-paths",
+            "--out-link", link, "--file", entry, "--argstr", "project", project, "--argstr", "adapter", adapter,
+            "--argstr", "mirror", MIRROR, "--argstr", "policy", POLICY, "--arg-from-stdin", "snapshot", "locked"]
+    p = subprocess.run(args, input=packet, capture_output=True, cwd=project, env=store.env, timeout=90)
+    if reject:
+        assert p.returncode and b"clot: stale plan" in p.stderr and not link.is_symlink(), p.stderr[-1200:]
+        print("source-carrying replay rejected the same crossed bindings in the independent Blood build verifier")
+        return None
+    assert not p.returncode, p.stderr[-1200:]
+    tree = Path(p.stdout.decode().strip())
+    assert tree.parent == store.store and link.resolve(strict=True) == tree
+    return tree
+
+
 def compare(store, case, adapter, newline):
     folder = store.root / f"{case}-{adapter}-{int(newline)}"
-    original, graph, embedded, stage = [folder / x for x in ("original", "graph", "embedded", "stage")]
+    original, graph, embedded, portable = [folder / x for x in ("original", "graph", "embedded", "portable")]
     seed(original, adapter, case)
     lock = original / LOCKS[adapter]
     raw = lock.read_bytes() + b"\n" * newline
@@ -65,7 +89,7 @@ def compare(store, case, adapter, newline):
     assert plan == (FIXTURES / case / f"{adapter}.plan.json").read_bytes()
     assert json.loads(plan) == expected(case, adapter)
     (original / f"{adapter}.plan.json").write_bytes(plan)
-    for project in (graph, embedded, stage):
+    for project in (graph, embedded, portable):
         project.mkdir()
         shutil.copyfile(original / "package.json", project / "package.json")
     (graph / "clot.lock").write_bytes(plan)
@@ -77,13 +101,17 @@ def compare(store, case, adapter, newline):
     assert missing.returncode and not missing.stdout and not (original / "node_modules").is_symlink()
     direct = evidence(store, graph_root(store, graph), case)
     saved = json.loads((embedded / "clot.lock").read_bytes())
-    (stage / LOCKS[adapter]).write_bytes(saved["upstream"].encode())
-    (stage / f"{adapter}.plan.json").write_bytes(encode(saved["graph"]))
-    replay = install(store, stage, adapter, case)
+    replay = evidence(store, replay_bundle(store, embedded, adapter), case)
     assert not lock.exists() and not (embedded / LOCKS[adapter]).exists()
     lock.write_bytes(raw)
-    companion = install(store, original, adapter, case)
-    assert companion == replay
+    standard = install(store, original, adapter, case)
+    (portable / LOCKS[adapter]).write_bytes(raw)
+    locked(portable, adapter, lock=True, env=store.env, binary=store.binary)
+    pin = (portable / "clot.lock").read_bytes()
+    locked(portable, adapter, env=store.env, binary=store.binary)
+    assert not list(portable.glob("*.plan.json")) and (portable / "clot.lock").read_bytes() == pin
+    companion = evidence(store, (portable / "node_modules").resolve(strict=True).parent, case)
+    assert companion == replay == standard and json.loads(pin)["root"] == standard["root"]
     assert direct["root"] != companion["root"] and direct["drv"] != companion["drv"]
     assert all(direct[k] == companion[k] for k in ("nar", "packages", "recipes", "node"))
     assert len(direct["packages"]) == len(saved["graph"]["instances"])
@@ -91,8 +119,10 @@ def compare(store, case, adapter, newline):
         contexts = [p for p in direct["packages"] if p.endswith("-clot-clot-adapter-1.0.0")]
         assert len(contexts) == 2 and contexts[0] != contexts[1]
         cross_peers(store, graph, saved["graph"])
+        (embedded / "clot.lock").write_bytes(encode(saved))
+        replay_bundle(store, embedded, adapter, reject=True)
     print(json.dumps(dict(case=case, adapter=adapter, newline=newline, raw_bytes=len(raw), plan_bytes=len(plan),
-                          bundle_bytes=len(bundle), companion=companion, graph=direct, replay_matches=True)))
+                          bundle_bytes=len(bundle), pin_bytes=len(pin), companion=companion, graph=direct, replay_matches=True)))
     return companion, direct
 
 
