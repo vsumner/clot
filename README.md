@@ -2,6 +2,17 @@
 
 Clot is an experimental JavaScript package manager in [Blood](https://github.com/anomalyco/blood). It reads an existing npm, pnpm or Bun lock and uses Nix to build an isolated `node_modules` tree from local archives. The native managers still resolve dependencies.
 
+## Live workspaces and frozen CI
+
+The [pnpm workspace study](docs/live.md) follows a shared local package through 100 real Git worktrees with different peer bindings. An in-place source write reached both readers in its own checkout on the next Node load. After an atomic save, the direct link saw the new file and the injected reader needed `clot install --live` to refresh its hardlink. All 100 frozen applications kept their original code. Removing the live views and collecting a disposable Nix store left all 300 frozen outputs usable. A [second run with one shared lock](docs/live.md#one-lock-one-frozen-snapshot-100-separate-edits) checked every app after each individual edit.
+
+```sh
+./check --live-results
+./check --live-results --html
+```
+
+Open `.lab/portable/live-review.html` to compare the recorded reads for each branch. This is a bounded pnpm v9 experiment with synthetic CommonJS packages. Identical provider paths share mutable exports inside one Node module cache. Independent processes or Node workers give each app its own cache. [Run the checks](docs/live.md#reproduce-the-study) on Apple Silicon with the pinned tools.
+
 ## Two TypeScript apps in 100 worktrees
 
 The [Mac study](docs/branches.md) uses two separate npm v3 locks and a different pair of dependency versions on each branch. A change in one app left **27 of 32 Nix paths untouched**. All 101 checkouts, including main, held 212 distinct paths. Node matched the offline npm result in both load orders with lifecycle scripts disabled.
