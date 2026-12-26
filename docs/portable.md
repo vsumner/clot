@@ -1,12 +1,14 @@
 # A lock for the graph, a receipt for the machine
 
+This is the earlier study at `f3ca651`. See [the combined compiler](unified.md) for current commands and measurements.
+
 **Keep the existing manager locks. Store verified Nix results locally.** On the three-zone fixture, a producer changed the running app while the app's own lock stayed identical. Following the locked links to their producers found the change. Adding a second lock to the app would only help if something still did that work.
 
 **On 16 linked checkouts of the same TypeScript fixture, the Clot batch finished in 581 ms median.** Sequential scripts-off npm ci took 12.57 s. The median paired speedup was 22.01×, with all six orderings above 10×. The first checkout alone was 1.04×, with three wins apiece. Batching versus individual Clot calls gave 2.29×. npm started with a primed cache and made writable files. Clot started with existing Nix outputs, verified the first install and shared a read-only tree with the other 15. This is the case for reuse. The result does not measure cold installation.
 
 The two experiments here are separate from [the original three-format CLI](companion.md). The public project uses a bounded flat npm v3 adapter. The zone experiment handles a different npm v3 subset with local links. Neither resolves dependencies. The original npm, pnpm and Bun commands and their optional companion remain available.
 
-The implementation is a feasibility checkpoint. The TypeScript and zone inputs have each passed independently. A single app using both remains untested. [The next test](portable/checks.md#scope) should exercise that boundary before expanding lock support.
+At this checkpoint the TypeScript and zone inputs passed independently. [The follow-up](unified.md#what-changes) ran them together on both systems.
 
 See [the Mac measurements](#mac-results), [commands and timing boundaries](portable/protocol.md), or [the guarantees and failure cases](portable/checks.md).
 
@@ -66,7 +68,7 @@ The following counts compare five realized store paths per system. A changed pat
 | Darwin variant 1.0.0 → 1.0.1 | Variant, binding, app | All five reused |
 | Linux variant 1.0.0 → 1.0.1 | All five reused | Variant, binding, app |
 
-[Explicit Nix edges](../portable/zones/tree.nix) already encode a producer output as an input to each consumer. An unrelated producer retains its path. [The tracked path](../portable/zones/main.py) repeats the reachable reads, validates absent files and rehashes selected archives. It runs the Blood planner again. It skips Nix only if the resulting product matches a private admission for this engine and the lease is still registered. A miss uses the same Nix recipe. Both modes produced identical target records, store paths, content hashes, references and Node results within each platform.
+[Explicit Nix edges](../portable/tree.nix) already encode a producer output as an input to each consumer. An unrelated producer retains its path. [The tracked path](../portable/host.py) repeats the reachable reads, validates absent files and rehashes selected archives. It runs the Blood planner again. It skips Nix only if the resulting product matches a private admission for this engine and the lease is still registered. A miss uses the same Nix recipe. Both modes produced identical target records, store paths, content hashes, references and Node results within each platform.
 
 | Representation tested | What it caught or cost | Decision |
 | --- | --- | --- |
@@ -83,7 +85,7 @@ A [second npm fixture](../portable/test/peer_context.py) put the same `reader@1.
 
 With scripts-off npm, each reader saw its own provider. We made both paths point at one reader directory. Node then reported 1.0.0 twice, with no exception. Hard-linking the same files into two distinct package directories restored the correct results. This agrees with [Node's realpath lookup](https://nodejs.org/docs/latest-v26.x/api/modules.html#package-manager-tips) and [pnpm's separation of peer sets](https://pnpm.io/how-peers-are-resolved). The files can be shared here. The directory Node resolves must preserve the binding. Before the extension, at `f7f2d5d`, Clot refused this input in both modes. The current zone command handles this one direct-peer shape.
 
-[Blood binds each reader](../portable/src/zoneplan/plan.blood) to the provider declared in its own zone. A single [verified Nix source](../portable/zones/peer_source.py) supplies the reader files. Each bound instance gets its own real package directory and a direct link to its provider. The producer and reader agree on the provider's exact path. They can share one module cache entry within a zone. The two zones retain distinct entries even when the bytes match.
+[Blood binds each reader](../portable/src/select/zones.blood) to the provider declared in its own zone. A single [verified Nix source](../portable/zones/peer_source.py) supplies the reader files. Each bound instance gets its own real package directory and a direct link to its provider. The producer and reader agree on the provider's exact path. They can share one module cache entry within a zone. The two zones retain distinct entries even when the bytes match.
 
 | Case | Library reads | Binding reads | Compared with the first case |
 | --- | --- | --- | --- |

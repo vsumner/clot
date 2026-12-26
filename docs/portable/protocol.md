@@ -1,5 +1,7 @@
 # Repeating the paired trials
 
+These commands describe `experiment/portable-lock` at `f3ca651`, including the former zone driver. Use [the current protocol](../unified/protocol.md) on `experiment/unified-compiler`.
+
 Run on the normal Apple Silicon Nix daemon after the correctness checks. The measured host used macOS 27.3.1 on arm64 with 18 logical CPUs, Nix 2.36.0, Python 3.14.11, Node 26.15.1 and npm 11.21.3. The [root lock](../../flake.lock) pins nixpkgs and Blood source. The [experiment](../../portable/default.nix) pins both public compiler archives. No global installation or cache flush is needed.
 
 The normal daemon keeps new outputs. Use an unused patch range for the synthetic zone trial on **every** run. The two recorded runs started at 7401 and 7801 and each used 24 consecutive patch values. The benchmark rejects preexisting results when a new build is required. Increase the range on collision. Never collect the shared store to manufacture a cold result.

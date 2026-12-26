@@ -4,16 +4,17 @@ Clot is an experimental JavaScript package manager in [Blood](https://github.com
 
 ## Start with the local study
 
-The [portable install study](docs/portable.md) tests a public TypeScript project on Apple Silicon macOS and x86-64 Linux. It follows a synthetic app across three separate npm locks and [tests one reader against two different peer providers](docs/portable.md#what-can-actually-be-shared). The current recommendation is to keep the upstream locks and store verified realizations privately. The study includes a separate Python host, pure Blood planners and its own opt-in commands. All execution of dependency lifecycle scripts is disabled.
+The [combined compiler](docs/unified.md) uses a pure Blood planner, a Python host and Nix. It reads the original locks. An app can use an independently locked TypeScript project alongside two peer environments. Editing one provider changes four Nix paths while all public packages and the other reader stay in place. Clot needs no committed companion for this. A private receipt and a registered Nix root make checked worktree reuse possible.
 
-For 16 linked checkouts of the same public fixture, the Mac study measured a [22.01× paired median](docs/portable.md#mac-results) against sequential scripts-off npm ci, including Clot's first registration. The first checkout by itself was 1.04×. This comparison uses a primed npm cache and existing Nix outputs. Clot shares one read-only tree.
+On 16 fresh linked worktrees, one full admission and a single group command took **0.50 seconds** in the median trial. The median paired gain was 1.93× over individual Clot installs and 10.00× over full Nix verification every time. Six of 12 rounds reached 10×. Reusing an admitted tree in one new checkout improved 8.08×. Cold builds and initial admission showed no gain. These are [local Mac results](docs/unified.md#what-paid-for-itself-on-the-mac) for one five-project app with a warm mirror.
 
 ```sh
-./check --portable-results
-./check --portable-results --html
+./check --unified-results
+./check --unified-results --html
+./check --unified-results --live
 ```
 
-These commands validate the recorded evidence with Python 3.10+ and write an interactive comparison to `.lab/portable/review.html`. On the original Mac, `./check --portable-results --live` checks the measured store objects while they remain available. To reproduce the public and synthetic workflows, run `./check --portable-fetch`, then `./check --portable`, `./check --zones` or `./check --portable-worktrees`.
+Replay the saved evidence with Python 3.10+. Open `.lab/portable/unified-review.html` to compare both platforms and every edit. The last command verifies the measured objects on the original local store. To run the actual compiler, use `./check --portable-fetch` once and then `./check --unified`. The [reproduction steps](docs/unified/protocol.md) include the standalone CLI and the reference-manager tests. Use `.lab/portable/check-tools/clot/bin/clot` for the combined implementation. [The earlier separate experiments](docs/portable.md) remain available. The rest of this README covers the original CLI.
 
 ## Original three-format experiment
 
