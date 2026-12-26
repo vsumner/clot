@@ -176,6 +176,63 @@ def retained(store, folder):
     print("final release freed only eligible anchors and offline replay rebuilt the exact collected generation")
 
 
+def batch(store, folder):
+    from plans import POLICY
+
+    binary = store.binary
+    mirror = FIXTURES / "archives"
+    roots = folder / "pins"
+    roots.mkdir(mode=0o700)
+    env = dict(store.env, CLOT_ROOTS=str(roots))
+    no_nix, trace = deny_nix(folder, env)
+    for adapter, scenario in [("npm", "base"), ("pnpm", "peers"), ("bun", "base")]:
+        base, first, second = [folder / (adapter + "-" + name) for name in ("base", "first", "second")]
+        seed(base, adapter, scenario)
+        invoke(base, adapter, lock=True, env=env, binary=binary)
+        lock = (base / "clot.lock").read_bytes()
+        tree = store.store / json.loads(lock)["root"]
+        files = ["package.json", LOCKS[adapter], "clot.lock"]
+        linked_worktree(base, first, files, env)
+        run(["git", "-c", "core.hooksPath=/dev/null", "worktree", "add", "-q", "--detach", second, "HEAD"], base, env)
+        prefix = [binary, "install-many", adapter, mirror, POLICY]
+
+        def check(args, error):
+            p = subprocess.run(args, cwd=folder, env=no_nix, text=True, capture_output=True, timeout=15)
+            assert p.returncode != 0 and error in p.stderr and not p.stdout, p
+            assert not trace.exists() and not (first / "node_modules").is_symlink()
+
+        check([*prefix, first, first], "separate worktrees")
+        upstream = second / LOCKS[adapter]
+        raw = upstream.read_bytes()
+        upstream.write_bytes(raw + b"\n")
+        check([*prefix, first, second], "identical frozen worktrees")
+        if adapter == "bun":
+            upstream.unlink()
+            shutil.copyfile(FIXTURES / "base/package-lock.json", second / "package-lock.json")
+            check([*prefix, first, second], "bun.lock")
+        upstream.write_bytes(raw)
+        (second / "clot.lock").write_bytes(lock + b"\n")
+        check([*prefix, first, second], "identical frozen worktrees")
+        (second / "clot.lock").write_bytes(lock)
+        (second / "node_modules").mkdir()
+        p = subprocess.run([*prefix, first, second], cwd=folder, env=no_nix, text=True, capture_output=True, timeout=15)
+        assert p.returncode == 2 and "unmanaged" in p.stderr and p.stdout.count(" -> ") == 1, p
+        assert lease(first, tree) and not (second / "node_modules").is_symlink()
+        (second / "node_modules").rmdir()
+        result = run([*prefix, first, second], folder, no_nix)
+        assert result.count(" -> ") == 2 and not trace.exists()
+        for work in [first, second]:
+            assert (work / "clot.lock").read_bytes() == lock and (work / LOCKS[adapter]).read_bytes() == raw
+            assert lease(work, tree).lstat().st_ino == pin(roots, tree).lstat().st_ino
+            check_tree(work, scenario, env)
+        assert inspect(first, env=env, binary=binary) == inspect(second, env=env, binary=binary)
+        assert pin(roots, tree).lstat().st_nlink == 3
+        for work in [first, second]:
+            release(work, tree)
+        prune(binary, folder, env, 1)
+        print(adapter, "mixed group refused, partial batch recovered without Nix and published both exact trees")
+
+
 def interrupted(store, folder):
     from isolated import install_tools
 
@@ -209,6 +266,13 @@ fi
     for project in (base, work):
         invoke(project, binary=binary, env=deny)
     old = installed(store, work, "base")
+    probe = folder / "other-release"
+    seed(probe, "npm", "base")
+    shutil.copyfile(base / "clot.lock", probe / "clot.lock")
+    invoke(probe, env=deny, binary=store.binary, error="nix failed")
+    assert trace.exists() and not (probe / "node_modules").is_symlink()
+    trace.unlink()
+    print("a different packaged release could not reuse another release's admission")
     previous = store.closure(old)
     seed(work, "npm", "change")
     invoke(work, binary=binary, env=env, lock=True)
@@ -267,6 +331,6 @@ fi
 
 def qualify_pins(store):
     store.validate()
-    for test in (retained, interrupted):
+    for test in (retained, interrupted, batch):
         with tempfile.TemporaryDirectory(dir=store.root, prefix="pins-") as directory:
             test(store, Path(directory))

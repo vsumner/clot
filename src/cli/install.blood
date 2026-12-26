@@ -253,6 +253,7 @@ priv struct Snapshot {
     hint: str
     observed: str
     companion: str = ""
+    checks: Vec<ArchiveCheck>
 }
 
 priv fn publish(move ready: Staged, job: Install, snapshot: Snapshot, session: Session) -> Published
@@ -264,7 +265,7 @@ priv fn publish(move ready: Staged, job: Install, snapshot: Snapshot, session: S
         abort(move permit)
     }
     if job.locked {
-        let files = fingerprints(job, session.store, snapshot.inputs, snapshot.planned, "")?
+        let files = fingerprints(job, session.store, snapshot.inputs, snapshot.checks, "")?
         let root = companion_name(snapshot.companion, job.adapter, files)?
         require(tree == "${session.store}/$root" && read_companion(snapshot.plan_file)? == snapshot.companion,
                 "clot.lock changed during install")?
@@ -293,7 +294,18 @@ priv fn store_dir() -> str needs { std.sys.Env } fails { InstallError } {
     store
 }
 
-priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process }
+priv struct Calculation { planned: str, checks: Vec<ArchiveCheck> }
+
+priv fn calculate(inputs: clotplan.Frozen, locked: bool) -> Calculation
+    fails { clotplan.Invalid, InstallError, std.Malformed } {
+    let planned = clotplan.render(inputs)?
+    let checks: Vec<ArchiveCheck> = if locked { archive_checks(planned)? } else { [] }
+    Calculation { planned, checks }
+}
+
+priv struct Batch { inputs: clotplan.Frozen, companion: str, result: Calculation }
+
+priv fn install(job: Install, batch: Option<Batch> = .None) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process }
     fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
     if job.expected is .Some(name) {
         require(generation_name(name) && name.ends_with("-clot-${job.adapter}-tree"),
@@ -305,9 +317,13 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     }
     defer writer.release()
     let inputs = frozen_inputs(job)?
-    let planned = clotplan.render(inputs)?
     let plan_file = if job.locked { "${job.project}/clot.lock" } else { "${job.project}/${job.adapter}.plan.json" }
     let saved = if job.locked { read_companion(plan_file)? } else { std.sys.Fs.read_text(plan_file)? }
+    let computed = if batch is .Some(prior) {
+        require(inputs == prior.inputs && saved == prior.companion, "batch inputs changed")?
+        prior.result.clone()
+    } else { calculate(inputs, job.locked)? }
+    let Calculation { planned, checks } = move computed
     require(job.locked || saved == planned, "stale plan")?
     let state = "${job.project}/.clot"
     let previous = prior_link(live)?
@@ -320,7 +336,7 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     let prior: Option<str> = if path == job.policy { .None } else { previous_observation(path) ?? .None }
     let hint = prior.clone() ?? ""
     let observed = observation(inputs)
-    let snapshot = Snapshot { inputs, plan_file, planned, hint, observed, companion: if job.locked { saved } else { "" } }
+    let snapshot = Snapshot { inputs, plan_file, planned, checks, hint, observed, companion: if job.locked { saved } else { "" } }
     let built = if job.locked { realize_companion(job, session, snapshot)? } else { realize(job, session, snapshot)? }
     let held = retain(move built, session)?
     let ready = stage(move held, session)?

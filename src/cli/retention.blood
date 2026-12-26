@@ -123,13 +123,12 @@ priv fn prune() needs { std.sys.Env, std.sys.Process, std.sys.Fs, std.sys.Stdio 
         let .Some(key) = anchor_key(item.name) else { continue }
         let path = "$dir/${item.name}"
         let tree = std.sys.Fs.read_link(path)?
-        if !valid_tree(tree, store) || !attach(pins, path, tree, "")? { continue }
+        if !valid_tree(tree, store) || std.sys.Fs.stat(path)?.nlink != 1 || !attach(pins, path, tree, "")? { continue }
         let record = "$dir/clot-v1-$key.record"
         if std.sys.Fs.exists(record)? {
             if admission(record)? != "${item.name}\n$tree" { continue }
-            if execute(pins.host, ["links", path.clone()])? != "1" { continue }
             std.sys.Fs.remove(record)?
-        } else if execute(pins.host, ["links", path.clone()])? != "1" { continue }
+        }
         std.sys.Fs.remove(path)?
         count += 1
     }

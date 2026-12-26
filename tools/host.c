@@ -122,10 +122,6 @@ int main(int argc, char **argv) {
         puts(attach(argv[2], argv[3], argv[4], argv[5]) ? "retained" : "miss");
     } else if (argc == 3 && !strcmp(argv[1], "private")) {
         private_dir(argv[2]);
-    } else if (argc == 3 && !strcmp(argv[1], "links")) {
-        struct stat st;
-        if (lstat(argv[2], &st) || !S_ISLNK(st.st_mode)) fail("invalid retained anchor");
-        printf("%u\n", (unsigned)st.st_nlink);
     } else {
         fail("invalid host operation");
     }
