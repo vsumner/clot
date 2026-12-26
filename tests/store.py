@@ -118,9 +118,8 @@ def install(store, project, case):
     return installed(store, project, case)
 
 
-def interrupt(store, project, expected=None):
-    gate = store.root / ("expected-gate" if expected else "gate")
-    gate.mkdir()
+def interrupt(store, project, expected=None, *, edit=False):
+    gate = Path(tempfile.mkdtemp(dir=store.root, prefix="gate-"))
     tool = "nix" if expected else "nix-store"
     wrapper = gate / tool
     wrapper.write_text("""#!/bin/sh
@@ -150,14 +149,47 @@ exit 1
                 if time.monotonic() >= end:
                     raise TimeoutError("no retained generation")
                 time.sleep(0.02)
-            installed(store, project, "base")
+            if edit:
+                live = project / "node_modules"
+                assert not live.exists() and not live.is_symlink(), "visible before the frozen input check"
+                lock = project / "package-lock.json"
+                lock.write_bytes(lock.read_bytes() + b"\n")
+            else:
+                installed(store, project, "base")
         finally:
-            if writer.poll() is None:
+            if writer.poll() is None and not edit:
                 writer.kill()
             (gate / "done").touch()
-        writer.communicate(timeout=20)
-        if writer.returncode != -signal.SIGKILL:
+        stdout, stderr = writer.communicate(timeout=20)
+        if edit:
+            assert writer.returncode == 2 and "frozen inputs changed" in stderr and not stdout, stderr
+            assert not live.exists() and not live.is_symlink() and not (project / ".clot/next").is_symlink()
+        elif writer.returncode != -signal.SIGKILL:
             raise AssertionError("interruption missed")
+
+
+def broken_publication(store):
+    for pinned in (False, True):
+        for collected in (False, True):
+            with tempfile.TemporaryDirectory(dir=store.root, prefix="broken-") as folder:
+                project = Path(folder) / "before"
+                prepare(project, "npm", "base")
+                base = install(store, project, "base")
+                if collected:
+                    project = project.rename(Path(folder) / "moved")
+                    store.collect()
+                    assert not base.exists()
+                else:
+                    (project / ".clot/roots" / base.name).unlink()
+                    assert base.exists()
+                live = project / "node_modules"
+                assert live.is_symlink() and not live.exists()
+                interrupt(store, project, base.name if pinned else None, edit=True)
+                assert (project / ".clot/roots" / base.name).resolve(strict=True) == base
+                prepare(project, "npm", "base")
+                assert install(store, project, "base") == base
+                print("broken link stayed invisible through rejected repair", "pinned" if pinned else "ordinary",
+                      "collected output" if collected else "missing root")
 
 
 def expect_root(store):
@@ -198,6 +230,7 @@ def expect_root(store):
         invoke(name, "invalid retained root")
         assert os.readlink(target) == str(project / "missing")
         target.unlink()
+        target.symlink_to(base)
         invoke(name)
         assert inspect(project, env=store.env, binary=store.binary) == proof
         (parent / "node_modules").unlink()
@@ -340,6 +373,7 @@ def swapped(store, project, tree):
 
 
 def qualify(store):
+    broken_publication(store)
     expect_root(store)
     late_child(store)
     first, other = store.root / "first", store.root / "second"

@@ -82,7 +82,16 @@ priv fn candidate_name(name: str) -> bool {
     pid > 0 && "$pid" == parts[1] && unsigned(parts[2])
 }
 
-priv fn recover(session: Session) needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
+priv fn recover(mut session: Session) needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
+    if session.previous is .Some(target) {
+        let name = target.split("/")[2]
+        let tree = "${session.store}/$name"
+        if !root_link_exists("${session.state}/roots/$name", tree)? || !std.sys.Fs.exists(tree)? {
+            require(prior_link(session.live)? == session.previous, "node_modules changed during recovery")?
+            std.sys.Fs.remove(session.live)?
+            session.previous = .None
+        }
+    }
     let next = "${session.state}/next"
     if prior_link(next)?.is_some() { std.sys.Fs.remove(next)? }
     for item in std.sys.Fs.list(session.state)? {
@@ -284,7 +293,7 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     managed_dir(state)?
     managed_dir("$state/roots")?
     let session = Session { state, live, previous, store }
-    recover(session)?
+    recover(mut session)?
     let path = "${session.state}/observation"
     let prior: Option<str> = if path == job.policy { .None } else { previous_observation(path) ?? .None }
     let hint = prior.clone() ?? ""

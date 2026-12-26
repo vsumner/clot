@@ -15,6 +15,7 @@ priv struct Publication {
     writer: Owner = .None
     orphan: Orphan = .None
     current: bool = false
+    dangling: bool = false
     temporary: bool = false
     complete: bool = false
     retained: bool = false
@@ -31,6 +32,7 @@ priv struct Protocol {
     skip_lock: bool = false
     trust_link: bool = false
     trust_pin: bool = false
+    keep_dangling: bool = false
     share_hold: bool = false
 }
 
@@ -61,6 +63,7 @@ priv fn transition(m: Protocol, s: Publication, a: Action) -> Publication {
         .Left => return claim(m, s, .Left),
         .Right => return claim(m, s, .Right),
         .Recover => {
+            if !m.keep_dangling { next.dangling = false }
             if s.orphan == .Held { next.orphan = .None }
             next.staged = false
             next.temporary = false
@@ -124,6 +127,8 @@ priv fn transition(m: Protocol, s: Publication, a: Action) -> Publication {
 impl verify.Model<Publication, Action> for Protocol {
     fn init(_m: Self, mut out: Vec<Publication>) {
         out.push(Publication {})
+        out.push(Publication { dangling: true })
+        out.push(Publication { dangling: true, complete: true })
         out.push(Publication { current: true, complete: true, retained: true })
         out.push(Publication { current: true, complete: true })
     }
@@ -155,6 +160,9 @@ impl verify.Model<Publication, Action> for Protocol {
         }
         if s.phase == .Built && !s.temporary {
             broken.push(verify.FailureId.invariant("candidate", .Custom("lost the active writer's hold")))
+        }
+        if s.dangling && s.retained {
+            broken.push(verify.FailureId.invariant("node_modules", .Custom("visible before input checks")))
         }
         if s.published && (!s.complete || !s.retained) {
             broken.push(verify.FailureId.invariant("node_modules", .Custom("unretained tree")))
@@ -188,8 +196,8 @@ test "publication excludes a second writer and recovers every interrupted phase"
         assert !restart.staged && !restart.temporary && restart.writer == .None && restart.orphan == .None
     }
     assert late == 2
-    assert explored.space.states_len() == 189
-    assert explored.space.generated_edges() == 635
+    assert explored.space.states_len() == 195
+    assert explored.space.generated_edges() == 654
 }
 
 priv fn counterexample(protocol: Protocol, expected: Vec<Action>) needs { std.test.Asserts } {
@@ -217,6 +225,10 @@ test "publication cannot trust a moved symlink for retention" {
 
 test "publication cannot treat an expected generation as a retained root" {
     counterexample(Protocol { trust_pin: true }, [.Left, .Recover, .Pin, .Stage, .Rename])
+}
+
+test "publication detaches a broken pointer before repairing the root" {
+    counterexample(Protocol { keep_dangling: true }, [.Left, .Recover, .Pin])
 }
 
 test "publication needs a private hold when an earlier Nix child survives" {
