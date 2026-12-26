@@ -7,7 +7,8 @@ import subprocess
 
 def git(folder, *args):
     env = {key: os.environ[key] for key in ("HOME", "PATH", "TMPDIR") if key in os.environ}
-    env.update(GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null", LC_ALL="C")
+    env.update(GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null", LC_ALL="C",
+               GIT_AUTHOR_DATE="2000-01-01T00:00:00Z", GIT_COMMITTER_DATE="2000-01-01T00:00:00Z")
     proc = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "credential.helper=",
                            "-c", "user.name=Clot experiment", "-c", "user.email=clot@localhost", *args],
                           cwd=folder, env=env, capture_output=True, timeout=30)
@@ -26,9 +27,10 @@ class Linked:
         git(source, "commit", "-q", "-m", "Offline fixture")
         assert {Path(p.decode()) for p in git(source, "ls-files").splitlines()} == self.frozen.keys()
 
-    def create(self, path):
+    def create(self, path, *, branch=None):
         assert not os.path.lexists(path)
-        git(self.source, "worktree", "add", "-q", "--detach", path, "HEAD")
+        args = ("-b", branch) if branch else ("--detach",)
+        git(self.source, "worktree", "add", "-q", *args, path, "HEAD")
         assert (path / ".git").is_file()
         self.check(path)
         return path

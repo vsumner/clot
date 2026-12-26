@@ -32,7 +32,7 @@ def inventory():
                 npm=npm.execute(Path(os.environ["TMPDIR"]), Path(os.environ["TMPDIR"]), "npm", "-v"))
 
 
-def measure(command, cwd, env):
+def measure(command, cwd, env, *, derivations=False):
     before = resource.getrusage(resource.RUSAGE_CHILDREN)
     start = time.perf_counter_ns()
     p = subprocess.run(command, env=env, cwd=cwd, capture_output=True, timeout=240)
@@ -41,8 +41,11 @@ def measure(command, cwd, env):
     if p.returncode:
         raise RuntimeError((p.returncode, command[0], p.stderr.decode()[-1300:]))
     cpu = 1000 * (after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime)
-    builds = len(re.findall(rb"building '/[^']+\.drv'", p.stderr))
-    return p.stdout, dict(ms=round(ms, 3), cpuMs=round(cpu, 3), builds=builds, code=p.returncode)
+    built = re.findall(rb"building '(/[^']+\.drv)'", p.stderr)
+    sample = dict(ms=round(ms, 3), cpuMs=round(cpu, 3), builds=len(built), code=p.returncode)
+    if derivations:
+        sample["built"] = [Path(name.decode()).name for name in built]
+    return p.stdout, sample
 
 
 def invoke(run, project, args, fast=False):
