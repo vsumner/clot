@@ -4,8 +4,9 @@ import json
 import os
 from pathlib import Path
 
-from host import (SHARE, USAGE, Checkout, admit, admitted, digest, encode, guard, inspect_outputs,
-                  nix, publish, read, receipt_path, registered, require, separate, state, unique, verify)
+from host import (SHARE, USAGE, Checkout, Compilation, admit, admitted, command, encode, guard, inspect_outputs,
+                  nix, publish, receipt_path, registered, separate, state, unique, verify)
+from inputs import capture, digest, read, require
 
 
 def verify_all(jobs, candidates, built):
@@ -66,6 +67,26 @@ def realize_many(directory, jobs, mirror, writer):
             link.unlink(missing_ok=True)
 
 
+def compile_checkouts(args, projects, held, directory):
+    snapshots, frames = [], []
+    size = 0
+    for project in projects:
+        snapshot = capture(project)
+        frame = json.dumps(snapshot[0]).encode()
+        size += len(frame) + (1 if frames else 0)
+        require(size <= 8388608, "combined project input exceeds 8 MiB")
+        snapshots.append(snapshot)
+        frames.append(frame)
+    answers = json.loads(command([SHARE / "select", "compile-many"], b"\n".join(frames)))
+    require(isinstance(answers, list) and len(answers) == len(projects) and all(isinstance(a, dict) for a in answers),
+            "incomplete planner response")
+    jobs = []
+    for arg, path, fd, snapshot, answer in zip(args, projects, held, snapshots, answers, strict=True):
+        graph = Compilation(path, None, snapshot=snapshot, answer=answer)
+        jobs.append(Checkout(arg, path, fd, directory, graph))
+    return jobs
+
+
 def install_many(args):
     force = args[:1] == ["--nix"]
     if force or args[:1] == ["--tracked"]:
@@ -79,25 +100,24 @@ def install_many(args):
     directory = state()
     projects = separate(directory, args)
     with ExitStack() as locks:
-        jobs = []
-        for arg, path in zip(args, projects, strict=True):
-            held = locks.enter_context(guard(path, True))
-            jobs.append(Checkout(arg, path, held, directory))
+        held = [locks.enter_context(guard(path, True)) for path in projects]
+        jobs = compile_checkouts(args, projects, held, directory)
         missing = {}
         for job in jobs:
             key = job.graph.key
             if force or not os.path.lexists(receipt_path(directory, key)):
                 missing.setdefault(key, job)
         writer = locks.enter_context(guard(directory, bool(missing)))
-        for job in jobs:
-            if job.graph.key not in missing:
-                admitted(directory, job.graph.admission(directory))
         if missing:
+            for job in jobs:
+                if job.graph.key not in missing:
+                    admitted(directory, job.graph.admission(directory))
             realize_many(directory, missing, mirror, writer)
         rows = [job.graph.admission(directory) for job in jobs]
         for job, row in zip(jobs, rows, strict=True):
             admitted(directory, row)
-            job.before_admission()
+            if missing:
+                job.before_admission()
         results = []
         for job, row in zip(jobs, rows, strict=True):
             changed = publish(directory, job.project, row, job.old, job.recheck)

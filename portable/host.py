@@ -586,9 +586,9 @@ def pins(answer, paths):
 class Compilation:
     """A product can serve multiple worktrees only if each frozen input and selected archive agrees."""
 
-    def __init__(self, project, adapter):
+    def __init__(self, project, adapter, *, snapshot=None, answer=None):
         self.adapter = adapter
-        self.request, self.files = capture(project, adapter)
+        self.request, self.files = snapshot if snapshot is not None else capture(project, adapter)
         self.public = None
         if adapter == "npm":
             document, = self.request["members"][0]["registry"]
@@ -603,7 +603,9 @@ class Compilation:
             reads = sorted(self.request["observations"], key=lambda o: o["key"])
             self.answer = dict(product=self.product, evidence=reads)
         else:
-            self.answer = evaluate(self.request)
+            self.answer = evaluate(self.request) if answer is None else answer
+            require(self.answer["evidence"] == sorted(self.request["observations"], key=lambda o: o["key"]),
+                    "planner observations differ from checkout")
             self.current = self.product = self.answer["product"]
             self.plan = encode(self.product)
         require(self.product["entry"] == self.request["entry"] and self.product["system"] == SYSTEM,
@@ -687,11 +689,11 @@ def workspace(args, adapter):
 
 
 class Checkout:
-    def __init__(self, given, project, held, directory):
+    def __init__(self, given, project, held, directory, graph=None):
         self.given = given
         self.project = project
         self.held = held
-        self.graph = Compilation(project, None)
+        self.graph = graph if graph is not None else Compilation(project, None)
         self.graph.check_directories(project, directory)
         self.directory = directory
         self.old = owned(directory, project / "node_modules")

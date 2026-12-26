@@ -1,8 +1,11 @@
 { system, python, builder, core, node, publish, peerSource }:
-{ snapshot, mirror, expected ? "", expectedDrv ? "" }:
+{ snapshot, mirror ? "", expected ? "", expectedDrv ? "", many ? false }:
 let
-  data = builtins.fromJSON snapshot;
-  graph = builtins.fromJSON data.plan;
+  parse = request:
+    let data = builtins.fromJSON request.snapshot;
+    in { inherit data; inherit (request) mirror; graph = builtins.fromJSON data.plan; };
+  requests = if many then builtins.fromJSON snapshot else [{ inherit snapshot mirror; }];
+  jobs = map parse requests;
   build = name: script: stage: inputs: builtins.derivation (inputs // {
     inherit name system;
     builder = python;
@@ -13,8 +16,9 @@ let
   index = key: list: builtins.listToAttrs (map (value: { name = value.${key}; inherit value; }) list);
   safe = s: builtins.match "[a-z][a-z0-9-]{0,48}" s != null;
   validName = s: builtins.match "(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*" s != null;
-  archive = owner: adapter: record:
+  archive = job: owner: adapter: record:
     let
+      inherit (job) data mirror;
       inherit (record) name version integrity;
       vendor = adapter == "npm-v3-vendor";
       digest = builtins.convertHash { hash = integrity; toHashFormat = "base16"; };
@@ -30,104 +34,115 @@ let
     in
     assert !vendor || (safe owner && safe name);
     assert builtins.match "sha512-[A-Za-z0-9+/]{86}==" integrity != null;
-    if builtins.hashFile "sha512" stored != digest then throw "clot: archive integrity mismatch"
-    else stored;
+    {
+      name = builtins.toJSON [ vendor path digest ];
+      value = if builtins.hashFile "sha512" stored != digest then throw "clot: archive integrity mismatch"
+              else stored;
+    };
+  declarations = job: builtins.concatMap
+    (zone: map (archive job zone.id zone.packages.adapter) zone.packages.archives) job.graph.zones;
+  verified = builtins.listToAttrs (builtins.concatMap declarations jobs);
 
-  recipes = index "id" graph.zones;
-  independent = builtins.length (builtins.filter (z: z.packages.adapter == "npm-v3-flat") graph.zones) > 1;
-  realize = id: zone:
+  project = job:
     let
-      entry = id == graph.entry;
-      graphForZone = zone.packages;
-      inherit (graphForZone) adapter;
-      vendor = adapter == "npm-v3-vendor";
-      isolated = builtins.elem adapter [ "npm" "pnpm" "bun" ];
-      occurrences = builtins.groupBy (slot: slot.archive) graphForZone.instances;
-      instances = index "id" graphForZone.instances;
-      archives = index "integrity" graphForZone.archives;
-      sourceOf = key: archives.${instances.${key}.archive};
-      packageLink = key:
-        let inherit (sourceOf key) name; in
-        assert isolated || key == "node_modules/${name}";
-        { inherit name; inherit (instances.${key}) bins; path = toString packages.${key}; };
-
-      packages = builtins.mapAttrs (key: instance:
+      inherit (job) data graph;
+      recipes = index "id" graph.zones;
+      independent = builtins.length (builtins.filter (z: z.packages.adapter == "npm-v3-flat") graph.zones) > 1;
+      realize = id: zone:
         let
-          record = sourceOf key;
-          inherit (record) name version;
-          label = builtins.replaceStrings [ "@" "/" ] [ "" "-" ] name;
-          slot = builtins.hashString "sha256" (builtins.toJSON [ key record.integrity ]);
-          output = if vendor then "clot-leaf-${name}-${version}"
-                   else if independent then "clot-slot-${id}-${slot}"
-                   else "clot-pkg-${label}-${version}";
-          source = builtins.toJSON record;
-          tarball = archive id adapter record;
-          peers = instance.peers or [];
-        in
-        assert validName name && builtins.match "[0-9]+[.][0-9]+[.][0-9]+" version != null;
-        if peers != [] then
-          let
-            peer = builtins.head peers;
-            provider = if isolated then "${peer.name}@${peer.version}" else "node_modules/${peer.name}";
-            files = build "clot-peer-source-${name}-${version}" peerSource "source" {
-              inherit source tarball;
-              declaration = builtins.toJSON { inherit (peer) name spec; inherit (instance) dependencies; };
-            };
-          in
-          assert (vendor || isolated) && builtins.length peers == 1 && builtins.elem provider instance.links;
-          assert (instances.${provider}.peers or []) == [];
-          assert (sourceOf provider) == { inherit (peer) name version integrity; };
-          build "clot-peer-${name}-${version}" publish "zone" {
-            manifest = "${files}/package.json";
-            source = "${files}/index.js";
-            links = builtins.toJSON (map packageLink instance.links);
-          }
-        else build output builder "package" ({
-            inherit source tarball;
-            instance = builtins.toJSON (if vendor || isolated then builtins.removeAttrs instance [ "id" "links" ] else instance);
-            links = builtins.toJSON (map packageLink instance.links);
-          } // (if vendor then { bindingOwner = zone.id; }
-                else if isolated && builtins.length occurrences.${record.integrity} > 1 then { occurrence = key; }
-                else {}))
-      ) instances;
+          entry = id == graph.entry;
+          graphForZone = zone.packages;
+          inherit (graphForZone) adapter;
+          vendor = adapter == "npm-v3-vendor";
+          isolated = builtins.elem adapter [ "npm" "pnpm" "bun" ];
+          occurrences = builtins.groupBy (slot: slot.archive) graphForZone.instances;
+          instances = index "id" graphForZone.instances;
+          archives = index "integrity" graphForZone.archives;
+          sourceOf = key: archives.${instances.${key}.archive};
+          packageLink = key:
+            let inherit (sourceOf key) name; in
+            assert isolated || key == "node_modules/${name}";
+            { inherit name; inherit (instances.${key}) bins; path = toString packages.${key}; };
 
-      imports = map (edge:
-        assert edge.owner == id && recipes.${edge.target}.name == edge.name;
-        { inherit (edge) name; path = toString outputs.${edge.target}; }
-      ) zone.imports;
-      links = builtins.toJSON (imports ++ map packageLink graphForZone.layout);
-      files = data.files.${id};
-      manifest = if entry then builtins.toJSON (builtins.removeAttrs
-        (builtins.fromJSON files.manifest) [ "private" ]) else files.manifest;
-      name = if entry then "clot-zones-tree" else "clot-zone-${id}";
-      plan = builtins.toFile "clot-plan.json" data.plan;
+          packages = builtins.mapAttrs (key: instance:
+            let
+              record = sourceOf key;
+              inherit (record) name version;
+              label = builtins.replaceStrings [ "@" "/" ] [ "" "-" ] name;
+              slot = builtins.hashString "sha256" (builtins.toJSON [ key record.integrity ]);
+              output = if vendor then "clot-leaf-${name}-${version}"
+                       else if independent then "clot-slot-${id}-${slot}"
+                       else "clot-pkg-${label}-${version}";
+              source = builtins.toJSON record;
+              tarball = verified.${(archive job id adapter record).name};
+              peers = instance.peers or [];
+            in
+            assert validName name && builtins.match "[0-9]+[.][0-9]+[.][0-9]+" version != null;
+            if peers != [] then
+              let
+                peer = builtins.head peers;
+                provider = if isolated then "${peer.name}@${peer.version}" else "node_modules/${peer.name}";
+                files = build "clot-peer-source-${name}-${version}" peerSource "source" {
+                  inherit source tarball;
+                  declaration = builtins.toJSON { inherit (peer) name spec; inherit (instance) dependencies; };
+                };
+              in
+              assert (vendor || isolated) && builtins.length peers == 1 && builtins.elem provider instance.links;
+              assert (instances.${provider}.peers or []) == [];
+              assert (sourceOf provider) == { inherit (peer) name version integrity; };
+              build "clot-peer-${name}-${version}" publish "zone" {
+                manifest = "${files}/package.json";
+                source = "${files}/index.js";
+                links = builtins.toJSON (map packageLink instance.links);
+              }
+            else build output builder "package" ({
+                inherit source tarball;
+                instance = builtins.toJSON (if vendor || isolated then builtins.removeAttrs instance [ "id" "links" ] else instance);
+                links = builtins.toJSON (map packageLink instance.links);
+              } // (if vendor then { bindingOwner = zone.id; }
+                    else if isolated && builtins.length occurrences.${record.integrity} > 1 then { occurrence = key; }
+                    else {}))
+          ) instances;
+
+          imports = map (edge:
+            assert edge.owner == id && recipes.${edge.target}.name == edge.name;
+            { inherit (edge) name; path = toString outputs.${edge.target}; }
+          ) zone.imports;
+          links = builtins.toJSON (imports ++ map packageLink graphForZone.layout);
+          files = data.files.${id};
+          manifest = if entry then builtins.toJSON (builtins.removeAttrs
+            (builtins.fromJSON files.manifest) [ "private" ]) else files.manifest;
+          name = if entry then "clot-zones-tree" else "clot-zone-${id}";
+          plan = builtins.toFile "clot-plan.json" data.plan;
+        in
+        assert safe id && graphForZone.schema == 2 && graphForZone.system == system;
+        assert vendor || isolated || adapter == "npm-v3-flat";
+        assert isolated || graphForZone.layout == builtins.attrNames instances;
+        assert !isolated || (entry && zone.imports == [] && builtins.length graph.zones == 1);
+        if entry && adapter == "npm-v3-flat" then
+          assert zone.imports == [] && builtins.length graph.zones == 1;
+          build "clot-portable-tree" builder "tree" {
+            inherit core node plan links;
+            manifest = builtins.toFile "package.json" data.manifest;
+            upstream = builtins.toFile "package-lock.json" data.upstream;
+            policy = builtins.toFile "policy.json" data.policy;
+          }
+        else
+          assert (if vendor then zone.name == "@zone/${id}" else validName zone.name);
+          assert builtins.hashString "sha256" manifest == zone.manifest;
+          assert entry || builtins.hashString "sha256" files.source == zone.source;
+          build name publish (if entry then "entry" else "zone") ({
+            inherit links;
+          } // (if entry then { inherit plan; } else {
+            manifest = builtins.toFile "package.json" files.manifest;
+            source = builtins.toFile "index.js" files.source;
+          } // (if vendor then {} else { main = "app.js"; policy = zone.policy; })));
+      outputs = builtins.mapAttrs realize recipes;
+      tree = outputs.${graph.entry};
     in
-    assert safe id && graphForZone.schema == 2 && graphForZone.system == system;
-    assert vendor || isolated || adapter == "npm-v3-flat";
-    assert isolated || graphForZone.layout == builtins.attrNames instances;
-    assert !isolated || (entry && zone.imports == [] && builtins.length graph.zones == 1);
-    if entry && adapter == "npm-v3-flat" then
-      assert zone.imports == [] && builtins.length graph.zones == 1;
-      build "clot-portable-tree" builder "tree" {
-        inherit core node plan links;
-        manifest = builtins.toFile "package.json" data.manifest;
-        upstream = builtins.toFile "package-lock.json" data.upstream;
-        policy = builtins.toFile "policy.json" data.policy;
-      }
-    else
-      assert (if vendor then zone.name == "@zone/${id}" else validName zone.name);
-      assert builtins.hashString "sha256" manifest == zone.manifest;
-      assert entry || builtins.hashString "sha256" files.source == zone.source;
-      build name publish (if entry then "entry" else "zone") ({
-        inherit links;
-      } // (if entry then { inherit plan; } else {
-        manifest = builtins.toFile "package.json" files.manifest;
-        source = builtins.toFile "index.js" files.source;
-      } // (if vendor then {} else { main = "app.js"; policy = zone.policy; })));
-  outputs = builtins.mapAttrs realize recipes;
-  tree = outputs.${graph.entry};
+    assert system == builtins.currentSystem && graph.system == system && graph.version == 2;
+    assert builtins.length graph.zones == builtins.length (builtins.attrNames recipes);
+    if (expected != "" && expected != tree.outPath) || (expectedDrv != "" && expectedDrv != tree.drvPath)
+    then throw "clot: selected derivation differs from lock" else tree;
 in
-assert system == builtins.currentSystem && graph.system == system && graph.version == 2;
-assert builtins.length graph.zones == builtins.length (builtins.attrNames recipes);
-if (expected != "" && expected != tree.outPath) || (expectedDrv != "" && expectedDrv != tree.drvPath)
-then throw "clot: selected derivation differs from lock" else tree
+if many then map project jobs else project (builtins.head jobs)

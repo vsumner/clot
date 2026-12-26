@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import shutil
@@ -58,6 +59,75 @@ def blocked_child(run, command):
     assert len(list(run.roots.glob(".candidate-*"))) == 2
 
 
+FAULT = """
+from pathlib import Path
+import json, os, subprocess, sys
+fault = os.environ["FAULT"]
+selector = Path(sys.argv[0]).name == "select"
+real = os.environ["SELECTOR" if selector else "NIX"]
+args = sys.argv[1:]
+action = args[0] if selector else args[args.index("--offline")-1]
+if action not in ("compile-many", "build", "path-info"):
+    os.execv(real, [real, *args])
+payload = json.loads(subprocess.check_output([real, *args]))
+if action == "compile-many" and fault == "reorder":
+    payload[0], payload[1] = payload[1], payload[0]
+if action == "compile-many" and fault == "missing":
+    payload.pop()
+if action == "build":
+    a, b = payload
+    if fault == "repeated":
+        payload[1] = a
+    elif fault == "drv":
+        a["drvPath"], b["drvPath"] = b["drvPath"], a["drvPath"]
+    else:
+        payload.reverse()
+if action == "path-info":
+    a, b = [key for key in payload if key.endswith("-clot-zones-tree")]
+    if fault == "edge":
+        payload[a]["references"].append(b)
+    if fault == "extra":
+        payload["/unrelated"] = dict(payload[b], deriver="/other.drv")
+print(json.dumps(payload))
+"""
+
+
+def invalid_results(run, full, links, fixture):
+    tools = run.work / "faults"
+    tools.mkdir()
+    tool = tools / "nix"
+    tool.write_text("#!" + sys.executable + " -ISB\n" + FAULT)
+    tool.chmod(0o700)
+    selector = run.cli.parents[1] / "share/clot/select"
+    actual = selector.resolve(strict=True)
+    assert selector.is_symlink() and selector.parent.is_relative_to(run.work)
+    original = selector.rename(selector.with_name("original"))
+    try:
+        os.link(tool, selector)
+        for fault, reason in (("reorder", "planner observations"), ("missing", "incomplete planner response"),
+                              ("repeated", "duplicate derivation output"), ("drv", "derivation output mismatch"),
+                              ("edge", "producer outputs differ"), ("extra", "unexpected paths in Nix batch")):
+            env = dict(run.env, FAULT=fault, NIX=shutil.which("nix"), SELECTOR=str(actual),
+                       PATH=str(tools) + ":" + run.env["PATH"])
+            denied = subprocess.run([run.cli, *full], capture_output=True, env=env, timeout=90)
+            assert denied.returncode == 2 and not denied.stdout and reason.encode() in denied.stderr, (fault, denied)
+            assert not list(run.roots.iterdir()) and not any(os.path.lexists(link) for link in links)
+    finally:
+        selector.unlink(missing_ok=True)
+        original.rename(selector)
+    shadow = run.work / "bad-mirror"
+    shutil.copytree(fixture / "mirror", shadow)
+    name = next(iter(apps.PINS))
+    digest = base64.b64decode(apps.PINS[name].split("-")[1], validate=True).hex()
+    path = shadow / (digest + ".tgz")
+    assert path.is_file() and not path.is_symlink()
+    path.write_bytes(b"wrong archive")
+    denied = subprocess.run([run.cli, *full[:3], shadow, *full[4:]], capture_output=True, env=run.env, timeout=60)
+    assert denied.returncode == 2 and not denied.stdout and b"archive integrity mismatch" in denied.stderr, denied
+    assert not list(run.roots.iterdir()) and not any(os.path.lexists(link) for link in links)
+    print("Reordered and missing planner answers, four Nix faults and a corrupt mirror refused before admission.")
+
+
 def check(run, store, repo, fixture, locks, count):
     versions = list(apps.PINS)
     left, right = (versions[0], apps.BASE), (apps.BASE, versions[1])
@@ -87,6 +157,7 @@ def check(run, store, repo, fixture, locks, count):
 
     call([*auto, a / "app"], "separate worktrees")
     call([*auto, *([c / "app"] * 98)], "usage")
+    invalid_results(run, full, links, fixture)
     blocked_child(run, full)
     assert not any(os.path.lexists(p) for p in links)
     started = call(full)["installs"]
