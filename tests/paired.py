@@ -23,23 +23,24 @@ BUILDS = {"fresh": 18, "warm": 0, "change": 9, "linked": 0, "near": 1}
 
 
 def control(store):
+    source = store.root / "source"
     work = store.root / "without-refresh"
     work.mkdir()
     for name in ("src", "pkg"):
-        shutil.copytree(ROOT / name, work / name)
-    shutil.copyfile(ROOT / "workspace.blood", work / "workspace.blood")
-    source = work / "src/cli/install.blood"
-    text = source.read_text()
+        shutil.copytree(source / name, work / name)
+    shutil.copyfile(source / "workspace.blood", work / "workspace.blood")
+    installer = work / "src/cli/install.blood"
+    text = installer.read_text()
     start = text.index("    if matching_root(session, snapshot)? is .Some(expected)")
     end = text.index("    let (pid, seed)", start)
-    source.write_text(text[:start] + text[end:])
+    installer.write_text(text[:start] + text[end:])
     cli = work / "clot"
     with tempfile.TemporaryDirectory(dir="/tmp", prefix="clot-control-") as cache:
         env = dict(store.env, BLOOD_OFFLINE="1", BLOOD_NO_VERDICT_CACHE="1", BLOOD_CACHE_DIR=cache)
         run([BLOOD, "load", "--stage-only", "."], work, env)
         run([BLOOD, "check", "src"], work, env)
         run([BLOOD, "build", "--release", "clot.main", "-o", cli], work, env)
-    return install_tools(store, cli, store.root / "verifier", "control") / "bin/clot"
+    return install_tools(store, cli, store.root / "verifier", "control", source / "tests/isolated.nix") / "bin/clot"
 
 
 def run_trial(store, binary, label, trace, work, fixtures, index, expected):

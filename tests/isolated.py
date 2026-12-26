@@ -9,7 +9,7 @@ from reference import ROOT, run
 from store import LocalStore, NIX, STORE, qualify
 
 
-def install_tools(store, cli, verifier, name, recipe=ROOT / "tests/isolated.nix"):
+def install_tools(store, cli, verifier, name, recipe):
     store.validate()
     package = Path(store.call(NIX, "build", "--offline", "--print-out-paths", "--out-link", store.root / name,
                               "--file", recipe, "--argstr", "verifier", verifier,
@@ -19,18 +19,54 @@ def install_tools(store, cli, verifier, name, recipe=ROOT / "tests/isolated.nix"
     return package
 
 
-def release(store, trace=None):
-    blood = ROOT / ".clot/tools/bin/blood"
+def inputs(project):
+    names = ("workspace.blood", "tests/isolated.nix", "tools/acquire.py", "tools/resolve.cjs")
+    files = [project / name for name in names]
+    files.extend((project / "src").rglob("*.blood"))
+    files.extend((project / "nix").glob("*"))
+    if any(not p.is_file() or p.resolve(strict=True) != p for p in files):
+        raise RuntimeError("expected ordinary Clot release inputs")
+    return {p.relative_to(project): (p.read_bytes(), p.stat().st_mode & 0o111) for p in files}
+
+
+def stage(snapshot, folder):
+    for name, (data, mode) in snapshot.items():
+        target = folder / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        target.chmod(0o644 | mode)
+
+
+def compile_entry(tools, folder, entry, output, env):
+    shutil.copytree(tools / "pkg", folder / "pkg")
+    blood = tools / "bin/blood"
+    for args in (["load", "--stage-only", "."], ["check", "src"], ["lint", "src"],
+                 ["test", "--engine", "vm", "src"], ["build", "--release", entry, "-o", output]):
+        run([blood, *args], folder, env)
+
+
+def release(store, trace=None, project=None):
+    project = project or ROOT
+    tools = (ROOT / ".clot/tools").resolve(strict=True)
+    snapshot = inputs(project)
+    work = store.root / "source"
+    stage(snapshot, work)
+    core = store.root / "core"
+    stage({name: item for name, item in snapshot.items()
+           if name.parts[:2] in (("src", "plan"), ("src", "verify")) or name == Path("workspace.blood")}, core)
     verifier = store.root / "verifier"
     (verifier / "bin").mkdir(parents=True)
     cli = store.root / "clot"
     env = dict(store.env, BLOOD_OFFLINE="1", BLOOD_NO_VERDICT_CACHE="1")
     with tempfile.TemporaryDirectory(prefix="clot-isolated-", dir="/tmp") as tmp:
-        env["BLOOD_CACHE_DIR"] = os.environ.get("BLOOD_CACHE_DIR", tmp)
-        run([blood, "check", "src"], ROOT, env)
-        run([blood, "build", "--release", "clotverify.main", "-o", verifier / "bin/clot"], ROOT, env)
-        run([blood, "build", "--release", "clot.main", "-o", cli], ROOT, env)
-    package = install_tools(store, cli, verifier, "package")
+        compile_entry(tools, core, "clotverify.main", verifier / "bin/clot",
+                      dict(env, BLOOD_CACHE_DIR=tmp + "/core"))
+        compile_entry(tools, work, "clot.main", cli, dict(env, BLOOD_CACHE_DIR=tmp + "/cli"))
+    if inputs(project) != snapshot:
+        raise RuntimeError("release inputs changed during compilation")
+    package = install_tools(store, cli, verifier, "package", work / "tests/isolated.nix")
+    if inputs(project) != snapshot:
+        raise RuntimeError("release inputs changed during packaging")
     store.env["CLOT_TEST_PACKAGE"] = str(package)
     for program in (NIX, STORE):
         wrapper = store.root / "bin" / program.name
@@ -53,6 +89,7 @@ if __name__ == "__main__":
         local = LocalStore(Path(folder))
         pkg = release(local)
         cli = pkg / "bin/clot"
+        drive(local, "tests/plans.py", pkg / "share/clot/core/bin/clot")
         drive(local, "tests/plans.py", cli)
         drive(local, "tests/layers.py")
         drive(local, "tests/limits.py")
@@ -63,3 +100,5 @@ if __name__ == "__main__":
         drive(local, "tests/auth.py")
         local.binary = cli
         qualify(local)
+        if inputs(ROOT) != inputs(local.root / "source"):
+            raise RuntimeError("release inputs changed during verification")

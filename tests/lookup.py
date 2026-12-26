@@ -24,16 +24,17 @@ from store import LocalStore, NIX, STORE
 
 
 def control(store):
+    source = store.root / "source"
     work = store.root / "ordinary"
-    shutil.copytree(ROOT / "nix", work / "nix")
+    shutil.copytree(source / "nix", work / "nix")
     for name in ["tests/isolated.nix", "tools/acquire.py", "tools/resolve.cjs"]:
         (work / name).parent.mkdir(exist_ok=True)
-        shutil.copyfile(ROOT / name, work / name)
+        shutil.copyfile(source / name, work / name)
     file = work / "nix/project.nix"
-    source = file.read_text()
+    text = file.read_text()
     line = '    refresh = expected != "";\n'
-    assert source.count(line) == 1
-    file.write_text(source.replace(line, ""))
+    assert text.count(line) == 1
+    file.write_text(text.replace(line, ""))
     return install_tools(store, store.root / "clot", store.root / "verifier",
                          "control", work / "tests/isolated.nix") / "bin/clot"
 

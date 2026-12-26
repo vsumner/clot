@@ -43,6 +43,7 @@ python3 -B tests/boundary.py
 /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:48737"))' \
     python3 -B tests/reference.py
 if [ "$mode" = --isolated ]; then
+    python3 -B -u tests/staging.py
     exec python3 -B -u tests/isolated.py
 fi
 python3 -B tests/plans.py .clot/build/bin/clot
