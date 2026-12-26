@@ -15,7 +15,7 @@ SHARE = Path(__file__).resolve().parents[1] / "share/clot"
 ENGINE = json.loads((SHARE / "engine.json").read_bytes())
 SYSTEM = ENGINE["system"]
 STORE = Path("/nix/store")
-ROOT = re.compile(r"[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-portable-tree")
+ROOT = re.compile(r"[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-(?:portable|zones)-tree")
 NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation",
        "false", "--option", "substituters", "", "--option", "builders", ""]
 USAGE = """usage: clot select SYSTEM MANIFEST LOCK POLICY

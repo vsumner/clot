@@ -1,0 +1,95 @@
+namespace zoneplan
+
+priv fn seen(key: str) -> Observation {
+    Observation { key: key.clone(), present: true, digest: std.text.repeat("f", 64) }
+}
+
+priv fn native(os: str, cpu: str) -> Leaf {
+    Leaf {
+        name: "native-$os"
+        version: "1.0.0"
+        integrity: "base"
+        optional: true
+        os: [os.clone()]
+        cpu: [cpu.clone()]
+    }
+}
+
+priv fn sample() -> Request {
+    let edge = Edge { owner: "app", name: "@zone/b", target: "b" }
+    let binding = Binding { edge, declaration: "original" }
+    let top = Member { id: "app", name: "@zone/app", declaration: "app", bindings: [binding], leaves: [] }
+    let lib = Member { id: "b", name: "@zone/b", declaration: "original", bindings: [],
+                       leaves: [native("darwin", "arm64"), native("linux", "x64")] }
+    Request {
+        system: "aarch64-darwin"
+        entry: "app"
+        members: [top, lib]
+        wiring: []
+        observations: [
+            Observation { key: "clot.zones.json", present: false, digest: "" }
+            seen("app/package.json")
+            seen("app/package-lock.json")
+            seen("b/package.json")
+            seen("b/package-lock.json")
+            seen("b/index.js")
+            Observation { key: "b/clot.lock", present: false, digest: "" }
+            Observation { key: "app/clot.lock", present: false, digest: "" }
+        ]
+    }
+}
+
+test "only the selected native leaf moves the product" (seed: u64, mut t: std.Tape) {
+    let r = sample()
+    let linux = seed % 2 == 1
+    if linux { r.system = "x86_64-linux" }
+    let before = evaluate(r)?
+    let i = t.pick(2)
+    r.members[1].leaves[i].integrity = "new-$seed"
+    r.observations[4].digest = std.text.repeat("a", 64)
+    r.members.reverse()
+    r.observations.reverse()
+    let after = evaluate(r)?
+    assert before.evidence != after.evidence
+    assert (before.product == after.product) == ((i == 1) != linux)
+}
+
+test "missing observations never become a confirmed absence" (seed: u64, mut t: std.Tape) {
+    let r = sample()
+    let i = t.pick(r.observations.len())
+    let copy = r.observations[i].clone()
+    r.observations[i].key = "unknown"
+    assert (try evaluate(r)).is_err()
+    r.observations[i] = copy.clone()
+    if seed % 2 == 0 { copy.digest = std.text.repeat("b", 64) }
+    r.observations.push(copy)
+    assert (try evaluate(r)).is_err()
+}
+
+test "a composition file constrains the frozen links" {
+    let r = sample()
+    let absent = evaluate(r)?
+    r.observations[6] = seen("b/clot.lock")
+    assert (try evaluate(r)).is_err()
+    r.observations[6] = Observation { key: "b/clot.lock", present: false, digest: "" }
+    r.observations[0] = seen("clot.zones.json")
+    assert (try evaluate(r)).is_err()
+    r.wiring.push(r.members[0].bindings[0].edge.clone())
+    let declared = evaluate(r)?
+    assert declared.product == absent.product
+    assert declared.evidence != absent.evidence
+    r.wiring[0].target = "elsewhere"
+    assert (try evaluate(r)).is_err()
+}
+
+test "reject a stale export a cycle and a missing provider" {
+    let r = sample()
+    r.members[1].declaration = "changed"
+    assert (try evaluate(r)).is_err()
+    r.members[1].declaration = "original"
+    let reverse = Edge { owner: "b", name: "@zone/app", target: "app" }
+    r.members[1].bindings.push(Binding { edge: reverse, declaration: "app" })
+    assert (try evaluate(r)).is_err()
+    r.members[0].bindings[0].edge.target = "unknown"
+    assert (try evaluate(r)).is_err()
+}

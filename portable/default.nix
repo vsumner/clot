@@ -77,21 +77,24 @@ let
   };
   tree = import ./tree.nix inputs { inherit snapshot mirror expected expectedDrv; };
   capture = value: { inherit value; context = builtins.getContext value; };
-  pinsFile = builtins.toFile "clot-tools.json" (builtins.unsafeDiscardStringContext
-    (builtins.toJSON (builtins.mapAttrs (_: capture) inputs)));
   recipe = builtins.hashString "sha256" (builtins.toJSON {
     inherit pins blood compilerSource;
     plan = builtins.baseNameOf (toString selector);
     files = map (builtins.hashFile "sha256") [ ./workspace.blood ./default.nix ./tree.nix ./build.py ];
   });
-  prepared = builtins.toFile "clot-tree.nix" ''
+  prepare = definition: parameters:
+    let
+      pinsFile = builtins.toFile "clot-tools.json" (builtins.unsafeDiscardStringContext
+        (builtins.toJSON (builtins.mapAttrs (_: capture) parameters)));
+    in builtins.toFile "clot-tree.nix" ''
     let
       pins = builtins.fromJSON (builtins.readFile ${pinsFile});
       tools = builtins.mapAttrs (_: v: builtins.appendContext v.value v.context) pins;
     in { snapshot, mirror, expected ? "", expectedDrv ? "" }: {
-      tree = import ${./tree.nix} tools { inherit snapshot mirror expected expectedDrv; };
+      tree = import ${definition} tools { inherit snapshot mirror expected expectedDrv; };
     }
   '';
+  prepared = prepare ./tree.nix inputs;
   clot = pkgs.runCommand "clot-portable" {} ''
     mkdir -p "$out/bin" "$out/share/clot"
     echo '#!${inputs.python} -ISB' > "$out/bin/clot"
@@ -115,6 +118,7 @@ in
 assert system == builtins.currentSystem && builtins.hasAttr system blood;
 {
   inherit tools core combine tree prepared clot recipe;
+  lib = { inherit pkgs compile sources prepare; };
   python = pkgs.python3;
   node = pkgs.nodejs_26;
 }

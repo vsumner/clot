@@ -1,0 +1,215 @@
+namespace zoneplan
+
+@derive(Show)
+pub struct Invalid { reason: str }
+
+priv fn require(ok: bool, reason: str) fails { Invalid } {
+    if !ok { fail Invalid { reason: reason.clone() } }
+}
+
+@derive(std.Json, Eq)
+priv struct Observation {
+    key: str
+    present: bool
+    digest: str
+}
+
+@derive(std.Json, Eq)
+priv struct Edge {
+    owner: str
+    name: str
+    target: str
+}
+
+@derive(std.Json, Eq)
+priv struct Binding {
+    edge: Edge
+    declaration: str
+}
+
+@derive(std.Json, Eq)
+priv struct Leaf {
+    name: str
+    version: str
+    integrity: str
+    optional: bool
+    os: Vec<str>
+    cpu: Vec<str>
+}
+
+@derive(std.Json, Eq)
+priv struct Member {
+    id: str
+    name: str
+    declaration: str
+    bindings: Vec<Binding>
+    leaves: Vec<Leaf>
+}
+
+@derive(std.Json)
+priv struct Request {
+    system: str
+    entry: str
+    members: Vec<Member>
+    wiring: Vec<Edge>
+    observations: Vec<Observation>
+}
+
+@derive(std.Json, Eq)
+priv struct Zone {
+    id: str
+    name: str
+    manifest: str
+    source: str
+    imports: Vec<Edge>
+    leaves: Vec<Leaf>
+}
+
+@derive(std.Json, Eq)
+priv struct Product {
+    version: u64 = 1
+    system: str
+    entry: str
+    zones: Vec<Zone>
+}
+
+@derive(std.Json)
+priv struct Answer {
+    product: Product
+    evidence: Vec<Observation>
+}
+
+@derive(Copy)
+priv enum Facet { Manifest, Lock, Source, Composition, Companion }
+
+priv fn observation_key(id: str, kind: Facet) -> str {
+    match kind {
+        .Manifest => "$id/package.json",
+        .Lock => "$id/package-lock.json",
+        .Source => "$id/index.js",
+        .Composition => "clot.zones.json",
+        .Companion => "$id/clot.lock"
+    }
+}
+
+priv fn hash_text(value: str) -> bool {
+    if value.len() != 64 { return false }
+    for i in 0..value.len() {
+        let b = value.byte(i)
+        if !(b >= '0' && b <= '9') && !(b >= 'a' && b <= 'f') { return false }
+    }
+    true
+}
+
+priv fn read(request: Request, id: str, kind: Facet, mut seen: Vec<Observation>) -> str fails { Invalid } {
+    let key = observation_key(id, kind)
+    for row in request.observations {
+        if row.key != key { continue }
+        if row.present {
+            require(hash_text(row.digest), "invalid observation for $key")?
+        } else {
+            require((kind is .Composition || kind is .Companion) && row.digest.is_empty(), "absent required input $key")?
+        }
+        seen.push(row.clone())
+        return row.digest.clone()
+    }
+    fail Invalid { reason: "unobserved input $key" }
+}
+
+priv fn member(request: Request, id: str) -> Member fails { Invalid } {
+    for item in request.members {
+        if item.id == id { return item.clone() }
+    }
+    fail Invalid { reason: "missing producer '$id'" }
+}
+
+priv fn select_for(m: Member, system: str) -> Vec<Leaf> fails { Invalid } {
+    let darwin = system == "aarch64-darwin"
+    let os = if darwin { "darwin" } else { "linux" }
+    let cpu = if darwin { "arm64" } else { "x64" }
+    let chosen: Vec<Leaf> = []
+    let alternatives = false
+    let matches: u64 = 0
+    for leaf in m.leaves {
+        require(leaf.os.len() <= 1 && leaf.cpu.len() <= 1, "only singleton selectors supported")?
+        if leaf.optional { alternatives = true }
+        let valid = (leaf.os.is_empty() || leaf.os[0] == os) && (leaf.cpu.is_empty() || leaf.cpu[0] == cpu)
+        require(valid || leaf.optional, "incompatible required leaf")?
+        if !valid { continue }
+        if leaf.optional { matches += 1 }
+        chosen.push(leaf.clone())
+    }
+    require(!alternatives || matches == 1, "expected one compatible optional variant")?
+    chosen.sort_by { a, b => a.name.cmp(b.name) }
+    chosen
+}
+
+priv struct Wave {
+    active: Vec<str> = []
+    outputs: Vec<Zone> = []
+    reads: Vec<Observation> = []
+    edges: Vec<Edge> = []
+}
+
+priv fn visit(request: Request, id: str, mut wave: Wave) fails { Invalid } {
+    for zone in wave.outputs { if zone.id == id { return } }
+    require(!wave.active.contains(id), "cyclic zone binding at $id")?
+    wave.active.push(id.clone())
+    let provider = member(request, id)?
+    let manifest = read(request, id, .Manifest, mut wave.reads)?
+    let _ = read(request, id, .Lock, mut wave.reads)?
+    let companion = read(request, id, .Companion, mut wave.reads)?
+    require(companion.is_empty(), "unsupported zone companion at $id")?
+    let source = if id == request.entry { "" } else { read(request, id, .Source, mut wave.reads)? }
+    let imports: Vec<Edge> = []
+    for binding in provider.bindings {
+        let edge = binding.edge
+        require(edge.owner == id, "binding owner mismatch")?
+        let dependency = member(request, edge.target)?
+        require(dependency.name == edge.name && dependency.declaration == binding.declaration,
+                "stale producer binding ${edge.name} in $id")?
+        visit(request, edge.target, mut wave)?
+        wave.edges.push(edge.clone())
+        imports.push(edge.clone())
+    }
+    imports.sort_by { a, b => a.name.cmp(b.name) }
+    wave.outputs.push(Zone {
+        id: id.clone()
+        name: provider.name.clone()
+        manifest
+        source
+        imports
+        leaves: select_for(provider, request.system)?
+    })
+    let _ = wave.active.pop() catch { NotFound {} => fail Invalid { reason: "invalid traversal" } }
+}
+
+priv fn evaluate(request: Request) -> Answer fails { Invalid } {
+    require(request.system == "aarch64-darwin" || request.system == "x86_64-linux", "unsupported target")?
+    require(!request.members.is_empty() && request.members.len() <= 32, "unsupported zone count")?
+    let wave = Wave {}
+    let composition = read(request, "", .Composition, mut wave.reads)?
+    visit(request, request.entry, mut wave)?
+    require(wave.outputs.len() == request.members.len(), "duplicate or unreachable zone")?
+    require(wave.reads.len() == request.observations.len(), "duplicate, contradictory or unused observation")?
+    wave.reads.sort_by { a, b => a.key.cmp(b.key) }
+    wave.outputs.sort_by { a, b => a.id.cmp(b.id) }
+    wave.edges.sort_by { a, b =>
+        if a.owner == b.owner { a.name.cmp(b.name) } else { a.owner.cmp(b.owner) }
+    }
+    if composition.is_empty() {
+        require(request.wiring.is_empty(), "edges without a composition file")?
+    } else {
+        require(request.wiring == wave.edges, "composition conflicts with upstream links")?
+    }
+    let product = Product { system: request.system.clone(), entry: request.entry.clone(), zones: wave.outputs }
+    Answer { product, evidence: wave.reads }
+}
+
+pub fn render(snapshot: str) -> str fails { Invalid } {
+    require(snapshot.len() <= 1048576, "oversized zone input")?
+    let request = std.json.decode<Request>(snapshot) catch {
+        std.json.Bad { .. } => fail Invalid { reason: "malformed zone observations" }
+    }
+    "${std.json.encode_pretty(evaluate(request)?)}\n"
+}
