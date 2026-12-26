@@ -154,6 +154,72 @@ exit 1
             raise AssertionError("interruption missed")
 
 
+def late_child(store):
+    def wait(path):
+        end = time.monotonic() + 75
+        while not path.exists():
+            if time.monotonic() > end:
+                raise TimeoutError(f"delayed Nix child missed {path.name}")
+            time.sleep(0.02)
+
+    with tempfile.TemporaryDirectory(dir=store.root, prefix="late-") as scratch:
+        gate = Path(scratch)
+        project = gate / "work"
+        prepare(project, "npm", "base")
+        prepare(project, "bun", "base")
+        state = project / ".clot"
+        wrapper = gate / "nix"
+        wrapper.write_text(f"""#!{sys.executable}
+from pathlib import Path
+import subprocess, sys, time
+gate = Path(__file__).parent
+pending = Path(sys.argv[sys.argv.index("--out-link") + 1])
+assert pending.parent == gate / "work/.clot" and pending.name.startswith("candidate-")
+(gate / "ready").touch()
+end = time.monotonic() + 60
+while not (gate / "release").exists():
+    if time.monotonic() >= end:
+        raise TimeoutError("unreleased child")
+    time.sleep(0.02)
+result = subprocess.run([{str(store.root / "bin/nix")!r}, *sys.argv[1:]], capture_output=True, timeout=60)
+(gate / "status").write_text(str(result.returncode))
+(gate / "done").touch()
+""")
+        wrapper.chmod(0o700)
+        env = dict(store.env, PATH=str(gate) + os.pathsep + store.env["PATH"])
+        with subprocess.Popen(command(store.binary, project, "npm"), cwd=project, env=env,
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as parent:
+            try:
+                wait(gate / "ready")
+                loser = subprocess.run(command(store.binary, project, "bun"), cwd=project, env=store.env,
+                                       text=True, capture_output=True, timeout=10)
+                assert loser.returncode == 2 and "another install is active" in loser.stderr
+                assert not (project / "node_modules").is_symlink() and not list((state / "roots").iterdir())
+                parent.kill()
+                assert parent.wait(timeout=5) == -signal.SIGKILL
+                prepare(project, "npm", "change")
+                current = install(store, project, "change")
+                prepare(project, "npm", "base")
+            finally:
+                if parent.poll() is None:
+                    parent.kill()
+                    parent.wait(timeout=5)
+                (gate / "release").touch()
+                if (gate / "ready").exists():
+                    wait(gate / "done")
+        assert (gate / "status").read_text() == "0"
+        pending, = state.glob("candidate-*")
+        orphan = pending.resolve(strict=True)
+        assert orphan != current and orphan.parent == store.store
+        prepare(project, "npm", "change")
+        store.collect()
+        assert pending.resolve(strict=True) == orphan and installed(store, project, "change") == current
+        assert install(store, project, "change") == current
+        store.collect()
+        assert not orphan.exists() and installed(store, project, "change") == current
+        print("late Nix child could only retain its private temporary root, next install and GC released it")
+
+
 def swapped(store, project, tree):
     modules = paths(tree)
     expr = f'''builtins.derivation {{
@@ -194,6 +260,7 @@ def swapped(store, project, tree):
 
 
 def qualify(store):
+    late_child(store)
     first, other = store.root / "first", store.root / "second"
     files = ["package.json", "package-lock.json", "npm.plan.json"]
     prepare(first, "npm", "base")
