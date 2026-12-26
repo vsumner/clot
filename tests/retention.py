@@ -409,7 +409,7 @@ fi
     args = [*command(binary, work, "npm"), "--locked"]
 
     @contextlib.contextmanager
-    def paused(argv):
+    def paused(argv, links=2):
         for event in ("ready", "done"):
             (gate / event).unlink(missing_ok=True)
         with subprocess.Popen(argv, cwd=work, env=deny, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as writer:
@@ -421,7 +421,7 @@ fi
                     if time.monotonic() >= end:
                         raise TimeoutError("no shared root")
                     time.sleep(0.01)
-                assert not trace.exists() and lease(work, next_tree).lstat().st_nlink == 2
+                assert not trace.exists() and lease(work, next_tree).lstat().st_nlink == links
                 yield writer
             finally:
                 (gate / "done").touch()
@@ -446,15 +446,23 @@ fi
     prune(binary, folder, env, 0)
     store.collect()
     assert installed(store, work, "base") == old and store.closure(next_tree) == following
+    # Keep another valid lease so a copied link cannot be detected from the count alone.
+    sibling = folder / "sibling"
+    seed(sibling, "npm", "change")
+    shutil.copyfile(work / "clot.lock", sibling / "clot.lock")
+    (gate / "pause").unlink()
+    activate(binary, sibling, deny)
+    (gate / "pause").touch()
     inode = (work / "node_modules").lstat().st_ino
     for argv in (args, [binary, "activate", "npm", work, POLICY]):
-        with paused(argv) as writer:
+        with paused(argv, links=3) as writer:
             held = lease(work, next_tree)
             ticket = pin(roots, next_tree)
             assert held.lstat().st_ino == ticket.lstat().st_ino
             held.unlink()
             held.symlink_to(next_tree)
-            assert held.lstat().st_ino != ticket.lstat().st_ino and ticket.lstat().st_nlink == 1
+            assert held.lstat().st_ino != ticket.lstat().st_ino and ticket.lstat().st_nlink == 2
+            assert lease(sibling, next_tree).lstat().st_ino == ticket.lstat().st_ino
             (gate / "done").touch()
             stdout, stderr = writer.communicate(timeout=20)
             assert writer.returncode == 2 and not stdout and "retained lease changed" in stderr, (stdout, stderr)
@@ -463,6 +471,7 @@ fi
         print(argv[1], "refused a same-target copy before publication, previous generation intact")
         if argv[1] == "install":
             held.unlink()
+    release(sibling, next_tree)
     invoke(work, binary=binary, env=deny)
     assert not trace.exists() and installed(store, work, "change") == next_tree
     release(work, old)

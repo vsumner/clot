@@ -111,7 +111,7 @@ priv fn activate_tree(pins: Pins, binding: AdmissionKey, tree: str, lease: Lease
     require(std.sys.Fs.exists("${pins.dir}/clot-v1-${binding.key}.record")?,
             "no local admission for these inputs and release, run clot lock with the archive mirror")?
     let .Some(held) = from_record(pins, binding, tree, lease)? else {
-        fail InstallError { reason: "no matching registered generation, run clot install with the archive mirror" }
+        fail InstallError { reason: "no matching registered generation, run clot install with the archive mirror and --locked" }
     }
     held
 }
