@@ -1,0 +1,22 @@
+namespace clotplan
+
+priv fn fixture_slot(id: str) -> Slot {
+    let leaf = Archive { name: "leaf", version: "1.0.0", integrity: "fixture" }
+    Slot { id: id.clone(), source: leaf, dependencies: [] }
+}
+
+@export("clot_lookup")
+pub fn lookup(depth: u64, shadow: u64, extra: u64) -> u64 {
+    if depth > 12 || (depth > 0 && shadow >= depth) || extra > 1 { return 0 }
+    let slots: Vec<Slot> = [fixture_slot("leaf")]
+    let parent: str = "project"
+    for i in 0..depth {
+        parent.push("/child$i")
+        if i == shadow { slots.push(fixture_slot("$parent/leaf")) }
+    }
+    if extra != 0 { parent.push("/child") }
+    match nearest(slots, parent, "leaf") {
+        .Some(index) => index + 1,
+        .None => 0
+    }
+}
