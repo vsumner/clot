@@ -191,6 +191,13 @@ def controls(run, live, expected, initial, original):
     refused("stale producer binding")
     manifest.write_bytes(first)
     lock.write_bytes(raw)
+    # The lock and SRI agree on the bytes but the archive declares a different version.
+    wrong = json.loads(raw)
+    wrong["packages"]["node_modules/leaf"]["version"] = "1.0.1"
+    lock.write_text(json.dumps(wrong))
+    assert run.call(live, "plan")["product"] != run.call(run.work / "sibling", "plan")["product"]
+    refused("package identity mismatch")
+    lock.write_bytes(raw)
     archive = live / "lib/vendor/leaf.tgz"
     data = archive.read_bytes()
     archive.write_bytes(bytes([data[0] ^ 1]) + data[1:])
