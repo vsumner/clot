@@ -1,0 +1,370 @@
+"""Local effects for Clot's experimental two-target npm companion."""
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import sys
+import tempfile
+
+SHARE = Path(__file__).resolve().parents[1] / "share/clot"
+ENGINE = json.loads((SHARE / "engine.json").read_bytes())
+SYSTEM = ENGINE["system"]
+STORE = Path("/nix/store")
+ROOT = re.compile(r"[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-portable-tree")
+NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation",
+       "false", "--option", "substituters", "", "--option", "builders", ""]
+USAGE = """usage: clot select SYSTEM MANIFEST LOCK POLICY
+       clot merge LEFT RIGHT
+       clot lock PROJECT MIRROR POLICY [--refresh]
+       clot install PROJECT MIRROR POLICY --locked
+       clot activate PROJECT POLICY
+       clot proof PROJECT POLICY
+       clot prune
+Set CLOT_ROOTS to a private absolute directory outside the project for all local operations."""
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def encode(obj):
+    return (json.dumps(obj, indent=2) + "\n").encode()
+
+
+def command(args, data=None, *, quiet=False):
+    result = subprocess.run(args, input=data, stdout=subprocess.PIPE, timeout=240,
+                            stderr=subprocess.PIPE if quiet else None)
+    require(result.returncode == 0, f"{Path(args[0]).name} refused the operation")
+    return result.stdout
+
+
+def read(path, limit=4096):
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as f:
+        st = os.fstat(fd)
+        require(stat.S_ISREG(st.st_mode) and 0 < st.st_size <= limit, f"expected bounded regular {path.name}")
+        data = f.read(limit + 1)
+        require(len(data) == st.st_size, "input size changed while reading")
+        return data
+
+
+def prior(path):
+    try:
+        return read(path)
+    except FileNotFoundError:
+        return None
+
+
+def frozen(project, policy):
+    return dict(manifest=read(project / "package.json", 65536),
+                upstream=read(project / "package-lock.json", 1048576),
+                policy=read(policy))
+
+
+def shared(inputs):
+    return dict(adapter="npm-v3-flat", manifest_sha256=digest(inputs["manifest"]),
+                upstream_sha256=digest(inputs["upstream"]), policy_sha256=digest(inputs["policy"]),
+                recipe_sha256=ENGINE["recipe"])
+
+
+def merge(left, right):
+    with tempfile.TemporaryDirectory() as name:
+        files = [Path(name) / s for s in ("left", "right")]
+        files[0].write_bytes(left)
+        files[1].write_bytes(right)
+        merged = command([SHARE / "combine", "merge", *files])
+    data = json.loads(merged)
+    key = digest(encode(data["shared"]))
+    require(all(row["inputs_sha256"] == key for row in data["targets"]), "row belongs to different inputs")
+    return merged
+
+
+def selected(inputs, system=SYSTEM):
+    with tempfile.TemporaryDirectory() as d:
+        files = [Path(d) / key for key in inputs]
+        for path, data in zip(files, inputs.values(), strict=True):
+            path.write_bytes(data)
+        return command([SHARE / "select", "select", system, *files])
+
+
+def validate(snapshot, current):
+    require(snapshot is not None, "missing clot.lock")
+    data = json.loads(merge(snapshot, snapshot))
+    require(data["shared"] == current, "stale source, policy or recipe, use lock --refresh")
+    return data
+
+
+def target(data):
+    for record in data["targets"]:
+        if record["system"] == SYSTEM:
+            return record
+    raise ValueError(f"missing target {SYSTEM}, run lock on this host")
+
+
+def nix(*args, data=None, quiet=False):
+    return command([*NIX, args[0], "--offline", *args[1:]], data, quiet=quiet)
+
+
+def closure(tree, drv, plan):
+    info = json.loads(nix("path-info", "--recursive", "--json", "--json-format", "1", tree))
+    require(info[str(tree)]["deriver"] == str(drv), "derivation differs from observed root")
+    require(command(["nix-store", "--query", "--outputs", drv]).decode().splitlines() == [str(tree)],
+            "derivation output mismatch")
+    objects = {}
+    for slot in plan["instances"]:
+        link = tree / slot["id"].removeprefix("node_modules/")
+        objects[slot["id"]] = os.readlink(link)
+    require(len(info) == 1 + len(objects) and set(info) == {str(tree), *objects.values()}, "unexpected closure")
+    require(set(info[str(tree)]["references"]) == set(objects.values()), "incomplete root")
+    for slot in plan["instances"]:
+        owner = objects[slot["id"]]
+        require(set(info[owner]["references"]) == {objects[k] for k in slot["links"]}, "wrong instance references")
+    nix("store", "verify", "--recursive", tree, quiet=True)
+    return [dict(path=path, narHash=info[path]["narHash"], references=sorted(info[path]["references"]))
+            for path in sorted(info)]
+
+
+def verify(current, drv, tree, plan):
+    require(tree.parent == STORE and ROOT.fullmatch(tree.name) and drv.parent == STORE
+            and drv.suffix == ".drv" and ROOT.fullmatch(drv.stem), "invalid Nix result")
+    require(read(tree / ".clot-plan.json", 4 << 20) == plan, "installed plan differs from selection")
+    paths = closure(tree, drv, json.loads(plan))
+    row = dict(system=SYSTEM, inputs_sha256=digest(encode(current)), plan_sha256=digest(plan),
+               drv=drv.name, root=tree.name, closure_sha256=digest(encode(paths)))
+    return row, paths
+
+
+def registered(anchor, tree):
+    # Nix 2.36 indexes an indirect GC root by the SHA-1 of its absolute pathname.
+    raw = hashlib.sha1(os.fsencode(anchor), usedforsecurity=False).digest()
+    n = int.from_bytes(raw, "little")
+    key = "".join("0123456789abcdfghijklmnpqrsvwxyz"[n >> k & 31] for k in range(155, -1, -5))
+    auto = Path("/nix/var/nix/gcroots/auto") / key
+    require(tree.is_dir() and anchor.is_symlink() and os.readlink(anchor) == str(tree)
+            and auto.is_symlink() and os.readlink(auto) == str(anchor), "Nix root no longer registered")
+
+
+@contextmanager
+def guard(folder, exclusive):
+    fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB if exclusive else fcntl.LOCK_SH)
+        except BlockingIOError:
+            raise ValueError("another writer is active") from None
+        yield
+    finally:
+        os.close(fd)
+
+
+def state():
+    name = os.environ.get("CLOT_ROOTS", "")
+    directory = Path(name).resolve(strict=True)
+    info = directory.stat()
+    require(name == str(directory) and info.st_uid == os.geteuid() and stat.S_IMODE(info.st_mode) == 0o700,
+            "CLOT_ROOTS must be an absolute, owner-only directory with mode 0700")
+    return directory
+
+
+def unique(directory, role):
+    return directory / ("." + role + "-" + os.urandom(12).hex())
+
+
+def write(directory, destination, data, recheck=None):
+    if prior(destination) == data:
+        if recheck:
+            recheck()
+        return
+    tmp = unique(directory, "record")
+    try:
+        with tmp.open("xb") as f:
+            f.write(data)
+        if recheck:
+            recheck()
+        tmp.replace(destination)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def receipt(directory, row):
+    data = encode(dict(engine=str(SHARE.parent.parent), target=row))
+    return directory / f"{row['root']}.{digest(data)}.json", data
+
+
+def admitted(directory, row):
+    tree = STORE / row["root"]
+    path, data = receipt(directory, row)
+    require(prior(path) == data, "no matching local admission")
+    anchor = directory / row["root"]
+    registered(anchor, tree)
+    require(digest(read(tree / ".clot-plan.json", 4 << 20)) == row["plan_sha256"], "stored plan changed")
+    return anchor
+
+
+def owned(directory, link):
+    if not os.path.lexists(link):
+        return None
+    require(link.is_symlink(), "refusing to replace foreign node_modules")
+    tree = Path(os.readlink(link))
+    require(tree.parent == STORE and ROOT.fullmatch(tree.name), "foreign node_modules target")
+    anchor = directory / tree.name
+    registered(anchor, tree)
+    require(os.path.samestat(link.lstat(), anchor.lstat()), "node_modules is a copy, not an active lease")
+    return tree
+
+
+def publish(directory, project, row, recheck):
+    link = project / "node_modules"
+    old = owned(directory, link)
+    anchor = admitted(directory, row)
+    tree = STORE / row["root"]
+    if old == tree:
+        recheck()
+        return False
+    staged = unique(directory, "stage")
+    try:
+        os.link(anchor, staged, follow_symlinks=False)
+        require(owned(directory, staged) == tree and owned(directory, link) == old, "lease changed")
+        recheck()
+        staged.replace(link)
+    finally:
+        staged.unlink(missing_ok=True)
+    return True
+
+
+def realize(directory, inputs, mirror, expected):
+    current = shared(inputs)
+    plan = selected(inputs)
+    if expected:
+        require(digest(plan) == expected["plan_sha256"], "wrong selected plan")
+    packet = {key: value.decode() for key, value in inputs.items()}
+    packet["plan"] = plan.decode()
+    args = ["build", "--no-substitute", "--json", "--file", SHARE / "tree.nix",
+            "--argstr", "mirror", mirror.resolve(strict=True), "--arg-from-stdin", "snapshot"]
+    if expected:
+        args += ["--argstr", "expected", STORE / expected["root"], "--argstr", "expectedDrv", STORE / expected["drv"]]
+    candidate = directory / ".clot-candidate"
+    if os.path.lexists(candidate):
+        require(candidate.is_symlink(), "foreign candidate")
+        previous = Path(os.readlink(candidate))
+        require(previous.parent == STORE and ROOT.fullmatch(previous.name), "foreign candidate target")
+        candidate.unlink()
+    try:
+        built, = json.loads(nix(*args, "--out-link", candidate, "tree", data=encode(packet)))
+        tree = Path(built["outputs"]["out"])
+        require(os.readlink(candidate) == str(tree), "inconsistent Nix build result")
+        row, _ = verify(current, Path(built["drvPath"]), tree, plan)
+        require(expected is None or row == expected, "realized contents differ from lock")
+        anchor = directory / tree.name
+        if not os.path.lexists(anchor):
+            command(["nix-store", "--option", "substituters", "", "--realise", tree, "--add-root", anchor])
+        registered(anchor, tree)
+        path, data = receipt(directory, row)
+        write(directory, path, data)
+        return row
+    finally:
+        candidate.unlink(missing_ok=True)
+
+
+def check_live(directory, project, inputs, row):
+    admitted(directory, row)
+    tree = STORE / row["root"]
+    require(owned(directory, project / "node_modules") == tree, "project does not hold the locked tree")
+    actual, paths = verify(shared(inputs), STORE / row["drv"], tree, selected(inputs))
+    require(actual == row, "live contents differ from lock")
+    return dict(target=actual, closure=paths)
+
+
+def prune(directory):
+    removed = []
+    for entry in sorted(directory.iterdir()):
+        if (entry.name == ".clot-candidate" or re.fullmatch(r"\.stage-[0-9a-f]{24}", entry.name)) and entry.is_symlink():
+            dest = Path(os.readlink(entry))
+            if dest.parent == STORE and ROOT.fullmatch(dest.name):
+                entry.unlink()
+    for anchor in sorted(directory.iterdir()):
+        if ROOT.fullmatch(anchor.name) and anchor.is_symlink() and anchor.lstat().st_nlink == 1:
+            registered(anchor, STORE / anchor.name)
+            anchor.unlink()
+            for file in directory.glob(anchor.name + ".*.json"):
+                if re.fullmatch(re.escape(anchor.name) + r"\.[0-9a-f]{64}\.json", file.name):
+                    file.unlink()
+            removed.append(anchor.name)
+    return dict(unregistered=removed)
+
+
+def local(args, directory, project, refresh):
+    op = args[0]
+    policy = Path(args[-1])
+    inputs = frozen(project, policy)
+    current = shared(inputs)
+    lock = project / "clot.lock"
+    before = prior(lock)
+
+    def recheck():
+        require(frozen(project, policy) == inputs and prior(lock) == before, "frozen inputs changed")
+
+    if op == "lock":
+        old = json.loads(merge(before, before)) if before else None
+        stale = old and old["shared"] != current
+        require(not stale or refresh, "stale lock, use lock --refresh to drop all old targets")
+        row = realize(directory, inputs, Path(args[-2]), None)
+        fresh = encode(dict(schema=2, shared=current, targets=[row]))
+        merged = merge(fresh, fresh if stale or old is None else before)
+        for other in json.loads(merged)["targets"]:
+            if other["system"] != SYSTEM:
+                require(digest(selected(inputs, other["system"])) == other["plan_sha256"], "stale other plan")
+        write(directory, lock, merged, recheck)
+        return dict(action="lock", target=row, changed=merged != before, refreshed=bool(stale))
+    row = target(validate(before, current))
+    if op == "proof":
+        result = check_live(directory, project, inputs, row)
+        recheck()
+        return result
+    if op == "install":
+        realize(directory, inputs, Path(args[2]), row)
+    changed = publish(directory, project, row, recheck)
+    return dict(action=op, target=row, changed=changed)
+
+
+def main(args):
+    if len(args) == 5 and args[0] == "select":
+        os.execv(SHARE / "select", ["clot-select", *args])
+    if len(args) == 3 and args[0] == "merge":
+        return merge(read(Path(args[1])), read(Path(args[2])))
+    if args == ["prune"]:
+        directory = state()
+        with guard(directory, True):
+            return encode(prune(directory))
+    refresh = False
+    if len(args) == 5 and args[0] == "install" and args[-1] == "--locked":
+        args.pop()
+    elif len(args) == 5 and args[0] == "lock" and args[-1] == "--refresh":
+        args.pop()
+        refresh = True
+    elif not ((len(args) == 4 and args[0] == "lock") or (len(args) == 3 and args[0] in ("proof", "activate"))):
+        raise ValueError(USAGE)
+    project = Path(args[1]).resolve(strict=True)
+    directory = state()
+    require(not project.is_relative_to(directory) and not directory.is_relative_to(project)
+            and directory.stat().st_dev == project.stat().st_dev, "need separate, same-filesystem state")
+    with guard(project, True), guard(directory, args[0] in ("install", "lock")):
+        return encode(local(args, directory, project, refresh))
+
+
+if __name__ == "__main__":
+    try:
+        sys.stdout.buffer.write(main(sys.argv[1:]))
+    except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+        print(f"clot: {error}", file=sys.stderr)
+        sys.exit(2)

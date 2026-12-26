@@ -62,6 +62,11 @@ let
   capture = value: { inherit value; context = builtins.getContext value; };
   pinsFile = builtins.toFile "clot-tools.json" (builtins.unsafeDiscardStringContext
     (builtins.toJSON (builtins.mapAttrs (_: capture) inputs)));
+  recipe = builtins.hashString "sha256" (builtins.toJSON {
+    inherit pins blood;
+    plan = builtins.baseNameOf (toString selector);
+    files = map (builtins.hashFile "sha256") [ ./workspace.blood ./default.nix ./tree.nix ./build.py ];
+  });
   prepared = builtins.toFile "clot-tree.nix" ''
     let
       pins = builtins.fromJSON (builtins.readFile ${pinsFile});
@@ -70,10 +75,29 @@ let
       tree = import ${./tree.nix} tools { inherit snapshot mirror expected expectedDrv; };
     }
   '';
+  clot = pkgs.runCommand "clot-portable" {} ''
+    mkdir -p "$out/bin" "$out/share/clot"
+    echo '#!${inputs.python} -ISB' > "$out/bin/clot"
+    cat ${./host.py} >> "$out/bin/clot"
+    chmod 0555 "$out/bin/clot"
+    cd "$out/share/clot"
+    ln -s ${prepared} tree.nix
+    ln -s ${inputs.core} select
+    ln -s ${combine}/bin/clot combine
+    ln -s ${inputs.node} node
+    ln -s ${./policy.json} policy.json
+    echo '${builtins.toJSON { inherit recipe system; }}' > engine.json
+    cat > pins <<'EOF'
+    ${builtins.unsafeDiscardOutputDependency core.drvPath}
+    ${builtins.unsafeDiscardOutputDependency pkgs.python3.drvPath}
+    ${builtins.unsafeDiscardOutputDependency pkgs.nodejs_26.drvPath}
+    ${inputs.builder}
+    EOF
+  '';
 in
 assert system == builtins.currentSystem && builtins.hasAttr system blood;
 {
-  inherit tools core combine tree prepared;
+  inherit tools core combine tree prepared clot recipe;
   python = pkgs.python3;
   node = pkgs.nodejs_26;
 }
