@@ -87,4 +87,5 @@ test "scoped package names contain exactly two clean components" {
     assert !valid_name("@/bad")
     assert !valid_name("@types/node_modules")
     assert !valid_name("node_modules/x")
+    assert !valid_name("favicon.ico")
 }

@@ -13,7 +13,7 @@ priv fn component(name: str) -> bool {
 }
 
 priv fn valid_name(name: str) -> bool {
-    if name.len() > 214 { return false }
+    if name.len() > 214 || name == "favicon.ico" { return false }
     if !name.starts_with("@") { return component(name) }
     let parts = name[1..name.len()].clone().split("/")
     parts.len() == 2 && component(parts[0]) && component(parts[1])
