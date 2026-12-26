@@ -19,8 +19,8 @@ def prepare(project, manager, case):
     shutil.copyfile(FIXTURES / case / name, project / name)
 
 
-def command(binary, project, manager):
-    return [binary, "install", manager, project, FIXTURES / "archives", POLICY]
+def command(binary, project, manager, mirror=FIXTURES / "archives"):
+    return [binary, "install", manager, project, mirror, POLICY]
 
 
 def run(args, failure=None):

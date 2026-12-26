@@ -9,6 +9,10 @@ const expectations = {
   change:  { "clot-a": "1.0.0/1.0.0", "clot-b": "1.1.0/2.0.0" },
   peers:   { "clot-red": "1.0.0/1.0.0", "clot-blue": "1.0.0/2.0.0" },
 };
+if (scenario === "wide") {
+  const names = Object.keys(load("./package.json").dependencies);
+  expectations.wide = Object.fromEntries(names.map(name => [name, name]));
+}
 if (scenario === "twins") {
   const viaA = createRequire(load.resolve("clot-a"));
   assert.equal(load("clot-leaf"), "1.0.0");
