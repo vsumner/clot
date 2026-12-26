@@ -21,9 +21,9 @@ NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow
 USAGE = """usage: clot select SYSTEM MANIFEST LOCK POLICY
        clot merge LEFT RIGHT
        clot lock PROJECT MIRROR POLICY [--refresh]
-       clot install PROJECT MIRROR POLICY --locked
-       clot activate PROJECT POLICY
-       clot proof PROJECT POLICY
+       clot install PROJECT MIRROR POLICY (--local | --locked)
+       clot activate PROJECT POLICY [--local]
+       clot proof PROJECT POLICY [--local]
        clot prune
 Set CLOT_ROOTS to a private absolute directory outside the project for all local operations."""
 
@@ -144,14 +144,30 @@ def verify(current, drv, tree, plan):
     return row, paths
 
 
-def registered(anchor, tree):
+def registered_at(anchor, tree):
     # Nix 2.36 indexes an indirect GC root by the SHA-1 of its absolute pathname.
     raw = hashlib.sha1(os.fsencode(anchor), usedforsecurity=False).digest()
     n = int.from_bytes(raw, "little")
     key = "".join("0123456789abcdfghijklmnpqrsvwxyz"[n >> k & 31] for k in range(155, -1, -5))
     auto = Path("/nix/var/nix/gcroots/auto") / key
-    require(tree.is_dir() and anchor.is_symlink() and os.readlink(anchor) == str(tree)
-            and auto.is_symlink() and os.readlink(auto) == str(anchor), "Nix root no longer registered")
+    return (tree.is_dir() and anchor.is_symlink() and os.readlink(anchor) == str(tree)
+            and auto.is_symlink() and os.readlink(auto) == str(anchor))
+
+
+def registered(anchor, tree):
+    require(registered_at(anchor, tree), "Nix root no longer registered")
+
+
+def retain(directory, tree):
+    anchor = directory / tree.name
+    if registered_at(anchor, tree):
+        return
+    if os.path.lexists(anchor):
+        require(anchor.is_symlink() and os.readlink(anchor) == str(tree), "unexpected anchor")
+        require(anchor.lstat().st_nlink == 1, "cannot repair a leased anchor")
+        anchor.unlink()
+    command(["nix-store", "--option", "substituters", "", "--realise", tree, "--add-root", anchor])
+    registered(anchor, tree)
 
 
 @contextmanager
@@ -196,9 +212,27 @@ def write(directory, destination, data, recheck=None):
         tmp.unlink(missing_ok=True)
 
 
+def receipt_path(directory, binding):
+    key = digest(encode([str(SHARE.parent.parent), SYSTEM, binding]))
+    return directory / f".admission-{key}.json"
+
+
 def receipt(directory, row):
-    data = encode(dict(engine=str(SHARE.parent.parent), target=row))
-    return directory / f"{row['root']}.{digest(data)}.json", data
+    payload = dict(engine=str(SHARE.parent.parent), target=row)
+    data = encode(dict(payload=payload, sha256=digest(encode(payload))))
+    return receipt_path(directory, row["inputs_sha256"]), data
+
+
+def find_admission(directory, current):
+    key = digest(encode(current))
+    data = prior(receipt_path(directory, key))
+    require(data is not None, "no matching local admission")
+    row = json.loads(data)["payload"]["target"]
+    require(row["system"] == SYSTEM and row["inputs_sha256"] == key and data == receipt(directory, row)[1],
+            "invalid local admission")
+    require(ROOT.fullmatch(row["root"]) and row["drv"].endswith(".drv") and ROOT.fullmatch(row["drv"][:-4]),
+            "invalid admitted store paths")
+    return row
 
 
 def admitted(directory, row):
@@ -253,22 +287,14 @@ def realize(directory, inputs, mirror, expected):
             "--argstr", "mirror", mirror.resolve(strict=True), "--arg-from-stdin", "snapshot"]
     if expected:
         args += ["--argstr", "expected", STORE / expected["root"], "--argstr", "expectedDrv", STORE / expected["drv"]]
-    candidate = directory / ".clot-candidate"
-    if os.path.lexists(candidate):
-        require(candidate.is_symlink(), "foreign candidate")
-        previous = Path(os.readlink(candidate))
-        require(previous.parent == STORE and ROOT.fullmatch(previous.name), "foreign candidate target")
-        candidate.unlink()
+    candidate = unique(directory, "candidate")
     try:
         built, = json.loads(nix(*args, "--out-link", candidate, "tree", data=encode(packet)))
         tree = Path(built["outputs"]["out"])
         require(os.readlink(candidate) == str(tree), "inconsistent Nix build result")
         row, _ = verify(current, Path(built["drvPath"]), tree, plan)
         require(expected is None or row == expected, "realized contents differ from lock")
-        anchor = directory / tree.name
-        if not os.path.lexists(anchor):
-            command(["nix-store", "--option", "substituters", "", "--realise", tree, "--add-root", anchor])
-        registered(anchor, tree)
+        retain(directory, tree)
         path, data = receipt(directory, row)
         write(directory, path, data)
         return row
@@ -288,22 +314,30 @@ def check_live(directory, project, inputs, row):
 def prune(directory):
     removed = []
     for entry in sorted(directory.iterdir()):
-        if (entry.name == ".clot-candidate" or re.fullmatch(r"\.stage-[0-9a-f]{24}", entry.name)) and entry.is_symlink():
+        if re.fullmatch(r"\.(stage|candidate)-[0-9a-f]{24}", entry.name) and entry.is_symlink():
             dest = Path(os.readlink(entry))
             if dest.parent == STORE and ROOT.fullmatch(dest.name):
                 entry.unlink()
+        if re.fullmatch(r"\.record-[0-9a-f]{24}", entry.name) and stat.S_ISREG(entry.lstat().st_mode):
+            entry.unlink()
     for anchor in sorted(directory.iterdir()):
-        if ROOT.fullmatch(anchor.name) and anchor.is_symlink() and anchor.lstat().st_nlink == 1:
-            registered(anchor, STORE / anchor.name)
+        if (ROOT.fullmatch(anchor.name) and anchor.is_symlink() and anchor.lstat().st_nlink == 1
+                and os.readlink(anchor) == str(STORE / anchor.name)):
             anchor.unlink()
-            for file in directory.glob(anchor.name + ".*.json"):
-                if re.fullmatch(re.escape(anchor.name) + r"\.[0-9a-f]{64}\.json", file.name):
-                    file.unlink()
             removed.append(anchor.name)
+    for file in directory.iterdir():
+        if not re.fullmatch(r"\.admission-[0-9a-f]{64}\.json", file.name) or not stat.S_ISREG(file.lstat().st_mode):
+            continue
+        try:
+            name = json.loads(read(file))["payload"]["target"]["root"]
+            if ROOT.fullmatch(name) and not os.path.lexists(directory / name):
+                file.unlink()
+        except (ValueError, TypeError, KeyError):
+            continue
     return dict(unregistered=removed)
 
 
-def local(args, directory, project, refresh):
+def local(args, directory, project, option):
     op = args[0]
     policy = Path(args[-1])
     inputs = frozen(project, policy)
@@ -317,7 +351,7 @@ def local(args, directory, project, refresh):
     if op == "lock":
         old = json.loads(merge(before, before)) if before else None
         stale = old and old["shared"] != current
-        require(not stale or refresh, "stale lock, use lock --refresh to drop all old targets")
+        require(not stale or option == "--refresh", "stale lock, use lock --refresh to drop all old targets")
         row = realize(directory, inputs, Path(args[-2]), None)
         fresh = encode(dict(schema=2, shared=current, targets=[row]))
         merged = merge(fresh, fresh if stale or old is None else before)
@@ -326,13 +360,17 @@ def local(args, directory, project, refresh):
                 require(digest(selected(inputs, other["system"])) == other["plan_sha256"], "stale other plan")
         write(directory, lock, merged, recheck)
         return dict(action="lock", target=row, changed=merged != before, refreshed=bool(stale))
-    row = target(validate(before, current))
+    if option == "--local":
+        require(before is None, "--local requires a project without clot.lock")
+        row = realize(directory, inputs, Path(args[2]), None) if op == "install" else find_admission(directory, current)
+    else:
+        row = target(validate(before, current))
+        if op == "install":
+            realize(directory, inputs, Path(args[2]), row)
     if op == "proof":
         result = check_live(directory, project, inputs, row)
         recheck()
         return result
-    if op == "install":
-        realize(directory, inputs, Path(args[2]), row)
     changed = publish(directory, project, row, recheck)
     return dict(action=op, target=row, changed=changed)
 
@@ -346,25 +384,24 @@ def main(args):
         directory = state()
         with guard(directory, True):
             return encode(prune(directory))
-    refresh = False
-    if len(args) == 5 and args[0] == "install" and args[-1] == "--locked":
-        args.pop()
-    elif len(args) == 5 and args[0] == "lock" and args[-1] == "--refresh":
-        args.pop()
-        refresh = True
-    elif not ((len(args) == 4 and args[0] == "lock") or (len(args) == 3 and args[0] in ("proof", "activate"))):
+    option = args.pop() if args and args[-1] in ("--local", "--locked", "--refresh") else ""
+    modes = {"install": (4, ("--local", "--locked")), "activate": (3, ("", "--local")),
+             "proof": (3, ("", "--local")), "lock": (4, ("", "--refresh"))}
+    if not args or args[0] not in modes:
         raise ValueError(USAGE)
+    length, allowed = modes[args[0]]
+    require(len(args) == length and option in allowed, USAGE)
     project = Path(args[1]).resolve(strict=True)
     directory = state()
     require(not project.is_relative_to(directory) and not directory.is_relative_to(project)
             and directory.stat().st_dev == project.stat().st_dev, "need separate, same-filesystem state")
     with guard(project, True), guard(directory, args[0] in ("install", "lock")):
-        return encode(local(args, directory, project, refresh))
+        return encode(local(args, directory, project, option))
 
 
 if __name__ == "__main__":
     try:
         sys.stdout.buffer.write(main(sys.argv[1:]))
-    except (ValueError, OSError, KeyError, subprocess.SubprocessError) as error:
+    except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as error:
         print(f"clot: {error}", file=sys.stderr)
         sys.exit(2)

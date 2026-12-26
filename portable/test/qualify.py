@@ -67,6 +67,22 @@ def qualify(run, pair=None):
         assert os.path.samestat(lease.lstat(), anchor.lstat())
         assert (p / "clot.lock").read_bytes() == frozen
     assert proofs[0] == proofs[1]
+    run.local(first, reject="without clot.lock")
+    run.activate(second, "--local", reject="without clot.lock")
+    third = run.checkout("without-companion")
+    run.install(third, reject="missing clot.lock")
+    empty = run.work / "empty"
+    empty.mkdir(mode=0o700)
+    run.activate(third, "--local", env={"CLOT_ROOTS": str(empty)}, reject="no matching local admission")
+    assert run.local(third) == dict(action="install", target=row, changed=True)
+    fourth = run.checkout("also-without-companion")
+    assert run.activate(fourth, "--local") == dict(action="activate", target=row, changed=True)
+    for p in (third, fourth):
+        assert not (p / "clot.lock").exists()
+        assert os.path.samestat((p / "node_modules").lstat(), anchor.lstat())
+        assert run.proof(p, "--local") == proofs[0]
+        assert observe(run.fixture, run.work, p) == oracle
+    assert anchor.lstat().st_nlink == 5
     assert run.call("prune") == dict(unregistered=[])
     return dict(system=host(), selector=sha(plan), local=initial.decode(), lock=frozen.decode(),
                 proof=proofs[0], npm=oracle, linkCount=anchor.lstat().st_nlink)

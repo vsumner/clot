@@ -48,11 +48,14 @@ class Run:
     def install(self, target, **kwargs):
         return self.call("install", target, self.mirror, POLICY, "--locked", **kwargs)
 
-    def activate(self, target, **kwargs):
-        return self.call("activate", target, POLICY, fast=True, **kwargs)
+    def local(self, target, **kwargs):
+        return self.call("install", target, self.mirror, POLICY, "--local", **kwargs)
 
-    def proof(self, target, **kwargs):
-        return self.call("proof", target, POLICY, **kwargs)
+    def activate(self, target, *options, **kwargs):
+        return self.call("activate", target, POLICY, *options, fast=True, **kwargs)
+
+    def proof(self, target, *options, **kwargs):
+        return self.call("proof", target, POLICY, *options, **kwargs)
 
 
 @contextmanager
