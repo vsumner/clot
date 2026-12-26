@@ -1,4 +1,4 @@
-"""Local effects for Clot's experimental two-target npm companion."""
+"""Local effects for Clot's two-target npm experiment."""
 from contextlib import contextmanager
 import fcntl
 import hashlib
@@ -23,6 +23,7 @@ USAGE = """usage: clot select SYSTEM MANIFEST LOCK POLICY
        clot lock PROJECT MIRROR POLICY [--refresh]
        clot install PROJECT MIRROR POLICY (--local | --locked)
        clot activate PROJECT POLICY [--local]
+       clot activate-many POLICY PROJECT PROJECT... [--local]
        clot proof PROJECT POLICY [--local]
        clot prune
 Set CLOT_ROOTS to a private absolute directory outside the project for all local operations."""
@@ -178,7 +179,7 @@ def guard(folder, exclusive):
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB if exclusive else fcntl.LOCK_SH)
         except BlockingIOError:
             raise ValueError("another writer is active") from None
-        yield
+        yield os.fstat(fd)
     finally:
         os.close(fd)
 
@@ -337,7 +338,57 @@ def prune(directory):
     return dict(unregistered=removed)
 
 
-def local(args, directory, project, option):
+def project_dir(given, directory):
+    name = Path(given)
+    project = name.resolve(strict=True)
+    require(not name.is_symlink() and project.is_dir(), "expected a direct project directory")
+    require(not project.is_relative_to(directory) and not directory.is_relative_to(project)
+            and directory.stat().st_dev == project.stat().st_dev, "need separate, same-filesystem state")
+    return project
+
+
+def recheck_dir(given, project, held):
+    name = Path(given)
+    require(not name.is_symlink() and name.resolve(strict=True) == project and os.path.samestat(held, project.stat()),
+            "project changed before publication")
+
+
+def lookup(directory, current, before, option):
+    if option == "--local":
+        require(before is None, "--local requires a project without clot.lock")
+        return find_admission(directory, current)
+    return target(validate(before, current))
+
+
+def activate_many(directory, args, option):
+    policy = Path(args[1])
+    projects = [project_dir(arg, directory) for arg in args[2:]]
+    paths = set(projects)
+    require(len(paths) == len(projects) and all(paths.isdisjoint(p.parents) for p in paths),
+            "expected separate worktrees")
+    inputs = frozen(projects[0], policy)
+    before = prior(projects[0] / "clot.lock")
+    row = lookup(directory, shared(inputs), before, option)
+
+    def check(project):
+        require(frozen(project, policy) == inputs and prior(project / "clot.lock") == before,
+                "expected identical frozen worktrees")
+
+    for project in projects:
+        check(project)
+        owned(directory, project / "node_modules")
+    changed = 0
+    for given, project in zip(args[2:], projects, strict=True):
+        with guard(project, True) as held:
+            def recheck():
+                recheck_dir(given, project, held)
+                check(project)
+
+            changed += publish(directory, project, row, recheck)
+    return dict(action="activate-many", target=row, changed=changed, total=len(projects))
+
+
+def local(args, directory, project, option, held):
     op = args[0]
     policy = Path(args[-1])
     inputs = frozen(project, policy)
@@ -346,6 +397,7 @@ def local(args, directory, project, option):
     before = prior(lock)
 
     def recheck():
+        recheck_dir(args[1], project, held)
         require(frozen(project, policy) == inputs and prior(lock) == before, "frozen inputs changed")
 
     if op == "lock":
@@ -360,11 +412,11 @@ def local(args, directory, project, option):
                 require(digest(selected(inputs, other["system"])) == other["plan_sha256"], "stale other plan")
         write(directory, lock, merged, recheck)
         return dict(action="lock", target=row, changed=merged != before, refreshed=bool(stale))
-    if option == "--local":
+    if option == "--local" and op == "install":
         require(before is None, "--local requires a project without clot.lock")
-        row = realize(directory, inputs, Path(args[2]), None) if op == "install" else find_admission(directory, current)
+        row = realize(directory, inputs, Path(args[2]), None)
     else:
-        row = target(validate(before, current))
+        row = lookup(directory, current, before, option)
         if op == "install":
             realize(directory, inputs, Path(args[2]), row)
     if op == "proof":
@@ -385,18 +437,21 @@ def main(args):
         with guard(directory, True):
             return encode(prune(directory))
     option = args.pop() if args and args[-1] in ("--local", "--locked", "--refresh") else ""
+    if args and args[0] == "activate-many":
+        require(len(args) >= 4 and option in ("", "--local"), USAGE)
+        directory = state()
+        with guard(directory, False):
+            return encode(activate_many(directory, args, option))
     modes = {"install": (4, ("--local", "--locked")), "activate": (3, ("", "--local")),
              "proof": (3, ("", "--local")), "lock": (4, ("", "--refresh"))}
     if not args or args[0] not in modes:
         raise ValueError(USAGE)
     length, allowed = modes[args[0]]
     require(len(args) == length and option in allowed, USAGE)
-    project = Path(args[1]).resolve(strict=True)
     directory = state()
-    require(not project.is_relative_to(directory) and not directory.is_relative_to(project)
-            and directory.stat().st_dev == project.stat().st_dev, "need separate, same-filesystem state")
-    with guard(project, True), guard(directory, args[0] in ("install", "lock")):
-        return encode(local(args, directory, project, option))
+    project = project_dir(args[1], directory)
+    with guard(project, True) as held, guard(directory, args[0] in ("install", "lock")):
+        return encode(local(args, directory, project, option, held))
 
 
 if __name__ == "__main__":

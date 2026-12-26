@@ -13,10 +13,14 @@ TRACE = r"""
 import runpy, sys
 from pathlib import Path
 op, stop, tool = sys.argv[1:4]
-lines = Path(tool).read_text().splitlines()
+source = Path(tool)
+if source.name == "clot-zones":
+    source = source.with_name("effects.py")
+lines = source.read_text().splitlines()
 match, = [i for i, s in enumerate(lines, 1) if s.strip() == stop]
 def trace(frame, kind, value):
-    if kind == "line" and frame.f_code.co_name == op and frame.f_lineno == match:
+    if (kind == "line" and frame.f_code.co_filename == str(source)
+            and frame.f_code.co_name == op and frame.f_lineno == match):
         print("ready", flush=True)
         sys.stdin.read(1)
     return trace
