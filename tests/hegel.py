@@ -11,9 +11,11 @@ import time
 
 from boundary import BLOOD
 from install import DENY, paths
+from isolated import drive, release
 from plans import expected
 from recovery import command, prepare, run
-from reference import PACKAGE, ROOT, check_tree
+from reference import ISOLATED, PACKAGE, ROOT, check_tree
+from store import LocalStore
 
 HEADER = "hegel.h"
 LIBRARY = "libhegel-darwin-arm64.dylib"
@@ -140,9 +142,15 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if not __debug__:
         raise RuntimeError("run without -O")
-    release = args.assets.resolve()
-    assets(release, args.fetch)
-    with tempfile.TemporaryDirectory(dir=ROOT, prefix="hegel-test-") as tmp:
-        held_out(Path(tmp))
-        with tempfile.TemporaryDirectory(prefix="clot-hegel-cache-") as cache:
-            compare(Path(tmp), release, cache)
+    directory = args.assets.resolve()
+    assets(directory, args.fetch)
+    if ISOLATED:
+        with tempfile.TemporaryDirectory(dir=ROOT, prefix="hegel-test-") as tmp:
+            held_out(Path(tmp))
+            with tempfile.TemporaryDirectory(prefix="clot-hegel-cache-") as cache:
+                compare(Path(tmp), directory, cache)
+    else:
+        with tempfile.TemporaryDirectory(dir=ROOT, prefix="store-test-") as tmp:
+            store = LocalStore(Path(tmp))
+            release(store)
+            drive(store, "tests/hegel.py", "--assets", directory)
