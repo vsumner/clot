@@ -1,4 +1,3 @@
-"""Interrupt real publications and collect only in a validated disposable store."""
 import json
 import os
 from pathlib import Path

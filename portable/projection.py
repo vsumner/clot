@@ -1,4 +1,3 @@
-"""Checkout-local links over one held, immutable provider set."""
 from collections import Counter
 import json
 import os
@@ -66,16 +65,18 @@ def prune_views(directory):
                 bay.rmdir()
 
 
+def checkout_slot(gen):
+    return Path(".clot") / gen.name
+
+
 def routes(project, gen, graph, previous=None):
     spec, = graph["workspace"]
     require(spec["mode"] == "live", "not a live workspace")
     zones = {z["id"]: z for z in graph["zones"]}
     local = gen / "view/.clot"
-    # Passing through the active generation nonce prevents an old absolute path
-    # from silently binding to a different checkout after a move.
     base = previous or project
-    source = base / "node_modules/.clot" / gen.name
-    links = {local / gen.name: base}
+    source = base / "node_modules" / checkout_slot(gen)
+    links = {gen / "view" / checkout_slot(gen): base}
     copies = {}
 
     def location(node):
@@ -205,7 +206,7 @@ class LiveCheckout(Checkout):
         return tree, stale or self.previous is not None, counts
 
     def bound_path(self, gen):
-        path = Path(os.readlink(gen / "view/.clot" / gen.name))
+        path = Path(os.readlink(gen / "view" / checkout_slot(gen)))
         require(path.is_absolute(), "invalid source location")
         return path
 

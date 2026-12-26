@@ -1,4 +1,3 @@
-"""Independent Node observation of all roots in one CommonJS cache."""
 import json
 import os
 from pathlib import Path

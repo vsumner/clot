@@ -5,7 +5,7 @@ orphan bit abstracts one or more unlinked leases for that bay's one backing.
 from collections import defaultdict, deque
 from typing import NamedTuple
 
-CI = 4  # immutable third root, never released
+RETAINED_CI = 1 << 2
 
 
 class Bay(NamedTuple):
@@ -19,8 +19,8 @@ class Bay(NamedTuple):
 
 
 def holds(bays):
-    return CI | sum(1 << i for i, b in enumerate(bays)
-                    if b.active is not None or b.staged or b.orphan)
+    return RETAINED_CI | sum(1 << i for i, b in enumerate(bays)
+                             if b.active is not None or b.staged or b.orphan)
 
 
 def steps(state, fault):
@@ -54,7 +54,7 @@ def steps(state, fault):
                 yield i, "reject", change(staged=None, orphan=True)
     if all(b.staged is None for b in bays):
         clean = tuple(b._replace(orphan=False) for b in bays)
-        keep = CI if fault == "drop-active" else holds(clean)
+        keep = RETAINED_CI if fault == "drop-active" else holds(clean)
         if clean != bays or roots != keep:
             yield -1, "prune", (clean, roots & keep, store)
     if store != roots:
@@ -66,13 +66,13 @@ def view(bays, i, moved=False):
     if b.active is None:
         return None
     owner, inode = b.active
-    source = bays[owner]  # each owner has a fixed peer and checkout identity
+    source = bays[owner]
     fresh = not moved and owner == i and inode == b.inode and b.bridges == 2
     return source.body, source.body if inode == source.inode else source.prior, owner, fresh
 
 
 def explore(fault=None):
-    initial = ((Bay(), Bay()), CI, CI)
+    initial = ((Bay(), Bay()), RETAINED_CI, RETAINED_CI)
     parent, queue = {initial: None}, deque([initial])
     reverse, goals = defaultdict(list), set()
     edges = 0
@@ -99,19 +99,24 @@ def explore(fault=None):
                     assert view(new, i)[:2] == (1, int(bays[i].active[1] == bays[i].inode))
             if holds(new) & ~store:
                 return trace(parent, state, i, op)
-            assert roots & CI and not (roots & ~store)
+            assert roots & RETAINED_CI and not (roots & ~store)
             if after not in parent:
                 parent[after] = (state, i, op)
                 queue.append(after)
-    # Every interrupted prefix admits a quiet retry without releasing either view.
-    queue.extend(goals)
+    recovered = quiet_predecessors(reverse, goals)
+    assert recovered == parent.keys()
+    return dict(states=len(parent), transitions=edges, recoverable=len(recovered))
+
+
+def quiet_predecessors(reverse, goals):
+    reached = set(goals)
+    queue = deque(goals)
     while queue:
         for before in reverse[queue.popleft()]:
-            if before not in goals:
-                goals.add(before)
+            if before not in reached:
+                reached.add(before)
                 queue.append(before)
-    assert len(goals) == len(parent)
-    return dict(states=len(parent), transitions=edges, recoverable=len(goals))
+    return reached
 
 
 def trace(parent, state, i, op):

@@ -1,4 +1,3 @@
-"""Exercise both cross-checkout isolation and resolution parity on real linked worktrees."""
 import os
 from pathlib import Path
 import shutil
@@ -281,6 +280,7 @@ def growth(run):
     for app in (fresh / "app", root / "app", Path(frozen["app"])):
         actual = native.ORACLE.run([*BLOCK, native.TOOLS / "node", "-e", script], app,
                                    dict(PATH=native.PATH, HOME="/dev/null"))
-        assert json.loads(actual) == ["provider@1.0.0", "provider@1.0.0", "provider@1.0.1"]
+        providers = json.loads(actual)
+        assert providers == ["provider@1.0.0", "provider@1.0.0", "provider@1.0.1"]
     print("Adding a third consumer retained the previous providers and matched native resolution.")
-    return dict(providers=actual, before=old["outputs"], after=current["outputs"])
+    return dict(providers=providers, before=old["outputs"], after=current["outputs"])

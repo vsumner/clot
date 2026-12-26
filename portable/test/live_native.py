@@ -1,4 +1,3 @@
-"""Native pnpm workspace oracle, with local providers and no registry or lifecycle scripts."""
 import json
 from pathlib import Path
 import shutil
@@ -138,7 +137,6 @@ def _refuse(check, message):
 
 
 def _controls(root, twin, store):
-    # A reader from a different checkout can have the right values but the wrong provider path.
     peer = "binding/node_modules/reader"
     link = twin / peer
     saved = link.with_name("original")
@@ -172,7 +170,6 @@ def _controls(root, twin, store):
 
 
 def reference(work):
-    """Exercise fresh links, contextual hardlinks, editor replacement, refresh and frozen controls."""
     store, twin = work / "store", work / "twin"
     versions = {name: ORACLE.run([*BLOCK, TOOLS / name, "--version"], work, dict(PATH=PATH, HOME=str(work)))
                 for name in ("pnpm", "node")}

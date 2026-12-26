@@ -1,4 +1,3 @@
-"""Compare the packaged workspace CLI with pnpm's actual frozen choices."""
 from contextlib import contextmanager
 import json
 import os

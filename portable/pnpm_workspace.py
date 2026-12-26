@@ -1,4 +1,3 @@
-"""Observe the bounded directory profile of a frozen pnpm v9 workspace."""
 import os
 
 from inputs import ENGINE, SYSTEM, component, digest, parse, read, require
@@ -15,7 +14,6 @@ def inode(path):
 
 
 def workspace_members(data):
-    # Literal sibling names only. No globs, catalogs, overrides or executable configuration.
     lines = data.decode().split("\n")
     if lines[-1] == "":
         lines.pop()
