@@ -1,0 +1,479 @@
+{
+  "start": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      23.0888671875,
+      22.64990234375,
+      16.87255859375
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "end": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      14.85546875,
+      19.8115234375,
+      16.83837890625
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "cli": "/nix/store/r22790kyw6zg1w5dnxv35q4a9m90jvl4-clot-portable/bin/clot",
+  "errors": 0,
+  "size": 16,
+  "samples": [
+    {
+      "round": 0,
+      "order": 0,
+      "arm": "npm",
+      "ms": 17574.108,
+      "warmMs": 16886.258,
+      "setup": {
+        "ms": 687.586,
+        "cpuMs": 959.742,
+        "builds": 0
+      },
+      "warmCpuMs": 16079.803,
+      "warmCommands": 15,
+      "transforms": 16,
+      "directories": 16,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 1,
+      "arm": "singles",
+      "ms": 1629.874,
+      "warmMs": 920.24,
+      "warmCpuMs": 803.014,
+      "warmCommands": 15,
+      "setup": {
+        "ms": 709.542,
+        "cpuMs": 459.709,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 2,
+      "arm": "batch-local",
+      "ms": 816.308,
+      "warmMs": 94.303,
+      "warmCpuMs": 77.857,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 721.891,
+        "cpuMs": 428.07,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 0,
+      "arm": "npm",
+      "ms": 13550.391,
+      "warmMs": 12418.443,
+      "setup": {
+        "ms": 1131.901,
+        "cpuMs": 1060.514,
+        "builds": 0
+      },
+      "warmCpuMs": 14624.741,
+      "warmCommands": 15,
+      "transforms": 16,
+      "directories": 16,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 1,
+      "arm": "batch-local",
+      "ms": 602.393,
+      "warmMs": 69.649,
+      "warmCpuMs": 64.863,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 532.659,
+        "cpuMs": 417.31,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 2,
+      "arm": "singles",
+      "ms": 1683.015,
+      "warmMs": 939.805,
+      "warmCpuMs": 792.233,
+      "warmCommands": 15,
+      "setup": {
+        "ms": 743.069,
+        "cpuMs": 449.004,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 0,
+      "arm": "singles",
+      "ms": 1538.13,
+      "warmMs": 890.346,
+      "warmCpuMs": 780.987,
+      "warmCommands": 15,
+      "setup": {
+        "ms": 647.684,
+        "cpuMs": 428.598,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 1,
+      "arm": "npm",
+      "ms": 14588.223,
+      "warmMs": 14015.753,
+      "setup": {
+        "ms": 572.43,
+        "cpuMs": 909.281,
+        "builds": 0
+      },
+      "warmCpuMs": 15444.337,
+      "warmCommands": 15,
+      "transforms": 16,
+      "directories": 16,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 2,
+      "arm": "batch-local",
+      "ms": 572.879,
+      "warmMs": 62.185,
+      "warmCpuMs": 57.735,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 510.614,
+        "cpuMs": 389.529,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 0,
+      "arm": "singles",
+      "ms": 1154.489,
+      "warmMs": 680.897,
+      "warmCpuMs": 624.555,
+      "warmCommands": 15,
+      "setup": {
+        "ms": 473.514,
+        "cpuMs": 372.73,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 1,
+      "arm": "batch-local",
+      "ms": 588.615,
+      "warmMs": 62.502,
+      "warmCpuMs": 58.198,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 526.003,
+        "cpuMs": 397.523,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 2,
+      "arm": "npm",
+      "ms": 6849.246,
+      "warmMs": 6461.469,
+      "setup": {
+        "ms": 387.743,
+        "cpuMs": 647.785,
+        "builds": 0
+      },
+      "warmCpuMs": 10554.813,
+      "warmCommands": 15,
+      "transforms": 16,
+      "directories": 16,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 0,
+      "arm": "batch-local",
+      "ms": 537.93,
+      "warmMs": 51.289,
+      "warmCpuMs": 48.582,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 486.566,
+        "cpuMs": 339.925,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 1,
+      "arm": "npm",
+      "ms": 6510.181,
+      "warmMs": 6099.212,
+      "setup": {
+        "ms": 410.932,
+        "cpuMs": 706.086,
+        "builds": 0
+      },
+      "warmCpuMs": 10234.33,
+      "warmCommands": 15,
+      "transforms": 16,
+      "directories": 16,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 2,
+      "arm": "singles",
+      "ms": 993.774,
+      "warmMs": 532.644,
+      "warmCpuMs": 495.966,
+      "warmCommands": 15,
+      "setup": {
+        "ms": 461.062,
+        "cpuMs": 340.976,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 0,
+      "arm": "batch-local",
+      "ms": 481.031,
+      "warmMs": 51.247,
+      "warmCpuMs": 48.529,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 429.705,
+        "cpuMs": 338.059,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 1,
+      "arm": "singles",
+      "ms": 1238.007,
+      "warmMs": 708.832,
+      "warmCpuMs": 628.17,
+      "warmCommands": 15,
+      "setup": {
+        "ms": 529.069,
+        "cpuMs": 360.812,
+        "builds": 0
+      },
+      "transforms": 16,
+      "links": 17,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 2,
+      "arm": "npm",
+      "ms": 11585.763,
+      "warmMs": 11047.843,
+      "setup": {
+        "ms": 537.883,
+        "cpuMs": 824.989,
+        "builds": 0
+      },
+      "warmCpuMs": 13964.184,
+      "warmCommands": 15,
+      "transforms": 16,
+      "directories": 16,
+      "builds": 0
+    }
+  ],
+  "target": {
+    "system": "aarch64-darwin",
+    "inputs_sha256": "b26e9be435c9c592008924bfd9416413d772ed36d984d38ddbb10c95ee8653f3",
+    "plan_sha256": "4a2828766cd124beb63244ae37b06e891d0bee28c189bc3b1654ea022571e7d5",
+    "drv": "60517vlavrd6ykc3y9w3cnrs1y31k76c-clot-portable-tree.drv",
+    "root": "mc1z8rj0hdplq7n4z4i92rsvgk9qd08j-clot-portable-tree",
+    "closure_sha256": "f80c823670c1430f53b28ef9693e064b54050c9d0d7c82e81a0a28fa3e85167f"
+  },
+  "launch": [
+    {
+      "round": 0,
+      "order": 0,
+      "arm": "npm",
+      "empty": 19.801,
+      "interpreter": 68.82
+    },
+    {
+      "round": 0,
+      "order": 1,
+      "arm": "admit",
+      "empty": 11.12,
+      "interpreter": 17.567
+    },
+    {
+      "round": 0,
+      "order": 2,
+      "arm": "activate",
+      "empty": 13.708,
+      "interpreter": 19.698
+    },
+    {
+      "round": 1,
+      "order": 0,
+      "arm": "npm",
+      "empty": 13.467,
+      "interpreter": 67.269
+    },
+    {
+      "round": 1,
+      "order": 1,
+      "arm": "activate",
+      "empty": 15.463,
+      "interpreter": 21.115
+    },
+    {
+      "round": 1,
+      "order": 2,
+      "arm": "admit",
+      "empty": 15.709,
+      "interpreter": 22.779
+    },
+    {
+      "round": 2,
+      "order": 0,
+      "arm": "admit",
+      "empty": 11.517,
+      "interpreter": 18.651
+    },
+    {
+      "round": 2,
+      "order": 1,
+      "arm": "npm",
+      "empty": 10.857,
+      "interpreter": 62.232
+    },
+    {
+      "round": 2,
+      "order": 2,
+      "arm": "activate",
+      "empty": 10.572,
+      "interpreter": 18.861
+    },
+    {
+      "round": 3,
+      "order": 0,
+      "arm": "admit",
+      "empty": 15.212,
+      "interpreter": 24.643
+    },
+    {
+      "round": 3,
+      "order": 1,
+      "arm": "activate",
+      "empty": 11.684,
+      "interpreter": 22.573
+    },
+    {
+      "round": 3,
+      "order": 2,
+      "arm": "npm",
+      "empty": 10.721,
+      "interpreter": 66.962
+    },
+    {
+      "round": 4,
+      "order": 0,
+      "arm": "activate",
+      "empty": 11.944,
+      "interpreter": 22.673
+    },
+    {
+      "round": 4,
+      "order": 1,
+      "arm": "npm",
+      "empty": 14.486,
+      "interpreter": 74.649
+    },
+    {
+      "round": 4,
+      "order": 2,
+      "arm": "admit",
+      "empty": 11.273,
+      "interpreter": 18.054
+    },
+    {
+      "round": 5,
+      "order": 0,
+      "arm": "activate",
+      "empty": 11.038,
+      "interpreter": 23.167
+    },
+    {
+      "round": 5,
+      "order": 1,
+      "arm": "admit",
+      "empty": 9.894,
+      "interpreter": 19.615
+    },
+    {
+      "round": 5,
+      "order": 2,
+      "arm": "npm",
+      "empty": 13.92,
+      "interpreter": 72.404
+    }
+  ]
+}

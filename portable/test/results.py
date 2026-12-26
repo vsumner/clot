@@ -229,10 +229,14 @@ def public(data, target):
                    for phase, group in table.items()})
 
 
-def zones(data):
+def zones(data, first=7401):
     phases = ("admit", "fresh", "repeat", "opposite", "edit", "revert")
     table = samples(data, 12, phases, ("nix", "tracked"))
-    assert data["firstPatch"] == 7401 and len(data["targets"]) == 12
+    assert data["firstPatch"] == first and len(data["targets"]) == 12
+    for trial in data["targets"]:
+        assert set(trial) == {"admit", "edit"}
+        for target in trial.values():
+            assert target["system"] == MAC and target["inputs_sha256"] == target["plan_sha256"]
     for field in ("root", "drv", "plan_sha256", "closure_sha256"):
         assert len({trial[phase][field] for trial in data["targets"] for phase in ("admit", "edit")}) == 24
     builds = {"admit": 5, "edit": 3}
@@ -262,27 +266,72 @@ def cohort(data, one):
         assert 0 < row["ms"] - row["warmMs"] - row["setup"]["ms"] < 50
     report = {}
     for name in names[1:]:
-        report[name] = {field: compare(table, "singles", name, field) for field in ("ms", "warmMs")}
+        report[name] = {field: compare(table, "singles", name, field) for field in ("ms", "warmMs", "warmCpuMs")}
     report["lockCost"] = compare(table, "batch-locked", "batch-local")
     report["setup"] = stats([r["setup"]["ms"] for r in data["samples"]])
     return report
 
 
-def profiles(trials):
+def matched(data, one):
+    assert data["size"] == 16 and data["target"] == one["target"] and data["cli"] == one["cli"]
+    names = ("npm", "singles", "batch-local")
+    groups = samples(data, 6, ("group",), names)["group"]
+    assert len({tuple(sorted(names, key=lambda k: g[k]["order"])) for g in groups}) == 6
+    for row in data["samples"]:
+        assert row["transforms"] == data["size"] and row["builds"] == row["setup"]["builds"] == 0
+        if row["arm"] == "npm":
+            assert row["directories"] == data["size"] and "links" not in row
+        else:
+            assert row["links"] == data["size"] + 1 and "directories" not in row
+        assert row["warmCommands"] == (1 if row["arm"] == "batch-local" else data["size"] - 1)
+        assert row["warmMs"] > 0 and row["warmCpuMs"] > 0 and row["setup"]["cpuMs"] > 0
+        assert 0 <= row["ms"] - row["warmMs"] - row["setup"]["ms"] < 50
+
+    def paired(left, right):
+        def compare_field(what):
+            return pair(*([what(g[k]) for g in groups] for k in (left, right)))
+        return dict(ms=compare(groups, left, right), first=compare_field(lambda r: r["setup"]["ms"]),
+                    cpuMs=compare_field(lambda r: r["setup"]["cpuMs"] + r["warmCpuMs"]))
+
+    order = {name: [median(g[name]["ms"] for g in groups if g[name]["order"] == j)
+                    for j in range(3)] for name in names}
+    ratios = [g["npm"]["ms"] / g["batch-local"]["ms"] for g in groups]
+    controls = data["launch"]
+    assert len(controls) == 18
+    overhead = {}
+    for arm in ("npm", "admit", "activate"):
+        costs = [r for r in controls if r["arm"] == arm]
+        assert sorted(c["round"] for c in costs) == list(range(6))
+        assert sorted(c["order"] for c in costs) == [0, 0, 1, 1, 2, 2]
+        overhead[arm] = {key: stats([c[key] for c in costs]) for key in ("empty", "interpreter")}
+    return dict(singles=paired("npm", "singles"), batch=paired("npm", "batch-local"),
+                dispatch=paired("singles", "batch-local"), ratios=ratios, position=order, launch=overhead)
+
+
+def profiles(trials, combined=False):
     assert len(trials) == 3
     result = {}
     for key in ("admit", "zoneAdmit", "full", "nix", "activate", "tracked"):
         observations = [t[key] for t in trials]
-        invocations = []
+        invocations, verifies = [], []
         for data in observations:
             nix = [(name, ms) for name, ms in data["spans"] if name.startswith("nix")]
             expected = [] if key in ("activate", "tracked") else ["nix build", "nix path-info", "nix-store", "nix store"]
             if key in ("admit", "zoneAdmit"):
                 expected.append("nix-store")
-            assert [cmd for cmd, _ in nix] == expected
+            observed = [cmd for cmd, _ in nix]
+            if combined and expected:
+                assert observed[:1] == ["nix build"]
+                assert sorted(observed[1:3]) == ["nix path-info", "nix store"]
+                assert observed[3:] == expected[4:]
+            else:
+                assert observed == expected
             invocations.append(sum(ms for _, ms in nix))
+            times = [ms for name, ms in data["spans"] if name == "verify"]
+            assert len(times) == int(bool(nix)) and all(0 < ms <= data["total"] for ms in times)
+            verifies.append(sum(times))
         result[key] = dict(entry=median(t["throughEntry"] for t in observations), calls=len(nix),
-                           nixMs=median(invocations), total=median(t["total"] for t in observations))
+                           childMsSum=median(invocations), verifyMs=median(verifies), total=median(t["total"] for t in observations))
     return result
 
 
@@ -295,14 +344,43 @@ def analyze(evidence, restate, zone, batch, spans):
                 zones=zones(zone), cohort=cohort(batch, restate), profiles=profiles(spans))
 
 
-def controls(args):
+def admissions(report, before, after, evidence):
+    outcome = {}
+    for label, baseline, latest in zip(("public", "zones"), before, after, strict=True):
+        data = report[label]
+        assert data["cli"] == dict(serial=baseline["cli"], combined=latest["cli"])
+        assert data["cli"]["serial"] != data["cli"]["combined"]
+        proof = evidence["targets"][MAC]
+        target = (proof["public"]["proof"] if label == "public" else proof["graph"]["original"])["target"]
+        assert data["target"] == target and not any(row["builds"] for row in data["samples"])
+        groups = samples({**report, **data}, 12, ("group",), ("serial", "combined"))["group"]
+        assert all(g["serial"]["order"] == i % 2 for i, g in enumerate(groups))
+        outcome[label] = {k: compare(groups, "serial", "combined", k) for k in ("ms", "cpuMs")}
+    return outcome
+
+
+def final_trials(initial, original, improved):
+    evidence, before, zones_before, *_ = original
+    restate, zone, batch, spans, report, native = improved
+    assert restate["target"] == before["target"]
+    return dict(counts=initial["counts"], ordinary=initial["ordinary"], companion=initial["companion"],
+                public=public(restate, before["target"]), zones=zones(zone, first=7801),
+                cohort=cohort(batch, restate), matched=matched(native, restate), profiles=profiles(spans, combined=True),
+                admissions=admissions(report, [before, zones_before], [restate, zone], evidence),
+                serial={k: initial[k] for k in ("public", "zones", "cohort", "profiles")})
+
+
+def controls(args, initial, updated):
     from copy import deepcopy
 
-    def reject(mutate):
-        copied = deepcopy(args)
+    def reject(mutate, combined=False):
+        copied = deepcopy(updated if combined else args)
         mutate(*copied)
         try:
-            analyze(*copied)
+            if combined:
+                final_trials(initial, args, copied)
+            else:
+                analyze(*copied)
         except AssertionError:
             return
         raise AssertionError("evidence mutation went undetected")
@@ -322,14 +400,27 @@ def controls(args):
     def missing(_, __, ___, batch, *unused):
         batch["samples"][-1]["transforms"] -= 1
 
+    def stale_admission(*data):
+        first = data[4]
+        first["zones"]["target"]["root"] = first["public"]["target"]["root"]
+
+    def unchecked(*data):
+        trial = data[3][0]["admit"]
+        trial["spans"] = [s for s in trial["spans"] if s[0] != "nix store"]
+
+    def unverified(*data):
+        data[-1]["samples"][0]["transforms"] -= 1
+
     for mutation in (stale, swapped, false_hit, missing):
         reject(mutation)
+    for mutation in (stale_admission, unchecked, unverified):
+        reject(mutation, combined=True)
 
 
 def summary(result):
     for target, (packages, files, edges) in result["counts"].items():
         print(f"{target:>14}   {packages} packages   {files} files   {edges} Node edges   transform matched")
-    print("134 baseline paths in six archived cases. Four altered reports refused.")
+    print("134 baseline paths in six archived cases. Seven altered reports refused.")
     print("Paired wall time in ms, median within each arm and median of within-round ratios.")
     print("                                 Reference  Candidate   Ratio        Range           Wins    >=10x")
 
@@ -341,6 +432,8 @@ def summary(result):
 
     show("Original ordinary to pinned", result["ordinary"]["ms"]["ordinary"])
     show("Original locked to retained", result["companion"]["ms"]["locked"])
+    for label, row in result["admissions"].items():
+        show(f"First {label} serial to combined", row["ms"])
     for phase in ("fresh", "repeat"):
         for arm in ("full", "locked", "npm"):
             show(f"Restate {phase} {arm} to local", result["public"][phase][arm])
@@ -350,7 +443,14 @@ def summary(result):
     for field, name in (("ms", "100 incl. admission"), ("warmMs", "99 after admission")):
         show(name + " to batch", result["cohort"]["batch-local"][field])
     show("100 lock to local batch", result["cohort"]["lockCost"])
+    native = result["matched"]
+    show("First npm ci to full admission", native["batch"]["first"])
+    show("16 npm ci to individual Clot", native["singles"]["ms"])
+    show("16 npm ci to batched Clot", native["batch"]["ms"])
+    show("16 individual Clot to batch", native["dispatch"]["ms"])
+    print("16-worktree npm ci to batch ratios", ", ".join(f"{q:.2f}x" for q in native["ratios"]))
     print("A retained hit assumes earlier full verification. No npm project or dependency scripts ran.")
+    print("Use --json for the earlier serial measurements and admission CPU totals.")
     print(f'Median public admission into new state, warm store   {result["public"]["setup"]["median"]:.1f} ms')
     for phase in ("admit", "edit"):
         print(f'Zones {phase:>5}   first build {zones[phase]["new"]["median"]:.1f} ms   '
@@ -362,13 +462,19 @@ def main():
     output = parser.add_mutually_exclusive_group()
     output.add_argument("--json", action="store_true")
     output.add_argument("--html", action="store_true")
+    output.add_argument("--live", action="store_true", help="recheck all recorded Mac outputs on the original daemon")
     options = parser.parse_args()
     if not __debug__:
         parser.error("run without -O")
     dataset = [read(name + ".json") for name in ("proofs", "public", "zones", "cohort", "profiles")]
-    result = analyze(*dataset)
-    controls(dataset)
-    if options.json:
+    initial = analyze(*dataset)
+    updated = [read("combined/" + name + ".json") for name in ("public", "zones", "cohort", "profiles", "first", "native")]
+    result = final_trials(initial, dataset, updated)
+    controls(dataset, initial, updated)
+    if options.live:
+        from live_archive import verify
+        verify(dataset[0], dataset[2], updated[1])
+    elif options.json:
         print(json.dumps(result, indent=2))
     elif options.html:
         template = (HERE / "test/review.html").read_text()

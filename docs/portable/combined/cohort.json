@@ -1,0 +1,352 @@
+{
+  "start": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      3.91259765625,
+      3.6982421875,
+      4.3525390625
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "end": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      21.6376953125,
+      18.0302734375,
+      11.6015625
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "cli": "/nix/store/r22790kyw6zg1w5dnxv35q4a9m90jvl4-clot-portable/bin/clot",
+  "errors": 0,
+  "size": 100,
+  "samples": [
+    {
+      "round": 0,
+      "order": 0,
+      "arm": "singles",
+      "ms": 3886.347,
+      "warmMs": 3423.319,
+      "warmCpuMs": 3183.323,
+      "warmCommands": 99,
+      "setup": {
+        "ms": 462.799,
+        "cpuMs": 341.053,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 1,
+      "arm": "batch-local",
+      "ms": 637.606,
+      "warmMs": 126.111,
+      "warmCpuMs": 121.633,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 511.416,
+        "cpuMs": 366.273,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 2,
+      "arm": "batch-locked",
+      "ms": 583.665,
+      "warmMs": 119.068,
+      "warmCpuMs": 115.972,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 464.521,
+        "cpuMs": 351.591,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 0,
+      "arm": "singles",
+      "ms": 5092.676,
+      "warmMs": 4631.179,
+      "warmCpuMs": 4194.126,
+      "warmCommands": 99,
+      "setup": {
+        "ms": 461.43,
+        "cpuMs": 346.747,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 1,
+      "arm": "batch-locked",
+      "ms": 595.081,
+      "warmMs": 150.447,
+      "warmCpuMs": 144.343,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 444.557,
+        "cpuMs": 351.805,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 2,
+      "arm": "batch-local",
+      "ms": 1007.379,
+      "warmMs": 169.065,
+      "warmCpuMs": 156.225,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 838.18,
+        "cpuMs": 426.963,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 0,
+      "arm": "batch-local",
+      "ms": 655.426,
+      "warmMs": 134.128,
+      "warmCpuMs": 129.624,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 521.224,
+        "cpuMs": 370.649,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 1,
+      "arm": "singles",
+      "ms": 4040.554,
+      "warmMs": 3578.614,
+      "warmCpuMs": 3329.937,
+      "warmCommands": 99,
+      "setup": {
+        "ms": 461.857,
+        "cpuMs": 339.608,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 2,
+      "arm": "batch-locked",
+      "ms": 582.73,
+      "warmMs": 123.376,
+      "warmCpuMs": 120.028,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 459.267,
+        "cpuMs": 339.441,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 0,
+      "arm": "batch-local",
+      "ms": 566.947,
+      "warmMs": 114.874,
+      "warmCpuMs": 112.005,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 452.006,
+        "cpuMs": 346.778,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 1,
+      "arm": "batch-locked",
+      "ms": 2339.353,
+      "warmMs": 314.132,
+      "warmCpuMs": 242.755,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 2025.111,
+        "cpuMs": 588.829,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 2,
+      "arm": "singles",
+      "ms": 9330.255,
+      "warmMs": 6760.756,
+      "warmCpuMs": 5819.597,
+      "warmCommands": 99,
+      "setup": {
+        "ms": 2569.389,
+        "cpuMs": 523.323,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 0,
+      "arm": "batch-locked",
+      "ms": 868.427,
+      "warmMs": 192.375,
+      "warmCpuMs": 182.715,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 675.96,
+        "cpuMs": 442.916,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 1,
+      "arm": "singles",
+      "ms": 6470.458,
+      "warmMs": 5883.065,
+      "warmCpuMs": 5187.866,
+      "warmCommands": 99,
+      "setup": {
+        "ms": 587.307,
+        "cpuMs": 447.199,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 2,
+      "arm": "batch-local",
+      "ms": 1132.157,
+      "warmMs": 252.745,
+      "warmCpuMs": 209.398,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 879.299,
+        "cpuMs": 454.406,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 0,
+      "arm": "batch-locked",
+      "ms": 1299.038,
+      "warmMs": 221.467,
+      "warmCpuMs": 186.767,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 1077.466,
+        "cpuMs": 485.109,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 1,
+      "arm": "batch-local",
+      "ms": 1346.786,
+      "warmMs": 193.022,
+      "warmCpuMs": 182.919,
+      "warmCommands": 1,
+      "setup": {
+        "ms": 1153.674,
+        "cpuMs": 504.497,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 2,
+      "arm": "singles",
+      "ms": 6266.514,
+      "warmMs": 5562.709,
+      "warmCpuMs": 4961.445,
+      "warmCommands": 99,
+      "setup": {
+        "ms": 703.718,
+        "cpuMs": 454.79,
+        "builds": 0
+      },
+      "transforms": 100,
+      "links": 101,
+      "builds": 0
+    }
+  ],
+  "target": {
+    "system": "aarch64-darwin",
+    "inputs_sha256": "b26e9be435c9c592008924bfd9416413d772ed36d984d38ddbb10c95ee8653f3",
+    "plan_sha256": "4a2828766cd124beb63244ae37b06e891d0bee28c189bc3b1654ea022571e7d5",
+    "drv": "60517vlavrd6ykc3y9w3cnrs1y31k76c-clot-portable-tree.drv",
+    "root": "mc1z8rj0hdplq7n4z4i92rsvgk9qd08j-clot-portable-tree",
+    "closure_sha256": "f80c823670c1430f53b28ef9693e064b54050c9d0d7c82e81a0a28fa3e85167f"
+  },
+  "companionBytes": 904
+}

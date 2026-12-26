@@ -53,12 +53,13 @@ details { font-size:.91rem; margin-top:10px }
 .entry { margin-top:8px; border-top:1px solid var(--rule); padding:8px 0 }
 .entry b, .entry code { display:block }
 .entry code { margin-top:6px }
-.line {display:grid; grid-template-columns:minmax(120px,1fr) 2fr 7ch; align-items:center; gap:10px; margin:12px 0; font-size:.92rem }
+.line {display:grid; grid-template-columns:minmax(125px,1fr) 2fr 8ch; align-items:center; gap:10px; margin:12px 0; font-size:.92rem }
 .track {background:color-mix(in srgb, CanvasText 7%,Canvas); border-radius:3px}
 .track span {display:block; height:15px; background:var(--quiet); border-radius:3px }
 #fast {background:var(--steady)}
 .line output { text-align:right; white-space:nowrap }
 #gain { color:var(--steady); font-weight:640 }
+#workload { margin-top:16px }
 @media (max-width:570px) {
   #diagram { grid-template-columns:1fr 1fr; gap:28px 8px }
   .node { padding:10px }
@@ -107,15 +108,23 @@ details { font-size:.91rem; margin-top:10px }
 <details><summary>Inspect the realized tree</summary><div id="public"></div></details>
 </section>
 <section>
-<div class="headline"><h2>100 linked Git worktrees</h2><strong id="gain"></strong></div>
-<p>One full admission, then 99 activations of the same verified Restate tree. Neither route needs a committed Clot lock.</p>
-<div class="line"><span>99 separate commands</span><div class="track"><span id="slow"></span></div><output id="single-time"></output></div>
-<div class="line"><span>One batch command</span><div class="track"><span id="fast"></span></div><output id="batch-time"></output></div>
+<div class="headline">
+  <h2>Linked Git worktrees on the Mac</h2>
+  <fieldset><legend>Measured group</legend>
+    <button data-trial="native" aria-pressed="true">16 with npm</button>
+    <button data-trial="cohort" aria-pressed="false">100 with Clot</button>
+  </fieldset>
+</div>
+<p id="workload"></p>
+<div class="line"><span id="other"></span><div class="track"><span id="other-bar"></span></div><output id="other-time"></output></div>
+<div class="line"><span>Clot individually</span><div class="track"><span id="slow"></span></div><output id="single-time"></output></div>
+<div class="line"><span>Clot in a batch</span><div class="track"><span id="fast"></span></div><output id="batch-time"></output></div>
+<p><strong id="gain" aria-live="polite"></strong></p>
 <p id="timing" class="note"></p>
-<details><summary>Separate admission from reuse</summary><p id="reuse"></p></details>
+<details><summary>Separate the first checkout from reuse</summary><p id="reuse"></p></details>
 </section>
 <footer class="note">Read-only trial data · <code>./check --portable-results</code> verifies the archive offline.
-The timing covers Clot command launch through publication on an Apple Silicon Mac with a warm Nix store. Git setup, later proofs and TypeScript checks are outside the timer. Linux results cover correctness only.</footer>
+Timing covers command launch through exit with a warm Nix store on an Apple Silicon Mac. Git setup, later proofs and TypeScript checks are outside the timer. Linux results cover correctness only.</footer>
 </main>
 <script id="evidence" type="application/json">@@EVIDENCE@@</script>
 <script>
@@ -193,17 +202,44 @@ for (const key of ["system", "edit"]) {
     show();
   });
 }
-const {ms: all, warmMs: warm} = stats.cohort["batch-local"];
-const time = value => value < 1000 ? Math.round(value) + " ms" : (value/1000).toFixed(2) + " s";
-put("gain", all.ratio.median.toFixed(2) + "× with admission");
-put("single-time", time(all.reference.median));
-put("batch-time", time(all.candidate.median));
-byId("fast").style.width = (100 * all.candidate.median / all.reference.median) + "%";
-put("timing", "Medians across six orderings. Paired ratios ranged from " + all.ratio.low.toFixed(2) +
-  "× to " + all.ratio.high.toFixed(2) + "×. All 1,800 transforms matched npm across three methods, including a third batch with a companion lock.");
-put("reuse", "The median admission took " + time(stats.cohort.setup.median) + " across all 18 groups. The remaining 99 took " +
-  time(warm.reference.median) + " individually and " + time(warm.candidate.median) + " together, a median paired speedup of " +
-  warm.ratio.median.toFixed(2) + "×. Both paths recheck each checkout’s frozen inputs.");
+const time = value => value < 1000 ? Math.round(value) + " ms" : (value / 1000).toFixed(2) + " s";
+const times = ratio => ratio.toFixed(2) + "×";
+const choices = document.querySelectorAll("[data-trial]");
+function timing(key) {
+  for (const button of choices) button.setAttribute("aria-pressed", String(button.dataset.trial === key));
+  const native = key === "native";
+  const local = stats.cohort["batch-local"];
+  const pair = native ? stats.matched.batch.ms : local.ms;
+  const individual = native ? stats.matched.singles.ms.candidate : pair.reference;
+  const other = native ? pair.reference : stats.cohort.lockCost.reference;
+  const bound = Math.max(other.median, individual.median, pair.candidate.median);
+  for (const [id, cell, value] of [["other-bar", "other-time", other],
+      ["slow", "single-time", individual], ["fast", "batch-time", pair.candidate]]) {
+    byId(id).style.width = (100 * value.median / bound) + "%";
+    put(cell, time(value.median));
+  }
+  put("other", native ? "npm ci" : "Batch with lock");
+  put("workload", native
+    ? "16 separate npm installs from a warm cache. Clot verifies an existing Nix tree, then activates it 15 times individually or in one batch."
+    : "One full admission, then 99 activations. One batch reads a prewritten companion. The other two methods use only the upstream lock.");
+  put("gain", times(pair.ratio.median) + (native ? " vs npm ci" : " vs individual activation") +
+    " · first checkout included");
+  put("timing", "Six orderings. Paired speedups ranged from " + times(pair.ratio.low) + " to " +
+    times(pair.ratio.high) + ". " + pair.tenfold + " of 6 pairs reached 10×. " +
+    (native ? "All 288 transforms matched. npm writes private directories. Clot links a shared read-only tree."
+            : "All 1,800 transforms matched npm."));
+  const first = stats.matched.batch.first;
+  const warm = local.warmMs;
+  put("reuse", native
+    ? "The first checkout alone took " + time(first.reference.median) + " with npm and " +
+      time(first.candidate.median) + " with Clot in the batch trial. Running Clot individually across all 16 gave a paired median of " +
+      times(stats.matched.singles.ms.ratio.median) + " vs npm."
+    : "Median admission took " + time(stats.cohort.setup.median) + " across 18 groups. The remaining 99 took " +
+      time(warm.reference.median) + " individually and " + time(warm.candidate.median) + " together, a paired median of " +
+      times(warm.ratio.median) + ". Both paths recheck each checkout’s frozen inputs.");
+}
+for (const choice of choices) choice.addEventListener("click", () => timing(choice.dataset.trial));
+timing("native");
 show();
 </script>
 </html>
