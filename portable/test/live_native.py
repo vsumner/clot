@@ -62,6 +62,11 @@ def edit(path, marker):
     path.write_text('module.exports = {edit: ' + json.dumps(marker) + ', peer: require("provider")}\n')
 
 
+def versions(patch):
+    values = patch if isinstance(patch, tuple) else (patch, patch + 1)
+    return zip(CONSUMERS, values, strict=True)
+
+
 def seed(root, store, *, anchor="lib", patch=0, injected=True, dedupe=None):
     """Resolve synthetic inputs once. Return the exact v9 lock without installing."""
     root.mkdir(exist_ok=True)
@@ -83,7 +88,7 @@ def seed(root, store, *, anchor="lib", patch=0, injected=True, dedupe=None):
             devDependencies={"provider": f"file:../{anchor}/vendor/provider.tgz"})
     edit(root / "reader/index.js", "base")
     meta = {"dependenciesMeta": {"reader": {"injected": True}}} if injected else {}
-    for version, owner in enumerate(CONSUMERS, patch):
+    for owner, version in versions(patch):
         folder = root / owner
         package(folder, "@zone/" + owner, dependencies={"reader": "workspace:*", "provider": "file:vendor/provider.tgz"},
                 **meta)
@@ -114,7 +119,7 @@ def observe(app):
 
 
 def expected(marker="base", *, anchor="lib", patch=0, injected=True, dedupe=None, stale=None):
-    providers = {k: f"provider@1.0.{v}" for v, k in enumerate(CONSUMERS, patch)}
+    providers = {k: f"provider@1.0.{v}" for k, v in versions(patch)}
     result = dict(sameReader=not injected)
     for key, own in providers.items():
         contextual = injected and (dedupe is False or key != anchor)
