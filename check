@@ -4,8 +4,10 @@ cd "$(dirname "$0")"
 case "$*" in
     '') mode='' ;;
     --offline) mode=--offline ;;
+    --paths) PATH="$PWD/.clot/references/bin:$PATH" exec python3 -B tests/live_paths.py ;;
+    --results) PATH="$PWD/.clot/references/bin:$PATH" exec python3 -B tests/results.py ;;
     --isolated|--demo) mode=$1 ;;
-    *) echo 'usage: ./check [--offline|--isolated|--demo]' >&2; exit 2 ;;
+    *) echo 'usage: ./check [--offline|--isolated|--demo|--results|--paths]' >&2; exit 2 ;;
 esac
 export BLOOD_CACHE_DIR="${BLOOD_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/clot/blood}"
 export HOME="$PWD/.clot/home" NIX_USER_CONF_FILES=/dev/null

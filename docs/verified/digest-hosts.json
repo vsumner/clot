@@ -1,0 +1,12 @@
+{
+  "candidate": {
+    "binary": "/nix/store/z7spvj21pwav5np8mja44la8qsqxn8bf-clot/bin/clot",
+    "observer": "/nix/store/z7spvj21pwav5np8mja44la8qsqxn8bf-clot/share/clot/host",
+    "sha256": "7f68abd12f0b248ccdf1ef26157eb817b6603104cbec1346f6441f6704872620"
+  },
+  "serial": {
+    "binary": "/nix/store/62kbaw7hw4bqj21xy8vhh71iszwnamsy-clot/bin/clot",
+    "observer": "/nix/store/62kbaw7hw4bqj21xy8vhh71iszwnamsy-clot/share/clot/host",
+    "sha256": "be2695a4ad7ee42b173ab9525dd4e791d3e59791e45c082267ec0161651d1959"
+  }
+}
