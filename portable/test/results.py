@@ -4,6 +4,7 @@ from collections import Counter
 import csv
 from hashlib import sha256
 import json
+import re
 from math import isfinite
 from pathlib import Path
 from statistics import median
@@ -137,6 +138,92 @@ def prove_zones(system, results):
             assert pins["app"]["output"] == "/nix/store/" + graph["target"]["root"]
             assert pins["app"]["imports"] == {"@zone/" + k: pins[k]["output"] for k in ("lib", "binding")}
             assert {p["output"] for p in pins.values()} <= {p["path"] for p in graph["paths"]}
+
+
+def peers(systems):
+    expectations = dict(original="provider@1.0.1", edit="provider@1.0.2", alternate="alternate",
+                        identical="provider@1.0.0")
+    assert set(systems) == set(TARGETS)
+    for system, run in systems.items():
+        assert run["system"] == system and run["cases"].keys() == expectations.keys()
+        shared = run["source"]
+        assert shared["path"].startswith("/nix/store/") and shared["path"].endswith("-clot-peer-source-reader-1.0.0")
+        assert shared["drv"].endswith("-clot-peer-source-reader-1.0.0.drv") and shared["narHash"].startswith("sha256-")
+        original = run["cases"]["original"]
+        proof = original["proof"]
+        fixed = {proof["pins"]["lib"]["output"], original["readers"][0], original["providers"][0]}
+        archive = proof["selected"]["lib/vendor/reader.tgz"]
+        seen = {}
+        for name, expected in expectations.items():
+            case = run["cases"][name]
+            assert case["actual"] == dict(lib="provider@1.0.0", binding=expected)
+            graph = case["proof"]
+            objects = closure(graph["paths"], graph["target"], 7)
+            assert shared["path"] not in objects
+            assert graph["target"]["system"] == system
+            assert graph["target"]["plan_sha256"] == graph["target"]["inputs_sha256"]
+            pins = graph["pins"]
+            assert pins["app"]["output"] == "/nix/store/" + graph["target"]["root"]
+            assert pins["app"]["upstream"] == proof["pins"]["app"]["upstream"]
+            assert pins["lib"] == proof["pins"]["lib"]
+            inputs = {o["key"]: o["digest"] for o in graph["observed"]}
+            assert len(inputs) == len(graph["observed"]) == 12
+            for owner, pin in pins.items():
+                assert pin["system"] == system and pin["upstream"] == inputs[owner + "/package-lock.json"]
+                assert pin["manifest"] == inputs[owner + "/package.json"]
+            assert len(case["readers"]) == len(case["providers"]) == 2
+            assert len(set(case["readers"])) == len(set(case["providers"])) == 2
+            for i, zone in enumerate(("lib", "binding")):
+                reader, provider = case["readers"][i], case["providers"][i]
+                assert pins["app"]["imports"]["@zone/" + zone] == pins[zone]["output"]
+                assert reader.endswith("-clot-peer-reader-1.0.0")
+                value = case["actual"][zone]
+                version = "1.0.0" if value == "alternate" else value.split("@")[1]
+                assert provider.endswith("-clot-leaf-provider-" + version)
+                assert graph["selected"][zone + "/vendor/reader.tgz"] == archive
+                assert set(objects[pins[zone]["output"]]["references"]) == {reader, provider}
+                assert objects[reader]["references"] == [provider] and not objects[provider]["references"]
+            hashes = {objects[p]["narHash"] for p in case["providers"]}
+            archives = {graph["selected"][k + "/vendor/provider.tgz"] for k in ("lib", "binding")}
+            assert len(hashes) == len(archives) == (1 if name == "identical" else 2)
+            if seen:
+                assert objects.keys() & seen.keys() == fixed
+                assert all(objects[p] == seen[p] for p in fixed)
+            seen.update(objects)
+        assert len(seen) == 19
+        assert len({p for case in run["cases"].values() for p in case["readers"]}) == 5
+    mac, linux = systems[MAC], systems[LINUX]
+    assert mac["source"]["narHash"] == linux["source"]["narHash"]
+    for key in expectations:
+        left, right = (platform["cases"][key]["proof"] for platform in (mac, linux))
+        assert left["selected"] == right["selected"] and left["observed"] == right["observed"]
+        assert left["target"]["root"] != right["target"]["root"]
+
+
+def replay(data, before, after):
+    commands = data["commands"]
+    assert commands["measured"] == after["cli"] != commands["candidate"]
+    assert data["start"]["daemon"] == data["end"]["daemon"] == after["start"]["daemon"]
+    targets = {}
+    for trial in (before, after):
+        for i, row in enumerate(trial["targets"]):
+            for phase, target in row.items():
+                targets[trial["firstPatch"] + 2 * i, phase == "edit"] = digest(target)
+    pairs = data["pairs"]
+    assert len(pairs) == len(set(targets.values())) == len({r["proof"] for r in pairs}) == 48
+    assert data["errors"] == 0
+    assert Counter(r["order"][0] for r in pairs) == dict(measured=24, candidate=24)
+    for row in pairs:
+        patch, change = row["patch"], row["change"]
+        assert row["target"] == targets.pop((patch, change))
+        assert row["actual"] == dict(lib=f"leaf@1.0.{patch + change}", binding=f"native-darwin@1.0.{patch}")
+        assert sorted(row["order"]) == sorted(row["measures"]) == ["candidate", "measured"]
+        assert type(change) is bool and re.fullmatch("[0-9a-f]{64}", row["proof"])
+        for costs in row["measures"].values():
+            assert set(costs) == {"nix", "tracked"}
+            assert all(c["builds"] == 0 and c["ms"] > 0 and c["cpuMs"] > 0 for c in costs.values())
+    return {mode: pair(*([r["measures"][arm][mode]["ms"] for r in pairs] for arm in ("measured", "candidate")))
+            for mode in ("nix", "tracked")}
 
 
 def receipts(evidence):
@@ -370,7 +457,7 @@ def final_trials(initial, original, improved):
                 serial={k: initial[k] for k in ("public", "zones", "cohort", "profiles")})
 
 
-def controls(args, initial, updated):
+def controls(args, initial, updated, bindings, comparison):
     from copy import deepcopy
 
     def reject(mutate, combined=False):
@@ -416,11 +503,25 @@ def controls(args, initial, updated):
     for mutation in (stale_admission, unchecked, unverified):
         reject(mutation, combined=True)
 
+    crossed = deepcopy(bindings)
+    edited = crossed[MAC]["cases"]["edit"]
+    edited["providers"].reverse()
+    stale_result = deepcopy(comparison)
+    stale_result["pairs"][1]["target"] = stale_result["pairs"][0]["target"]
+    for check, data in ((peers, [crossed]), (replay, [stale_result, args[2], updated[1]])):
+        try:
+            check(*data)
+        except AssertionError:
+            continue
+        raise AssertionError("peer or replay evidence mutation went undetected")
+
 
 def summary(result):
     for target, (packages, files, edges) in result["counts"].items():
         print(f"{target:>14}   {packages} packages   {files} files   {edges} Node edges   transform matched")
-    print("134 baseline paths in six archived cases. Seven altered reports refused.")
+    print("134 baseline paths in six archived cases. Nine altered reports refused.")
+    print("Two native peer runs. Five bound readers shared a verified source on each host.")
+    print("48 zone targets replayed with the same recipes, outputs and closures on both Mac builds.")
     print("Paired wall time in ms, median within each arm and median of within-round ratios.")
     print("                                 Reference  Candidate   Ratio        Range           Wins    >=10x")
 
@@ -448,6 +549,8 @@ def summary(result):
     show("16 npm ci to individual Clot", native["singles"]["ms"])
     show("16 npm ci to batched Clot", native["batch"]["ms"])
     show("16 individual Clot to batch", native["dispatch"]["ms"])
+    for mode, comparison in result["replay"].items():
+        show(f"Zones measured to peer {mode}", comparison)
     print("16-worktree npm ci to batch ratios", ", ".join(f"{q:.2f}x" for q in native["ratios"]))
     print("A retained hit assumes earlier full verification. No npm project or dependency scripts ran.")
     print("Use --json for the earlier serial measurements and admission CPU totals.")
@@ -470,12 +573,16 @@ def main():
     initial = analyze(*dataset)
     updated = [read("combined/" + name + ".json") for name in ("public", "zones", "cohort", "profiles", "first", "native")]
     result = final_trials(initial, dataset, updated)
-    controls(dataset, initial, updated)
+    bindings = read("peers.json")
+    peers(bindings)
+    comparison = read("replay.json")
+    rerun = replay(comparison, dataset[2], updated[1])
+    controls(dataset, initial, updated, bindings, comparison)
     if options.live:
         from live_archive import verify
-        verify(dataset[0], dataset[2], updated[1])
+        verify(dataset[0], bindings[MAC], dataset[2], updated[1])
     elif options.json:
-        print(json.dumps(result, indent=2))
+        print(json.dumps(dict(result, replay=rerun), indent=2))
     elif options.html:
         template = (HERE / "test/review.html").read_text()
         assert template.count("@@EVIDENCE@@") == 1
@@ -487,7 +594,7 @@ def main():
         report.write_text(template.replace("@@EVIDENCE@@", data))
         print(report.as_uri())
     else:
-        summary(result)
+        summary(dict(result, replay=rerun))
 
 
 if __name__ == "__main__":
