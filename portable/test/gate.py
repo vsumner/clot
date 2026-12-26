@@ -18,6 +18,7 @@ from interruption import run_all
 from linked import Linked
 import matrix
 import negatives
+import peer_context
 import preflight
 from qualify import qualify
 import reference as npm
@@ -71,6 +72,8 @@ def public(other):
 
 
 def zones():
+    with TemporaryDirectory() as tmp:
+        peer_context.check(ZONES, Path(tmp).resolve())
     with TemporaryDirectory() as tmp:
         oracle = zones_reference.reference(Path(tmp))
     assert oracle["appFirst"] == "MODULE_NOT_FOUND"

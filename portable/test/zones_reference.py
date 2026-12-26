@@ -20,12 +20,12 @@ def execute(directory, zone, *cmd):
     return run(directory.resolve().parent, directory / zone, *cmd)
 
 
-def archive(zone, name, patch, **selectors):
+def archive(zone, name, patch, *, entry=None, **selectors):
     if type(patch) is not int or patch < 0:
         raise ValueError("expected a nonnegative patch number")
     version = f"1.0.{patch}"
     package = dict(name=name, version=version, **selectors)
-    files = {"package.json": json.dumps(package), "index.js": f'module.exports = "{name}@{version}"\n'}
+    files = {"package.json": json.dumps(package), "index.js": entry or f'module.exports = "{name}@{version}"\n'}
     with (zone / "vendor" / (name + ".tgz")).open("wb") as raw:
         with gzip.GzipFile(filename="", fileobj=raw, mode="wb", compresslevel=9, mtime=0) as zipped:
             with tarfile.open(fileobj=zipped, mode="w", format=tarfile.USTAR_FORMAT) as tar:
