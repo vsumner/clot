@@ -42,11 +42,14 @@ def sample(frame, kind, result):
             if name == "nix":
                 name += " " + args[args.index("--offline") - 1]
         events.append([name, round(took / 1e6, 3)])
+import threading
+threading.setprofile(sample)
 sys.setprofile(sample)
 namespace = {"__name__": "__main__", "__file__": tool}
 with open(tool, "rb") as fh:
     exec(compile(fh.read(), tool, "exec"), namespace)
 sys.setprofile(None)
+threading.setprofile(None)
 import json
 print("PROFILE", json.dumps(dict(throughEntry=first[0], spans=events)), file=sys.stderr)
 """
@@ -85,10 +88,11 @@ def profile(root, cli, zones, fixture):
     assert zones.call(example, "proof") == zones.call(linked, "proof")
     for key in ("admit", "zoneAdmit", "nix", "full", "activate", "tracked"):
         commands = [name for name, _ in result[key]["spans"] if name.startswith("nix")]
-        expected = [] if key in ("activate", "tracked") else ["nix build", "nix path-info", "nix-store", "nix store"]
-        if key in ("admit", "zoneAdmit"):
-            expected.append("nix-store")
-        assert commands == expected, (key, commands)
+        if key in ("activate", "tracked"):
+            assert not commands
+        else:
+            assert commands[:1] == ["nix build"] and sorted(commands[1:3]) == ["nix path-info", "nix store"]
+            assert commands[3:] == (["nix-store"] if key in ("admit", "zoneAdmit") else [])
     return result
 
 

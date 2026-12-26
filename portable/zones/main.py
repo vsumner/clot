@@ -39,6 +39,7 @@ def verify(tree, drv, plan):
     graph = json.loads(plan)
     zones = {z["id"]: z for z in graph["zones"]}
     found = {}
+    packages = set()
 
     def inspect(owner, path):
         if owner in found:
@@ -55,30 +56,30 @@ def verify(tree, drv, plan):
         for leaf in zone["leaves"]:
             package = os.readlink(directory / leaf["name"])
             refs.add(package)
+            packages.add(package)
             require(not info[package]["references"], "unexpected leaf dependency")
         require(refs == set(info[str(path)]["references"]), "producer outputs differ")
 
     inspect(graph["entry"], tree)
     require(set(found) == set(zones), "incomplete zone closure")
-    nix("store", "verify", "--recursive", tree, quiet=True)
+    require(set(info) == packages | {str(p) for p in found.values()}, "unexpected zone closure")
     paths = [dict(path=p, narHash=info[p]["narHash"], references=sorted(info[p]["references"])) for p in sorted(info)]
     row = dict(system=SYSTEM, inputs_sha256=digest(plan), plan_sha256=digest(plan),
                drv=drv.name, root=tree.name, closure_sha256=digest(encode(paths)))
     return row, paths, {key: str(path) for key, path in found.items()}
 
 
-def realize(state, root, plan, files):
+def realize(state, root, plan, files, recheck):
     candidate = host.unique(state, "candidate")
     try:
         output, = json.loads(nix("build", "--no-substitute", "--json", "--file", SHARE / "tree.nix",
                                  "--argstr", "mirror", root, "--arg-from-stdin", "snapshot", "--out-link",
                                  candidate, "tree", data=packet(files, plan)))
+        require(set(output["outputs"]) == {"out"}, "expected one Nix output")
         tree = Path(output["outputs"]["out"])
         require(os.readlink(candidate) == str(tree), "incorrect Nix link")
         row, _, _ = verify(tree, Path(output["drvPath"]), plan)
-        host.retain(state, tree)
-        path, data = host.receipt(state, row)
-        host.write(state, path, data)
+        host.admit(state, candidate, row, recheck)
         return row
     finally:
         candidate.unlink(missing_ok=True)
@@ -145,7 +146,12 @@ def run(args):
                     return encode(dict(target=row, changed=changed, route="tracked", observations=len(answer["evidence"])))
         with guard(state, True):
             old = host.owned(state, project / "node_modules")
-            row = realize(state, root, plan, files)
+
+            def before_admission():
+                recheck()
+                require(host.owned(state, project / "node_modules") == old, "lease changed before admission")
+
+            row = realize(state, root, plan, files, before_admission)
             changed = host.publish(state, project, row, old, recheck)
             return encode(dict(target=row, changed=changed, route="nix", observations=len(answer["evidence"])))
 

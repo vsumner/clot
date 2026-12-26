@@ -118,11 +118,21 @@ def nix(*args, data=None, quiet=False):
 
 
 def inspect_closure(tree, drv):
-    require(drv.is_file(), "Nix derivation was collected, run a full install to restore proof metadata")
-    info = json.loads(nix("path-info", "--recursive", "--json", "--json-format", "1", tree))
-    require(info[str(tree)]["deriver"] == str(drv), "derivation differs from observed root")
-    require(command(["nix-store", "--query", "--outputs", drv]).decode().splitlines() == [str(tree)],
-            "derivation output mismatch")
+    from concurrent.futures import ThreadPoolExecutor
+
+    require(drv.parent == STORE and drv.suffix == ".drv" and ROOT.fullmatch(drv.stem), "invalid Nix derivation")
+    missing = "Nix derivation was collected, run a full install to restore proof metadata"
+    require(drv.is_file(), missing)
+    # Ask Nix for all outputs of this derivation, not the closure of an assumed output.
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        integrity = worker.submit(nix, "store", "verify", "--recursive", tree, quiet=True)
+        info = json.loads(nix("path-info", "--recursive", "--json", "--json-format", "1", str(drv) + "^*"))
+        require(isinstance(info, dict) and all(isinstance(item, dict) for item in info.values()),
+                "invalid Nix path information")
+        produced = [path for path, record in info.items() if record.get("deriver") == str(drv)]
+        require(produced == [str(tree)], "derivation output mismatch")
+        integrity.result()
+    require(drv.is_file(), missing)
     return info
 
 
@@ -137,7 +147,6 @@ def closure(tree, drv, plan):
     for slot in plan["instances"]:
         owner = objects[slot["id"]]
         require(set(info[owner]["references"]) == {objects[k] for k in slot["links"]}, "wrong instance references")
-    nix("store", "verify", "--recursive", tree, quiet=True)
     return [dict(path=path, narHash=info[path]["narHash"], references=sorted(info[path]["references"]))
             for path in sorted(info)]
 
@@ -285,7 +294,16 @@ def publish(directory, project, row, old, recheck):
     return True
 
 
-def realize(directory, inputs, mirror, expected):
+def admit(directory, candidate, row, recheck):
+    tree = STORE / row["root"]
+    registered(candidate, tree)
+    recheck()
+    retain(directory, tree)
+    path, data = receipt(directory, row)
+    write(directory, path, data, recheck)
+
+
+def realize(directory, inputs, mirror, expected, recheck):
     current = shared(inputs)
     plan = selected(inputs)
     if expected:
@@ -299,13 +317,12 @@ def realize(directory, inputs, mirror, expected):
     candidate = unique(directory, "candidate")
     try:
         built, = json.loads(nix(*args, "--out-link", candidate, "tree", data=encode(packet)))
+        require(set(built["outputs"]) == {"out"}, "expected one Nix output")
         tree = Path(built["outputs"]["out"])
         require(os.readlink(candidate) == str(tree), "inconsistent Nix build result")
         row, _ = verify(current, Path(built["drvPath"]), tree, plan)
         require(expected is None or row == expected, "realized contents differ from lock")
-        retain(directory, tree)
-        path, data = receipt(directory, row)
-        write(directory, path, data)
+        admit(directory, candidate, row, recheck)
         return row
     finally:
         candidate.unlink(missing_ok=True)
@@ -411,11 +428,16 @@ def local(args, directory, project, option, held):
         require(frozen(project, policy) == inputs and prior(lock) == before, "frozen inputs changed")
 
     live = owned(directory, project / "node_modules")
+
+    def before_admission():
+        recheck()
+        require(owned(directory, project / "node_modules") == live, "lease changed before admission")
+
     if op == "lock":
         old = json.loads(merge(before, before)) if before else None
         stale = old and old["shared"] != current
         require(not stale or option == "--refresh", "stale lock, use lock --refresh to drop all old targets")
-        row = realize(directory, inputs, Path(args[-2]), None)
+        row = realize(directory, inputs, Path(args[-2]), None, before_admission)
         fresh = encode(dict(schema=2, shared=current, targets=[row]))
         merged = merge(fresh, fresh if stale or old is None else before)
         for other in json.loads(merged)["targets"]:
@@ -425,11 +447,11 @@ def local(args, directory, project, option, held):
         return dict(action="lock", target=row, changed=merged != before, refreshed=bool(stale))
     if option == "--local" and op == "install":
         require(before is None, "--local requires a project without clot.lock")
-        row = realize(directory, inputs, Path(args[2]), None)
+        row = realize(directory, inputs, Path(args[2]), None, before_admission)
     else:
         row = lookup(directory, current, before, option)
         if op == "install":
-            realize(directory, inputs, Path(args[2]), row)
+            realize(directory, inputs, Path(args[2]), row, before_admission)
     if op == "proof":
         result = check_live(directory, project, inputs, row)
         recheck()

@@ -8,6 +8,7 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
+import admission
 import batch
 import cohort
 import differential
@@ -55,6 +56,7 @@ def public(other):
     target = verified["proof"]["target"]
     with experiment(CLI, FIXTURE) as run:
         negatives.tests(run, verified["lock"].encode())
+    admission.check(CLI, ZONES, FIXTURE)
     run_all(CLI, FIXTURE)
     with experiment(CLI, FIXTURE) as run:
         batch.check(run)
