@@ -176,6 +176,54 @@ def retained(store, folder):
     print("final release freed only eligible anchors and offline replay rebuilt the exact collected generation")
 
 
+def physical_damage(store, folder):
+    # A disposable single-user store lets this test violate Nix immutability. Never
+    # remove, relink or chmod a path in the normal store.
+    store.validate()
+    roots = folder / "pins"
+    roots.mkdir(mode=0o700)
+    env = dict(store.env, CLOT_ROOTS=str(roots))
+    work = folder / "work"
+    seed(work, "npm", "base")
+    invoke(work, binary=store.binary, env=env, lock=True)
+    invoke(work, binary=store.binary, env=env)
+    tree = installed(store, work, "base")
+    receipt = inspect(work, binary=store.binary, env=env)
+    left, right = [(tree / "node_modules" / name).resolve(strict=True) for name in ("clot-a", "clot-b")]
+    modules = right / "node_modules"
+    link = modules / "clot-leaf"
+    swapped = (left / "node_modules/clot-leaf").resolve(strict=True)
+    original = link.resolve(strict=True)
+    if (not all(path.parent == store.store for path in (tree, left, right, swapped, original))
+            or swapped == original or modules.resolve(strict=True) != modules
+            or not link.is_symlink() or link.lstat().st_nlink != 1 or link.readlink() != original):
+        raise RuntimeError("expected distinct disposable package links")
+    mode = modules.stat().st_mode & 0o777
+    modules.chmod(0o700)
+    try:
+        link.unlink()
+        for missing in (True, False):
+            if not missing:
+                link.symlink_to(swapped)
+            error = inspect(work, binary=store.binary, env=env, error="nix failed")
+            assert "modified" in error and right.name in error
+            try:
+                check_tree(work, "base", env)
+            except RuntimeError as exc:
+                assert ("MODULE_NOT_FOUND" if missing else "AssertionError") in str(exc), exc
+            else:
+                raise AssertionError("Node accepted damaged package links")
+    finally:
+        if link.is_symlink():
+            link.unlink()
+        link.symlink_to(original)
+        modules.chmod(mode)
+    assert inspect(work, binary=store.binary, env=env) == receipt
+    release(work, tree)
+    prune(store.binary, folder, env, 1)
+    print("after admission, proof and Node caught a missing child and a redirected child, restoring the link restored the proof")
+
+
 def batch(store, folder):
     from plans import POLICY
 
@@ -331,6 +379,6 @@ fi
 
 def qualify_pins(store):
     store.validate()
-    for test in (retained, interrupted, batch):
+    for test in (retained, interrupted, batch, physical_damage):
         with tempfile.TemporaryDirectory(dir=store.root, prefix="pins-") as directory:
             test(store, Path(directory))

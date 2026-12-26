@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 
 from bench import linked_worktree, measure
@@ -7,8 +8,60 @@ from isolated import inputs, release
 from plans import POLICY, invoke
 from proof import inspect
 from recovery import command
-from reference import FIXTURES, LOCKS, ROOT, check_tree, seed
+from reference import FIXTURES, LOCKS, ROOT, check_tree, run, seed
+from retention import lease, pin, prune, release as release_tree
 from store import LocalStore
+
+
+def companion_demo(store, binary, trace, source, reference):
+    pins = store.root / "pins"
+    pins.mkdir(mode=0o700)
+    env = dict(store.env, CLOT_ROOTS=str(pins))
+    trace.write_bytes(b"")
+    lock = command(binary, source, "pnpm")
+    lock[1] = "lock"
+    setup = measure(lock, source, env)
+    assert not setup["builds"] and trace.read_text().splitlines() == ["nix"]
+    companion = (source / "clot.lock").read_bytes()
+    name = json.loads(companion)["root"]
+    assert name == reference["root"]
+    tree = store.store / name
+    print("clot.lock pinned", name, "in", len(companion), "bytes with one Nix call")
+
+    dest = [store.root / f"peer-copy-{i}" for i in range(3)]
+    files = ["package.json", LOCKS["pnpm"], "clot.lock"]
+    linked_worktree(source, dest[0], files, env)
+    for project in dest[1:]:
+        run(["git", "-c", "core.hooksPath=/dev/null", "worktree", "add", "-q", "--detach", project, "HEAD"], source, env)
+    trace.write_bytes(b"")
+    single = [*command(binary, dest[0], "pnpm"), "--locked"]
+    many = [binary, "install-many", "pnpm", FIXTURES / "archives", POLICY, *dest[1:]]
+    assert not measure(single, dest[0], env)["builds"]
+    assert not measure(many, store.root, env)["builds"]
+    assert not trace.read_bytes()
+    anchor = pin(pins, tree)
+    assert anchor.lstat().st_nlink == 4
+    for project in dest:
+        assert not (project / "pnpm.plan.json").exists()
+        assert (project / "clot.lock").read_bytes() == companion
+        assert lease(project, tree).lstat().st_ino == anchor.lstat().st_ino
+        assert json.loads(inspect(project, env=env, binary=binary)) == reference
+        check_tree(project, "peers", env)
+    print("3 linked worktrees, 1 retained generation, 0 install-time Nix calls. Node and all three proofs matched.")
+
+    raw = dest[0] / LOCKS["pnpm"]
+    raw.write_bytes(raw.read_bytes() + b"\n")
+    live = dest[0] / "node_modules"
+    prior = live.lstat().st_ino
+    rejected = subprocess.run(single, cwd=dest[0], env=env, text=True, capture_output=True, timeout=30)
+    assert rejected.returncode == 2 and "clot.lock" in rejected.stderr
+    assert (dest[0] / "clot.lock").read_bytes() == companion and live.lstat().st_ino == prior
+    check_tree(dest[0], "peers", env)
+    prune(binary, store.root, env, 0)
+    for project in dest:
+        release_tree(project, tree)
+    prune(binary, store.root, env, 1)
+    print("A one-byte edit failed closed. Pruning waited for the final worktree to release its root.")
 
 
 def demo(store):
@@ -73,6 +126,7 @@ def demo(store):
     left, right = [i for i in seen["instances"] if i["name"] == "clot-adapter"]
     assert left["archive"] == right["archive"] and left["path"] != right["path"]
     print("One archive, two peer instances", left["id"], right["id"])
+    companion_demo(store, binary, trace, project, seen)
     if inputs(ROOT) != inputs(store.root / "source"):
         raise RuntimeError("release inputs changed during demo")
 
