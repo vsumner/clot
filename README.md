@@ -2,6 +2,19 @@
 
 Clot is an experimental JavaScript package manager in [Blood](https://github.com/anomalyco/blood). It reads an existing npm, pnpm or Bun lock and uses Nix to build an isolated `node_modules` tree from local archives. The native managers still resolve dependencies.
 
+## 100 different types with identical JavaScript
+
+We adapted the consumer in a [public TypeScript workspace](docs/typescript.md) to return its producer’s result. Changing only the producer’s return annotation then gave the consumer **100 different declarations across 100 Git worktrees**. All four JavaScript files stayed byte-identical. Swapping two equal-length declarations failed both Clot’s frozen comparison and an independent TypeScript check.
+
+A separate group started directly from the upstream commit and exercised five kinds of source edits. Across both groups, live and frozen Clot builds matched fresh offline pnpm builds for **3,280 generated files**, including 820 declarations. Each group kept the upstream pnpm v9 lock. The study covers one pinned public project and controlled edits on Apple Silicon.
+
+```sh
+./check --ts-results
+./check --ts-results --html
+```
+
+Use Python 3.10 or newer and open `.lab/portable/ts-review.html` to inspect any branch. The [reproduction guide](docs/typescript.md#reproduce-on-apple-silicon) includes the actual CLI, compiler and isolated collection checks.
+
 ## Live workspaces and frozen CI
 
 The [pnpm workspace study](docs/live.md) follows a shared local package through 100 real Git worktrees with different peer bindings. An in-place source write reached both readers in its own checkout on the next Node load. After an atomic save, the direct link saw the new file and the injected reader needed `clot install --live` to refresh its hardlink. All 100 frozen applications kept their original code. Removing the live views and collecting a disposable Nix store left all 300 frozen outputs usable. A [second run with one shared lock](docs/live.md#one-lock-one-frozen-snapshot-100-separate-edits) checked every app after each individual edit.
