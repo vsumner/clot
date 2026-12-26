@@ -161,7 +161,8 @@ if __name__ == "__main__":
         report = {}
         with TemporaryDirectory(suffix=".noindex") as tmp:
             report["native"] = live_native.reference(Path(tmp).resolve())
-        for check in (live_checks.planning, live_checks.frozen, live_pair.paired, live_pair.variants, live_pair.controls):
+        for check in (live_checks.planning, live_checks.frozen, live_pair.paired, live_pair.variants,
+                      live_pair.controls, live_pair.growth):
             with TemporaryDirectory(suffix=".noindex") as tmp:
                 report[check.__name__] = check(Experiment(CLI, Path(tmp).resolve()))
         (LAB / "live.json").write_text(json.dumps(report, indent=2) + "\n")

@@ -66,15 +66,16 @@ def prune_views(directory):
                 bay.rmdir()
 
 
-def routes(project, gen, graph):
+def routes(project, gen, graph, previous=None):
     spec, = graph["workspace"]
     require(spec["mode"] == "live", "not a live workspace")
     zones = {z["id"]: z for z in graph["zones"]}
     local = gen / "view/.clot"
     # Passing through the active generation nonce prevents an old absolute path
     # from silently binding to a different checkout after a move.
-    source = project / "node_modules/.clot" / gen.name
-    links = {local / gen.name: project}
+    base = previous or project
+    source = base / "node_modules/.clot" / gen.name
+    links = {local / gen.name: base}
     copies = {}
 
     def location(node):
@@ -123,7 +124,8 @@ def check_contents(gen, paths):
 
 class LiveCheckout(Checkout):
     def __init__(self, given, project, held, directory, graph):
-        self.identity = encode([str(project), inode(project)])
+        self.identity = encode(inode(project))
+        self.previous = None
         self.bay = directory / (".live-" + digest(self.identity))
         super().__init__(given, project, held, directory, graph)
 
@@ -163,8 +165,8 @@ class LiveCheckout(Checkout):
                     "foreign or missing workspace bridge")
         return changed
 
-    def inspect_view(self, gen, graph, active):
-        links, copies = routes(self.project, gen, graph)
+    def inspect_view(self, gen, graph, active, previous=None):
+        links, copies = routes(self.project, gen, graph, previous)
         files = gen / "inodes.json"
         expected = [*links, *copies, files, gen / "lease", gen / "selector"]
         if not active:
@@ -172,7 +174,7 @@ class LiveCheckout(Checkout):
         check_contents(gen, expected)
         for path, target in links.items():
             require(path.is_symlink() and os.readlink(path) == str(target), "wrong workspace route")
-            if active:
+            if active and previous is None:
                 require(path.is_dir(), "broken workspace route")
         observed = {}
         stale = False
@@ -198,11 +200,21 @@ class LiveCheckout(Checkout):
         tree = owned(self.directory, self.old / "lease")
         require(tree is not None, "missing workspace lease")
         graph = json.loads(read(tree / ".clot-plan.json", 4 << 20))
-        require({z["origin"] for z in graph["zones"]} == self.graph.files.keys(), "changed workspace members")
-        stale, counts = self.inspect_view(self.old, graph, True)
-        return tree, stale, counts
+        require({z["origin"] for z in graph["zones"]} <= self.graph.files.keys(), "cannot remove live members in place")
+        stale, counts = self.inspect_view(self.old, graph, True, self.previous)
+        return tree, stale or self.previous is not None, counts
 
-    def prepare(self):
+    def bound_path(self, gen):
+        path = Path(os.readlink(gen / "view/.clot" / gen.name))
+        require(path.is_absolute(), "invalid source location")
+        return path
+
+    def prepare(self, relink):
+        if self.old is not None:
+            bound = self.bound_path(self.old)
+            if bound != self.project:
+                require(relink, "moved workspace, rerun install --live --relink")
+                self.previous = bound
         if not os.path.lexists(self.bay):
             self.bay.mkdir(mode=0o700)
         private(self.bay)
@@ -262,6 +274,7 @@ class LiveCheckout(Checkout):
         active = self.prior()
         require(active and owned(self.directory, active / "lease") == STORE / row["root"],
                 "wrong live workspace backing")
+        require(self.bound_path(active) == self.project, "moved workspace, rerun install --live --relink")
         self.old = active
         self.bridges()
         stale, counts = self.inspect_view(active, self.graph.product, True)

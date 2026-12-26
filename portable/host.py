@@ -21,7 +21,7 @@ NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow
 USAGE = """usage: clot plan [PROJECT] [--from npm|pnpm|bun]
        clot plan WORKSPACE (--live | --frozen)
        clot install WORKSPACE --frozen [--nix] [--expect ROOT]
-       clot install WORKSPACE --live [--nix]
+       clot install WORKSPACE --live [--nix] [--relink]
        clot proof WORKSPACE (--live | --frozen)
        clot install-many (--live | --frozen) [--nix] WORKSPACE WORKSPACE...
        clot install [PROJECT] [--from npm|pnpm|bun] [--nix | --tracked] [--mirror DIR]

@@ -122,11 +122,14 @@ def workspace_command(args, mode):
     if mode == "frozen" and len(options) >= 2 and options[-2] == "--expect":
         options, expected = options[:-2], options[-1]
         require(ROOT.fullmatch(expected), "expected a Clot root basename")
+    relink = mode == "live" and options[-1:] == ["--relink"]
+    if relink:
+        options.pop()
     require(options in ([], ["--nix"]), USAGE)
-    return install_many([*options, given], single=mode, expected=expected)["installs"][0]
+    return install_many([*options, given], single=mode, expected=expected, relink=relink)["installs"][0]
 
 
-def install_many(args, *, single=None, expected=None):
+def install_many(args, *, single=None, expected=None, relink=False):
     mode = single
     if not single and args and args[0] in ("--frozen", "--live"):
         mode, args = args[0][2:], args[1:]
@@ -153,7 +156,7 @@ def install_many(args, *, single=None, expected=None):
         writer = locks.enter_context(guard(directory, bool(missing)))
         if mode == "live":
             for job in jobs:
-                job.prepare()
+                job.prepare(relink)
         if missing:
             for job in jobs:
                 if job.graph.key not in missing:

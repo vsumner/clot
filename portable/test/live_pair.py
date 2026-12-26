@@ -233,8 +233,50 @@ def controls(run):
     else:
         raise AssertionError("moved checkout silently borrowed the new occupant")
     assert native.observe(right / "app") == native.expected()
-    git(source, "worktree", "move", left, run.work / "other")
-    git(source, "worktree", "move", moved, left)
-    assert proof(run, left, "--live") == before
+    relinked = call(run, "install", moved, "--live", "--relink", fast=True)
+    assert relinked["target"] == jobs[0]["target"] and relinked["changed"]
+    assert proof(run, moved, "--live") == before
+    assert native.observe(moved / "app") == native.expected()
+    assert native.observe(left / "app") == native.expected("new occupant")
+    assert native.observe(right / "app") == native.expected()
     print(f"{checks} foreign, stale, aliased or moved operations refused. Path reuse cannot supply another checkout.")
     return checks
+
+
+def growth(run):
+    import json
+    from trials import BLOCK
+
+    root, store = run.work / "current", run.work / "store"
+    native.seed(root, store)
+    publish(run, root, "--live")
+    old = proof(run, root, "--live")
+    fresh = sources(root, run.work / "additional")
+    shutil.copytree(fresh / "lib", fresh / "extra")
+    for file, before, after in (
+        ("pnpm-workspace.yaml", "  - lib", "  - extra\n  - lib"),
+        ("extra/package.json", "@zone/lib", "@zone/extra"),
+        ("app/package.json", '"@zone/lib":', '"@zone/extra": "workspace:*", "@zone/lib":'),
+        ("app/index.js", 'require("@zone/lib")', 'require("@zone/extra"), require("@zone/lib")'),
+    ):
+        path = fresh / file
+        assert before in path.read_text()
+        path.write_text(path.read_text().replace(before, after))
+    (fresh / native.LOCK).unlink()
+    native._pnpm(fresh, store, frozen=False)
+    (root / "extra/vendor").mkdir(parents=True)
+    switch(root, fresh)
+    native.install(fresh, store)
+    result = publish(run, root, "--live")
+    current = proof(run, root, "--live")
+    assert result["changed"] and len(current["paths"]) == 4
+    for pin in ("pin-lib", "pin-binding"):
+        assert current["outputs"][pin] == old["outputs"][pin]
+    assert current["outputs"]["pin-lib"] != current["outputs"]["pin-extra"]
+    frozen = publish(run, root, "--frozen")
+    script = 'console.log(JSON.stringify(require(".").map(item => item.reader.peer)))'
+    for app in (fresh / "app", root / "app", Path(frozen["app"])):
+        actual = native.ORACLE.run([*BLOCK, native.TOOLS / "node", "-e", script], app,
+                                   dict(PATH=native.PATH, HOME="/dev/null"))
+        assert json.loads(actual) == ["provider@1.0.0", "provider@1.0.0", "provider@1.0.1"]
+    print("Adding a third consumer retained the previous providers and matched native resolution.")
