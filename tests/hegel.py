@@ -13,7 +13,7 @@ from boundary import BLOOD
 from install import DENY, paths
 from plans import expected
 from recovery import command, prepare, run
-from reference import ROOT, check_tree
+from reference import PACKAGE, ROOT, check_tree
 
 HEADER = "hegel.h"
 LIBRARY = "libhegel-darwin-arm64.dylib"
@@ -22,7 +22,7 @@ CHECKSUMS = {
     LIBRARY: "74b43492212b000e71e93d0ecf46276b526ddd8c0f582434faec8d618cd614c2",
 }
 INPUTS = ROOT / "tests/hegel"
-CLI = (ROOT / ".clot/build/bin/clot").resolve(strict=True)
+CLI = PACKAGE / "bin/clot"
 
 
 def assets(folder, fetch):
