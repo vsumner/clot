@@ -202,7 +202,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cli", type=Path)
     parser.add_argument("--size", type=int, choices=(2, 16, 100), required=True)
-    parser.add_argument("--keep", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--keep", action="store_true")
+    modes.add_argument("--shared-lock", action="store_true", help="edit linked copies of one identical upstream resolution")
     args = parser.parse_args()
     with TemporaryDirectory(suffix=".noindex") as temp:
         scratch = Path(temp).resolve()
@@ -215,4 +217,9 @@ if __name__ == "__main__":
         else:
             work = scratch / "work"
             work.mkdir()
-        print(json.dumps(study(args.cli.resolve(strict=True), work, scratch, args.size), indent=2))
+        if args.shared_lock:
+            from live_shared import shared
+            driver = shared
+        else:
+            driver = study
+        print(json.dumps(driver(args.cli.resolve(strict=True), work, scratch, args.size), indent=2))
