@@ -5,9 +5,9 @@ case "$*" in
     '') mode='' ;;
     --offline) mode=--offline ;;
     --paths) PATH="$PWD/.clot/references/bin:$PATH" exec python3 -B tests/live_paths.py ;;
-    --results) PATH="$PWD/.clot/references/bin:$PATH" exec python3 -B tests/results.py ;;
-    --isolated|--demo) mode=$1 ;;
-    *) echo 'usage: ./check [--offline|--isolated|--demo|--results|--paths]' >&2; exit 2 ;;
+    --results|"--results --json") shift; PATH="$PWD/.clot/references/bin:$PATH" exec python3 -B tests/results.py "$@" ;;
+    --isolated|--demo|--worktrees) mode=$1 ;;
+    *) echo 'usage: ./check [--offline|--isolated|--demo|--results [--json]|--paths|--worktrees]' >&2; exit 2 ;;
 esac
 export BLOOD_CACHE_DIR="${BLOOD_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/clot/blood}"
 export HOME="$PWD/.clot/home" NIX_USER_CONF_FILES=/dev/null
@@ -19,6 +19,18 @@ build() {
     nix --extra-experimental-features 'nix-command flakes' --option allow-import-from-derivation false \
         --option substituters https://cache.nixos.org build $mode ".#$1" -o ".clot/$2"
 }
+
+if [ "$mode" = --worktrees ]; then
+    test -x .clot/references/bin/python3 || {
+        echo 'the worktree demo needs the pinned references from ./check' >&2
+        exit 1
+    }
+    export NIX_REMOTE=daemon PATH="$PWD/.clot/references/bin:$PATH"
+    nix --extra-experimental-features 'nix-command flakes' --option allow-import-from-derivation false \
+        --option substituters "" --option builders "" build --offline --no-write-lock-file \
+        --out-link .clot/worktree-demo .#clot
+    exec python3 -B -u tests/hundred.py .clot/worktree-demo/bin/clot
+fi
 
 if [ "$mode" = --isolated ] || [ "$mode" = --demo ]; then
     test -x .clot/tools/bin/blood && test -x .clot/references/bin/python3 || {

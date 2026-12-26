@@ -1,8 +1,10 @@
 # Clot 🩸
 
-Clot is an experimental JavaScript package manager written in [Blood](https://github.com/anomalyco/blood). It reads a frozen lock, checks a saved plan and asks Nix to build an isolated `node_modules` tree from local archives. It can explain which packages an update actually reused.
+Clot is an experimental JavaScript package manager written in [Blood](https://github.com/anomalyco/blood). It turns an existing npm, pnpm or Bun lock into an isolated `node_modules` tree using Nix and local archives. An optional `clot.lock` pins the exact generation for a second checkout. Clot can explain which packages an update actually reused.
 
 **Apple Silicon macOS, synthetic packages only.** Blood is pre-alpha. Keep untrusted tarballs, production projects and credentials out of this experiment. The installer has no resolver, script runner or network fallback.
+
+Run `./check --results` with Python 3 to validate the [archived Mac trials](docs/companion.md) locally without invoking Nix. Add `--json` for the full summary. If the measured outputs are still in the local Nix 2.36.0 daemon, `./check --paths` verifies the same 134 paths and derivations and asks Nix to verify their contents and trust. The [395-byte peer example](docs/verified/clot.lock) shows exactly what the companion records.
 
 ## Run the demo
 
@@ -14,7 +16,56 @@ Once the pinned tools and reference managers are present, run this from the chec
 ./check --demo
 ```
 
-It builds the current CLI and verifier in a disposable Nix store. You’ll see Node load both leaf versions, a second worktree reuse the same generation, one changed dependency and two peer contexts for one archive. The demo uses the supplied fixtures offline and removes its temporary projects and store on exit.
+It builds the current CLI and verifier in a disposable Nix store. You’ll see Node load both leaf versions, a second worktree reuse the same generation, one changed dependency and two peer contexts for one archive. It also pins the peer example in `clot.lock`, installs four linked worktrees with zero install-time Nix calls, then verifies each with Node and `clot proof` and rejects a one-byte change. The fourth checkout uses `clot activate` without a mirror. The demo uses the supplied fixtures offline and removes its temporary projects and store on exit.
+
+## Replay 100 worktrees
+
+With the pinned tools present, run this from the checkout on the local Nix 2.36.0 daemon.
+
+```sh
+./check --worktrees
+```
+
+This live example generates a frozen pnpm v9 project with 128 package instances and creates 100 linked Git worktrees. Each gets the upstream lock and `clot.lock`. Clot admits the generation once. During `install-many` the test blocks network access and detects attempts to launch `nix` or `nix-store`. It checks all 12,300 declared Node loads against pnpm, compares two full proofs, changes one byte of the lock and verifies that the previous install survives. Finally it releases the last lease and removes the temporary worktrees.
+
+The command uses a temporary loopback registry for synthetic fixtures and keeps Nix outputs in the normal store. It never runs collection. The timer covers one guarded batch including sandbox startup. For the paired measurements, see [the full protocol and results](docs/companion.md).
+
+## Try a shared generation
+
+Use this on Apple Silicon macOS with the pinned inputs already present. This example uses the normal local Nix daemon and leaves three synthetic installs for inspection. `lock` is an explicit build. Keep the upstream lock and `clot.lock` together. No saved plan JSON is required.
+
+```sh
+nix --extra-experimental-features 'nix-command flakes' --option allow-import-from-derivation false \
+  build --offline --no-write-lock-file --out-link .clot/confirmed .#clot
+(
+  set -eu
+  demo=$(mktemp -d "$PWD/.clot/locked.XXXXXXXX")
+  export CLOT_ROOTS="$demo/pins"
+  mkdir -m 700 "$CLOT_ROOTS" "$demo/one" "$demo/two" "$demo/three"
+  cp fixtures/peers/package.json fixtures/peers/pnpm-lock.yaml "$demo/one/"
+  clot="$PWD/.clot/confirmed/bin/clot"
+  "$clot" lock pnpm "$demo/one" fixtures/archives policy.json
+  cat "$demo/one/clot.lock"
+  for dir in "$demo/two" "$demo/three"
+  do
+    cp "$demo/one/package.json" "$demo/one/pnpm-lock.yaml" "$demo/one/clot.lock" "$dir/"
+  done
+  "$clot" install-many pnpm fixtures/archives policy.json "$demo/one" "$demo/two"
+  "$clot" install pnpm "$demo/two" fixtures/archives policy.json --locked
+  "$clot" activate pnpm "$demo/three" policy.json
+  "$clot" proof "$demo/one" > "$demo/one.json"
+  "$clot" proof "$demo/two" > "$demo/two.json"
+  "$clot" proof "$demo/three" > "$demo/three.json"
+  cmp "$demo/one.json" "$demo/two.json"
+  cmp "$demo/one.json" "$demo/three.json"
+  .clot/references/bin/node tests/oracle.cjs "$demo/three" peers
+  echo "Review the three installs in $demo"
+)
+```
+
+Keep `CLOT_ROOTS` in a trusted, dedicated directory outside the target projects and archive mirror. It must be an absolute physical path, owned by the user, with mode `0700`. For the shared route it must be on the worktrees’ filesystem. The portable companion cannot authorize a local shortcut. The first admission uses Nix. Later locked installs can reuse the same registered root after input, archive, release and retention checks. If you omit `CLOT_ROOTS`, `--locked` asks Nix on every install.
+
+See [the paired Mac measurements, fault tests and limits](docs/companion.md).
 
 ## Run the checks
 
@@ -23,7 +74,7 @@ It builds the current CLI and verifier in a disposable Nix store. You’ll see N
 ./check --offline
 ```
 
-The isolated run also uses a disposable store with host build tools. It adds larger graphs, boundary checks and forced rebuilds. Neither isolated command updates the standard package links. The ordinary `./check` and `./check --offline` build standard packages under `.clot` and test the Nixpkgs comparison and flake fallback. Offline mode needs the inputs already present.
+The isolated run also uses a disposable store with host build tools. It adds larger graphs, boundary checks and forced rebuilds. Both disposable modes leave the standard package links alone. The ordinary `./check` and `./check --offline` build standard packages under `.clot` and test the Nixpkgs comparison and flake fallback. Offline mode needs the inputs already present.
 
 The full checks use temporary registries on `127.0.0.1` ports 48737 and 48738. Run one check at a time. All three upstream managers generate real locks with scripts disabled. The harness closes the registry before frozen reference installs and checks what the resulting modules load. Garbage collection tests run only in disposable stores.
 
@@ -81,15 +132,25 @@ The result shows three package paths reused. Only `clot-b` changed, from 1.0.0 t
 
 ```text
 clot plan <npm|pnpm|bun> MANIFEST LOCK POLICY
-clot install <npm|pnpm|bun> PROJECT MIRROR POLICY [--expect-root GENERATION]
+clot lock <npm|pnpm|bun> PROJECT MIRROR POLICY
+clot install <npm|pnpm|bun> PROJECT MIRROR POLICY [--locked | --expect-root GENERATION]
+clot activate <npm|pnpm|bun> PROJECT POLICY
+clot install-many <npm|pnpm|bun> MIRROR POLICY PROJECT PROJECT...
+clot prune
 clot proof PROJECT
 clot why PROJECT INSTANCE
 clot diff PROJECT PREVIOUS_GENERATION
 ```
 
-`plan` writes schema 1 JSON. Review and save it beside the manifest as `npm.plan.json`, `pnpm.plan.json` or `bun.plan.json`. `install` recomputes that plan, verifies the mirror’s `NAME-VERSION.tgz` files in Nix and retains the generation before switching a managed symlink.
+`lock` records the exact manifest, upstream lock and policy digests plus the system, adapter and root name. `install --locked` requires that companion and an unchanged upstream lock. `install-many` checks that all projects have matching frozen inputs, calculates one plan, and publishes each project separately. If a later install fails, earlier successes remain live. Fix the failed checkout and rerun the group. Both install commands require the verified mirror. All companion commands require plain input files and a policy named `policy.json`.
 
-A second cooperating writer fails while the first holds the project lock. The optional `--expect-root` accepts a generation name from a prior receipt or managed link. It still requires all frozen inputs and the archive mirror. On retry Clot detaches a broken managed link before rebuilding. Earlier generations stay under `PROJECT/.clot/roots`. There is no pruning command. **After moving a worktree, reinstall before collection.** A Nix indirect root refers to the original absolute path.
+`activate` links an existing generation after the same release has verified and retained it locally. It rechecks the frozen inputs, planned graph, registration and lease. It accepts no archive mirror and never runs Nix. It fails if the exact admission is unavailable. Use `install --locked` when you need to check the archives again or rebuild.
+
+The original saved-plan route remains available. `plan` writes schema 1 JSON. Review and save it beside the manifest as `npm.plan.json`, `pnpm.plan.json` or `bun.plan.json`. `install` recomputes that plan, verifies the mirror’s `NAME-VERSION.tgz` files in Nix and retains the generation before switching a managed symlink.
+
+A second cooperating writer fails while the first holds the project lock. The optional `--expect-root` accepts a generation name from a prior receipt or managed link. It still requires all frozen inputs and the archive mirror. On retry Clot detaches a broken managed link before rebuilding. Earlier generations stay under `PROJECT/.clot/roots`. Deleting a disposable worktree releases its links. `clot prune` only removes registered, unused Clot anchors in the selected `CLOT_ROOTS`. It never invokes the Nix garbage collector or deletes a worktree’s links.
+
+**Reinstall after copying or moving a worktree.** Direct Nix roots depend on the original absolute path. A same-volume rename preserved shared leases in the isolated tests, but the registered anchor directory itself must stay at its original path.
 
 The inspection commands emit schema 2 JSON. They check installed Nix contents, actual links and CommonJS entry resolution. They read the published tree even if the working lock has changed. Use the exact `id` and `root` fields from `proof` for `why` and `diff`. Inspection does not run package code, authenticate a publisher or prove that a moved root will survive collection.
 
