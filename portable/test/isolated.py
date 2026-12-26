@@ -1,0 +1,129 @@
+"""Run the linked-project interruption test with real collection in a fresh private Mac store."""
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from urllib.parse import parse_qsl, urlsplit
+
+from fixture import HERE, ROOT, host
+from retention import check
+from zones import Experiment, behavior
+import zones_reference as npm
+
+
+class Scratch:
+    def __init__(self, tmp, keep=True):
+        self.path = tmp
+        self.dirs = {k: str(tmp / k) for k in ("store", "state", "log")}
+        self.uri = "local?" + "&".join(f"{k}={v}" for k, v in self.dirs.items())
+        self.marker = tmp / "created-by-test"
+        self.marker.write_text(self.uri)
+        (tmp / "conf").mkdir()
+        (tmp / "home").mkdir()
+        self.env = dict(PATH=os.environ["PATH"], HOME=str(tmp / "home"), TMPDIR=str(tmp),
+                        LC_ALL="C", NIX_USER_CONF_FILES="/dev/null", NIX_CONF_DIR=str(tmp / "conf"),
+                        NIX_STORE_DIR=self.dirs["store"], NIX_STATE_DIR=self.dirs["state"],
+                        NIX_LOG_DIR=self.dirs["log"], NIX_REMOTE=self.uri,
+                        NIX_CONFIG="sandbox = false\nbuild-users-group =\nsubstituters =\nbuilders =\n"
+                                   "experimental-features = nix-command\nallow-import-from-derivation = false\n"
+                                   "keep-outputs = false\nkeep-derivations = " + ("true" if keep else "false"))
+        self.validate()
+
+    def command(self, tool, *args):
+        return subprocess.check_output([tool, "--store", self.uri, *args], cwd=self.path,
+                                       env=self.env, text=True, timeout=90).strip()
+
+    def validate(self):
+        if (self.path.parent != ROOT or not self.path.name.startswith("zone-gc-")
+                or self.path != self.path.resolve(strict=True) or self.marker.is_symlink()
+                or self.marker.read_text() != self.uri or self.env["NIX_REMOTE"] != self.uri
+                or self.env["NIX_STATE_DIR"] != str(self.path / "state")
+                or self.env["NIX_STORE_DIR"] != str(self.path / "store")
+                or any(Path(v) != self.path / k or Path(v).resolve() != Path(v) for k, v in self.dirs.items())):
+            raise RuntimeError("refusing any store outside this disposable project directory")
+        url = urlsplit(json.loads(self.command("nix", "store", "info", "--offline", "--json"))["url"])
+        logical = self.command("nix", "eval", "--offline", "--raw", "--expr", "builtins.storeDir")
+        db = self.path / "state/db/db.sqlite"
+        if (url.scheme != "local" or url.path or url.netloc or dict(parse_qsl(url.query)) != self.dirs
+                or logical != self.dirs["store"] or not db.is_file() or db.resolve(strict=True) != db):
+            raise RuntimeError("wrong Nix database or physical store")
+
+    def collect(self, live, gone):
+        self.validate()
+        if not live | gone or any(Path(p).parent != self.path / "store" for p in live | gone):
+            raise RuntimeError("non-local collection targets")
+        dead = set(self.command("nix-store", "--gc", "--print-dead").splitlines())
+        assert gone <= dead and not live & dead, (gone - dead, live & dead)
+        self.validate()
+        self.command("nix-store", "--gc")
+        assert not any(os.path.lexists(p) for p in gone)
+        assert all(Path(p).is_dir() for p in live)
+
+    def driver(self, cli):
+        release = cli.resolve(strict=True).parents[1]
+        assert release.parent == Path("/nix/store") and cli.name == "clot-zones"
+        original = release / "share/clot"
+        driver = self.path / "driver"
+        shutil.copytree(release / "bin", driver / "bin")
+        share = driver / "share/clot"
+        share.mkdir(parents=True)
+        (share / "select").symlink_to((original / "select").resolve(strict=True))
+        engine = json.loads((original / "engine.json").read_bytes())
+        assert engine["system"] == host()
+        (share / "engine.json").write_text(json.dumps({**engine, **self.dirs}))
+        entry = (original / "tree.nix").read_text()
+        pins, = re.findall(r"builtins.readFile (/nix/store/\S+-clot-tools.json)\)", entry)
+        tools = {name: field["value"] for name, field in json.loads(Path(pins).read_bytes()).items()}
+        assert Path(tools["unpack"]).read_bytes() == (HERE / "build.py").read_bytes()
+        assert Path(tools["publish"]).read_bytes() == (HERE / "zones/emit.py").read_bytes()
+        tree, = re.findall(r"tree = import (/nix/store/\S+-tree.nix) tools", entry)
+        assert Path(tree).read_bytes() == (HERE / "zones/tree.nix").read_bytes()
+        # Pinned host tools run by absolute path, outside the test store's dependency closure.
+        (share / "pins").write_text(json.dumps(tools))
+        entry = entry.replace("builtins.readFile " + pins, "builtins.readFile ./pins")
+        entry = entry.replace("builtins.mapAttrs (_: v: builtins.appendContext v.value v.context) pins", "pins")
+        assert "appendContext" not in entry
+        (share / "tree.nix").write_text(entry)
+        exp = Experiment(driver / "bin/clot-zones", self.path)
+        exp.env = dict(self.env, CLOT_ROOTS=str(exp.roots))
+        return exp
+
+
+def without_derivations(tmp, cli):
+    scratch = Scratch(tmp, keep=False)
+    run = scratch.driver(cli)
+    source = tmp / "app-fixture"
+    npm.generate(source)
+    initial = run.install(source)
+    proof = run.proof(source, initial)
+    expected = npm.observe(source)
+    published = (source / "app/node_modules").lstat()
+    drv = tmp / "store" / initial["target"]["drv"]
+    assert drv.is_file()
+    scratch.collect({p["path"] for p in proof["paths"]}, set())
+    assert not drv.exists()
+    behavior(source, expected)
+    assert not run.install(source, fast=True)["changed"]
+    refused = subprocess.run([run.cli, "proof", source / "app"], env=run.env,
+                             capture_output=True, timeout=60)
+    assert refused.returncode == 2 and not refused.stdout and b"run a full install" in refused.stderr, refused
+    restored = run.install(source, "--nix")
+    assert not restored["changed"] and drv.is_file() and run.proof(source, restored) == proof
+    assert os.path.samestat(published, (source / "app/node_modules").lstat())
+    return dict(node=expected, diagnostic=refused.stderr.decode().splitlines()[-1],
+                proofRestored=True, linkUnchanged=True)
+
+
+if __name__ == "__main__":
+    if not __debug__ or host() != "aarch64-darwin" or len(sys.argv) != 2:
+        raise SystemExit("run isolated.py CLOT_ZONES on Apple Silicon macOS without -O")
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-") as name:
+        local = Scratch(Path(name))
+        result = check(local.driver(Path(sys.argv[1])), local.collect)
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-") as name:
+        result["dropDerivations"] = without_derivations(Path(name), Path(sys.argv[1]))
+    print(json.dumps(result, indent=2))

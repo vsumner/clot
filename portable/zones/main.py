@@ -35,10 +35,7 @@ def verify(tree, drv, plan):
     require(tree.parent == STORE and host.ROOT.fullmatch(tree.name) and tree.name.endswith("-clot-zones-tree"),
             "invalid Nix tree")
     require(read(tree / ".clot-plan.json", 4 << 20) == plan, "stale Nix graph")
-    info = json.loads(nix("path-info", "--recursive", "--json", "--json-format", "1", tree))
-    require(info[str(tree)]["deriver"] == str(drv), "deriver mismatch")
-    require(command(["nix-store", "--query", "--outputs", drv]).decode().splitlines() == [str(tree)],
-            "derivation output mismatch")
+    info = host.inspect_closure(tree, drv)
     graph = json.loads(plan)
     zones = {z["id"]: z for z in graph["zones"]}
     found = {}

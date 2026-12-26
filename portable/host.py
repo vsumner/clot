@@ -14,7 +14,8 @@ import tempfile
 SHARE = Path(__file__).resolve().parents[1] / "share/clot"
 ENGINE = json.loads((SHARE / "engine.json").read_bytes())
 SYSTEM = ENGINE["system"]
-STORE = Path("/nix/store")
+STORE = Path(ENGINE.get("store", "/nix/store"))
+STATE = Path(ENGINE.get("state", "/nix/var/nix"))
 ROOT = re.compile(r"[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-(?:portable|zones)-tree")
 NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation",
        "false", "--option", "substituters", "", "--option", "builders", ""]
@@ -116,11 +117,17 @@ def nix(*args, data=None, quiet=False):
     return command([*NIX, args[0], "--offline", *args[1:]], data, quiet=quiet)
 
 
-def closure(tree, drv, plan):
+def inspect_closure(tree, drv):
+    require(drv.is_file(), "Nix derivation was collected, run a full install to restore proof metadata")
     info = json.loads(nix("path-info", "--recursive", "--json", "--json-format", "1", tree))
     require(info[str(tree)]["deriver"] == str(drv), "derivation differs from observed root")
     require(command(["nix-store", "--query", "--outputs", drv]).decode().splitlines() == [str(tree)],
             "derivation output mismatch")
+    return info
+
+
+def closure(tree, drv, plan):
+    info = inspect_closure(tree, drv)
     objects = {}
     for slot in plan["instances"]:
         link = tree / slot["id"].removeprefix("node_modules/")
@@ -150,7 +157,7 @@ def registered_at(anchor, tree):
     raw = hashlib.sha1(os.fsencode(anchor), usedforsecurity=False).digest()
     n = int.from_bytes(raw, "little")
     key = "".join("0123456789abcdfghijklmnpqrsvwxyz"[n >> k & 31] for k in range(155, -1, -5))
-    auto = Path("/nix/var/nix/gcroots/auto") / key
+    auto = STATE / "gcroots/auto" / key
     return (tree.is_dir() and anchor.is_symlink() and os.readlink(anchor) == str(tree)
             and auto.is_symlink() and os.readlink(auto) == str(anchor))
 

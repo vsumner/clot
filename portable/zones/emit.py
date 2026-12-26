@@ -19,7 +19,7 @@ else:
     raise ValueError("unknown output role")
 for link in json.loads(os.environ["links"]):
     name, target = link["name"], Path(link["path"])
-    if not re.fullmatch(r"(@zone/)?[a-z][a-z0-9-]{0,48}", name) or target.parent != Path("/nix/store"):
+    if not re.fullmatch(r"(@zone/)?[a-z][a-z0-9-]{0,48}", name) or target.parent != out.parent:
         raise ValueError("invalid binding")
     path = modules / name
     path.parent.mkdir(parents=True, exist_ok=True)
