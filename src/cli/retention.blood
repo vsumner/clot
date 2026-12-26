@@ -40,9 +40,25 @@ priv fn anchor_key(name: str) -> Option<str> {
     .Some(parts[2].clone())
 }
 
-priv fn attach(pins: Pins, path: str, tree: str, dest: str) -> bool
+priv struct Anchor { path: str, tree: str, registration: str }
+
+priv fn attach(pins: Pins, path: str, tree: str, dest: str) -> Option<Anchor>
     needs { std.sys.Process } fails { InstallError, std.sys.IoError } {
-    execute(pins.host, ["attach", pins.state.clone(), path.clone(), tree.clone(), dest.clone()])? == "retained"
+    let root = execute(pins.host, ["attach", pins.state.clone(), path.clone(), tree.clone(), dest.clone()])?
+    if root == "miss" { return .None }
+    require(root.starts_with("${pins.state}/gcroots/auto/"), "unexpected registration path")?
+    .Some(Anchor { path: path.clone(), tree: tree.clone(), registration: root })
+}
+
+// A copied symlink can name the correct store path without protecting the anchor from prune.
+priv fn confirm_lease(anchor: Anchor, link: str, tree: str)
+    needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
+    let root = std.sys.Fs.stat(anchor.path)?
+    let lease = std.sys.Fs.stat(link)?
+    require(tree == anchor.tree && std.sys.Fs.read_link(anchor.registration)? == anchor.path
+            && root.kind is .Symlink && root.nlink > 1 && root.file_id().is_some()
+            && root.file_id() == lease.file_id() && std.sys.Fs.read_link(anchor.path)? == tree,
+            "retained lease changed during install")?
 }
 
 priv fn admission(path: str) -> str needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
@@ -54,25 +70,25 @@ priv fn admission(path: str) -> str needs { std.sys.Fs } fails { InstallError, s
 priv struct Lease { state: str, dest: str }
 
 // An existing direct root can be upgraded without exposing a gap at the live name.
-priv fn enroll(pins: Pins, path: str, tree: str, lease: Lease) -> bool
+priv fn enroll(pins: Pins, path: str, tree: str, lease: Lease) -> Option<Anchor>
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
     let dest = lease.dest
-    if attach(pins, path, tree, dest)? { return true }
-    if dest.is_empty() || !root_link_exists(dest, tree)? { return false }
+    if attach(pins, path, tree, dest)? is .Some(anchor) { return .Some(anchor.clone()) }
+    if dest.is_empty() || !root_link_exists(dest, tree)? { return .None }
     let (pid, seed) = std.sys.Fs.temp_seed("lease")
     let pending = "${lease.state}/candidate-$pid-$seed"
     require(!std.sys.Fs.exists(pending)?, "fresh lease path required")?
-    if !attach(pins, path, tree, pending)? { return false }
+    let .Some(held) = attach(pins, path, tree, pending)? else { return .None }
     defer std.sys.Fs.remove(pending) ?? ()
     require(root_link_exists(dest, tree)? && root_link_exists(pending, tree)?, "root changed during upgrade")?
     std.sys.Fs.rename(pending, dest)?
-    true
+    .Some(held)
 }
 
 // The private record binds the exact output to a successful local build. Never replace an
 // anchor inode. Its hardlinks protect the tree even after a worker dies or a checkout moves.
 priv fn shared_tree(pins: Pins, job: Install, store: str, state: str, inputs: clotplan.Frozen,
-                    planned: str, files: Observations, expected: str, dest: str) -> Option<str>
+                    planned: str, files: Observations, expected: str, dest: str) -> Option<Anchor>
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
     if pins.dir.is_empty() { return .None }
     let dir = pins.dir
@@ -88,8 +104,8 @@ priv fn shared_tree(pins: Pins, job: Install, store: str, state: str, inputs: cl
                 "invalid Clot retention record")?
         let path = "$dir/${lines[0]}"
         let tree = lines[1]
-        if (!expected.is_empty() && expected != tree) || !enroll(pins, path, tree, lease)? { return .None }
-        return .Some(tree.clone())
+        if !expected.is_empty() && expected != tree { return .None }
+        return enroll(pins, path, tree, lease)?
     }
     let (pid, seed) = std.sys.Fs.temp_seed("anchor")
     let name = "clot-v1-$key-$pid-$seed"
@@ -99,13 +115,13 @@ priv fn shared_tree(pins: Pins, job: Install, store: str, state: str, inputs: cl
     require(std.sys.Fs.read_text("$tree/clot-plan.json")? == planned
             && std.sys.Fs.read_text("$tree/package.json")? == inputs.manifest,
             "generation does not match the frozen inputs")?
-    if !attach(pins, path, tree, "")? {
+    let .Some(verified) = attach(pins, path, tree, "")? else {
         std.sys.Fs.remove(path)?
         return .None
     }
     std.sys.Fs.write_atomic(record, "$name\n$tree")?
-    if !dest.is_empty() && !enroll(pins, path, tree, lease)? { return .None }
-    .Some(tree)
+    if dest.is_empty() { return .Some(verified) }
+    enroll(pins, path, tree, lease)?
 }
 
 priv fn prune() needs { std.sys.Env, std.sys.Process, std.sys.Fs, std.sys.Stdio }
@@ -123,7 +139,7 @@ priv fn prune() needs { std.sys.Env, std.sys.Process, std.sys.Fs, std.sys.Stdio 
         let .Some(key) = anchor_key(item.name) else { continue }
         let path = "$dir/${item.name}"
         let tree = std.sys.Fs.read_link(path)?
-        if !valid_tree(tree, store) || std.sys.Fs.stat(path)?.nlink != 1 || !attach(pins, path, tree, "")? { continue }
+        if !valid_tree(tree, store) || std.sys.Fs.stat(path)?.nlink != 1 || attach(pins, path, tree, "")?.is_none() { continue }
         let record = "$dir/clot-v1-$key.record"
         if std.sys.Fs.exists(record)? {
             if admission(record)? != "${item.name}\n$tree" { continue }

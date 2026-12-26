@@ -89,7 +89,7 @@ static bool points_to(const char *path, const char *wanted) {
 }
 
 /* Nix 2.36 LocalStore::addIndirectRoot names this one symlink by the absolute anchor path. */
-static bool registered(const char *state, const char *anchor, const char *tree) {
+static bool registered(const char *state, const char *anchor, const char *tree, char root[PATH_MAX]) {
     static const char alphabet[] = "0123456789abcdfghijklmnpqrsvwxyz";
     unsigned char hash[CC_SHA1_DIGEST_LENGTH + 1] = {0};
     CC_SHA1(anchor, (CC_LONG)strlen(anchor), hash);
@@ -99,27 +99,27 @@ static bool registered(const char *state, const char *anchor, const char *tree) 
         unsigned word = hash[p / 8] | (hash[p / 8 + 1] << 8);
         name[i] = alphabet[(word >> (p % 8)) & 31];
     }
-    char root[PATH_MAX];
-    int n = snprintf(root, sizeof root, "%s/gcroots/auto/%s", state, name);
-    return n > 0 && (size_t)n < sizeof root && points_to(root, anchor) &&
+    int n = snprintf(root, PATH_MAX, "%s/gcroots/auto/%s", state, name);
+    return n > 0 && (size_t)n < PATH_MAX && points_to(root, anchor) &&
            points_to(anchor, tree) && access(tree, F_OK) == 0;
 }
 
-static bool attach(const char *state, const char *anchor, const char *tree, const char *dest) {
-    if (!registered(state, anchor, tree)) return false;
+static bool attach(const char *state, const char *anchor, const char *tree, const char *dest, char root[PATH_MAX]) {
+    if (!registered(state, anchor, tree, root)) return false;
     if (*dest == '\0') return true;
     if (linkat(AT_FDCWD, anchor, AT_FDCWD, dest, 0) && errno != EEXIST) return false;
     struct stat a, b;
     return !lstat(anchor, &a) && !lstat(dest, &b) && S_ISLNK(b.st_mode) &&
            a.st_dev == b.st_dev && a.st_ino == b.st_ino && a.st_nlink >= 2 &&
-           registered(state, anchor, tree) && points_to(dest, tree);
+           registered(state, anchor, tree, root) && points_to(dest, tree);
 }
 
 int main(int argc, char **argv) {
     if (argc >= 8 && !strcmp(argv[1], "observe")) {
         observe(argc, argv);
     } else if (argc == 6 && !strcmp(argv[1], "attach")) {
-        puts(attach(argv[2], argv[3], argv[4], argv[5]) ? "retained" : "miss");
+        char root[PATH_MAX];
+        puts(attach(argv[2], argv[3], argv[4], argv[5], root) ? root : "miss");
     } else if (argc == 3 && !strcmp(argv[1], "private")) {
         private_dir(argv[2]);
     } else {

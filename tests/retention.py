@@ -1,4 +1,5 @@
 import concurrent.futures
+import contextlib
 import fcntl
 import json
 import os
@@ -329,36 +330,59 @@ fi
     assert len(previous & following) == 3 and len(previous - following) == len(following - previous) == 2
     (gate / "pause").touch()
     args = [*command(binary, work, "npm"), "--locked"]
-    with subprocess.Popen(args, cwd=work, env=deny, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as writer:
-        try:
-            end = time.monotonic() + 45
-            while not (gate / "ready").exists():
-                if writer.poll() is not None:
-                    raise AssertionError(writer.communicate())
-                if time.monotonic() >= end:
-                    raise TimeoutError("no shared root")
-                time.sleep(0.01)
-            assert not trace.exists() and lease(work, next_tree).lstat().st_nlink == 2
-            with (roots / ".anchors.lock").open("rb") as fd:
-                try:
-                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                except BlockingIOError:
-                    pass
-                else:
-                    raise AssertionError("pruning is not excluded")
-            invoke(work, env=env, binary=binary, error="another install is active")
-            store.collect()
-            for project in (work, base):
-                assert installed(store, project, "base") == old
-        finally:
-            if writer.poll() is None:
-                writer.kill()
-            (gate / "done").touch()
-        writer.communicate(timeout=10)
-        assert writer.returncode == -signal.SIGKILL
+
+    @contextlib.contextmanager
+    def paused():
+        for event in ("ready", "done"):
+            (gate / event).unlink(missing_ok=True)
+        with subprocess.Popen(args, cwd=work, env=deny, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as writer:
+            try:
+                end = time.monotonic() + 45
+                while not (gate / "ready").exists():
+                    if writer.poll() is not None:
+                        raise AssertionError(writer.communicate())
+                    if time.monotonic() >= end:
+                        raise TimeoutError("no shared root")
+                    time.sleep(0.01)
+                assert not trace.exists() and lease(work, next_tree).lstat().st_nlink == 2
+                yield writer
+            finally:
+                (gate / "done").touch()
+                if writer.poll() is None:
+                    writer.kill()
+                writer.communicate(timeout=10)
+
+    with paused() as writer:
+        with (roots / ".anchors.lock").open("rb") as fd:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                pass
+            else:
+                raise AssertionError("pruning is not excluded")
+        invoke(work, env=env, binary=binary, error="another install is active")
+        store.collect()
+        for project in (work, base):
+            assert installed(store, project, "base") == old
+        writer.kill()
+    assert writer.returncode == -signal.SIGKILL
     prune(binary, folder, env, 0)
     store.collect()
     assert installed(store, work, "base") == old and store.closure(next_tree) == following
+    inode = (work / "node_modules").lstat().st_ino
+    with paused() as writer:
+        held = lease(work, next_tree)
+        ticket = pin(roots, next_tree)
+        assert held.lstat().st_ino == ticket.lstat().st_ino
+        held.unlink()
+        held.symlink_to(next_tree)
+        assert held.lstat().st_ino != ticket.lstat().st_ino and ticket.lstat().st_nlink == 1
+        (gate / "done").touch()
+        stdout, stderr = writer.communicate(timeout=20)
+        assert writer.returncode == 2 and not stdout and "retained lease changed" in stderr, (stdout, stderr)
+    assert (work / "node_modules").lstat().st_ino == inode and installed(store, work, "base") == old
+    assert not (work / ".clot/next").is_symlink()
+    print("same-target replacement lost its hardlink, refused before publication, previous generation intact")
     invoke(work, binary=binary, env=deny)
     assert not trace.exists() and installed(store, work, "change") == next_tree
     release(work, old)

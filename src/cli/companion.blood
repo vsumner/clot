@@ -142,7 +142,7 @@ priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.P
     let link = "$state/candidate-$pid-$seed"
     require(!std.sys.Fs.exists(link)?, "fresh candidate path required")?
     let anchor = shared_tree(pins, job, store, state, inputs, planned, files, "", "")?
-    let tree = if anchor is .Some(found) { found.clone() } else {
+    let tree = if anchor is .Some(found) { found.tree.clone() } else {
         saved_build(job, store, inputs, planned, link, "")?
     }
     defer { if anchor.is_none() { std.sys.Fs.remove(link) ?? () } }
@@ -166,8 +166,8 @@ priv fn realize_companion(job: Install, session: Session, snapshot: Snapshot) ->
     let root = "${session.state}/roots/$name"
     let _ = root_link_exists(root, tree)?
     let anchor = shared_tree(pins, job, session.store, session.state, snapshot.inputs, snapshot.planned, files, tree, root)?
-    let output = if anchor is .Some(found) { found.clone() } else {
+    let output = if anchor is .Some(found) { found.tree.clone() } else {
         saved_build(job, session.store, snapshot.inputs, snapshot.planned, root, tree)?
     }
-    Realized { permit: Permit {}, tree: output, temporary: .None }
+    Realized { permit: Permit {}, tree: output, temporary: .None, anchor }
 }
