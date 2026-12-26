@@ -1,5 +1,6 @@
 """Validate the paired trial receipts and summarize ratios from individual pairs."""
 import argparse
+from collections import Counter
 import json
 from pathlib import Path
 from statistics import median
@@ -85,6 +86,52 @@ def benchmark(data):
     fresh = results["fresh"]
     passed = fresh["wins"] * 5 >= 4 * len(warm) and fresh["ratio"][1] > 2
     return dict(pairs=len(warm), passed=passed, results=results)
+
+
+def cohort(data):
+    assert data["before"]["daemon"]["url"] == data["after"]["daemon"]["url"] == "daemon"
+    size, rows = data["size"], data["rounds"]
+    assert size >= 3 and len(rows) == 12
+    modes = ("nix", "tracked", "batch", "npm")
+    orders = [tuple(row["order"]) for row in rows]
+    assert len(set(orders)) == 12
+    for column in zip(*orders):
+        assert Counter(column) == {key: 3 for key in modes}
+    assert set(Counter(tuple(k for k in o if k != "npm") for o in orders).values()) == {2}
+    totals = {key: [] for key in modes}
+    native = ["lib", "binding", "spare", "typescript", "app"]
+    for row in rows:
+        assert set(row["arms"]) == set(row["order"]) == set(modes)
+        for mode, group in row["arms"].items():
+            trials = group["samples"]
+            assert group["links"] == (0 if mode == "npm" else size + 1)
+            assert group["checked"] == size
+            assert abs(group["ms"] - group["firstMs"] - group["warmMs"]) < 0.002
+            if mode == "npm":
+                assert [event["owner"] for event in trials] == native * size
+            else:
+                assert len(trials) == (2 if mode == "batch" else size)
+                for i, event in enumerate(trials):
+                    if mode == "batch" and i:
+                        assert event["action"] == "activate-many" and event["changed"] == event["total"] == size - 1
+                    else:
+                        assert event["observations"] == 21 and event["changed"] is True
+                        assert event["route"] == ("tracked" if i and mode == "tracked" else "nix")
+            assert all(t["code"] == t["builds"] == 0 and t["cpuMs"] > 0 and t["ms"] > 0 for t in trials)
+            split = len(native) if mode == "npm" else 1
+            for phase, events in (("firstMs", trials[:split]), ("warmMs", trials[split:])):
+                assert group[phase] >= sum(t["ms"] - 0.001 for t in events)
+            totals[mode].append(dict(ms=group["ms"], firstMs=group["firstMs"], warmMs=group["warmMs"],
+                                     cpuMs=sum(t["cpuMs"] for t in trials), commands=len(trials)))
+    costs = {mode: {k: triplet([r[k] for r in groups]) for k in groups[0]} for mode, groups in totals.items()}
+    ratios = {}
+    for mode in ("nix", "tracked", "npm"):
+        pairs = list(zip(totals[mode], totals["batch"]))
+        comparisons = {k: triplet([a[k] / b[k] for a, b in pairs]) for k in ("ms", "warmMs")}
+        ratios[mode] = dict(**comparisons, wins=sum(a["ms"] > b["ms"] for a, b in pairs))
+    passed = ratios["tracked"]["wins"] >= 10 and median(a["ms"] / b["ms"] for a, b in
+                                                         zip(totals["tracked"], totals["batch"])) >= 1.25
+    return dict(costs=costs, versusBatch=ratios, passed=passed, size=size, rounds=len(rows))
 
 
 def summary(data):

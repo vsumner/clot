@@ -2,8 +2,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-  --portable|--portable-fetch|--zones|--zones-gc|--unified|--unified-formats|--unified-gc|--portable-worktrees) ;;
-  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --unified, --unified-formats, --unified-gc or --portable-worktrees' >&2; exit 2 ;;
+  --portable|--portable-fetch|--zones|--zones-gc|--unified|--unified-formats|--unified-gc|--unified-bench|--portable-worktrees) ;;
+  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --unified, --unified-formats, --unified-gc, --unified-bench or --portable-worktrees' >&2; exit 2 ;;
 esac
 umask 077
 lab="$PWD/.lab/portable"
@@ -31,4 +31,14 @@ else
     --out-link "$tools" -f portable/tools.nix
 fi
 path="$tools/python/bin:$tools/node/bin:$tools/tools/bin:$path"
-run_isolated python3 -B -u portable/test/gate.py "$@"
+if [ "$1" = --unified-bench ]; then
+  case "${2:-}" in
+    paired) driver=unified_bench ;;
+    worktrees) driver=unified_cohort ;;
+    *) echo 'choose paired --start PATCH or worktrees' >&2; exit 2 ;;
+  esac
+  shift 2
+  run_isolated python3 -B -u "portable/test/$driver.py" "$tools/clot/bin/clot" "$lab/fixture" "$@"
+else
+  run_isolated python3 -B -u portable/test/gate.py "$@"
+fi
