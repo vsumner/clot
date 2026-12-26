@@ -1,5 +1,7 @@
 # One frozen dependency compiler
 
+This page records the one-producer study at `7167524`. The [two-producer follow-up](branches.md) measures different dependency changes across 100 worktrees.
+
 **Keep the native lockfiles.** Blood compiles their frozen edges into a graph of packages and producers. Nix builds and retains the outputs. A private receipt allows verified reuse. The app needs no additional Clot lock.
 
 In this five-project app, five different edits left the app’s lock byte-for-byte identical. Changing a peer provider changed what one reader loaded. The other reader and an older checkout continued to load their original versions.

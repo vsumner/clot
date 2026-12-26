@@ -2,19 +2,26 @@
 
 Clot is an experimental JavaScript package manager in [Blood](https://github.com/anomalyco/blood). It reads an existing npm, pnpm or Bun lock and uses Nix to build an isolated `node_modules` tree from local archives. The native managers still resolve dependencies.
 
-## Start with the local study
+## Two TypeScript apps in 100 worktrees
 
-The [combined compiler](docs/unified.md) uses a pure Blood planner, a Python host and Nix. It reads the original locks. An app can use an independently locked TypeScript project alongside two peer environments. Editing one provider changes four Nix paths while all public packages and the other reader stay in place. Clot needs no committed companion for this. A private receipt and a registered Nix root make checked worktree reuse possible.
+The [Mac study](docs/branches.md) uses two separate npm v3 locks and a different pair of dependency versions on each branch. A change in one app left **27 of 32 Nix paths untouched**. All 101 checkouts, including main, held 212 distinct paths. Node matched the offline npm result in both load orders with lifecycle scripts disabled.
 
-On 16 fresh linked worktrees, one full admission and a single group command took **0.50 seconds** in the median trial. The median paired gain was 1.93× over individual Clot installs and 10.00× over full Nix verification every time. Six of 12 rounds reached 10×. Reusing an admitted tree in one new checkout improved 8.08×. Cold builds and initial admission showed no gain. These are [local Mac results](docs/unified.md#what-paid-for-itself-on-the-mac) for one five-project app with a warm mirror.
+With every output already in the local Nix store, one `clot install-many` command checked and linked 100 different resolutions in **2.746 seconds** at the median. Across six paired trials the gain was 1.43× over up to 16 parallel clients and 13.31× over serial calls. Once all roots were retained, 12 concurrent groups recreated 100 links in 195 ms. The [paired measurements](docs/branches/measurements.md) also show when parallel individual calls won.
 
 ```sh
-./check --unified-results
-./check --unified-results --html
-./check --unified-results --live
+./check --branches-results
+./check --branches-results --html
 ```
 
-Replay the saved evidence with Python 3.10+. Open `.lab/portable/unified-review.html` to compare both platforms and every edit. The last command verifies the measured objects on the original local store. To run the actual compiler, use `./check --portable-fetch` once and then `./check --unified`. The [reproduction steps](docs/unified/protocol.md) include the standalone CLI and the reference-manager tests. Use `.lab/portable/check-tools/clot/bin/clot` for the combined implementation. [The earlier separate experiments](docs/portable.md) remain available. The rest of this README covers the original CLI.
+Use Python 3.10 or newer. Open `.lab/portable/branches-review.html` to choose a real branch and see which paths changed. [Run the live checks](docs/branches/protocol.md) to compare the installed trees with `clot diff main` or trace both versions with `clot why get-tsconfig`.
+
+This is a controlled experiment with pinned public archives and synthetic code. Keep credentials, untrusted tarballs, and production projects out of the test. The pure Blood 0.0.23 planner is pre-alpha. A Python host checks inputs, calls Nix, and manages links. This implementation uses private receipts and registered Nix roots. It needs no committed Clot lock.
+
+## Earlier studies
+
+The [single-producer study](docs/unified.md) compares two platforms and measures 16 linked worktrees with identical dependencies. Replay its results with `./check --unified-results`. The [compiler protocol](docs/unified/protocol.md) covers standalone npm, pnpm, and Bun controls. Use `.lab/portable/check-tools/clot/bin/clot` for the combined implementation. The [portable study](docs/portable.md) covers the first public fixture.
+
+The rest of this README describes the original CLI, which has different commands.
 
 ## Original three-format experiment
 
