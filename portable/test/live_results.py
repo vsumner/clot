@@ -1,6 +1,7 @@
 """Replay the recorded pnpm, Node and Nix workspace checks on Apple Silicon."""
 import argparse
 import json
+from pathlib import Path
 import re
 from statistics import median
 
@@ -178,6 +179,83 @@ def rebuilt(data, trial, counts):
                 before=counts["paths"], afterLive=ci, afterCI=0, reproduced=trial["rebuilt"])
 
 
+def expand(original, proof, keys):
+    assert proof["fields"].keys() == set(keys.split())
+    result = original | proof["fields"]
+    assert stamp(result) == proof["digest"]
+    return result
+
+
+def confirmation(sizes):
+    saved = read("confirmation")
+    controls = saved["qualifications"]
+    repeated = {n: expand(sizes[n], controls[str(n)], "source cli start end preparationMs costs") for n in SIZES}
+    full = repeated[100]
+    same_machine(sizes[100], full)
+    counts = {n: qualify(result, full, n) for n, result in repeated.items()}
+    for result in repeated.values():
+        assert not any(row["built"] for row in result["costs"].values())
+    second = expand(read("rebuild-100"), saved["rebuild"], "source cli original rebuilt")
+    assert second["source"] == full["source"] == saved["trials"]["source"]
+    return dict(source=full["source"], cli=full["cli"], timings=timings(full, saved["trials"]),
+                rebuild=rebuilt(full, second, counts[100]))
+
+
+def controls(data, counts):
+    import live_model
+
+    proof = read("controls")
+    seen = proof["workspace"]
+    manager = seen["native"]
+    assert manager["versions"] == dict(node=data["start"]["node"], pnpm="12.9.0")
+    assert len(set(manager["locks"].values())) == 5 and seen["planning"] == 32 and seen["controls"] == 18
+    first, edit, entry = [seen["frozen"][name]["outputs"] for name in ("initial", "readerEdit", "entryEdit")]
+    assert {k for k in first if first[k] == edit[k]} == {"pin-binding", "pin-lib"}
+    assert {k for k in edit if edit[k] != entry[k]} == {"root", "app"}
+    for case, owner in zip(seen["paired"], CONSUMERS, strict=True):
+        live, ci = case["live"], case["frozen"]
+        assert live["bindings"] == ci["bindings"] and live["bindings"][owner]["reader"] == "reader"
+        assert live["observed"] == ci["observed"]
+        changed = [r["key"] for r, after in zip(live["observed"], case["refreshed"], strict=True) if r != after]
+        assert changed == ["reader/index.js"]
+        assert len(live["paths"]) == 3 and len(ci["paths"]) == 8
+        assert set(live["outputs"].values()) & set(ci["outputs"].values()) == {
+            ci["outputs"]["pin-" + name] for name in CONSUMERS}
+    assert not seen["variants"]["linked"]["refresh"] and seen["variants"]["all-contexts"]["refresh"]
+    assert seen["growth"]["providers"] == ["provider@1.0.0", "provider@1.0.0", "provider@1.0.1"]
+    same = seen["same_version"]
+    assert len(set(same["archives"])) == len(set(same["locks"])) == 2
+    assert same["changed"] == dict(live=["pin-binding", "root"],
+                                   frozen=["app", "binding", "ctx-binding", "pin-binding", "root"])
+    assert same["identity"]["pnpm"] == dict(workers=3, loads=6, paths=6, sharedCacheHits=0, workerCacheHits=0)
+    assert same["identity"]["clot"] == dict(workers=6, loads=12, paths=3, sharedCacheHits=9, workerCacheHits=0)
+    retention = proof["retention"]
+    assert live_model.check() == retention["model"]
+    assert [(r["live"], r["released"]) for r in retention["checkpoints"].values()] == [
+        (9, 0), (10, 0), (9, 1), (10, 0), (16, 0), (9, 7), (0, 9)]
+    kept = proof["kept"]
+    assert kept["checkouts"] == 100 and kept["readers"] == counts["live"] + counts["frozen"]
+    assert kept["verified"] == dict(roots=counts["roots"], paths=counts["paths"], narHashes=400)
+    assert kept["identity"] == dict(workers=200, loads=400, paths=20, sharedCacheHits=380, workerCacheHits=0)
+    return dict(**manager["versions"], planning=seen["planning"], refusals=seen["controls"],
+                sameVersion=same, retention=retention), kept
+
+
+def export(result, data):
+    template = Path(__file__).with_name("live_review.html").read_text()
+    platform = dict(node=data["start"]["node"], nix=data["start"]["daemon"]["version"],
+                    pnpm=result["controls"]["pnpm"])
+    content = dict(cases=data["cases"], observed=read("rebuild-100")["observed"],
+                   timing=result["confirmation"]["timings"]["phases"], platform=platform,
+                   rebuilt=result["rebuild"][100], isolated=result["kept"]["identity"])
+    payload = json.dumps(content, separators=(",", ":")).replace("<", "\\u003c")
+    assert template.count("__CLOT_LIVE__") == 1
+    target = ROOT / ".lab/portable/live-review.html"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(template.replace("__CLOT_LIVE__", payload))
+    print(target.relative_to(ROOT))
+
+
 def report(live):
     sizes = {n: read(n) for n in SIZES}
     full = sizes[100]
@@ -185,8 +263,11 @@ def report(live):
                   sizes={n: qualify(data, full, n) for n, data in sizes.items()},
                   timings=timings(full, read("trials")))
     result["rebuild"] = {n: rebuilt(data, read(f"rebuild-{n}"), result["sizes"][n]) for n, data in sizes.items()}
+    result["confirmation"] = confirmation(sizes)
+    result["controls"], result["kept"] = controls(full, result["sizes"][100])
     if live:
         result["verified"] = store(full)
+        assert result["verified"] == result["kept"]["verified"]
     return result, full
 
 
@@ -197,7 +278,11 @@ def show(result):
               f'   {row["providers"]:2} providers   {row["paths"]:3} Nix paths')
     cold = result["rebuild"][100]
     print(f'{cold["combined"]} live and CI readers in one cache. Reproduced all {cold["before"]} outputs after collection.')
-    totals = result["timings"]
+    identity = result["kept"]["identity"]
+    print(f'{identity["sharedCacheHits"]} shared-cache hits, {identity["workerCacheHits"]} cross-app hits in'
+          f' {identity["workers"]} Node workers on the same {identity["paths"]} provider paths.')
+    print("Matched the original branches, values, derivations and output paths on", result["confirmation"]["source"]["head"])
+    totals = result["confirmation"]["timings"]
     print(f'{totals["rounds"]} paired rounds, {totals["samples"]} CLI calls, {totals["receipts"]} receipts,'
           f' {totals["changed"]} selector changes, {totals["errors"]} errors')
     print("Elapsed milliseconds, median [min, max]. Retained checks and forced Nix verification do different work.")
@@ -213,10 +298,14 @@ if __name__ == "__main__":
         raise SystemExit("enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="recheck the installed Nix derivations and closures")
-    parser.add_argument("--json", action="store_true")
+    presentation = parser.add_mutually_exclusive_group()
+    presentation.add_argument("--json", action="store_true")
+    presentation.add_argument("--html", action="store_true", help="write a self-contained local review page")
     args = parser.parse_args()
     result, full = report(args.live)
-    if args.json:
+    if args.html:
+        export(result, full)
+    elif args.json:
         print(json.dumps(result, indent=2))
     else:
         show(result)

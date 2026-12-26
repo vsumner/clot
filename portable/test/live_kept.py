@@ -23,7 +23,7 @@ def inspect(work, selected=None):
     assert re.fullmatch(r"live-[a-z0-9_]+\.noindex", work.name)
     assert (work / "roots").resolve(strict=True) == work / "roots"
     cli = (work / "review-tools/clot/bin/clot").resolve(strict=True)
-    assert str(cli) == full["cli"]
+    assert str(cli) in {full["cli"], read("confirmation")["trials"]["cli"]}
     cases = full["cases"]
     if selected:
         if selected not in cases:

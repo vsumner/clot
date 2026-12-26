@@ -1,0 +1,1455 @@
+{
+  "qualifications": {
+    "2": {
+      "fields": {
+        "source": {
+          "head": "66bb95c5b939c0d763225ec4ea3ffd2cff392122",
+          "dirty": false
+        },
+        "cli": "/nix/store/lcjhax16zngcxic4l7mcjvnn116dfps3-clot-portable/bin/clot",
+        "start": {
+          "daemon": {
+            "trusted": false,
+            "url": "daemon",
+            "version": "2.36.0"
+          },
+          "load": [
+            2.072265625,
+            2.31298828125,
+            2.275390625
+          ],
+          "cores": 18,
+          "node": "v26.15.1",
+          "npm": "11.21.3"
+        },
+        "end": {
+          "daemon": {
+            "trusted": false,
+            "url": "daemon",
+            "version": "2.36.0"
+          },
+          "load": [
+            3.107421875,
+            2.5234375,
+            2.349609375
+          ],
+          "cores": 18,
+          "node": "v26.15.1",
+          "npm": "11.21.3"
+        },
+        "preparationMs": 290.779,
+        "costs": {
+          "live": {
+            "ms": 391.486,
+            "cpuMs": 302.19,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 2,
+            "routes": 2,
+            "targets": "bdd403ab135c7a324cf1886df7550d7ee83f406d87cac10526a046e70fecbf06"
+          },
+          "frozen": {
+            "ms": 378.47,
+            "cpuMs": 297.169,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 2,
+            "routes": 2,
+            "targets": "c73bfa8b52a33f930f957f6f36f4e451c6e00080744a79553dba17089c3992a5"
+          },
+          "refresh": {
+            "ms": 73.874,
+            "cpuMs": 71.305,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 2,
+            "routes": 2,
+            "targets": "bdd403ab135c7a324cf1886df7550d7ee83f406d87cac10526a046e70fecbf06"
+          },
+          "warm": {
+            "ms": 63.009,
+            "cpuMs": 60.095,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 0,
+            "routes": 2,
+            "targets": "bdd403ab135c7a324cf1886df7550d7ee83f406d87cac10526a046e70fecbf06"
+          }
+        }
+      },
+      "digest": "d65f2014ceebd37bb1f777b0ee9d3fc1f47b813f4f45e86135fc1357651f8fe4"
+    },
+    "16": {
+      "fields": {
+        "source": {
+          "head": "66bb95c5b939c0d763225ec4ea3ffd2cff392122",
+          "dirty": false
+        },
+        "cli": "/nix/store/lcjhax16zngcxic4l7mcjvnn116dfps3-clot-portable/bin/clot",
+        "start": {
+          "daemon": {
+            "trusted": false,
+            "url": "daemon",
+            "version": "2.36.0"
+          },
+          "load": [
+            3.107421875,
+            2.5234375,
+            2.349609375
+          ],
+          "cores": 18,
+          "node": "v26.15.1",
+          "npm": "11.21.3"
+        },
+        "end": {
+          "daemon": {
+            "trusted": false,
+            "url": "daemon",
+            "version": "2.36.0"
+          },
+          "load": [
+            3.619140625,
+            2.65380859375,
+            2.3974609375
+          ],
+          "cores": 18,
+          "node": "v26.15.1",
+          "npm": "11.21.3"
+        },
+        "preparationMs": 909.41,
+        "costs": {
+          "live": {
+            "ms": 716.284,
+            "cpuMs": 1175.371,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 16,
+            "routes": 16,
+            "targets": "4f2e76b051ee4cb702a40dda6c5bd809595c7a8860212213264a4de6c69bfccb"
+          },
+          "frozen": {
+            "ms": 620.996,
+            "cpuMs": 1049.569,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 16,
+            "routes": 16,
+            "targets": "f7beac94886841952b61f8ce3099abbbc6d2d54aa47ae0ba6fb9c0a1aa8f0dc5"
+          },
+          "refresh": {
+            "ms": 221.538,
+            "cpuMs": 218.323,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 16,
+            "routes": 16,
+            "targets": "4f2e76b051ee4cb702a40dda6c5bd809595c7a8860212213264a4de6c69bfccb"
+          },
+          "warm": {
+            "ms": 124.848,
+            "cpuMs": 122.253,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 0,
+            "routes": 16,
+            "targets": "4f2e76b051ee4cb702a40dda6c5bd809595c7a8860212213264a4de6c69bfccb"
+          }
+        }
+      },
+      "digest": "47f5038349e8c3cfd2adce6cf155af54b417f20a5d91ddcfa8035575bd58f12c"
+    },
+    "100": {
+      "fields": {
+        "source": {
+          "head": "66bb95c5b939c0d763225ec4ea3ffd2cff392122",
+          "dirty": false
+        },
+        "cli": "/nix/store/lcjhax16zngcxic4l7mcjvnn116dfps3-clot-portable/bin/clot",
+        "start": {
+          "daemon": {
+            "trusted": false,
+            "url": "daemon",
+            "version": "2.36.0"
+          },
+          "load": [
+            3.619140625,
+            2.65380859375,
+            2.3974609375
+          ],
+          "cores": 18,
+          "node": "v26.15.1",
+          "npm": "11.21.3"
+        },
+        "end": {
+          "daemon": {
+            "trusted": false,
+            "url": "daemon",
+            "version": "2.36.0"
+          },
+          "load": [
+            3.931640625,
+            2.833984375,
+            2.47265625
+          ],
+          "cores": 18,
+          "node": "v26.15.1",
+          "npm": "11.21.3"
+        },
+        "preparationMs": 6004.88,
+        "costs": {
+          "live": {
+            "ms": 2621.312,
+            "cpuMs": 5546.903,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 100,
+            "routes": 100,
+            "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+          },
+          "frozen": {
+            "ms": 2200.434,
+            "cpuMs": 5300.22,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 100,
+            "routes": 100,
+            "targets": "98c0afdc74e532d12ff92fe8ef6d3900d01e0725e0f1458fb3934f873c592fb7"
+          },
+          "refresh": {
+            "ms": 1160.537,
+            "cpuMs": 1156.8,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 100,
+            "routes": 100,
+            "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+          },
+          "warm": {
+            "ms": 557.029,
+            "cpuMs": 554.19,
+            "builds": 0,
+            "code": 0,
+            "built": [],
+            "changed": 0,
+            "routes": 100,
+            "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+          }
+        }
+      },
+      "digest": "3325e0d4b0ffebbff237650db567903be732a363180f88cd3156f9e6fcc85c8a"
+    }
+  },
+  "trials": {
+    "schema": 1,
+    "source": {
+      "head": "66bb95c5b939c0d763225ec4ea3ffd2cff392122",
+      "dirty": false
+    },
+    "cli": "/nix/store/lcjhax16zngcxic4l7mcjvnn116dfps3-clot-portable/bin/clot",
+    "start": {
+      "daemon": {
+        "trusted": false,
+        "url": "daemon",
+        "version": "2.36.0"
+      },
+      "load": [
+        3.931640625,
+        2.833984375,
+        2.47265625
+      ],
+      "cores": 18,
+      "node": "v26.15.1",
+      "npm": "11.21.3"
+    },
+    "end": {
+      "daemon": {
+        "trusted": false,
+        "url": "daemon",
+        "version": "2.36.0"
+      },
+      "load": [
+        3.828125,
+        3.087890625,
+        2.60693359375
+      ],
+      "cores": 18,
+      "node": "v26.15.1",
+      "npm": "11.21.3"
+    },
+    "size": 100,
+    "rounds": 8,
+    "inputs": "fb2950066e1a23d15700fbfacefdda12d5c1193d5cae6a17cfd666e761e439e4",
+    "pins": "b6828bd6c439692739accfd9a9827ba2dcf9a1bb763593b7b9d6e7badbc3dfbb",
+    "setup": {
+      "ms": 2491.677,
+      "cpuMs": 5337.632,
+      "builds": 0,
+      "code": 0,
+      "built": [],
+      "changed": 100,
+      "routes": 100,
+      "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+    },
+    "observed": {
+      "readers": 200,
+      "providers": 20,
+      "digest": "2d961bc0cd6a24a515d40be63b064ff0d0e3d2b80c004b7b80a77345bc5e754b"
+    },
+    "traces": {
+      "tracked": {
+        "capture": {
+          "calls": 400,
+          "sumMs": 216.476,
+          "spanMs": 1097.507
+        },
+        "select compile-many": {
+          "calls": 1,
+          "sumMs": 10.232,
+          "spanMs": 10.232
+        },
+        "archives": {
+          "calls": 400,
+          "sumMs": 51.676,
+          "spanMs": 1038.791
+        },
+        "compile_checkouts": {
+          "calls": 1,
+          "sumMs": 114.582,
+          "spanMs": 114.582
+        },
+        "retire": {
+          "calls": 200,
+          "sumMs": 146.627,
+          "spanMs": 821.347
+        },
+        "check_contents": {
+          "calls": 400,
+          "sumMs": 179.959,
+          "spanMs": 982.464
+        },
+        "inspect_view": {
+          "calls": 400,
+          "sumMs": 269.52,
+          "spanMs": 982.672
+        },
+        "aliases": {
+          "calls": 300,
+          "sumMs": 16.684,
+          "spanMs": 982.008
+        },
+        "prepare": {
+          "calls": 100,
+          "sumMs": 88.163,
+          "spanMs": 88.184
+        },
+        "admitted": {
+          "calls": 300,
+          "sumMs": 23.892,
+          "spanMs": 890.436
+        },
+        "stage": {
+          "calls": 100,
+          "sumMs": 185.521,
+          "spanMs": 718.486
+        },
+        "install": {
+          "calls": 100,
+          "sumMs": 722.661,
+          "spanMs": 723.156
+        },
+        "confirm": {
+          "calls": 100,
+          "sumMs": 161.7,
+          "spanMs": 161.732
+        }
+      },
+      "nix": {
+        "capture": {
+          "calls": 700,
+          "sumMs": 1658.659,
+          "spanMs": 1793.704
+        },
+        "select compile-many": {
+          "calls": 1,
+          "sumMs": 10.234,
+          "spanMs": 10.234
+        },
+        "archives": {
+          "calls": 700,
+          "sumMs": 303.223,
+          "spanMs": 1734.098
+        },
+        "compile_checkouts": {
+          "calls": 1,
+          "sumMs": 116.605,
+          "spanMs": 116.605
+        },
+        "retire": {
+          "calls": 200,
+          "sumMs": 151.518,
+          "spanMs": 1513.953
+        },
+        "check_contents": {
+          "calls": 400,
+          "sumMs": 179.576,
+          "spanMs": 1677.339
+        },
+        "inspect_view": {
+          "calls": 400,
+          "sumMs": 268.229,
+          "spanMs": 1677.56
+        },
+        "aliases": {
+          "calls": 300,
+          "sumMs": 16.907,
+          "spanMs": 1676.908
+        },
+        "prepare": {
+          "calls": 100,
+          "sumMs": 90.417,
+          "spanMs": 90.44
+        },
+        "nix build": {
+          "calls": 1,
+          "sumMs": 244.758,
+          "spanMs": 244.758
+        },
+        "nix store": {
+          "calls": 1,
+          "sumMs": 86.189,
+          "spanMs": 86.189
+        },
+        "nix path-info": {
+          "calls": 1,
+          "sumMs": 87.79,
+          "spanMs": 87.79
+        },
+        "verify": {
+          "calls": 100,
+          "sumMs": 19.193,
+          "spanMs": 21.808
+        },
+        "verify_all": {
+          "calls": 1,
+          "sumMs": 115.538,
+          "spanMs": 115.538
+        },
+        "admit": {
+          "calls": 100,
+          "sumMs": 1998.415,
+          "spanMs": 252.937
+        },
+        "realize_many": {
+          "calls": 1,
+          "sumMs": 620.569,
+          "spanMs": 620.569
+        },
+        "admitted": {
+          "calls": 300,
+          "sumMs": 26.157,
+          "spanMs": 962.741
+        },
+        "stage": {
+          "calls": 100,
+          "sumMs": 185.969,
+          "spanMs": 723.911
+        },
+        "install": {
+          "calls": 100,
+          "sumMs": 728.141,
+          "spanMs": 728.674
+        },
+        "confirm": {
+          "calls": 100,
+          "sumMs": 164.021,
+          "spanMs": 164.057
+        }
+      }
+    },
+    "samples": [
+      {
+        "round": 0,
+        "position": 0,
+        "phase": "unchanged",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 574.536,
+        "cpuMs": 571.0,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 0,
+        "position": 0,
+        "phase": "unchanged",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1235.325,
+        "cpuMs": 1544.474,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 0,
+        "position": 1,
+        "phase": "single",
+        "order": 0,
+        "arm": "nix",
+        "ms": 281.032,
+        "cpuMs": 199.236,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "d9901f4694a69d6f63c2a865496c8e6b812c46f1a2fb626954f47d47857bb211"
+      },
+      {
+        "round": 0,
+        "position": 1,
+        "phase": "single",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 59.35,
+        "cpuMs": 56.456,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "d9901f4694a69d6f63c2a865496c8e6b812c46f1a2fb626954f47d47857bb211"
+      },
+      {
+        "round": 0,
+        "position": 2,
+        "phase": "one",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 588.625,
+        "cpuMs": 585.822,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 0,
+        "position": 2,
+        "phase": "one",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1237.69,
+        "cpuMs": 1548.327,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 0,
+        "position": 3,
+        "phase": "all",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1836.598,
+        "cpuMs": 2136.953,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 0,
+        "position": 3,
+        "phase": "all",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 1177.435,
+        "cpuMs": 1167.82,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 1,
+        "position": 0,
+        "phase": "single",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 60.24,
+        "cpuMs": 57.476,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "c9125d4682d11ff7a4257cfb9991a962a4b486a644a20a2c9bd01d5ae7d8e5c2"
+      },
+      {
+        "round": 1,
+        "position": 0,
+        "phase": "single",
+        "order": 1,
+        "arm": "nix",
+        "ms": 304.218,
+        "cpuMs": 203.994,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "c9125d4682d11ff7a4257cfb9991a962a4b486a644a20a2c9bd01d5ae7d8e5c2"
+      },
+      {
+        "round": 1,
+        "position": 1,
+        "phase": "one",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1250.947,
+        "cpuMs": 1545.644,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 1,
+        "position": 1,
+        "phase": "one",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 574.984,
+        "cpuMs": 572.014,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 1,
+        "position": 2,
+        "phase": "all",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 1163.189,
+        "cpuMs": 1159.799,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 1,
+        "position": 2,
+        "phase": "all",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1816.128,
+        "cpuMs": 2115.658,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 1,
+        "position": 3,
+        "phase": "unchanged",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1211.246,
+        "cpuMs": 1517.975,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 1,
+        "position": 3,
+        "phase": "unchanged",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 557.007,
+        "cpuMs": 554.383,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 2,
+        "position": 0,
+        "phase": "one",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 571.693,
+        "cpuMs": 568.825,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 2,
+        "position": 0,
+        "phase": "one",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1251.725,
+        "cpuMs": 1561.626,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 2,
+        "position": 1,
+        "phase": "all",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1835.365,
+        "cpuMs": 2136.128,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 2,
+        "position": 1,
+        "phase": "all",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 1181.226,
+        "cpuMs": 1162.611,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 2,
+        "position": 2,
+        "phase": "unchanged",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 558.858,
+        "cpuMs": 556.166,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 2,
+        "position": 2,
+        "phase": "unchanged",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1214.494,
+        "cpuMs": 1509.42,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 2,
+        "position": 3,
+        "phase": "single",
+        "order": 0,
+        "arm": "nix",
+        "ms": 287.359,
+        "cpuMs": 201.62,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "fcdcbf14839b187b9d62cf2a9ec7c8cf3d5c68891ac62df683cc84f457001184"
+      },
+      {
+        "round": 2,
+        "position": 3,
+        "phase": "single",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 64.464,
+        "cpuMs": 60.912,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "fcdcbf14839b187b9d62cf2a9ec7c8cf3d5c68891ac62df683cc84f457001184"
+      },
+      {
+        "round": 3,
+        "position": 0,
+        "phase": "all",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 1168.648,
+        "cpuMs": 1162.743,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 3,
+        "position": 0,
+        "phase": "all",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1826.064,
+        "cpuMs": 2120.437,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 3,
+        "position": 1,
+        "phase": "unchanged",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1254.904,
+        "cpuMs": 1550.114,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 3,
+        "position": 1,
+        "phase": "unchanged",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 551.364,
+        "cpuMs": 548.412,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 3,
+        "position": 2,
+        "phase": "single",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 58.633,
+        "cpuMs": 55.484,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "c2a331490a9265fe82307ff58f96f7d61f72009a62f6b0bc3ba4f882a7218bd0"
+      },
+      {
+        "round": 3,
+        "position": 2,
+        "phase": "single",
+        "order": 1,
+        "arm": "nix",
+        "ms": 300.871,
+        "cpuMs": 203.616,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "c2a331490a9265fe82307ff58f96f7d61f72009a62f6b0bc3ba4f882a7218bd0"
+      },
+      {
+        "round": 3,
+        "position": 3,
+        "phase": "one",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1253.449,
+        "cpuMs": 1555.108,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 3,
+        "position": 3,
+        "phase": "one",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 598.77,
+        "cpuMs": 592.19,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 4,
+        "position": 0,
+        "phase": "unchanged",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 588.044,
+        "cpuMs": 585.204,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 4,
+        "position": 0,
+        "phase": "unchanged",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1303.654,
+        "cpuMs": 1631.93,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 4,
+        "position": 1,
+        "phase": "single",
+        "order": 0,
+        "arm": "nix",
+        "ms": 272.054,
+        "cpuMs": 202.513,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "9b4d7fcb9d1d34508ef8545ebaa87ce6cf87e076dcef32ac8d0335666b8c81b4"
+      },
+      {
+        "round": 4,
+        "position": 1,
+        "phase": "single",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 62.233,
+        "cpuMs": 59.573,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "9b4d7fcb9d1d34508ef8545ebaa87ce6cf87e076dcef32ac8d0335666b8c81b4"
+      },
+      {
+        "round": 4,
+        "position": 2,
+        "phase": "one",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 619.957,
+        "cpuMs": 617.525,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 4,
+        "position": 2,
+        "phase": "one",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1288.413,
+        "cpuMs": 1602.462,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 4,
+        "position": 3,
+        "phase": "all",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1843.231,
+        "cpuMs": 2176.264,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 4,
+        "position": 3,
+        "phase": "all",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 1326.93,
+        "cpuMs": 1300.836,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 5,
+        "position": 0,
+        "phase": "single",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 65.0,
+        "cpuMs": 62.187,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "f6f98a6d1ceeb9915b93e3948b2287a79d0e9066437bb465cce1c90a49f6ece5"
+      },
+      {
+        "round": 5,
+        "position": 0,
+        "phase": "single",
+        "order": 1,
+        "arm": "nix",
+        "ms": 286.011,
+        "cpuMs": 205.488,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "f6f98a6d1ceeb9915b93e3948b2287a79d0e9066437bb465cce1c90a49f6ece5"
+      },
+      {
+        "round": 5,
+        "position": 1,
+        "phase": "one",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1323.657,
+        "cpuMs": 1702.463,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 5,
+        "position": 1,
+        "phase": "one",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 576.133,
+        "cpuMs": 573.282,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 5,
+        "position": 2,
+        "phase": "all",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 1166.857,
+        "cpuMs": 1159.058,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 5,
+        "position": 2,
+        "phase": "all",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1824.663,
+        "cpuMs": 2126.1,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 5,
+        "position": 3,
+        "phase": "unchanged",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1229.535,
+        "cpuMs": 1524.427,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 5,
+        "position": 3,
+        "phase": "unchanged",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 555.74,
+        "cpuMs": 552.801,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 6,
+        "position": 0,
+        "phase": "one",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 572.292,
+        "cpuMs": 569.285,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 6,
+        "position": 0,
+        "phase": "one",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1240.804,
+        "cpuMs": 1538.837,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 6,
+        "position": 1,
+        "phase": "all",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1824.494,
+        "cpuMs": 2117.197,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 6,
+        "position": 1,
+        "phase": "all",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 1185.832,
+        "cpuMs": 1180.454,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 6,
+        "position": 2,
+        "phase": "unchanged",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 553.924,
+        "cpuMs": 550.865,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 6,
+        "position": 2,
+        "phase": "unchanged",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1230.854,
+        "cpuMs": 1529.487,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 6,
+        "position": 3,
+        "phase": "single",
+        "order": 0,
+        "arm": "nix",
+        "ms": 279.874,
+        "cpuMs": 200.036,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "5f8e09d0d085b1f0f1ced9ba9aa34ff31a140c9660c6b4b064ff4386fb64f721"
+      },
+      {
+        "round": 6,
+        "position": 3,
+        "phase": "single",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 59.138,
+        "cpuMs": 56.208,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "5f8e09d0d085b1f0f1ced9ba9aa34ff31a140c9660c6b4b064ff4386fb64f721"
+      },
+      {
+        "round": 7,
+        "position": 0,
+        "phase": "all",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 1168.771,
+        "cpuMs": 1165.904,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 7,
+        "position": 0,
+        "phase": "all",
+        "order": 1,
+        "arm": "nix",
+        "ms": 1841.339,
+        "cpuMs": 2139.495,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 100,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 7,
+        "position": 1,
+        "phase": "unchanged",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1222.001,
+        "cpuMs": 1531.045,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 7,
+        "position": 1,
+        "phase": "unchanged",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 617.9,
+        "cpuMs": 608.772,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 0,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 7,
+        "position": 2,
+        "phase": "single",
+        "order": 0,
+        "arm": "tracked",
+        "ms": 68.533,
+        "cpuMs": 64.684,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "e8948ac470f108aad97162a91c40f761abc19811c028ffec34a058b06a23bb22"
+      },
+      {
+        "round": 7,
+        "position": 2,
+        "phase": "single",
+        "order": 1,
+        "arm": "nix",
+        "ms": 316.993,
+        "cpuMs": 232.94,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 1,
+        "targets": "e8948ac470f108aad97162a91c40f761abc19811c028ffec34a058b06a23bb22"
+      },
+      {
+        "round": 7,
+        "position": 3,
+        "phase": "one",
+        "order": 0,
+        "arm": "nix",
+        "ms": 1330.589,
+        "cpuMs": 1652.245,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      },
+      {
+        "round": 7,
+        "position": 3,
+        "phase": "one",
+        "order": 1,
+        "arm": "tracked",
+        "ms": 576.157,
+        "cpuMs": 573.035,
+        "builds": 0,
+        "code": 0,
+        "built": [],
+        "changed": 1,
+        "routes": 100,
+        "targets": "55a0768483f255c74cd6786e9b36ea8a66f467c79b916300ddb9ada985b93ce3"
+      }
+    ]
+  },
+  "rebuild": {
+    "fields": {
+      "source": {
+        "head": "66bb95c5b939c0d763225ec4ea3ffd2cff392122",
+        "dirty": false
+      },
+      "cli": "/nix/store/lcjhax16zngcxic4l7mcjvnn116dfps3-clot-portable/bin/clot",
+      "original": "3326b4dfddf73b4a24a1fb6d02f69687ff93945867d14de3439de7c610a976d0",
+      "rebuilt": "3326b4dfddf73b4a24a1fb6d02f69687ff93945867d14de3439de7c610a976d0"
+    },
+    "digest": "cf94589b4614f749fcc30f4e627401168db6d80e4631f83a44141ca81985f72c"
+  }
+}
