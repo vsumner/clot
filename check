@@ -4,11 +4,13 @@ cd "$(dirname "$0")"
 case "$*" in
     '') mode='' ;;
     --offline) mode=--offline ;;
-    *) echo 'usage: ./check [--offline]' >&2; exit 2 ;;
+    --isolated) mode=--isolated ;;
+    *) echo 'usage: ./check [--offline|--isolated]' >&2; exit 2 ;;
 esac
 export BLOOD_CACHE_DIR="${BLOOD_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/clot/blood}"
 export HOME="$PWD/.clot/home" NIX_USER_CONF_FILES=/dev/null
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0
+unset CLOT_TEST_PACKAGE
 mkdir -p "$HOME"
 
 build() {
@@ -16,11 +18,18 @@ build() {
         --option substituters https://cache.nixos.org build $mode ".#$1" -o ".clot/$2"
 }
 
-build tools tools
-build references references
-build acquire acquire
-build clot build
-build import-npm-lock npm-reference
+if [ "$mode" = --isolated ]; then
+    test -x .clot/tools/bin/blood && test -x .clot/references/bin/python3 || {
+        echo 'isolated verification needs the pinned tools and references from ./check' >&2
+        exit 1
+    }
+else
+    build tools tools
+    build references references
+    build acquire acquire
+    build clot build
+    build import-npm-lock npm-reference
+fi
 
 export PATH="$PWD/.clot/references/bin:$PATH"
 ./dev --version
@@ -33,6 +42,9 @@ python3 -B tests/boundary.py
 ./dev test --engine native -k publication src
 /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:48737"))' \
     python3 -B tests/reference.py
+if [ "$mode" = --isolated ]; then
+    exec python3 -B -u tests/isolated.py
+fi
 python3 -B tests/plans.py .clot/build/bin/clot
 python3 -B tests/install.py
 python3 -B tests/recovery.py .clot/build/bin/clot

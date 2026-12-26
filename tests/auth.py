@@ -16,11 +16,11 @@ import time
 
 from install import NIX, output, paths
 from recovery import command, prepare, run
-from reference import FIXTURES, PORT, REGISTRY, ROOT, archive, check_tree, environment, registry_data
+from reference import FIXTURES, ISOLATED, PACKAGE, PORT, REGISTRY, ROOT, archive, check_tree, environment, registry_data
 
-BINARY = ROOT / ".clot/acquire/bin/clot-acquire"
+BINARY = (PACKAGE if ISOLATED else ROOT / ".clot/acquire") / "bin/clot-acquire"
 ACQUIRE = [BINARY]
-CLOT = ROOT / ".clot/build/bin/clot"
+CLOT = PACKAGE / "bin/clot"
 SANDBOX = ["/usr/bin/sandbox-exec", "-p",
            f'(version 1)(allow default)(deny network-outbound)(allow network-outbound '
            f'(remote ip "localhost:{PORT}")(remote ip "localhost:{PORT+1}"))']
@@ -337,7 +337,8 @@ def qualify(folder):
 
 def packaged(session, cached):
     env = dict(os.environ, HOME=str(session.home), NIX_USER_CONF_FILES="/dev/null")
-    ran = subprocess.run([*NIX, "run", ".#acquire", "--", "--offline", session.project], env=env, cwd=ROOT,
+    cli = [BINARY] if ISOLATED else [*NIX, "run", ".#acquire", "--"]
+    ran = subprocess.run([*cli, "--offline", session.project], env=env, cwd=ROOT,
                          capture_output=True, timeout=60)
     assert session.server.nonce.encode() not in ran.stdout + ran.stderr
     assert not ran.returncode and json.loads(ran.stdout) == cached, ran.returncode

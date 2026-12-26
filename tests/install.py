@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 
 from plans import JOBS, POLICY, invoke
-from reference import FIXTURES, ROOT, archive as pack, check_tree, seed
+from reference import FIXTURES, ISOLATED, PACKAGE, ROOT, archive as pack, check_tree, seed
 
 NIX = ["nix", "--extra-experimental-features", "nix-command flakes",
        "--option", "allow-import-from-derivation", "false", "--offline"]
@@ -50,8 +50,11 @@ def replay(entries, tmp, rebuild, reference):
         raise AssertionError("incomplete derivation coverage")
     if rebuild:
         extras = {Path(env["clot"]) for env in envs.values() if "clot" in env}
-        extras.update([reference, (ROOT / ".clot/build").resolve(strict=True),
-                       Path(output([*NIX, "build", "--no-link", "--print-out-paths", ".#cli"]))])
+        if ISOLATED:
+            extras = {PACKAGE}
+        else:
+            extras.update([reference, PACKAGE.resolve(strict=True),
+                           Path(output([*NIX, "build", "--no-link", "--print-out-paths", ".#cli"]))])
         drv.extend(output(["nix-store", "--query", "--deriver", *sorted(extras)]).splitlines())
         if len(set(drv)) != len(entries) + len(extras) or any(not d.endswith(".drv") for d in drv):
             raise AssertionError("missing or ambiguous derivation for rebuild")
@@ -77,7 +80,7 @@ def failures(tmp):
     plan.write_bytes(original)
     mirror = tmp / "archives"
     shutil.copytree(FIXTURES / "archives", mirror)
-    backend = (ROOT / ".clot/build/share/clot/nix/project.nix").resolve(strict=True)
+    backend = (PACKAGE / "share/clot/nix/project.nix").resolve(strict=True)
     args = [*NIX, "build", "--no-link", "-L", "--file", backend,
             "--argstr", "project", project, "--argstr", "adapter", "npm",
             "--argstr", "mirror", mirror, "--argstr", "policy", POLICY]
@@ -109,7 +112,7 @@ def failures(tmp):
         doc = json.loads(locked)
         doc["packages"]["node_modules/clot-a"]["integrity"] = sri
         lock.write_text(json.dumps(doc))
-        new_plan = invoke(ROOT / ".clot/build/bin/clot", "npm", project)
+        new_plan = invoke(PACKAGE / "bin/clot", "npm", project)
         new_plan.check_returncode()
         plan.write_bytes(new_plan.stdout)
         reject("unsupported archive field " + key)
@@ -117,6 +120,8 @@ def failures(tmp):
     lock.write_bytes(locked)
     plan.write_bytes(original)
     normal = Path(output([*args, "--print-out-paths"]))
+    if ISOLATED:
+        return normal
     fallback = ["tests/missing-input.nix" if arg == backend else arg for arg in args]
     result = subprocess.run([*fallback, "--print-out-paths"], cwd=ROOT, text=True,
                             capture_output=True, check=True, timeout=60)
@@ -127,6 +132,14 @@ def failures(tmp):
 
 
 def fixture_outputs(*extra):
+    if ISOLATED:
+        if extra:
+            raise ValueError("no flake inputs in the disposable store")
+        backend = PACKAGE / "share/clot/nix/project.nix"
+        return [Path(output([*NIX, "build", "--no-link", "--print-out-paths", "--file", backend,
+                             "--argstr", "project", FIXTURES / case, "--argstr", "adapter", adapter,
+                             "--argstr", "mirror", FIXTURES / "archives", "--argstr", "policy", POLICY]))
+                for case, adapter in JOBS]
     outputs = output([*NIX, "build", "--no-link", "--print-out-paths",
                       *[".#" + t for t in TARGETS], *extra]).splitlines()
     if len(outputs) != len(TARGETS) + len(extra):
@@ -135,7 +148,10 @@ def fixture_outputs(*extra):
 
 
 def verify(tmp, rebuild):
-    *trees, reference = fixture_outputs(".#import-npm-lock")
+    if ISOLATED:
+        trees, reference = fixture_outputs(), None
+    else:
+        *trees, reference = fixture_outputs(".#import-npm-lock")
     installed = {}
     records = set()
     for (case, manager), target, tree in zip(JOBS, TARGETS, trees, strict=True):
@@ -145,7 +161,8 @@ def verify(tmp, rebuild):
         installed[target] = paths(tree)
         records.add(tree)
         records.update(installed[target].values())
-    print("importNpmLock", check_tree(reference, "base", os.environ))
+    if reference:
+        print("importNpmLock", check_tree(reference, "base", os.environ))
     for suffix in ["", "-change"]:
         if not installed["npm" + suffix] == installed["bun" + suffix] == installed["pnpm" + suffix]:
             raise AssertionError("equivalent packages diverged across formats")

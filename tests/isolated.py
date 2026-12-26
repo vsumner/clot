@@ -6,7 +6,7 @@ import sys
 import tempfile
 
 from reference import ROOT, run
-from store import LocalStore, NIX, STORE
+from store import LocalStore, NIX, STORE, qualify
 
 
 def release(store):
@@ -46,4 +46,12 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="store-test-") as folder:
         local = LocalStore(Path(folder))
         pkg = release(local)
+        cli = pkg / "bin/clot"
+        drive(local, "tests/plans.py", cli)
+        drive(local, "tests/install.py", "--rebuild")
+        drive(local, "tests/recovery.py", cli)
         drive(local, "tests/incremental.py")
+        drive(local, "tests/proof.py")
+        drive(local, "tests/auth.py")
+        local.binary = cli
+        qualify(local)

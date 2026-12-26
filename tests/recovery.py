@@ -122,7 +122,7 @@ def test(binary, tmp):
     if os.readlink(live) != original or len(list(roots.iterdir())) != 2:
         raise AssertionError("expected old live pointer and two retained roots")
     for root in roots.iterdir():
-        if not root.is_symlink() or root.resolve(strict=True) != Path("/nix/store") / root.name:
+        if not root.is_symlink() or root.resolve(strict=True) != Path(os.environ.get("NIX_STORE_DIR", "/nix/store")) / root.name:
             raise AssertionError(f"retained link is wrong for {root.name}")
     interrupt(args, tmp, False)
     prepare(project, "npm", "change")

@@ -5,9 +5,9 @@ import subprocess
 import tempfile
 
 from recovery import prepare
-from reference import FIXTURES, ROOT, check_tree
+from reference import FIXTURES, PACKAGE, ROOT, check_tree
 
-BINARY = Path(os.environ.get("CLOT_TEST_PACKAGE", ROOT / ".clot/build")) / "bin/clot"
+BINARY = PACKAGE / "bin/clot"
 
 
 def verify(folder):

@@ -13,15 +13,16 @@ from bench import linked_worktree
 from install import paths
 from proof import inspect
 from recovery import command, prepare
-from reference import ROOT, check_tree, run
+from reference import PACKAGE, ROOT, check_tree, run
 
 NIX = Path(shutil.which("nix"))
 STORE = Path(shutil.which("nix-store"))
-BINARY = (ROOT / ".clot/build/bin/clot").resolve(strict=True)
+BINARY = PACKAGE / "bin/clot"
 
 
 class LocalStore:
     def __init__(self, folder):
+        self.binary = BINARY
         self.root = folder.resolve(strict=True)
         self.store = self.root / "store"
         self.state = self.root / "state"
@@ -69,7 +70,7 @@ class LocalStore:
         return refs
 
     def use_host_tools(self):
-        entry = BINARY.parents[1] / "share/clot/nix/project.nix"
+        entry = BINARY.resolve(strict=True).parents[1] / "share/clot/nix/project.nix"
         keyword, module, hint = entry.read_text().split()
         assert keyword == "import" and Path(module).is_file()
         core = json.loads(Path(hint).read_text())["core"]["value"]
@@ -111,7 +112,7 @@ def installed(store, project, case):
 
 def install(store, project, case):
     frozen = {p: p.read_bytes() for p in project.glob("*.json")}
-    run(command(BINARY, project, "npm"), project, store.env)
+    run(command(store.binary, project, "npm"), project, store.env)
     if any(p.read_bytes() != b for p, b in frozen.items()) or list((project / ".clot").glob("candidate*")):
         raise AssertionError("changed inputs or leftover hold")
     return installed(store, project, case)
@@ -133,7 +134,7 @@ exit 1
 """)
     wrapper.chmod(0o700)
     env = dict(store.env, GATE=str(gate), REAL_STORE=str(STORE), PATH=str(gate) + ":" + store.env["PATH"])
-    with subprocess.Popen(command(BINARY, project, "npm"), env=env, cwd=project,
+    with subprocess.Popen(command(store.binary, project, "npm"), env=env, cwd=project,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as writer:
         try:
             end = time.monotonic() + 90
@@ -178,7 +179,7 @@ def swapped(store, project, tree):
     live.unlink()
     try:
         live.symlink_to(f".clot/roots/{wrong.name}/node_modules")
-        inspect(project, env=store.env, error="installed manifest disagrees with plan")
+        inspect(project, env=store.env, binary=store.binary, error="installed manifest disagrees with plan")
         try:
             check_tree(project, "change", store.env)
         except RuntimeError as error:
@@ -238,7 +239,7 @@ def qualify(store):
     store.collect()
     assert installed(store, lost, "change") == changed
     print("move with reinstall stayed live, move alone lost retention, offline reinstall recovered the identical root")
-    assert json.loads(inspect(lost, env=store.env))["root"] == changed.name
+    assert json.loads(inspect(lost, env=store.env, binary=store.binary))["root"] == changed.name
     store.validate()
     swapped(store, lost, changed)
     file = paths(changed)["clot-b"] / "index.js"
@@ -246,7 +247,7 @@ def qualify(store):
         raise AssertionError("refusing to modify a shared object")
     file.chmod(0o600)
     file.write_text("deliberately changed synthetic module\n")
-    error = inspect(lost, env=store.env, error="nix failed")
+    error = inspect(lost, env=store.env, binary=store.binary, error="nix failed")
     assert "modified" in error and file.parent.name in error, error
     print("proof worked after collection and refused a changed physical package in the disposable store")
 

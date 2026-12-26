@@ -16,6 +16,12 @@ import threading
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "fixtures"
+ISOLATED = "CLOT_TEST_PACKAGE" in os.environ
+PACKAGE = Path(os.environ.get("CLOT_TEST_PACKAGE", ROOT / ".clot/build"))
+if ISOLATED and (not PACKAGE.is_absolute() or PACKAGE.parent != Path(os.environ["NIX_STORE_DIR"])
+                 or PACKAGE.parent.parent.parent != ROOT or not PACKAGE.parent.parent.name.startswith("store-test-")
+                 or not os.environ.get("NIX_REMOTE", "").startswith(f"local?store={PACKAGE.parent}&")):
+    raise RuntimeError("unexpected isolated package or store")
 PORT = 48737
 REGISTRY = f"http://127.0.0.1:{PORT}"
 LOCKS = {"npm": "package-lock.json", "pnpm": "pnpm-lock.yaml", "bun": "bun.lock"}

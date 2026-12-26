@@ -9,13 +9,13 @@ import tempfile
 
 from plans import JOBS, expected, invoke
 from recovery import command, prepare, run
-from reference import FIXTURES, ROOT, archive, check_tree, twins
+from reference import FIXTURES, PACKAGE, ROOT, archive, check_tree, twins
 
-CLI = (ROOT / ".clot/build/bin/clot").resolve(strict=True)
+CLI = PACKAGE / "bin/clot"
 
 
-def inspect(project, mode="proof", *args, error=None, env=None):
-    result = subprocess.run([CLI, mode, project, *args], cwd=project, text=True, capture_output=True,
+def inspect(project, mode="proof", *args, error=None, env=None, binary=CLI):
+    result = subprocess.run([binary, mode, project, *args], cwd=project, text=True, capture_output=True,
                             timeout=60, env=env)
     if error:
         if not result.returncode or error not in result.stderr or result.stdout:
