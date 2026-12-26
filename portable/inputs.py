@@ -149,6 +149,11 @@ def capture(project):
         raw = {"package.json": read(folder / "package.json", 65536),
                "package-lock.json": read(folder / "package-lock.json", 1048576)}
         member = unpack(owner, raw["package.json"], raw["package-lock.json"])
+        if owner != entry:
+            allowed = {"package.json", "package-lock.json", "clot.lock", "node_modules"}
+            allowed.update({"app.js"} if member.get("registry") else {"index.js", "vendor"})
+            with os.scandir(folder) as children:
+                require(all(item.name in allowed for item in children), "unsupported producer files at " + owner)
         if member.get("registry"):
             config = member["registry"][0]["config"].encode()
             reads.append(dict(key=owner + "/@policy", present=True, digest=digest(config)))

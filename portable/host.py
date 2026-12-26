@@ -131,6 +131,12 @@ def closure(tree, drv, graph):
         paths[owner] = path
         zone = owners[owner]
         directory = tree if owner == graph["entry"] else Path(path) / "node_modules"
+        if owner != graph["entry"]:
+            main = "app.js" if zone["packages"]["adapter"] == "npm-v3-flat" else "index.js"
+            require(digest(read(Path(path) / "package.json", 65536)) == zone["manifest"],
+                    "producer manifest differs from plan")
+            require(digest(read(Path(path) / main, 65536)) == zone["source"],
+                    "producer source differs from plan")
         refs = set()
         for edge in zone["imports"]:
             target = link(directory, edge["name"])
@@ -138,19 +144,20 @@ def closure(tree, drv, graph):
             visit(edge["target"], target)
 
         plan = zone["packages"]
-        names = {a["integrity"]: a["name"] for a in plan["archives"]}
+        archives = {a["integrity"]: a for a in plan["archives"]}
         slots = {i["id"]: i for i in plan["instances"]}
         objects = {}
 
         def instance(key, parent):
             slot = slots[key]
-            name = names[slot["archive"]]
-            target = link(parent, name)
+            source = archives[slot["archive"]]
+            target = link(parent, source["name"])
             if key in objects:
                 require(target == objects[key], "bound peer differs from host provider")
                 return target
+            manifest = json.loads(read(Path(target) / "package.json", 1048576))
+            require(all(manifest[k] == source[k] for k in ("name", "version")), "package identity differs from plan")
             objects[key] = target
-            packages.add(target)
             children = Path(target) / "node_modules"
             deps = {instance(child, children) for child in slot["links"]}
             require(set(info[target]["references"]) == deps, "wrong instance references")
@@ -166,6 +173,9 @@ def closure(tree, drv, graph):
                 require((directory / ".bin" / executable["name"]).resolve(strict=True)
                         == Path(target) / executable["path"], "wrong executable")
         require(objects.keys() == slots.keys(), "unreachable package")
+        require(len(set(objects.values())) == len(objects) and not packages.intersection(objects.values()),
+                "unexpected module sharing")
+        packages.update(objects.values())
         require(refs == set(info[path]["references"]), "producer outputs differ")
 
     visit(graph["entry"], str(tree))

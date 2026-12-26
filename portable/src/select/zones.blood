@@ -184,9 +184,12 @@ priv fn local_packages(m: Member, system: str) -> Plan fails { Invalid } {
     let alternatives = false
     let matches: u64 = 0
     let names: Vec<str> = []
+    let identities: Vec<str> = []
     for leaf in m.leaves {
         require(!names.contains(leaf.name) && leaf.peers.is_empty(), "ambiguous or prebound package")?
         names.push(leaf.name.clone())
+        require(!identities.contains(leaf.integrity), "conflicting archive metadata")?
+        identities.push(leaf.integrity.clone())
         require(leaf.os.len() <= 1 && leaf.cpu.len() <= 1, "only singleton selectors supported")?
         if leaf.optional { alternatives = true }
         let valid = allows(leaf.os, target.os) && allows(leaf.cpu, target.cpu)
@@ -276,6 +279,13 @@ priv fn visit_zone(request: Request, id: str, mut wave: Wave) fails { Invalid } 
 priv fn evaluate(request: Request) -> Answer fails { Invalid } {
     let _ = platform(request.system)?
     require(!request.members.is_empty() && request.members.len() <= 32, "unsupported zone count")?
+    let registry = false
+    for m in request.members {
+        if !m.registry.is_empty() {
+            require(!registry, "multiple registry producers require distinct module instances")?
+            registry = true
+        }
+    }
     let wave = Wave {}
     let composition = read(request, "", .Composition, mut wave.reads)?
     visit_zone(request, request.entry, mut wave)?

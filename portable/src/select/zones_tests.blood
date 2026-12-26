@@ -8,7 +8,7 @@ priv fn native(os: str, cpu: str) -> Leaf {
     Leaf {
         name: "native-$os"
         version: "1.0.0"
-        integrity: "base"
+        integrity: "base-$os"
         optional: true
         os: [os.clone()]
         cpu: [cpu.clone()]
@@ -149,5 +149,11 @@ test "peer declarations cannot resolve missing optional chained or conflicting p
     r = reader_request()
     let duplicate = r.members[1].leaves[0].clone()
     r.members[1].leaves.push(duplicate)
+    assert (try evaluate(r)).is_err()
+}
+
+test "one archive cannot name two direct packages" {
+    let r = reader_request()
+    r.members[1].leaves[1].integrity = "provider"
     assert (try evaluate(r)).is_err()
 }

@@ -40,7 +40,6 @@ let
       instances = index "id" graphForZone.instances;
       archives = index "integrity" graphForZone.archives;
       sourceOf = key: archives.${instances.${key}.archive};
-      providers = builtins.concatMap (i: map (p: p.name) (i.peers or [])) graphForZone.instances;
       packageLink = key:
         let inherit (sourceOf key) name; in
         assert key == "node_modules/${name}";
@@ -78,7 +77,7 @@ let
             inherit source tarball;
             instance = builtins.toJSON (if vendor then builtins.removeAttrs instance [ "id" "links" ] else instance);
             links = builtins.toJSON (map packageLink instance.links);
-          } // (if builtins.elem name providers then { bindingOwner = zone.id; } else {}))
+          } // (if vendor then { bindingOwner = zone.id; } else {}))
       ) instances;
 
       imports = map (edge:
