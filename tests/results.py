@@ -183,8 +183,8 @@ def cohorts(inventory, prefix=""):
     return result
 
 
-def volumes():
-    inventories = json.loads((DOCS / "verified/volume.json").read_bytes())
+def volumes(prefix="verified/"):
+    inventories = json.loads((DOCS / prefix / "volume.json").read_bytes())
     assert set(inventories) == {"0", "3", "12"}
     counts = sorted(map(int, inventories))
     assert len({i["cli"] for i in inventories.values()}) == 1
@@ -201,7 +201,7 @@ def volumes():
         content[count] = {Path(k).name[33:]: case["hashes"][k] for k in paths[count]}
         assert len(content[count]) == 17 and content[count] == content[0]
         assert len(paths[0] - paths[count]) == count
-    for row in rows("verified/volume.csv"):
+    for row in rows(prefix + "volume.csv"):
         count, i, k = int(row["stored"]), int(row["round"]), row["variant"]
         record = inventories[str(count)]
         case = record["cases"]["17-npm"]
@@ -231,7 +231,9 @@ def volumes():
     for n in counts:
         sample = {k: spread(times(n, k)) for k in methods}
         sample["archive_bytes"] = inventories[str(n)]["archive_bytes"]
-        sample["locked_vs_retained"] = spread([x / y for x, y in zip(times(n, "locked"), times(n, "retained"))])
+        ratios = [x / y for x, y in zip(times(n, "locked"), times(n, "retained"))]
+        sample["locked_vs_retained"] = spread(ratios)
+        sample["tenfold"] = sum(x >= 10 for x in ratios)
         result[str(n)] = sample
     result["large_minus_small"] = {k: spread([x - y for x, y in zip(times(12, k), times(0, k))]) for k in methods}
     return result
@@ -305,15 +307,118 @@ def archive_comparison():
     return data
 
 
+def native_results(inventory):
+    data = json.loads((DOCS / "release/native.json").read_bytes())
+    assert data["daemon"] == inventory["daemon"] and data["client"] == inventory["client"]
+    assert len(data["controls"]) == 12
+    assert set(data["graphs"]) == {"6", "17", "128"}
+    assert set(data["cases"]) == set(inventory["cases"]) | {"6-pnpm"}
+    methods = ("manager", "retained", "activate")
+    records = rows("release/native.csv")
+    assert len(records) == 12 * 7 * 3
+    results = {}
+    for key, ref in data["cases"].items():
+        size, adapter = key.split("-")
+        count = int(size)
+        assert ref["setup"]["ms"] > 0
+        graph = data["graphs"][size]
+        assert hashlib.sha256(json.dumps(graph, sort_keys=True).encode()).hexdigest() == ref["imports"]
+        nodes = graph["instances"]
+        assert len(nodes) == count
+        assert len(graph["roots"]) == (2 if count == 6 else count - 5)
+        assert sum(len(p["links"]) for p in nodes) == (6 if count == 6 else 2 * count - 7)
+        reachable = set()
+        pending = list(graph["roots"])
+        while pending:
+            name, i = pending.pop()
+            assert 0 <= i < count and nodes[i]["name"] == name
+            if i not in reachable:
+                reachable.add(i)
+                pending.extend(nodes[i]["links"])
+        assert len(reachable) == count
+        if count == 6:
+            pair = [n for n in nodes if n["name"] == "clot-adapter"]
+            assert len(pair) == 2 and pair[0]["bytes"] == pair[1]["bytes"]
+            assert {nodes[p["links"][0][1]]["version"] for p in pair} == {"1.0.0", "2.0.0"}
+            sample = (DOCS / "verified/clot.lock").read_bytes()
+            assert ref["root"] == json.loads(sample)["root"] and ref["companion"] == hashlib.sha256(sample).hexdigest()
+        else:
+            prior = inventory["cases"][key]
+            assert prior["root"] == "/nix/store/" + ref["root"] and prior["proof"] == ref["proof"]
+        groups = {}
+        for row in records:
+            if row["adapter"] != adapter or row["packages"] != size:
+                continue
+            route = row["route"]
+            group = groups.setdefault(int(row["round"]), {})
+            assert route in methods and route not in group and float(row["ms"]) > 0 and int(row["builds"]) == 0
+            assert all(row[k] == ref[k] for k in ("upstream", "companion", "value", "imports"))
+            if route == "manager":
+                assert 0 <= int(row["hardlinks"]) <= count and not row["root"] and not row["proof"]
+            else:
+                assert not row["hardlinks"] and row["root"] == ref["root"] and row["proof"] == ref["proof"]
+            group[route] = row
+        assert set(groups) == set(range(12))
+        orders = []
+        for group in groups.values():
+            assert set(group) == set(methods) and len({r["group_position"] for r in group.values()}) == 1
+            assert sorted(int(r["position"]) for r in group.values()) == [0, 1, 2]
+            orders.append(tuple(sorted(group, key=lambda r: int(group[r]["position"]))))
+        assert all(orders.count(seq) == 2 for seq in itertools.permutations(methods))
+        observation = {k: [float(g[k]["ms"]) for g in groups.values()] for k in methods}
+        item = {k: spread(v) for k, v in observation.items()}
+        for k in methods[1:]:
+            ratios = [m / v for m, v in zip(observation["manager"], observation[k])]
+            item["vs_" + k] = dict(ratio=spread(ratios), wins=sum(r > 1 for r in ratios))
+        results[key] = dict(**item, setup=ref["setup"], cache=ref["cache"],
+                            hardlinks=sorted({int(g["manager"]["hardlinks"]) for g in groups.values()}))
+    for i in range(12):
+        positions = [int(row["group_position"]) for row in records if row["round"] == str(i)]
+        assert sorted(positions) == sorted(list(range(7)) * len(methods))
+    controls = {m: spread([v[m] for v in data["controls"]]) for m in ("bare", "sandbox")}
+    return dict(cases=results, controls=controls, versions=data["versions"], cli=data["cli"],
+                revision=data["revision"], start=data["start"], end=data["end"])
+
+
+def independent_closures(inventory):
+    runs = json.loads((DOCS / "release/closures.json").read_bytes())
+    expected = {k: hashlib.sha256(json.dumps(v, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+                for k, v in inventory["cases"].items()}
+    assert len(runs) == 3 and len(expected) == 6
+    for run, base in zip(runs, ("", "verified/", "release/")):
+        assert all(run[k] == inventory[k] for k in ("revision", "client", "daemon"))
+        assert run["closures"] == expected
+        assert run["samples"] == hashlib.sha256((DOCS / base / "checkout.csv").read_bytes()).hexdigest()
+        releases = {r["commit"]: r["output"] + "/bin/clot" for r in rows(base + "companion-identities.csv")
+                    if r["kind"] == "release"}
+        assert releases == {inventory["revision"]: inventory["cli"], run["measured"]: run["cli"]}
+    return [r["measured"] for r in runs]
+
+
+def same_inputs(native):
+    baseline = json.loads((DOCS / "verified/volume.json").read_bytes())
+    latest = json.loads((DOCS / "release/volume.json").read_bytes())
+    assert set(baseline) == set(latest)
+    releases = [row for row in rows("release/companion-identities.csv") if row["kind"] == "release"]
+    assert len(releases) == 2
+    head = next(row for row in releases if row["commit"] == native["revision"])
+    assert head["output"] + "/bin/clot" == native["cli"]
+    for k, trial in latest.items():
+        assert trial["revision"] == native["revision"] and native["cli"] == trial["cli"]
+        for field in ("cases", "plan", "archive_bytes", "tar_sha256", "daemon", "client"):
+            assert trial[field] == baseline[k][field]
+    return native["revision"][:7]
+
+
 def report(data):
-    verified = data["verified"]
+    verified = data["release"]
     check = verified["checkouts"]["all"]
     pairs = check["fresh"]["locked_vs_retained"]
     cohort = verified["cohorts"]
     cycles = verified["cycles"]
     print("Clot · recorded results on an Apple Silicon Mac · Nix 2.36.0 · synthetic inputs")
     print(f'{check["paths"]} daemon paths, derivations and NAR hashes matched the baseline.')
-    print(f'583cdca · 100 worktrees, six orders · pinned {cohort["pinned"][0]/1000:.3f}s · '
+    print(f'{data["measured"]} · 100 worktrees, six orders · pinned {cohort["pinned"][0]/1000:.3f}s · '
           f'retained {cohort["retained"][0]/1000:.3f}s · batch {cohort["many"][0]/1000:.3f}s')
     print(f'Batch plus lock {cohort["with_seed"][0]/1000:.3f}s · '
           f'{cohort["incl_seed"][0]:.2f}x paired vs pinned · warm outputs')
@@ -325,13 +430,16 @@ def report(data):
               f'retained {item["fresh"]["retained"][0]:.2f}ms · with setup {item["first_total"][0]:.2f}ms')
     print(f'Cold packages, disposable store · {cycles["fresh"]["refresh"][0]:.1f}ms vs '
           f'{cycles["fresh"]["retained"][0]:.1f}ms')
+    print(f'Changed leaf, disposable store · {cycles["change"]["refresh"][0]:.1f}ms vs '
+          f'{cycles["change"]["retained"][0]:.1f}ms · 9 package paths reused')
     print('Archive-size control · mirrorless activation uses an existing verified local record')
     for count in ("0", "3", "12"):
         row = data["volume"][count]
         print(f'  {row["archive_bytes"]:>10,} bytes · locked {row["locked"][0]:.2f}ms · '
-              f'retained {row["retained"][0]:.2f}ms · activate {row["activate"][0]:.2f}ms')
+              f'retained {row["retained"][0]:.2f}ms · activate {row["activate"][0]:.2f}ms · '
+              f'{row["locked_vs_retained"][0]:.2f}x paired · {row["tenfold"]}/18 at least 10x')
     digest = data["digest"]
-    print("Four-lane observer, 24 matched rounds per size · retained wall time")
+    print("Separate four-lane observer comparison, 24 matched rounds per size · retained wall time")
     for count in ("0", "3", "12"):
         row = digest[count]
         print(f'  {data["volume"][count]["archive_bytes"]:>10,} bytes · '
@@ -339,8 +447,12 @@ def report(data):
               f'{row["retained"]["wins"]}/24 faster · same-candidate locked vs retained {row["candidate"]["ratio"][0]:.2f}x')
     failed = [name for name, passed in digest["timing_gates"].items() if not passed]
     print("All predeclared timing criteria passed." if not failed else "Missed timing criteria — " + ", ".join(failed))
+    print("Warm fresh worktrees with network denied · manager / retained / activate in ms")
+    for k, r in data["native"]["cases"].items():
+        print(f'  {k:>8} · {r["manager"][0]:.2f} / {r["retained"][0]:.2f} / {r["activate"][0]:.2f} · '
+              f'{r["vs_retained"]["wins"]}/12 faster retained')
     print('Standalone lock · 8/8 exact paths with original bytes, 0/8 with the graph alone')
-    print('Checked saved evidence only. Run ./check --demo to exercise the current implementation.')
+    print('Checked saved evidence only. Run ./check --worktrees for a live group or ./check --demo for the isolated example.')
 
 
 if __name__ == "__main__":
@@ -355,8 +467,12 @@ if __name__ == "__main__":
         return dict(locks=locks(prefix), checkouts=checkouts(inventory, prefix),
                     cycles=cycles(prefix), cohorts=cohorts(inventory, prefix))
 
-    data = dict(original=summarize(""), verified=summarize("verified/"), volume=volumes(),
-                digest=archive_comparison())
+    native = native_results(inventory)
+    revisions = independent_closures(inventory)
+    assert revisions[-1] == native["revision"]
+    data = dict(schema=1, revisions=revisions, original=summarize(""), verified=summarize("verified/"), release=summarize("release/"),
+                serial_volume=volumes(), volume=volumes("release/"), digest=archive_comparison(),
+                native=native, measured=same_inputs(native))
     if args.json:
         json.dump(data, sys.stdout, indent=2)
         print()
