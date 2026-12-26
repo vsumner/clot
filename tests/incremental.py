@@ -22,7 +22,9 @@ def verify(folder):
         path.write_text(f'#!/bin/sh\nprintf "%s\\n" {tool} >> "$CALL_LOG"\nexec "{shutil.which(tool)}" "$@"\n')
         path.chmod(0o700)
     env = dict(os.environ, PATH=str(tools) + ":" + os.environ["PATH"], CALL_LOG=str(log))
-    args = [BINARY, "install", "npm", project, mirror, ROOT / "policy.json"]
+    policy = folder / "policy.json"
+    shutil.copyfile(ROOT / "policy.json", policy)
+    args = [BINARY, "install", "npm", project, mirror, policy]
     live = project / "node_modules"
 
     def install(label, expected, case="base", error=None):
@@ -50,9 +52,38 @@ def verify(folder):
     archive.write_bytes(valid)
     lock = project / "package-lock.json"
     lock.write_bytes(lock.read_bytes() + b"\n")
-    other = install("identical plan with new lock bytes", ["nix", "nix", "nix-store"])
+    hint = project / ".clot/observation"
+    other = install("identical plan with new lock bytes", ["nix", "nix-store"])
     if first == other or (project / ".clot/roots" / first.name).resolve(strict=True) != first:
         raise AssertionError("redirected an existing root")
+    lock.write_bytes(lock.read_bytes().removesuffix(b"\n"))
+    hint.write_bytes(hint.read_bytes().replace(b"v1 ", b"v0 "))
+    if install("obsolete observation", ["nix", "nix-store"]) != first:
+        raise AssertionError("observation redirected install")
+    first_hint = hint.read_bytes()
+    lock.write_bytes(lock.read_bytes() + b"\n")
+    if install("changed raw lock", ["nix", "nix-store"]) != other:
+        raise AssertionError("stale observation redirected install")
+    lock.write_bytes(lock.read_bytes().removesuffix(b"\n"))
+    hint.write_bytes(first_hint)
+    if install("false hit", ["nix", "nix", "nix-store"]) != first:
+        raise AssertionError("incorrect hit")
+    hint.unlink()
+    if install("unobserved", ["nix"]) != first:
+        raise AssertionError("missing observation")
+    valid_policy = policy.read_bytes()
+    policy.write_bytes(valid_policy.replace(b" ", b"\t", 1))
+    alternate = install("same length, changed policy bytes", ["nix", "nix-store"])
+    if alternate in [first, other]:
+        raise AssertionError("ignored policy change")
+    policy.write_bytes(valid_policy)
+    if install("restored policy", ["nix", "nix-store"]) != first:
+        raise AssertionError("policy restoration missed")
+    hint.unlink()
+    hint.mkdir()
+    if install("unwritable hint", ["nix"]) != first or not hint.is_dir():
+        raise AssertionError("install depends on hint write")
+    hint.rmdir()
     prepare(project, "npm", "change")
     changed = install("new pin", ["nix", "nix-store"], "change")
     if changed in [first, other] or install("new pin refresh", ["nix"], "change") != changed:

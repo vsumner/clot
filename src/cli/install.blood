@@ -88,9 +88,22 @@ priv fn backend() -> str needs { std.sys.Fs, std.sys.Process } fails { InstallEr
     std.sys.Fs.resolve("$prefix/share/clot/nix/project.nix")?
 }
 
+priv fn observation(inputs: clotplan.Frozen) -> str {
+    let lock = std.hash.xxh64(inputs.lock, 0)
+    let policy = std.hash.xxh64(inputs.config, 0)
+    "v1 $lock $policy"
+}
+
+priv fn previous_observation(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let info = std.sys.Fs.stat(path)?
+    if !(info.kind is .File) || info.len > 64 { return "" }
+    std.sys.Fs.read_text(path)?
+}
+
 priv fn matching_root(session: Session, snapshot: Snapshot) -> Option<str>
     needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
     let .Some(previous) = session.previous else { return .None }
+    if !snapshot.hint.is_empty() && snapshot.hint != snapshot.observed { return .None }
     let name = previous.split("/")[2]
     let root = "${session.state}/roots/$name"
     let tree = "${session.store}/$name"
@@ -180,6 +193,8 @@ priv struct Snapshot {
     inputs: clotplan.Frozen
     plan_file: str
     planned: str
+    hint: str
+    observed: str
 }
 
 priv fn publish(move ready: Staged, job: Install, snapshot: Snapshot, session: Session) -> Published
@@ -218,7 +233,6 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     let plan_file = "${job.project}/${job.adapter}.plan.json"
     let planned = clotplan.render(inputs)?
     require(std.sys.Fs.read_text(plan_file)? == planned, "stale plan")?
-    let snapshot = Snapshot { inputs, plan_file, planned }
     let state = "${job.project}/.clot"
     let previous = prior_link(live)?
     let store = std.sys.Env.var("NIX_STORE_DIR") ?? "/nix/store"
@@ -227,9 +241,16 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     managed_dir("$state/roots")?
     let session = Session { state, live, previous, store }
     recover(session)?
+    let path = "${session.state}/observation"
+    let hint = previous_observation(path) ?? ""
+    let observed = observation(inputs)
+    let snapshot = Snapshot { inputs, plan_file, planned, hint, observed }
     let built = realize(job, session, snapshot)?
     let held = retain(move built, session)?
     let ready = stage(move held, session)?
     let result = publish(move ready, job, snapshot, session)?
+    if snapshot.hint != snapshot.observed {
+        std.sys.Fs.write_atomic(path, snapshot.observed) ?? ()
+    }
     std.sys.Stdio.write_out("${session.live} -> ${result.target}\n")?
 }
