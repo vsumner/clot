@@ -127,7 +127,7 @@ def relative_sibling(run, native, files):
 
 
 def report_controls():
-    from ts_results import read, validate
+    from ts_results import read, validate, validate_pair
 
     def refused(data, typed):
         try:
@@ -151,7 +151,16 @@ def report_controls():
         else:
             study["costs"][field] = value
         refused(study, True)
-    print("Rejected two crossed branch reports, a missing phase and an impossible elapsed time.")
+    mixed, typed = read("ts", 100), read("types", 100)
+    validate_pair(mixed, typed)
+    typed["records"]["edit-099"]["outputs"]["package-b"] = mixed["records"]["edit-099"]["outputs"]["package-b"]
+    try:
+        validate_pair(mixed, typed)
+    except AssertionError as err:
+        assert "unexpected output shared" in str(err)
+    else:
+        raise AssertionError("copied consumer path accepted")
+    print("Rejected crossed branches, a copied consumer path, a missing phase and an impossible elapsed time.")
 
 
 def qualification(cli, work):

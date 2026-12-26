@@ -37,7 +37,7 @@ article,aside{padding:22px;background:#fffefa;border:1px solid var(--hair);borde
 code{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{text-align:left;font-weight:500}td{text-align:right}td,th{border-bottom:1px solid var(--hair);padding:6px 0}
-td{font-family:var(--mono)}
+td{font-family:var(--mono);width:15%}
 .changed{color:var(--clot);font-weight:bold}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:15px 0}
 .stats b{font:normal 31px Georgia,serif;display:block;color:var(--clot)}
@@ -159,7 +159,7 @@ function switchStudy(name) {
   const counts = data[mode].counts;
   for (const choice of ["types","ts"]) el(choice).setAttribute("aria-pressed",String(mode === choice));
   text("title",typed ? "Same JavaScript. 100 different declarations." : "Five kinds of edits across 100 branches.");
-  text("subtitle",typed ? "A returns the same value on every branch. B forwards it. Changing only A’s return annotation changes the type that B exposes to its callers." :
+  text("subtitle",typed ? "In this version of the public project, B forwards A’s return value. Only A’s type annotation varies. B exposes a different type on every branch." :
     "Each branch edits a producer, a consumer or both. Compare the files TypeScript emitted with the package paths Nix retained.");
   text("control",typed ? "Swapping two equal-length declarations made both Clot and TypeScript reject the result, even though the JavaScript stayed identical." :
     "Editing the first branch left all 99 siblings and all 100 previous CI images unchanged. Every branch kept the original lock.");

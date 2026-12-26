@@ -125,6 +125,7 @@ def validate(data, size, type_edits):
     rows = data["records"]
     assert list(rows) == [f"edit-{i:03}" for i in range(1, size + 1)]
     counts, emitted_count, js, declarations = Counter(), 0, set(), set()
+    declaration_count = unchanged_consumer = 0
     for i, (name, row) in enumerate(rows.items()):
         profile = "forwarding" if type_edits else PROFILES[i % len(PROFILES)]
         assert row["profile"] == profile and row["changed"] == NAMES[profile]
@@ -142,6 +143,8 @@ def validate(data, size, type_edits):
         js.add(identity({k: v for k, v in full.items() if k.endswith(".js")}))
         declarations.add(full[BAR_DECLARATION])
         emitted_count += len(full)
+        declaration_count += sum(key.endswith(".d.ts") for key in full)
+        unchanged_consumer += not any(key.startswith(B_OUT) for key in changed)
         counts[profile] += 1
         target(row["ci"])
         places = row["outputs"]
@@ -165,6 +168,7 @@ def validate(data, size, type_edits):
     assert data["cache"] == dict(loads=4 * size, producers=size + producers, consumers=2 * size)
     assert data["writable"] == 22 * size + 5 * counts["nested-source"]
     return dict(worktrees=size, files=emitted_count, profiles=dict(counts), privateFiles=data["writable"],
+                declarations=declaration_count, unchangedConsumer=unchanged_consumer,
                 paths=2 + size * 2 + producers, jsInventories=len(js), downstreamDeclarations=len(declarations),
                 replayMs=timing(data), elapsedMs=data["costs"]["qualificationMs"])
 
@@ -252,17 +256,35 @@ def kept(folder, data):
     return len(files)
 
 
+def validate_pair(mixed, typed):
+    def paths(data):
+        outputs = {path for row in data["records"].values() for path in row["outputs"].values()}
+        return outputs | {"/nix/store/" + data["live"]["root"]}
+
+    same_machine(mixed, typed)
+    assert mixed["cli"] == typed["cli"] and mixed["live"] == typed["live"]
+    compiler = mixed["initial"]["outputs"]["compiler"]
+    assert compiler == typed["initial"]["outputs"]["compiler"]
+    shared = {compiler, "/nix/store/" + mixed["live"]["root"]}
+    assert paths(mixed) & paths(typed) == shared, "unexpected output shared between studies"
+    for field in ("head", "tree", "observed"):
+        assert len({r[field] for d in (mixed, typed) for r in d["records"].values()}) == 200
+
+
 def results(args):
-    summary, shared = {}, None
-    for prefix in ("ts", "types"):
-        full = read(prefix, 100, args.fresh)
-        shared_inputs = full["live"], full["initial"]["outputs"]["compiler"], full["cli"]
-        if shared is not None:
-            assert shared == shared_inputs
-        shared = shared_inputs
+    summary = {}
+    trials = {key: read(key, 100, args.fresh) for key in ("ts", "types")}
+    validate_pair(trials["ts"], trials["types"])
+    folders = {}
+    for folder in args.kept:
+        key = folder.name.partition("-")[0]
+        if key not in trials or key in folders:
+            raise ValueError("supply at most one retained directory per study")
+        folders[key] = folder
+    for prefix, full in trials.items():
         group = {}
         for size in SIZES:
-            data = read(prefix, size, args.fresh)
+            data = full if size == 100 else read(prefix, size, args.fresh)
             same_machine(full, data)
             group[size] = validate(data, size, prefix == "types")
             for key in ("cli", "source", "live", "initial", "pnpm", "node"):
@@ -274,20 +296,18 @@ def results(args):
             assert counts["verifiedPaths"] == counts["paths"]
             assert counts["keyComparison"][".d.ts"]["conflicting"] == 0
             assert counts["keyComparison"][".js"]["mostOutputs"] == (100 if prefix == "types" else 1)
-        if args.kept and args.kept.name.startswith(prefix + "-"):
-            counts["verifiedCheckouts"] = kept(args.kept, full)
+        if prefix in folders:
+            counts["verifiedCheckouts"] = kept(folders[prefix], full)
         if args.branch:
             if args.branch not in full["records"]:
                 raise ValueError("choose edit-001 through edit-100")
             counts["branch"] = full["records"][args.branch]
         summary[prefix] = dict(source=full["source"]["head"], sizes=group)
-    if args.kept:
-        assert sum("verifiedCheckouts" in v["sizes"][100] for v in summary.values()) == 1
-    return summary
+    return summary, trials
 
 
-def html(summary, fresh):
-    charts = {key: dict(counts=group["sizes"][100], trial=read(key, 100, fresh))
+def html(summary, trials):
+    charts = {key: dict(counts=group["sizes"][100], trial=trials[key])
               for key, group in summary.items()}
     source = (DATA / "review.html").read_text()
     assert source.count("__TYPESCRIPT_STUDY__") == 1
@@ -305,6 +325,7 @@ def display(summary):
             print(f"  branches {row['worktrees']:3}   matched files {row['files']:4}   "
                   f"store paths {row['paths']:3}   distinct bar declarations {row['downstreamDeclarations']:3}")
         last = group["sizes"][100]
+        print(f"  B emitted the same bytes as its baseline on {last['unchangedConsumer']} of 100 branches.")
         for key, cost in last["replayMs"].items():
             print(f"  {key:<16} {cost['median']:7.1f} ms  ({cost['low']:.1f} to {cost['high']:.1f}, n={cost['n']})")
         if "verifiedPaths" in last:
@@ -316,6 +337,11 @@ def display(summary):
             print(f"  Rechecked {last['verifiedCheckouts']} branch heads, leases and generated trees.")
         if "branch" in last:
             print(json.dumps(last["branch"], indent=2))
+    mixed, typed = (summary[k]["sizes"][100] for k in ("ts", "types"))
+    print(f"Both 100-branch studies matched {mixed['files'] + typed['files']:,} generated files "
+          f"including {mixed['declarations'] + typed['declarations']} declarations.")
+    print(f"Only the live backing and compiler were shared across studies. "
+          f"The two groups held {mixed['paths'] + typed['paths'] - 2} distinct Nix paths.")
 
 
 if __name__ == "__main__":
@@ -324,15 +350,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="verify retained Nix closures in the current Mac store")
     parser.add_argument("--fresh", action="store_true", help="read local trial files instead of the archive")
-    parser.add_argument("--kept", type=Path, help="also recheck every lease in a retained 100-branch cohort")
+    parser.add_argument("--kept", type=Path, action="append", default=[],
+                        help="recheck every lease in a retained 100-branch group, once per study")
     parser.add_argument("--branch", help="show the recorded observation for one branch, e.g. edit-004")
     formatters = parser.add_mutually_exclusive_group()
     formatters.add_argument("--json", action="store_true")
     formatters.add_argument("--html", action="store_true", help="write an offline branch viewer")
     options = parser.parse_args()
-    result = results(options)
+    result, trials = results(options)
     if options.html:
-        html(result, options.fresh)
+        html(result, trials)
     elif options.json:
         print(json.dumps(result, indent=2))
     else:
