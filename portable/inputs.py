@@ -238,3 +238,30 @@ def archives(root, product):
             require(identity == item["integrity"], "stale local archive " + str(path))
             result[str(path)] = identity
     return result
+
+
+def check_bindings(request, product):
+    by_id = {z["id"]: z for z in product["zones"]}
+    require(len(by_id) == len(product["zones"]) == len(request["members"]), "planner changed project count")
+    reads = {o["key"]: o["digest"] for o in request["observations"]}
+    for member in request["members"]:
+        owner = member["id"]
+        zone = by_id[owner]
+        packages = zone["packages"]
+        entry = owner == request["entry"]
+        public = bool(member.get("registry"))
+        main = "app.js" if public else "index.js"
+        manifest = member["declaration"] if entry else reads[owner + "/package.json"]
+        edges = sorted((b["edge"] for b in member["bindings"]), key=lambda e: e["name"])
+        require(zone["name"] == member["name"] and zone["manifest"] == manifest and zone["imports"] == edges
+                and zone["policy"] == reads.get(owner + "/@policy", "")
+                and zone["source"] == ("" if entry else reads[owner + "/" + main]), "planner changed project binding")
+        if public:
+            require(packages["adapter"] == "npm-v3-flat", "wrong registry adapter")
+            table = parse(member["registry"][0]["upstream"].encode())["packages"]
+        else:
+            require(packages["adapter"] == "npm-v3-vendor", "wrong local adapter")
+            table = {"node_modules/" + leaf["name"]: leaf for leaf in member["leaves"]}
+        for source in packages["archives"]:
+            pin = table["node_modules/" + source["name"]]
+            require(all(source[k] == pin[k] for k in ("version", "integrity")), "planner changed frozen archive")

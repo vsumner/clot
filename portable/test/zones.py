@@ -56,7 +56,7 @@ def behavior(folder, expected):
     return actual
 
 
-def independent_eval(run, folder, result, mirror=None):
+def packet_for(run, folder, mirror=None):
     product = run.call(folder, "plan")["product"]
     packet = {"plan": json.dumps(product, indent=2) + "\n", "files": {}}
     if mirror is not None:
@@ -67,6 +67,11 @@ def independent_eval(run, folder, result, mirror=None):
         main = d / ("app.js" if zone["packages"]["adapter"] == "npm-v3-flat" else "index.js")
         packet["files"][name] = dict(manifest=(d / "package.json").read_bytes().decode(),
                                       source=main.read_bytes().decode() if name != product["entry"] else "")
+    return packet
+
+
+def independent_eval(run, folder, result, mirror=None):
+    packet = packet_for(run, folder, mirror)
     cmd = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation", "false",
            "--option", "substituters", "", "--option", "builders", "", "build", "--offline", "--no-substitute",
            "--no-link", "--json", "--file", HERE / "default.nix", "--arg-from-stdin", "snapshot",

@@ -53,7 +53,8 @@ def realize_many(directory, jobs, mirror, writer):
     require(not any(os.path.lexists(link) for link in links), "candidate already exists")
     try:
         built = json.loads(nix("build", "--no-substitute", "--json", "--file", SHARE / "tree.nix",
-                               "--arg-from-stdin", "snapshot", "--out-link", first, "trees", data=encode(requests)))
+                               "--arg-from-stdin", "snapshot", "--out-link", first, "trees", data=encode(requests),
+                               pass_fds=(writer,)))
         checked = verify_all(jobs, links, built)
 
         def retain(key):
@@ -67,19 +68,27 @@ def realize_many(directory, jobs, mirror, writer):
             link.unlink(missing_ok=True)
 
 
+def evaluate_frames(frames):
+    answers = json.loads(command([SHARE / "select", "compile-many"], b"\n".join(frames)))
+    require(isinstance(answers, list) and len(answers) == len(frames) and all(isinstance(a, dict) for a in answers),
+            "incomplete planner response")
+    return answers
+
+
 def compile_checkouts(args, projects, held, directory):
-    snapshots, frames = [], []
+    snapshots, answers, frames = [], [], []
     size = 0
     for project in projects:
         snapshot = capture(project)
         frame = json.dumps(snapshot[0]).encode()
+        require(len(frame) <= 1048576, "oversized zone input")
+        if size + len(frame) + 1 > 8388608:
+            answers.extend(evaluate_frames(frames))
+            frames, size = [], 0
         size += len(frame) + (1 if frames else 0)
-        require(size <= 8388608, "combined project input exceeds 8 MiB")
         snapshots.append(snapshot)
         frames.append(frame)
-    answers = json.loads(command([SHARE / "select", "compile-many"], b"\n".join(frames)))
-    require(isinstance(answers, list) and len(answers) == len(projects) and all(isinstance(a, dict) for a in answers),
-            "incomplete planner response")
+    answers.extend(evaluate_frames(frames))
     jobs = []
     for arg, path, fd, snapshot, answer in zip(args, projects, held, snapshots, answers, strict=True):
         graph = Compilation(path, None, snapshot=snapshot, answer=answer)
@@ -124,4 +133,6 @@ def install_many(args):
             route = "nix" if job.graph.key in missing else "tracked"
             results.append(dict(target=row, changed=changed, route=route,
                                 observations=len(job.graph.answer["evidence"])))
+        for job, row in zip(jobs, rows, strict=True):
+            job.confirm(row, "group publication")
     return dict(action="install-many", installs=results)

@@ -103,7 +103,7 @@ let
       tools = builtins.mapAttrs (_: v: builtins.appendContext v.value v.context) pins;
     in { snapshot, mirror ? "", expected ? "", expectedDrv ? "" }: {
       tree = import ${definition} tools { inherit snapshot mirror expected expectedDrv; };
-      trees = import ${definition} tools { inherit snapshot; many = true; };
+      trees = import ${definition} tools { inherit snapshot expected expectedDrv; many = true; };
     }
   '';
   prepared = prepare ./tree.nix inputs;

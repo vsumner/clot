@@ -26,18 +26,18 @@ else:
         if time.monotonic() > deadline:
             raise SystemExit("registration timed out")
         time.sleep(.01)
-os.execv(os.environ["REAL_REGISTER"], sys.argv)
+os.execv(os.environ["DELAYED_CLIENT"], sys.argv)
 """
 
 
-def blocked_child(run, command):
-    marker = run.work / "latch"
-    tools = run.work / "delayed"
+def blocked_child(run, command, client):
+    marker = run.work / ("latch-" + client)
+    tools = run.work / ("delayed-" + client)
     tools.mkdir()
-    helper = tools / "nix-store"
+    helper = tools / client
     helper.write_text("#!" + sys.executable + " -ISB\n" + DELAY)
     helper.chmod(0o700)
-    env = dict(run.env, LATCH=str(marker), REAL_REGISTER=shutil.which("nix-store"),
+    env = dict(run.env, LATCH=str(marker), DELAYED_CLIENT=shutil.which(client),
                PATH=str(tools) + ":" + run.env["PATH"])
     with subprocess.Popen([run.cli, *command], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as writer:
         try:
@@ -49,14 +49,15 @@ def blocked_child(run, command):
                 time.sleep(.01)
             writer.kill()
             assert writer.wait(timeout=10) < 0
-            for call in (command, ["prune"]):
+            for call in (command, ["prune"], ["proof", command[-1]]):
                 denied = subprocess.run([run.cli, *call], env=run.env, capture_output=True, timeout=15)
                 assert denied.returncode == 2 and not denied.stdout and b"another writer" in denied.stderr, denied
         finally:
             if marker.is_dir():
                 (marker / "go").touch()
             writer.communicate(timeout=30)
-    assert len(list(run.roots.glob(".candidate-*"))) == 2
+    if client == "nix-store":
+        assert len(list(run.roots.glob(".candidate-*"))) == 2
 
 
 FAULT = """
@@ -74,6 +75,11 @@ if action == "compile-many" and fault == "reorder":
     payload[0], payload[1] = payload[1], payload[0]
 if action == "compile-many" and fault == "missing":
     payload.pop()
+if action == "compile-many" and fault == "products":
+    x, y = payload[:2]
+    x["product"], y["product"] = y["product"], x["product"]
+if action == "compile-many" and fault == "manifest":
+    payload[0]["product"]["zones"][0]["manifest"] = "wrong"
 if action == "build":
     a, b = payload
     if fault == "repeated":
@@ -105,6 +111,7 @@ def invalid_results(run, full, links, fixture):
     try:
         os.link(tool, selector)
         for fault, reason in (("reorder", "planner observations"), ("missing", "incomplete planner response"),
+                              ("products", "planner changed frozen archive"), ("manifest", "planner changed project binding"),
                               ("repeated", "duplicate derivation output"), ("drv", "derivation output mismatch"),
                               ("edge", "producer outputs differ"), ("extra", "unexpected paths in Nix batch")):
             env = dict(run.env, FAULT=fault, NIX=shutil.which("nix"), SELECTOR=str(actual),
@@ -125,7 +132,7 @@ def invalid_results(run, full, links, fixture):
     denied = subprocess.run([run.cli, *full[:3], shadow, *full[4:]], capture_output=True, env=run.env, timeout=60)
     assert denied.returncode == 2 and not denied.stdout and b"archive integrity mismatch" in denied.stderr, denied
     assert not list(run.roots.iterdir()) and not any(os.path.lexists(link) for link in links)
-    print("Reordered and missing planner answers, four Nix faults and a corrupt mirror refused before admission.")
+    print("Four planner faults, four Nix faults and a corrupt mirror refused before admission.")
 
 
 def check(run, store, repo, fixture, locks, count):
@@ -158,7 +165,9 @@ def check(run, store, repo, fixture, locks, count):
     call([*auto, a / "app"], "separate worktrees")
     call([*auto, *([c / "app"] * 98)], "usage")
     invalid_results(run, full, links, fixture)
-    blocked_child(run, full)
+    blocked_child(run, full, "nix")
+    assert call(["prune"]) == dict(unregistered=[]) and not list(run.roots.iterdir())
+    blocked_child(run, full, "nix-store")
     assert not any(os.path.lexists(p) for p in links)
     started = call(full)["installs"]
     assert len(started) == 3 and all(r["changed"] and r["route"] == "nix" for r in started)
@@ -179,6 +188,15 @@ def check(run, store, repo, fixture, locks, count):
     marker.write_text("{}")
     call(auto, "unsupported zone companion")
     marker.unlink()
+    assert all(os.path.samestat(old, p.lstat()) for old, p in zip(original, links, strict=True))
+    fence = 'require(owned(directory, staged) == tree, "staged lease changed")'
+    with paused(run, "publish", fence, *auto) as proc:
+        stage, = run.roots.glob(".stage-*")
+        tree = os.readlink(stage)
+        stage.unlink()
+        stage.symlink_to(tree)
+        out, err = proc.communicate(b"x", timeout=15)
+        assert proc.returncode == 2 and not out and b"not an active lease" in err
     assert all(os.path.samestat(old, p.lstat()) for old, p in zip(original, links, strict=True))
     with paused(run, "publish", "return True", *auto):
         assert os.path.samestat(links[0].lstat(), links[1].lstat())
@@ -205,6 +223,14 @@ def check(run, store, repo, fixture, locks, count):
     assert [os.path.samestat(old, p.lstat()) for old, p in zip(before, links, strict=True)] == [True, False, True]
     combined = proof(b, both)
     assert [r["target"] for r in finished] == [east["target"], combined["target"], west["target"]]
+    links[0].unlink()
+    with paused(run, "publish", "return True", *tracked) as proc:
+        links[0].unlink()
+        out, err = proc.communicate(b"x", timeout=15)
+        assert proc.returncode == 2 and not out and b"lease changed during group publication" in err
+    repaired = call(tracked, fast=True)["installs"]
+    assert repaired == [dict(r, changed=i == 0) for i, r in enumerate(finished)]
+    assert proof(a, right) == east
     checkpoints = [len(live)]
     for i, survivors in ((2, (east, combined)), (1, (east,)), (0, ())):
         links[i].unlink()

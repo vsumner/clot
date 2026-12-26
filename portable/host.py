@@ -10,7 +10,7 @@ import stat
 import subprocess
 import sys
 
-from inputs import ENGINE, LOCKS, SHARE, SYSTEM, archives, capture, digest, prior, read, require
+from inputs import ENGINE, LOCKS, SHARE, SYSTEM, archives, capture, check_bindings, digest, prior, read, require
 
 STORE = Path(ENGINE.get("store", "/nix/store"))
 STATE = Path(ENGINE.get("state", "/nix/var/nix"))
@@ -96,8 +96,8 @@ def target(data):
     raise ValueError(f"missing target {SYSTEM}, run lock on this host")
 
 
-def nix(*args, data=None, quiet=False):
-    return command([*NIX, args[0], "--offline", *args[1:]], data, quiet=quiet)
+def nix(*args, data=None, quiet=False, pass_fds=()):
+    return command([*NIX, args[0], "--offline", *args[1:]], data, quiet=quiet, pass_fds=pass_fds)
 
 
 def inspect_outputs(outputs):
@@ -273,7 +273,7 @@ def guard(folder, exclusive):
     fd = os.open(folder, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB if exclusive else fcntl.LOCK_SH)
+            fcntl.flock(fd, fcntl.LOCK_NB | (fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH))
         except BlockingIOError:
             raise ValueError("another writer is active") from None
         yield fd
@@ -368,7 +368,9 @@ def publish(directory, project, row, old, recheck):
         require(owned(directory, staged) == tree and owned(directory, link) == old, "lease changed")
         recheck()
         require(owned(directory, link) == old, "lease changed")
+        require(owned(directory, staged) == tree, "staged lease changed")
         staged.replace(link)
+        require(owned(directory, link) == tree, "published lease changed")
     finally:
         staged.unlink(missing_ok=True)
     return True
@@ -406,7 +408,7 @@ def build(directory, current, plan, mirror, packet, expected, recheck, writer):
         args += ["--argstr", "expected", STORE / expected["root"], "--argstr", "expectedDrv", STORE / expected["drv"]]
     candidate = unique(directory, "candidate")
     try:
-        built, = json.loads(nix(*args, "--out-link", candidate, "tree", data=encode(packet)))
+        built, = json.loads(nix(*args, "--out-link", candidate, "tree", data=encode(packet), pass_fds=(writer,)))
         require(set(built["outputs"]) == {"out"}, "expected one Nix output")
         tree = Path(built["outputs"]["out"])
         require(os.readlink(candidate) == str(tree), "inconsistent Nix build result")
@@ -610,6 +612,8 @@ class Compilation:
             self.plan = encode(self.product)
         require(self.product["entry"] == self.request["entry"] and self.product["system"] == SYSTEM,
                 "unexpected query result")
+        if adapter is None:
+            check_bindings(self.request, self.product)
         self.sources = archives(project.parent, self.product)
         self.plan_hash = digest(self.plan)
         self.key = digest(encode(self.current)) if self.public else self.plan_hash
@@ -706,6 +710,12 @@ class Checkout:
         self.recheck()
         require(owned(self.directory, self.project / "node_modules") == self.old, "lease changed before admission")
 
+    def confirm(self, row, operation):
+        self.recheck()
+        admitted(self.directory, row)
+        require(owned(self.directory, self.project / "node_modules") == STORE / row["root"],
+                f"lease changed during {operation}")
+
     def inspect(self, directory):
         import explain
 
@@ -740,10 +750,8 @@ def inspect(args):
             require(explain.counterpart(branch, command) == baseline, "baseline worktree changed")
         require(project_dir(given, directory) == current and project_dir(baseline, directory) == previous,
                 "project path changed")
-        for path, check in checks.items():
-            check.recheck()
-            admitted(directory, check.row)
-            require(owned(directory, path / "node_modules") == STORE / check.row["root"], "lease changed during inspection")
+        for check in checks.values():
+            check.confirm(check.row, "inspection")
         return encode(result)
 
 

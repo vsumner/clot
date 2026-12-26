@@ -1,10 +1,10 @@
 { system, python, builder, core, node, publish, peerSource }:
 { snapshot, mirror ? "", expected ? "", expectedDrv ? "", many ? false }:
 let
-  parse = request:
-    let data = builtins.fromJSON request.snapshot;
-    in { inherit data; inherit (request) mirror; graph = builtins.fromJSON data.plan; };
-  requests = if many then builtins.fromJSON snapshot else [{ inherit snapshot mirror; }];
+  parse = { snapshot, mirror, expected ? "", expectedDrv ? "" }:
+    let data = builtins.fromJSON snapshot;
+    in { inherit data mirror expected expectedDrv; graph = builtins.fromJSON data.plan; };
+  requests = if many then builtins.fromJSON snapshot else [{ inherit snapshot mirror expected expectedDrv; }];
   jobs = map parse requests;
   build = name: script: stage: inputs: builtins.derivation (inputs // {
     inherit name system;
@@ -45,7 +45,7 @@ let
 
   project = job:
     let
-      inherit (job) data graph;
+      inherit (job) data graph expected expectedDrv;
       recipes = index "id" graph.zones;
       independent = builtins.length (builtins.filter (z: z.packages.adapter == "npm-v3-flat") graph.zones) > 1;
       realize = id: zone:
@@ -145,4 +145,5 @@ let
     if (expected != "" && expected != tree.outPath) || (expectedDrv != "" && expectedDrv != tree.drvPath)
     then throw "clot: selected derivation differs from lock" else tree;
 in
+assert !many || (expected == "" && expectedDrv == "");
 if many then map project jobs else project (builtins.head jobs)

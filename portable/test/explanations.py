@@ -1,4 +1,3 @@
-"""Check live explanations independently of the selector's graph walk."""
 import json
 import os
 import subprocess

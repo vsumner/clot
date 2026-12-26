@@ -5,6 +5,7 @@ import sys
 
 from fixture import host
 import explanations
+import group_inputs
 from linked import Linked, git, zone_files
 import mixed
 import reference as npm
@@ -127,6 +128,8 @@ def check(cli, fixture, work):
             apps.wrong_layout(native)
             same = run.install(retained, fast=True)
             assert same["target"] == record["target"] == run.install(source, fast=True)["target"]
+        if action == "left":
+            group_inputs.pins(run, live, source, fixture)
         explanations.check(run, live, source, paths, initial, pair)
         assert run.call(retained, "proof") == base
         delta = {k for k in paths if paths[k] != initial[k]}
@@ -136,6 +139,7 @@ def check(cli, fixture, work):
 
     assert proof == base
     unchanged(run, live, base, fixture)
+    group_inputs.frames(run, source, base["target"])
     explanations.refusals(run, live, source, repo)
     order = live / "app/orders.ts"
     order.write_bytes(order.read_bytes().replace(b"price: 12", b"price: 14"))
