@@ -48,10 +48,20 @@ priv struct Change {
 }
 
 @derive(std.Json)
+priv struct BindingChange {
+    owner: str
+    before: Vec<Edge>
+    after: Vec<Edge>
+}
+
+@derive(std.Json)
 priv struct Difference {
-    schema: u64 = 1
+    schema: u64 = 2
     previous: str
     current: str
+    root_bytes_changed: bool
+    bindings: Vec<BindingChange>
+    reused_paths: Vec<str>
     reused: Vec<str>
     replaced: Vec<Change>
     added: Vec<str>
@@ -69,12 +79,24 @@ priv fn destinations(receipt: Receipt, output: Evidence) -> Vec<str> fails { Ins
 
 priv fn diff(before: Receipt, after: Receipt) -> Difference fails { InstallError } {
     require(before.adapter == after.adapter, "cannot compare different lock adapters")?
+    let bindings: Vec<BindingChange> = []
+    if before.roots != after.roots {
+        bindings.push(BindingChange { owner: ".", before: before.roots.clone(), after: after.roots.clone() })
+    }
+    let reused_paths: Vec<str> = []
     let reused: Vec<str> = []
     let replaced: Vec<Change> = []
     let added: Vec<str> = []
     let removed: Vec<str> = []
     for old in before.instances {
         if find_output(after, old.id).is_none() { removed.push(old.id.clone()) }
+        for new in after.instances {
+            if new.path == old.path {
+                require(old.nar_hash == new.nar_hash, "inconsistent content for same store path")?
+                reused_paths.push(old.path.clone())
+                break
+            }
+        }
     }
     for new in after.instances {
         let .Some(i) = find_output(before, new.id) else {
@@ -82,8 +104,10 @@ priv fn diff(before: Receipt, after: Receipt) -> Difference fails { InstallError
             continue
         }
         let old = before.instances[i]
+        if old.links != new.links {
+            bindings.push(BindingChange { owner: new.id.clone(), before: old.links.clone(), after: new.links.clone() })
+        }
         if old.path == new.path {
-            require(old.nar_hash == new.nar_hash, "inconsistent content for same store path")?
             reused.push(new.id.clone())
         } else {
             replaced.push(Change {
@@ -96,7 +120,13 @@ priv fn diff(before: Receipt, after: Receipt) -> Difference fails { InstallError
             })
         }
     }
-    Difference { previous: before.root.clone(), current: after.root.clone(), reused, replaced, added, removed }
+    reused_paths.sort()
+    Difference {
+        previous: before.root.clone()
+        current: after.root.clone()
+        root_bytes_changed: before.nar_hash != after.nar_hash
+        bindings, reused_paths, reused, replaced, added, removed
+    }
 }
 
 priv fn inspect(args: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio }

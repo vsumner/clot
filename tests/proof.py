@@ -86,7 +86,60 @@ def repack(folder):
     assert child["id"] == "clot-b/clot-leaf" and child["archive_changed"] and not child["bytes_changed"]
     assert parent["id"] == "clot-b" and parent["targets_changed"] and parent["bytes_changed"]
     assert not child["targets_changed"] and not parent["archive_changed"]
+    assert diff["bindings"] == [] and len(diff["reused_paths"]) == 2
     print("repacked leaf changed archive and path only, parent changed link and bytes only")
+
+
+def bindings(folder):
+    both = []
+    for direct in (True, False):
+        project = folder / ("direct" if direct else "relocate")
+        prepare(project, "npm", "base")
+        run(command(CLI, project, "npm"))
+        initial = json.loads(inspect(project))
+        manifest = project / "package.json"
+        lock = project / "package-lock.json"
+        doc = json.loads(lock.read_text())
+        table = doc["packages"]
+        if direct:
+            root = json.loads(manifest.read_bytes())
+            table[""]["dependencies"]["clot-leaf"] = root["dependencies"]["clot-leaf"] = "1.0.0"
+            manifest.write_text(json.dumps(root))
+        else:
+            table["node_modules/clot-a/node_modules/clot-leaf"] = table.pop("node_modules/clot-leaf")
+        lock.write_text(json.dumps(doc))
+        plan = invoke(CLI, "npm", project)
+        plan.check_returncode()
+        (project / "npm.plan.json").write_bytes(plan.stdout)
+        run(command(CLI, project, "npm"))
+        check_tree(project, "base", os.environ)
+        latest = json.loads(inspect(project))
+        paths = {x["path"]: x["nar_hash"] for x in initial["instances"]}
+        assert len(paths) == 4 and paths == {x["path"]: x["nar_hash"] for x in latest["instances"]}
+        script = """
+const parent = require("node:module").createRequire(require.resolve("clot-a"));
+let root;
+try { root = require.resolve("clot-leaf") } catch (error) { root = error.code }
+console.log(JSON.stringify([root, parent.resolve("clot-leaf")]));
+"""
+        top, nested = json.loads(subprocess.check_output(["node", "-e", script], cwd=project))
+        assert Path(nested).parent.name in paths
+        assert top == (nested if direct else "MODULE_NOT_FOUND")
+        delta = json.loads(inspect(project, "diff", initial["root"]))
+        assert initial["root"] != latest["root"] and not delta["replaced"]
+        assert delta["schema"] == 2 and delta["root_bytes_changed"]
+        if direct:
+            expected = dict(owner=".", before=initial["roots"], after=latest["roots"])
+            assert len(delta["reused"]) == 4 and not delta["added"] and not delta["removed"]
+        else:
+            expected = dict(owner="clot-a", before=[dict(name="clot-leaf", target="clot-leaf")],
+                            after=[dict(name="clot-leaf", target="clot-a/clot-leaf")])
+            assert delta["added"] == ["clot-a/clot-leaf"] and delta["removed"] == ["clot-leaf"]
+        print(project.name, "four identical package paths, root import", "found" if direct else top,
+              "reported bindings", delta.get("bindings"))
+        both.append((delta, expected, sorted(paths)))
+    for delta, expected, paths in both:
+        assert delta["bindings"] == [expected] and delta["reused_paths"] == paths
 
 
 def test(folder):
@@ -155,3 +208,4 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="proof-") as folder:
         test(Path(folder))
         repack(Path(folder))
+        bindings(Path(folder))
