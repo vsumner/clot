@@ -120,10 +120,17 @@ def capture(project):
         fields(doc, ("version", "edges"))
         require(type(doc["version"]) is int and doc["version"] == 1 and type(doc["edges"]) is list,
                 "unsupported zone policy")
+        observed = set()
         for edge in doc["edges"]:
             fields(edge, ("owner", "name", "target"))
             require(set(edge) == {"owner", "name", "target"}, "incomplete zone edge")
-        wiring = sorted(doc["edges"], key=lambda e: (e["owner"], e["name"]))
+            key = (component(edge["owner"]), edge["name"])
+            require(key not in observed and edge["name"] == "@zone/" + component(edge["target"]),
+                    "invalid or conflicting zone edge")
+            observed.add(key)
+            if edge["owner"] in members:
+                wiring.append(edge)
+        wiring.sort(key=lambda e: (e["owner"], e["name"]))
     request = dict(system=SYSTEM, entry=entry, members=list(members.values()), wiring=wiring, observations=reads)
     return request, files
 

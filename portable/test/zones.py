@@ -161,7 +161,10 @@ def controls(run, live, expected, initial, original):
     assert not same["changed"] and same["target"] == initial["target"]
     valid = run.proof(live, same)
     assert original["pins"] == valid["pins"] and valid["observed"] != original["observed"]
-    rule["edges"][0]["target"] = "binding"
+    for owner in ("lib", "binding"):
+        scoped = json.loads(subprocess.check_output([run.cli, "plan", live / owner], env=run.env))
+        assert len(scoped["product"]["zones"]) == 1 and scoped["product"]["entry"] == owner
+    rule["edges"].pop()
     comp.write_text(json.dumps(rule))
     refused("composition conflicts")
     comp.unlink()
