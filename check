@@ -4,8 +4,8 @@ cd "$(dirname "$0")"
 case "$*" in
     '') mode='' ;;
     --offline) mode=--offline ;;
-    --isolated) mode=--isolated ;;
-    *) echo 'usage: ./check [--offline|--isolated]' >&2; exit 2 ;;
+    --isolated|--demo) mode=$1 ;;
+    *) echo 'usage: ./check [--offline|--isolated|--demo]' >&2; exit 2 ;;
 esac
 export BLOOD_CACHE_DIR="${BLOOD_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/clot/blood}"
 export HOME="$PWD/.clot/home" NIX_USER_CONF_FILES=/dev/null
@@ -18,7 +18,7 @@ build() {
         --option substituters https://cache.nixos.org build $mode ".#$1" -o ".clot/$2"
 }
 
-if [ "$mode" = --isolated ]; then
+if [ "$mode" = --isolated ] || [ "$mode" = --demo ]; then
     test -x .clot/tools/bin/blood && test -x .clot/references/bin/python3 || {
         echo 'isolated verification needs the pinned tools and references from ./check' >&2
         exit 1
@@ -33,6 +33,9 @@ fi
 
 export PATH="$PWD/.clot/references/bin:$PATH"
 ./dev --version
+if [ "$mode" = --demo ]; then
+    exec python3 -B -u tests/demo.py
+fi
 ./dev check src
 ./dev lint src
 export BLOOD_NO_VERDICT_CACHE=1 BLOOD_OFFLINE=1
