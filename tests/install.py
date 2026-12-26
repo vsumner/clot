@@ -13,6 +13,7 @@ from reference import FIXTURES, ROOT, archive as pack, check_tree, seed
 
 NIX = ["nix", "--extra-experimental-features", "nix-command flakes",
        "--option", "allow-import-from-derivation", "false", "--offline"]
+TARGETS = [manager + {"base": "", "change": "-change", "peers": "-peers"}[case] for case, manager in JOBS]
 DENY = ["/usr/bin/sandbox-exec", "-p", "(version 1)(allow default)(deny network*)"]
 
 
@@ -124,24 +125,26 @@ def failures(tmp):
     return normal
 
 
-def verify(tmp, rebuild):
-    targets = [manager + {"base": "", "change": "-change", "peers": "-peers"}[case]
-               for case, manager in JOBS]
+def fixture_outputs(*extra):
     outputs = output([*NIX, "build", "--no-link", "--print-out-paths",
-                      *[".#" + t for t in targets], ".#import-npm-lock"]).splitlines()
-    if len(outputs) != len(targets) + 1:
+                      *[".#" + t for t in TARGETS], *extra]).splitlines()
+    if len(outputs) != len(TARGETS) + len(extra):
         raise AssertionError(outputs)
+    return [Path(path) for path in outputs]
+
+
+def verify(tmp, rebuild):
+    *trees, reference = fixture_outputs(".#import-npm-lock")
     installed = {}
     records = set()
-    for (case, manager), target, path in zip(JOBS, targets, outputs):
-        tree = Path(path)
+    for (case, manager), target, tree in zip(JOBS, TARGETS, trees, strict=True):
         if (tree / "clot-plan.json").read_bytes() != (FIXTURES / case / f"{manager}.plan.json").read_bytes():
             raise AssertionError(f"plan mismatch for {target}")
-        print(target, path, check_tree(tree, case, os.environ))
+        print(target, tree, check_tree(tree, case, os.environ))
         installed[target] = paths(tree)
         records.add(tree)
         records.update(installed[target].values())
-    print("importNpmLock", check_tree(Path(outputs[-1]), "base", os.environ))
+    print("importNpmLock", check_tree(reference, "base", os.environ))
     for suffix in ["", "-change"]:
         if not installed["npm" + suffix] == installed["bun" + suffix] == installed["pnpm" + suffix]:
             raise AssertionError("equivalent packages diverged across formats")
@@ -160,8 +163,8 @@ def verify(tmp, rebuild):
         else:
             print("reused", key, before[key].name)
     print("three of four package paths reused, only clot-b changed, peer instances distinct")
-    replay(records, tmp, rebuild, Path(outputs[-1]))
-    if failures(tmp) != Path(outputs[0]):
+    replay(records, tmp, rebuild, reference)
+    if failures(tmp) != trees[0]:
         raise AssertionError("project location invalidated equivalent output")
     print("repaired project in a different directory reused the original root")
 

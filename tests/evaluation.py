@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import time
 
-from install import NIX, output, paths
+from install import NIX, fixture_outputs, output, paths
 from plans import JOBS, POLICY, invoke
 from recovery import command, prepare, run
 from reference import FIXTURES, LOCKS, ROOT, check_tree, twins
@@ -42,14 +42,10 @@ def check_release(binary, project, mirror):
 
 
 def verify(binaries, scratch):
-    targets = [".#" + tool + {"base": "", "change": "-change", "peers": "-peers"}[case]
-               for case, tool in JOBS]
-    trees = output([*NIX, "build", "--no-link", "--print-out-paths", *targets]).splitlines()
-    if len(trees) != len(JOBS):
-        raise AssertionError(trees)
+    trees = fixture_outputs()
     packages = set()
     for index, (case, manager) in enumerate([*JOBS, ("twins", "npm")]):
-        root = Path(trees[index]) if case != "twins" else None
+        root = trees[index] if case != "twins" else None
         for label, binary in binaries.items():
             project = scratch / f"{manager} {case} {label}"
             if case == "twins":

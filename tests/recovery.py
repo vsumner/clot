@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 import time
 
+from install import fixture_outputs
 from plans import JOBS, POLICY, invoke
 from reference import FIXTURES, LOCKS, ROOT, check_tree, seed, twins
 
@@ -128,10 +129,12 @@ def test(binary, tmp):
         raise AssertionError("failed to recover from a staged link")
     print("recovered", check_tree(project, "change", os.environ))
     print("previous", check_tree((project / original).parent, "base", os.environ))
-    for case, manager in JOBS:
+    for (case, manager), tree in zip(JOBS, fixture_outputs(), strict=True):
         dest = tmp / f"{case}-{manager}"
         prepare(dest, manager, case)
         run(command(binary, dest, manager))
+        if (dest / "node_modules").resolve(strict=True) != tree / "node_modules":
+            raise AssertionError(("CLI and flake store paths differ", case, manager, tree))
         print("cli", case, manager, check_tree(dest, case, os.environ))
 
 
