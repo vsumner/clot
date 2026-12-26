@@ -56,7 +56,10 @@ def invoke(jobs, grouped, workers, mirror):
     if grouped:
         run = jobs[0][0]
         assert all(v is run for v, _ in jobs)
-        calls.append((run, ["install-many", *flags, *(p / "app" for _, p in jobs)]))
+        for index in range(workers):
+            group = jobs[index * len(jobs) // workers:(index + 1) * len(jobs) // workers]
+            assert len(group) >= 2
+            calls.append((run, ["install-many", *flags, *(p / "app" for _, p in group)]))
     else:
         calls = [(run, ["install", p / "app", *flags]) for run, p in jobs]
 
@@ -190,9 +193,9 @@ class Study:
             apps.apply(project, self.locks, self.projects[key][1])
             assert frozen(project) == self.base[key]
 
-    def sample(self, trial, position, phase, arm, states, workers, *, tune=False):
-        grouped = arm in ("batch", "plain")
-        threads = workers if arm in ("parallel", "sharded") else 1
+    def sample(self, trial, position, phase, arm, states, workers, *, tune=False, check_all=False):
+        grouped = arm in ("batch", "plain", "groups")
+        threads = workers if arm in ("parallel", "sharded", "groups") else 1
         mirror = self.fixture / "mirror" if phase in ("admit", "one") else None
         expected, moved = counts(self.records, self.names, self.desired, phase)
         wanted = self.desired[phase]
@@ -231,7 +234,7 @@ class Study:
             key = checked[0]
             evidence = states[key].call(self.projects[key][0], "proof")
             assert evidence["target"] == self.records[wanted[key]]["target"]
-            if (trial, phase, arm) == (0, "admit", "batch"):
+            if check_all or (trial, phase, arm) == (0, "admit", "batch"):
                 checked = self.names
             for name in checked:
                 case = wanted[name]
@@ -258,6 +261,35 @@ class Study:
         sample.update(trial=trial, position=0, phase="known", arm="targeted", paths=len(actual["paths"]),
                       pathChanges=moved, checked=[name])
         self.samples.append(sample)
+
+    def retained(self):
+        from statistics import median
+
+        state = self.state("shared", "batch")
+        self.sample(0, 0, "admit", "batch", state, 1, tune=True)
+        prime = self.samples.pop()
+        self.release(state)
+        widths = [2, 4, 8, 12, 16]
+        for trial in range(6):
+            for i, width in enumerate(order(widths, trial)):
+                for arm in order(["parallel", "groups"], trial):
+                    self.sample(trial, i, "fresh", arm, state, width, tune=True)
+                    self.release(state)
+            assert self.inputs == verify_git(self.projects)
+        calibration, self.samples = self.samples, []
+        chosen = {}
+        for arm in ("parallel", "groups"):
+            times = {w: median(s["ms"] for s in calibration if s["arm"] == arm and s["workers"] == w)
+                     for w in widths}
+            chosen[arm] = min(widths, key=lambda w: (times[w], w))
+        for trial in range(6):
+            for i, arm in enumerate(order(["individual", "parallel", "batch", "groups"], trial)):
+                for phase in ("fresh", "repeat", "rotate", "restore"):
+                    self.sample(trial, i, phase, arm, state, chosen.get(arm, 1),
+                                check_all=trial == 0 and phase == "fresh")
+                self.release(state)
+            assert self.inputs == verify_git(self.projects)
+        return dict(prime=prime, calibration=calibration, clients=chosen)
 
     def trial(self, trial, workers):
         ready = {}
@@ -301,9 +333,12 @@ if __name__ == "__main__":
     diagnostics = parser.add_mutually_exclusive_group()
     diagnostics.add_argument("--tune", action="store_true")
     diagnostics.add_argument("--profile", action="store_true")
+    diagnostics.add_argument("--retained", action="store_true", help="compare parallel calls on 100 retained checkouts")
     args = parser.parse_args()
     if not __debug__ or args.tune and args.size != 16:
         parser.error("keep assertions enabled and use 16 worktrees when tuning")
+    if args.retained and (args.size != 100 or args.rounds != 6):
+        parser.error("the retained comparison uses six rounds and 100 worktrees")
     source, start = revision(), inventory()
     with TemporaryDirectory(suffix=".noindex") as temp:
         experiment = Study(args.cli.resolve(strict=True), args.fixture.resolve(strict=True),
@@ -312,13 +347,17 @@ if __name__ == "__main__":
             import branch_profile
             print(json.dumps(branch_profile.profile(experiment, source, start, plain_driver), indent=2))
             raise SystemExit(0)
-        for i in range(args.rounds):
-            if args.tune:
-                experiment.tune(i)
-            else:
-                experiment.trial(i, args.workers)
+        extra = {}
+        if args.retained:
+            extra = experiment.retained()
+        else:
+            for i in range(args.rounds):
+                if args.tune:
+                    experiment.tune(i)
+                else:
+                    experiment.trial(i, args.workers)
         assert revision() == source
         print(json.dumps(dict(schema=1, source=source, cli=str(experiment.cli), start=start, end=inventory(),
                               setupMs=experiment.setup, size=args.size, rounds=args.rounds, tune=args.tune,
                               inputDigest=sha(experiment.data["git"]), rotation=experiment.desired["rotate"],
-                              samples=experiment.samples), indent=2))
+                              samples=experiment.samples, **extra), indent=2))
