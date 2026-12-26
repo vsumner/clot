@@ -30,6 +30,8 @@ static void digest(const char *file, bool archive, unsigned char *out) {
     if (fd < 0 || fstat(fd, &st) || !S_ISREG(st.st_mode) || (!archive && (st.st_mode & 0111)))
         fail("expected plain frozen inputs and regular archives");
 
+    if (!archive) printf("%lld:", (long long)st.st_size);
+    off_t length = 0;
     CC_SHA256_CTX text;
     CC_SHA512_CTX tar;
     if (archive) CC_SHA512_Init(&tar);
@@ -40,9 +42,12 @@ static void digest(const char *file, bool archive, unsigned char *out) {
         if (n < 0 && errno == EINTR) continue;
         if (n < 0) fail("failed reading a frozen input");
         if (n == 0) break;
+        length += n;
+        if (!archive && fwrite(buf, 1, (size_t)n, stdout) != (size_t)n) fail("short observation");
         if (archive) CC_SHA512_Update(&tar, buf, (CC_LONG)n);
         else CC_SHA256_Update(&text, buf, (CC_LONG)n);
     }
+    if (length != st.st_size) fail("input changed size during observation");
     if (close(fd)) fail("failed closing a frozen input");
     if (archive) CC_SHA512_Final(out, &tar);
     else CC_SHA256_Final(out, &text);
@@ -63,11 +68,12 @@ static void observe(int argc, char **argv) {
     CC_SHA256_Init(&key);
     for (int i = 3; i <= 4; i++)
         CC_SHA256_Update(&key, argv[i], (CC_LONG)strlen(argv[i]) + 1);
+    unsigned char files[3][CC_SHA256_DIGEST_LENGTH];
     for (int i = 5; i <= 7; i++) {
-        digest(argv[i], false, hash);
-        print_hex(hash, CC_SHA256_DIGEST_LENGTH);
-        CC_SHA256_Update(&key, hash, CC_SHA256_DIGEST_LENGTH);
+        digest(argv[i], false, files[i - 5]);
+        CC_SHA256_Update(&key, files[i - 5], CC_SHA256_DIGEST_LENGTH);
     }
+    for (int i = 0; i < 3; i++) print_hex(files[i], CC_SHA256_DIGEST_LENGTH);
     CC_SHA256_Final(hash, &key);
     print_hex(hash, CC_SHA256_DIGEST_LENGTH);
     for (int i = 8; i < argc; i++) {

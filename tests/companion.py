@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
+import time
 import subprocess
 import tempfile
 
@@ -130,10 +132,98 @@ def refuse(project):
     print("refused mismatches, modes, a same-size same-time mirror edit and a genuine alternate same-NAR root")
 
 
+def paused(project, mirror, action, *, kill=False):
+    gate = project.parent / action
+    gate.mkdir()
+    wrapper = gate / "nix"
+    wrapper.write_text("""#!/bin/sh
+set -eu
+"$REAL_TOOL" "$@"
+touch "$GATE/ready"
+for i in $(seq 1 1000); do
+    test ! -e "$GATE/done" || exit 0
+    sleep 0.02
+done
+exit 1
+""")
+    wrapper.chmod(0o700)
+    env = dict(os.environ, REAL_TOOL=shutil.which("nix"), GATE=str(gate),
+               PATH=str(gate) + os.pathsep + os.environ["PATH"])
+    args = command(CLI, project, "npm", mirror)
+    if kill:
+        args[1] = "lock"
+    else:
+        args.append("--locked")
+    with subprocess.Popen(args, cwd=project, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+        deadline = time.monotonic() + 90
+        try:
+            while not (gate / "ready").exists():
+                if proc.poll() is not None:
+                    raise AssertionError(proc.communicate())
+                if time.monotonic() > deadline:
+                    raise TimeoutError("did not reach Nix registration")
+                time.sleep(0.02)
+            assert not (project / "node_modules").is_symlink()
+            if kill:
+                invoke(project, lock=True, error="another install is active")
+                proc.kill()
+            elif action == "mode":
+                (project / "package-lock.json").chmod(0o755)
+            elif action == "symlink":
+                lock = project / "clot.lock"
+                lock.rename(project / "copy")
+                lock.symlink_to("copy")
+            elif action == "archive":
+                path = mirror / "clot-a-1.0.0.tgz"
+                content = path.read_bytes()
+                path.write_bytes(bytes([content[0] ^ 1]) + content[1:])
+            else:
+                raise AssertionError(action)
+        finally:
+            (gate / "done").touch()
+        stdout, stderr = proc.communicate(timeout=15)
+        if kill:
+            assert proc.returncode == -signal.SIGKILL
+        else:
+            reason = dict(mode="plain frozen inputs", symlink="regular clot.lock", archive="integrity mismatch")
+            assert proc.returncode == 2 and reason[action] in stderr and not stdout, stderr
+        assert not (project / "node_modules").is_symlink() and not (project / ".clot/next").is_symlink()
+
+
+def recovery(folder):
+    project, mirror = folder / "work", folder / "archives"
+    seed(project, "npm", "base")
+    shutil.copytree(ARCHIVES, mirror)
+    state = project / ".clot"
+    paused(project, mirror, "kill", kill=True)
+    assert not (project / "clot.lock").exists()
+    hold, = state.glob("candidate-*")
+    scratch, = state.glob("frozen-*")
+    assert hold.is_symlink() and (scratch / ".clot-snapshot").read_text() == scratch.name
+    foreign = state / "frozen-1-2"
+    foreign.mkdir()
+    (foreign / ".clot-snapshot").write_text(foreign.name)
+    (foreign / "foreign").write_bytes(b"unchanged")
+    invoke(project, lock=True)
+    assert not hold.is_symlink() and not scratch.exists() and (foreign / "foreign").read_bytes() == b"unchanged"
+    frozen = (project / "clot.lock").read_bytes()
+    paused(project, mirror, "mode")
+    (project / "package-lock.json").chmod(0o644)
+    paused(project, mirror, "symlink")
+    (project / "clot.lock").unlink()
+    (project / "copy").rename(project / "clot.lock")
+    paused(project, mirror, "archive")
+    assert (project / "clot.lock").read_bytes() == frozen
+    invoke(project)
+    check_tree(project, "base", os.environ)
+    print("lock recovered from SIGKILL, rejected a second writer and three edits after real Nix registration")
+
+
 if __name__ == "__main__":
     if not __debug__ or not ISOLATED:
         raise RuntimeError("run through ./check --isolated")
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="companion-") as tmp:
+        recovery(Path(tmp) / "recovery")
         for case, adapter in JOBS:
             project = compare(Path(tmp) / f"{case}-{adapter}", adapter, case)
             if case == "base" and adapter == "npm":

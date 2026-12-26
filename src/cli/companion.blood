@@ -42,18 +42,21 @@ priv fn companion_name(saved: str, adapter: str, files: Observations) -> str fai
     record.root
 }
 
-priv fn fingerprints(job: Install, store: str, planned: str) -> Observations
+priv fn fingerprints(job: Install, store: str, inputs: clotplan.Frozen, planned: str, roots: str) -> Observations
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
     require(job.policy.ends_with("/policy.json"), "locked installs require a file named policy.json")?
     let resources = package_dir(store)?
     let lock = lock_name(job.adapter)?
-    let args: Vec<str> = ["observe", "", resources.clone(), job.adapter.clone(),
+    let args: Vec<str> = ["observe", roots.clone(), resources.clone(), job.adapter.clone(),
                 "${job.project}/package.json", "${job.project}/$lock", job.policy.clone()]
     let plan = decoded<Recorded>(planned)?
     for item in plan.archives {
         args.push("${job.mirror}/${item.name}-${item.version}.tgz")
     }
-    let values = execute("$resources/host", args)?.split("\n")
+    let observed = execute("$resources/host", args)?
+    let prefix = "${inputs.manifest.len()}:${inputs.manifest}${inputs.lock.len()}:${inputs.lock}${inputs.config.len()}:${inputs.config}"
+    require(observed.starts_with(prefix), "frozen inputs changed during observation")?
+    let values = observed[prefix.len()..observed.len()].clone().split("\n")
     require(values.len() == 4 + plan.archives.len(), "incomplete archive observation")?
     for i in 0..plan.archives.len() {
         let sri = plan.archives[i].integrity
@@ -67,9 +70,11 @@ priv fn saved_build(job: Install, store: str, state: str, inputs: clotplan.Froze
                    files: Observations, link: str, expected: str) -> str
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
     let (pid, seed) = std.sys.Fs.temp_seed("frozen")
-    let folder = "$state/frozen-$pid-$seed"
+    let tag = "frozen-$pid-$seed"
+    let folder = "$state/$tag"
     std.sys.Fs.create_dir_mode(folder, 448)?
     defer std.sys.Fs.remove_tree(folder) ?? ()
+    std.sys.Fs.write_atomic("$folder/.clot-snapshot", tag)?
     let lock = lock_name(job.adapter)?
     std.sys.Fs.write_atomic("$folder/package.json", inputs.manifest)?
     std.sys.Fs.write_atomic("$folder/$lock", inputs.lock)?
@@ -82,7 +87,7 @@ priv fn saved_build(job: Install, store: str, state: str, inputs: clotplan.Froze
         policy: "$folder/policy.json"
         expected: .None
     }
-    require(fingerprints(copy, store, planned)? == files, "frozen inputs changed before build")?
+    require(fingerprints(copy, store, inputs, planned, "")? == files, "frozen inputs changed before build")?
     let .Some(tree) = build(copy, store, link, expected)? else {
         fail InstallError { reason: "clot.lock does not match the calculated Nix output" }
     }
@@ -109,7 +114,8 @@ priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.P
     let state = "${job.project}/.clot"
     managed_dir(state)?
     let store = store_dir()?
-    let files = fingerprints(job, store, planned)?
+    recover_scratch(state, store)?
+    let files = fingerprints(job, store, inputs, planned, "")?
     let (pid, seed) = std.sys.Fs.temp_seed("candidate")
     let link = "$state/candidate-$pid-$seed"
     require(!std.sys.Fs.exists(link)?, "fresh candidate path required")?
@@ -117,7 +123,7 @@ priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.P
     defer std.sys.Fs.remove(link) ?? ()
     require(frozen_inputs(job)? == inputs && std.sys.Fs.read_text("$tree/clot-plan.json")? == planned
             && std.sys.Fs.read_text("$tree/package.json")? == inputs.manifest
-            && fingerprints(job, store, planned)? == files, "frozen inputs changed during lock")?
+            && fingerprints(job, store, inputs, planned, "")? == files, "frozen inputs changed during lock")?
     let name = tree[store.len()+1..tree.len()]
     let text = render_companion(job.adapter, files, name)
     let current = if std.sys.Fs.exists(dest)? { read_companion(dest)? } else { "" }
@@ -128,7 +134,7 @@ priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.P
 
 priv fn realize_companion(job: Install, session: Session, snapshot: Snapshot) -> Realized
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
-    let files = fingerprints(job, session.store, snapshot.planned)?
+    let files = fingerprints(job, session.store, snapshot.inputs, snapshot.planned, "")?
     let name = companion_name(snapshot.companion, job.adapter, files)?
     let tree = "${session.store}/$name"
     let root = "${session.state}/roots/$name"

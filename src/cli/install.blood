@@ -83,7 +83,7 @@ priv fn candidate_name(name: str) -> bool {
     pid > 0 && "$pid" == parts[1] && unsigned(parts[2])
 }
 
-priv fn recover(mut session: Session) needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
+priv fn recover(mut session: Session) needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
     if session.previous is .Some(target) {
         let name = target.split("/")[2]
         let tree = "${session.store}/$name"
@@ -95,10 +95,38 @@ priv fn recover(mut session: Session) needs { std.sys.Fs } fails { InstallError,
     }
     let next = "${session.state}/next"
     if prior_link(next)?.is_some() { std.sys.Fs.remove(next)? }
-    for item in std.sys.Fs.list(session.state)? {
+    recover_scratch(session.state, session.store)?
+}
+
+// Only reclaim scratch with the exact ownership marker and no foreign entries.
+priv fn old_snapshot(path: str, name: str) -> bool needs { std.sys.Fs }
+    fails { std.sys.IoError, std.Malformed } {
+    let parts = name.split("-")
+    if parts.len() != 3 || parts[0] != "frozen" || !unsigned(parts[1]) || !unsigned(parts[2]) { return false }
+    let token = "$path/.clot-snapshot"
+    if !std.sys.Fs.exists(token)? { return false }
+    let info = std.sys.Fs.stat(token)?
+    if !(info.kind is .File) || info.len != name.len() || std.sys.Fs.read_text(token)? != name { return false }
+    for file in std.sys.Fs.list(path)? {
+        if !(file.kind is .File) { return false }
+        match file.name {
+            ".clot-snapshot" | "package.json" | "policy.json" | "package-lock.json" | "pnpm-lock.yaml" | "bun.lock"
+                | "npm.plan.json" | "pnpm.plan.json" | "bun.plan.json" => (),
+            _ => return false
+        }
+    }
+    true
+}
+
+priv fn recover_scratch(state: str, store: str) needs { std.sys.Fs }
+    fails { InstallError, std.sys.IoError, std.Malformed } {
+    for item in std.sys.Fs.list(state)? {
+        let path = "$state/${item.name}"
+        if item.kind is .Dir && old_snapshot(path, item.name)? {
+            std.sys.Fs.remove_tree(path)?
+        }
         if !candidate_name(item.name) { continue }
-        let path = "${session.state}/${item.name}"
-        require(item.kind is .Symlink && valid_tree(std.sys.Fs.read_link(path)?, session.store),
+        require(item.kind is .Symlink && valid_tree(std.sys.Fs.read_link(path)?, store),
                 "refusing to replace unmanaged candidate")?
         std.sys.Fs.remove(path)?
     }
@@ -248,16 +276,22 @@ priv struct Snapshot {
 }
 
 priv fn publish(move ready: Staged, job: Install, snapshot: Snapshot, session: Session) -> Published
-    needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
     let Staged { permit, tree, target, changed } = move ready
     let next = "${session.state}/next"
     errdefer {
         if changed && (std.sys.Fs.read_link(next) ?? "") == target { std.sys.Fs.remove(next) ?? () }
         abort(move permit)
     }
-    let saved = if job.locked { snapshot.companion.clone() } else { snapshot.planned.clone() }
+    if job.locked {
+        let files = fingerprints(job, session.store, snapshot.inputs, snapshot.planned, "")?
+        let root = companion_name(snapshot.companion, job.adapter, files)?
+        require(tree == "${session.store}/$root" && read_companion(snapshot.plan_file)? == snapshot.companion,
+                "clot.lock changed during install")?
+    } else {
+        require(std.sys.Fs.read_text(snapshot.plan_file)? == snapshot.planned, "frozen inputs changed during install")?
+    }
     require(frozen_inputs(job)? == snapshot.inputs
-            && std.sys.Fs.read_text(snapshot.plan_file)? == saved
             && std.sys.Fs.read_text("$tree/package.json")? == snapshot.inputs.manifest
             && std.sys.Fs.read_text("$tree/clot-plan.json")? == snapshot.planned,
             "frozen inputs changed during install")?
