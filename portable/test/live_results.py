@@ -256,6 +256,52 @@ def export(result, data):
     print(target.relative_to(ROOT))
 
 
+def same_lock(full, second):
+    runs = read("shared")
+    assert list(runs) == [str(n) for n in SIZES]
+    case = full["cases"]["work-001"]
+    base = read("rebuild-100")["observed"]["base"]["values"]["work-001"]
+    records = {}
+    for size in SIZES:
+        run = runs[str(size)]
+        release(run, second, size)
+        assert run["head"] == runs["2"]["head"] and re.fullmatch("[a-f0-9]{40}", run["head"])
+        assert run["source"] == runs["2"]["source"]
+        assert all(run[k] == case[k] for k in ("tree", "lock", "live", "frozen"))
+        assert run["kept"] == ["pin-binding", "pin-lib"]
+        target = run["changed"]
+        assert TREE.fullmatch(target["root"]) and TREE.fullmatch(target["drv"].removesuffix(".drv"))
+        assert target["drv"].endswith(".drv") and target["system"] == MAC
+        assert target["inputs_sha256"] == target["plan_sha256"]
+        for key in ("plan_sha256", "closure_sha256"):
+            assert HASH.fullmatch(target[key])
+        keys = list(full["cases"])[:size]
+        assert run["fork"] == keys[size // 2]
+        samples = run["samples"]
+        assert len(samples) == len(set(samples)) == 3 * size + 3
+        rows = {k + suffix: base for k in keys for suffix in ("", "-ci")}
+        assert samples[0] == stamp(rows)
+        for step, digest in enumerate(samples[1:-2]):
+            phase, i = divmod(step, size)
+            slot = (i, size - i - 1, 17 * i % size)[phase]
+            name = keys[slot]
+            direct = "write" if phase == 0 else "save"
+            peer = "save" if phase == 2 else "write"
+            rows[name] = dict(lib=base["lib"] | {"edit": name + "-" + direct},
+                              binding=base["binding"] | {"edit": name + "-" + peer}, sameReader=False)
+            assert digest == stamp(rows)
+        key = run["fork"]
+        rows[key + "-ci"] = rows[key]
+        assert samples[-2] == stamp(rows)
+        rows[key + "-ci"] = rows[key] = base
+        assert samples[-1] == stamp(rows)
+        records[size] = dict(states=len(samples), appChecks=4 * size * len(samples), changed=key)
+    targets = [case["live"], case["frozen"], *(r["changed"] for r in runs.values())]
+    for key in ("root", "drv", "plan_sha256", "closure_sha256"):
+        assert len({t[key] for t in targets}) == len(targets)
+    return records
+
+
 def report(live):
     sizes = {n: read(n) for n in SIZES}
     full = sizes[100]
@@ -264,6 +310,7 @@ def report(live):
                   timings=timings(full, read("trials")))
     result["rebuild"] = {n: rebuilt(data, read(f"rebuild-{n}"), result["sizes"][n]) for n, data in sizes.items()}
     result["confirmation"] = confirmation(sizes)
+    result["shared"] = same_lock(full, result["confirmation"])
     result["controls"], result["kept"] = controls(full, result["sizes"][100])
     if live:
         result["verified"] = store(full)
@@ -276,6 +323,8 @@ def show(result):
     for size, row in result["sizes"].items():
         print(f'{size:3} locks   {row["live"]:3} live readers   {row["frozen"]:2} frozen readers'
               f'   {row["providers"]:2} providers   {row["paths"]:3} Nix paths')
+    shared = result["shared"][100]
+    print(f'One lock across 100 checkouts. {shared["states"]} states, {shared["appChecks"]:,} app checks across both orders.')
     cold = result["rebuild"][100]
     print(f'{cold["combined"]} live and CI readers in one cache. Reproduced all {cold["before"]} outputs after collection.')
     identity = result["kept"]["identity"]
