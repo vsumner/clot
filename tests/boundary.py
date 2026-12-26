@@ -95,7 +95,39 @@ pub fn direct() -> str fails { std.sys.IoError, std.Malformed } {
     print("Blood refused direct Fs provision, accepted caller-supplied Fs, planner gate rejected it")
 
 
+def transitions(tmp):
+    shutil.copy2(ROOT / "workspace.blood", tmp)
+    for name in ["src", "pkg"]:
+        shutil.copytree(ROOT / name, tmp / name)
+    blood(tmp, "load", "--stage-only", ".")
+    blood(tmp, "check", "src")
+    source = tmp / "src/cli/install.blood"
+    valid = source.read_text()
+    prefix = valid[:valid.index("    let held = retain(")]
+    variants = {
+        "skip retain": prefix + valid[valid.index("    let ready = stage("):].replace("move held", "move built"),
+        "skip stage": valid.replace("    let ready = stage(move held, session)?\n", "").replace("publish(move ready, job", "publish(move held, job"),
+        "publish twice": valid.replace("    let result = publish(", "    let _ = publish(move ready, job, snapshot, session)?\n    let result = publish("),
+        "drop": valid + "\npriv fn forget(move token: Permit) {}\n",
+    }
+    expected = {
+        "skip retain": "expected `clot.Retained`, found `clot.Realized`",
+        "skip stage": "expected `clot.Staged`, found `clot.Retained`",
+        "publish twice": "use_after_move", "drop": "linear_not_consumed",
+    }
+    for name, mutant in variants.items():
+        if mutant == valid:
+            raise AssertionError(("control no longer bound", name))
+        source.write_text(mutant)
+        blood(tmp, "check", "src", reject=expected[name])
+        print("compiler rejected", name, expected[name])
+    source.write_text(valid)
+    blood(tmp, "check", "src")
+
+
 if __name__ == "__main__":
     graph()
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="boundary-") as folder:
         effects(Path(folder))
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="transitions-") as folder:
+        transitions(Path(folder))

@@ -66,6 +66,10 @@ exit 1
                 time.sleep(0.02)
             print("before switch", check_tree(args[3], "base", os.environ))
             if kill:
+                competitor = subprocess.run(args, cwd=args[3], text=True, capture_output=True, timeout=15)
+                if competitor.returncode != 2 or "another install is active" not in competitor.stderr:
+                    raise AssertionError(("second writer escaped", competitor.returncode, competitor.stdout, competitor.stderr))
+                print("second writer refused", check_tree(args[3], "base", os.environ))
                 process.kill()
             else:
                 with (args[3] / LOCKS[args[2]]).open("a") as lock:
@@ -123,6 +127,8 @@ def test(binary, tmp):
     interrupt(args, tmp, False)
     prepare(project, "npm", "change")
     stale = project / ".clot/next"
+    if stale.is_symlink() or list((project / ".clot").glob("candidate-*")):
+        raise AssertionError("aborted install left live staging or temporary roots")
     stale.symlink_to(original)
     run(args)
     if stale.is_symlink() or os.readlink(live) == original:

@@ -49,38 +49,84 @@ priv fn execute(program: str, args: Vec<str>) -> str needs { std.sys.Process } f
     result.stdout.trim()
 }
 
-priv fn realize(job: Install, state: str) -> str needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
-    let pending = "$state/candidate"
-    if std.sys.Fs.exists(pending)? {
-        require(std.sys.Fs.stat(pending)?.kind is .Symlink, "refusing to replace unmanaged candidate")?
-        let link = std.sys.Fs.read_link(pending)?
-        let parts = link.split("/")
-        require(link.starts_with("/nix/store/") && parts.len() == 4 && generation_name(parts[3]),
+priv linear struct Permit {}
+priv linear struct Realized { permit: Permit, tree: str, pending: str }
+priv linear struct Retained { permit: Permit, tree: str, target: str }
+priv linear struct Staged { permit: Permit, tree: str, target: str, changed: bool }
+priv struct Published { target: str }
+
+priv fn abort(move token: Permit) { let Permit {} = move token }
+
+priv struct Session {
+    state: str
+    live: str
+    previous: Option<str>
+    store: str
+}
+
+priv fn valid_tree(tree: str, store: str) -> bool {
+    tree.starts_with("$store/") && generation_name(tree[store.len()+1..tree.len()])
+}
+
+priv fn recover(session: Session) needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
+    let next = "${session.state}/next"
+    if prior_link(next)?.is_some() { std.sys.Fs.remove(next)? }
+    for item in std.sys.Fs.list(session.state)? {
+        if !item.name.starts_with("candidate-") && item.name != "candidate" { continue }
+        let path = "${session.state}/${item.name}"
+        require(item.kind is .Symlink && valid_tree(std.sys.Fs.read_link(path)?, session.store),
                 "refusing to replace unmanaged candidate")?
+        std.sys.Fs.remove(path)?
     }
+}
+
+priv fn backend() -> str needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
     let exe = std.sys.Fs.resolve(std.sys.Process.self_path()?)?
     let suffix = "/bin/clot"
     require(exe.starts_with("/nix/store/") && exe.ends_with(suffix), "install requires the Nix package")?
     let prefix = exe[0..exe.len() - suffix.len()]
-    let backend = std.sys.Fs.resolve("$prefix/share/clot/nix/project.nix")?
+    std.sys.Fs.resolve("$prefix/share/clot/nix/project.nix")?
+}
+
+priv fn realize(job: Install, session: Session) -> Realized
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let (pid, seed) = std.sys.Fs.temp_seed("candidate")
+    let pending = "${session.state}/candidate-$pid-$seed"
+    require(!std.sys.Fs.exists(pending)?, "fresh candidate path required")?
     let tree = execute("nix", [
         "--extra-experimental-features", "nix-command flakes", "--option", "allow-import-from-derivation", "false",
-        "build", "--offline", "--out-link", pending.clone(), "--print-out-paths", "--file", backend.clone(),
+        "build", "--offline", "--out-link", pending.clone(), "--print-out-paths", "--file", backend()?,
         "--argstr", "project", job.project.clone(), "--argstr", "adapter", job.adapter.clone(),
         "--argstr", "mirror", job.mirror.clone(), "--argstr", "policy", job.policy.clone()
     ])?
-    let parts = tree.split("/")
-    require(parts.len() == 4 && tree.starts_with("/nix/store/") && generation_name(parts[3])
-            && tree.ends_with("-clot-${job.adapter}-tree") && std.sys.Fs.read_link(pending)? == tree,
-            "unexpected Nix output")?
-    let generation = parts[3]
-    let root = "$state/roots/$generation"
+    require(valid_tree(tree, session.store) && tree.ends_with("-clot-${job.adapter}-tree")
+            && std.sys.Fs.read_link(pending)? == tree, "unexpected Nix output")?
+    Realized { permit: Permit {}, tree, pending }
+}
+
+priv fn retain(move built: Realized, session: Session) -> Retained
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let Realized { permit, tree, pending } = move built
+    errdefer abort(move permit)
+    let name = tree[session.store.len()+1..tree.len()]
+    let root = "${session.state}/roots/$name"
     if std.sys.Fs.exists(root)? {
         require(std.sys.Fs.stat(root)?.kind is .Symlink && std.sys.Fs.read_link(root)? == tree, "invalid retained root")?
     }
     let _ = execute("nix-store", ["--option", "substitute", "false", "--realise", tree.clone(), "--add-root", root.clone()])?
     require(std.sys.Fs.read_link(root)? == tree && std.sys.Fs.exists("$tree/node_modules")?, "root not retained")?
-    generation.clone()
+    std.sys.Fs.remove(pending)?
+    let target = ".clot/roots/$name/node_modules"
+    Retained { permit: move permit, tree, target }
+}
+
+priv fn stage(move held: Retained, session: Session) -> Staged
+    needs { std.sys.Fs } fails { std.sys.IoError } {
+    let Retained { permit, tree, target } = move held
+    errdefer abort(move permit)
+    let changed = session.previous != .Some(target.clone())
+    if changed { std.sys.Fs.symlink(target, "${session.state}/next")? }
+    Staged { permit: move permit, tree, target, changed }
 }
 
 priv fn frozen_inputs(job: Install) -> clotplan.Frozen needs { std.sys.Fs }
@@ -98,28 +144,60 @@ priv fn frozen_inputs(job: Install) -> clotplan.Frozen needs { std.sys.Fs }
     })?
 }
 
-priv fn install(job: Install) needs { std.sys.Fs, std.sys.Stdio, std.sys.Process }
+priv struct Snapshot {
+    inputs: clotplan.Frozen
+    plan_file: str
+    planned: str
+}
+
+priv fn publish(move ready: Staged, job: Install, snapshot: Snapshot, session: Session) -> Published
+    needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
+    let Staged { permit, tree, target, changed } = move ready
+    let next = "${session.state}/next"
+    errdefer {
+        if changed && (std.sys.Fs.read_link(next) ?? "") == target { std.sys.Fs.remove(next) ?? () }
+        abort(move permit)
+    }
+    require(frozen_inputs(job)? == snapshot.inputs
+            && std.sys.Fs.read_text(snapshot.plan_file)? == snapshot.planned
+            && std.sys.Fs.read_text("$tree/package.json")? == snapshot.inputs.manifest
+            && std.sys.Fs.read_text("$tree/clot-plan.json")? == snapshot.planned,
+            "frozen inputs changed during install")?
+    let name = tree[session.store.len()+1..tree.len()]
+    let link = "${session.state}/roots/$name"
+    require(std.sys.Fs.read_link(link)? == tree && std.sys.Fs.exists("$tree/node_modules")?, "retained root changed")?
+    require(prior_link(session.live)? == session.previous, "node_modules changed during install")?
+    if changed {
+        require(std.sys.Fs.read_link(next)? == target, "staged link changed")?
+        std.sys.Fs.rename(next, session.live)?
+    }
+    let Permit {} = move permit
+    Published { target }
+}
+
+priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process }
     fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
-    let initial = frozen_inputs(job)?
-    let plan_file = "${job.project}/${job.adapter}.plan.json"
-    let planned = clotplan.render(initial)?
-    require(std.sys.Fs.read_text(plan_file)? == planned, "stale plan")?
-    let state = "${job.project}/.clot"
     let live = "${job.project}/node_modules"
-    let next = "$state/next"
+    let .Some(writer) = std.sys.Fs.try_lock_path(live)? else {
+        fail InstallError { reason: "another install is active for ${job.project}" }
+    }
+    defer writer.release()
+    let inputs = frozen_inputs(job)?
+    let plan_file = "${job.project}/${job.adapter}.plan.json"
+    let planned = clotplan.render(inputs)?
+    require(std.sys.Fs.read_text(plan_file)? == planned, "stale plan")?
+    let snapshot = Snapshot { inputs, plan_file, planned }
+    let state = "${job.project}/.clot"
     let previous = prior_link(live)?
+    let store = std.sys.Env.var("NIX_STORE_DIR") ?? "/nix/store"
+    require(store.starts_with("/") && !store.ends_with("/"), "expected an absolute Nix store path")?
     managed_dir(state)?
     managed_dir("$state/roots")?
-    if prior_link(next)?.is_some() { std.sys.Fs.remove(next)? }
-    let generation = realize(job, state)?
-    let target = ".clot/roots/$generation/node_modules"
-    require(frozen_inputs(job)? == initial && std.sys.Fs.read_text(plan_file)? == planned
-            && std.sys.Fs.read_text("$state/roots/$generation/clot-plan.json")? == planned,
-            "frozen inputs changed during install")?
-    require(prior_link(live)? == previous, "node_modules changed during install")?
-    if previous != .Some(target.clone()) {
-        std.sys.Fs.symlink(target, next)?
-        std.sys.Fs.rename(next, live)?
-    }
-    std.sys.Stdio.write_out("$live -> $target\n")?
+    let session = Session { state, live, previous, store }
+    recover(session)?
+    let built = realize(job, session)?
+    let held = retain(move built, session)?
+    let ready = stage(move held, session)?
+    let result = publish(move ready, job, snapshot, session)?
+    std.sys.Stdio.write_out("${session.live} -> ${result.target}\n")?
 }

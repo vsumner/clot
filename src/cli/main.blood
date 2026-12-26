@@ -7,7 +7,7 @@ priv fn require(ok: bool, reason: str) fails { InstallError } {
     if !ok { fail InstallError { reason: reason.clone() } }
 }
 
-priv fn run(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio, std.sys.Process } fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
+priv fn run(args: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
     let usage = "usage: clot plan <npm|pnpm|bun> MANIFEST LOCK POLICY\n       clot install <npm|pnpm|bun> PROJECT MIRROR POLICY"
     require(args.len() == 5, usage)?
     if args[0] == "install" {
