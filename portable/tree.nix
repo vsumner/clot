@@ -34,6 +34,7 @@ let
     else stored;
 
   recipes = index "id" graph.zones;
+  independent = builtins.length (builtins.filter (z: z.packages.adapter == "npm-v3-flat") graph.zones) > 1;
   realize = id: zone:
     let
       entry = id == graph.entry;
@@ -55,6 +56,10 @@ let
           record = sourceOf key;
           inherit (record) name version;
           label = builtins.replaceStrings [ "@" "/" ] [ "" "-" ] name;
+          slot = builtins.hashString "sha256" (builtins.toJSON [ key record.integrity ]);
+          output = if vendor then "clot-leaf-${name}-${version}"
+                   else if independent then "clot-slot-${id}-${slot}"
+                   else "clot-pkg-${label}-${version}";
           source = builtins.toJSON record;
           tarball = archive id adapter record;
           peers = instance.peers or [];
@@ -77,8 +82,7 @@ let
             source = "${files}/index.js";
             links = builtins.toJSON (map packageLink instance.links);
           }
-        else build (if vendor then "clot-leaf-${name}-${version}" else "clot-pkg-${label}-${version}")
-          builder "package" ({
+        else build output builder "package" ({
             inherit source tarball;
             instance = builtins.toJSON (if vendor || isolated then builtins.removeAttrs instance [ "id" "links" ] else instance);
             links = builtins.toJSON (map packageLink instance.links);

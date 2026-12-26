@@ -136,6 +136,17 @@ if __name__ == "__main__":
     elif mode == "--portable-fetch":
         packages = prepare(FIXTURE, fetch=True)
         print(f"Verified both upstream JSON files and {len(packages)} target archives.")
+    elif mode == "--twins-fetch":
+        import two_apps
+
+        extras = two_apps.prepare(FIXTURE, fetch=True)
+        print(f"Verified the public fixture and {len(extras)} pinned get-tsconfig releases.")
+    elif mode == "--twins":
+        import twin_checks
+
+        with TemporaryDirectory(suffix=".noindex") as tmp:
+            result = twin_checks.check(CLI, FIXTURE, Path(tmp).resolve())
+        (LAB / "twins.json").write_text(json.dumps(result, indent=2) + "\n")
     elif mode == "--unified-formats":
         import formats
 

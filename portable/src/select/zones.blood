@@ -294,13 +294,11 @@ priv fn visit_zone(request: Request, id: str, mut wave: Wave) fails { Invalid } 
 priv fn evaluate(request: Request) -> Answer fails { Invalid } {
     let _ = platform(request.system)?
     require(!request.members.is_empty() && request.members.len() <= 32, "unsupported zone count")?
-    let registry = false
+    let registries: u64 = 0
     for m in request.members {
-        if !m.registry.is_empty() {
-            require(!registry, "multiple registry producers require distinct module instances")?
-            registry = true
-        }
+        if !m.registry.is_empty() { registries += 1 }
     }
+    require(registries <= 2, "at most two registry producers")?
     let wave = Wave {}
     let composition = read(request, "", .Composition, mut wave.reads)?
     visit_zone(request, request.entry, mut wave)?

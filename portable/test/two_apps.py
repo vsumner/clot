@@ -135,7 +135,7 @@ def producer(root, owner):
     return (root / "app/node_modules/@zone" / shell / "node_modules" / name).resolve(strict=True)
 
 
-def observe(fixture, root, locks, versions=DEFAULT, *, peer=0, total=42):
+def observe(fixture, root, locks, versions=DEFAULT, *, peer=0, edited=False):
     packages = {}
     for owner, version in zip(SIDES, versions, strict=True):
         target = producer(root, owner)
@@ -144,11 +144,14 @@ def observe(fixture, root, locks, versions=DEFAULT, *, peer=0, total=42):
         table = json.loads(locks[owner][version])["packages"]
         packages[owner] = npm.compare_files(fixture, target, table, package_names(owner))
     for file in ("orders.ts", "report.ts"):
-        assert (root / "app" / file).read_bytes() == (HERE / file).read_bytes()
+        trusted = (HERE / file).read_bytes()
+        if edited and file == "orders.ts":
+            trusted = trusted.replace(b"price: 12", b"price: 14")
+        assert (root / "app" / file).read_bytes() == trusted
     js = (HERE / "two_apps.cjs").read_text()
     for order in (("lib", "binding"), ("binding", "lib")):
         record = json.loads(local.execute(root, "app", "node", "-e", js, *order))
-        assert record["lib"] == [versions[0], f"provider@1.0.{peer}", total]
+        assert record["lib"] == [versions[0], f"provider@1.0.{peer}", 48 if edited else 42]
         assert record["binding"] == [versions[1], "provider@1.0.1", "2 invoices"]
         assert record["spare"] == "native-" + sys.platform + "@1.0.0"
     return dict(payload=packages, result=record)

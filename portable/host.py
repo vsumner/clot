@@ -119,6 +119,7 @@ def inspect_closure(tree, drv):
 def closure(tree, drv, graph):
     info = inspect_closure(tree, drv)
     owners = {z["id"]: z for z in graph["zones"]}
+    independent = sum(z["packages"]["adapter"] == "npm-v3-flat" for z in owners.values()) > 1
     paths, bound = {}, {}
     packages = set()
 
@@ -140,6 +141,7 @@ def closure(tree, drv, graph):
                     "producer manifest differs from plan")
             require(digest(read(Path(path) / main, 65536)) == zone["source"],
                     "producer source differs from plan")
+            require(Path(path).name[33:] == "clot-zone-" + owner, "producer root belongs to another zone")
         refs = set()
         for edge in zone["imports"]:
             target = link(directory, edge["name"])
@@ -158,6 +160,9 @@ def closure(tree, drv, graph):
             if key in objects:
                 require(target == objects[key], "bound peer differs from host provider")
                 return target
+            if independent and plan["adapter"] == "npm-v3-flat":
+                label = digest(json.dumps([key, slot["archive"]], separators=(",", ":")).encode())
+                require(Path(target).name[33:] == f"clot-slot-{owner}-{label}", "package belongs to another slot")
             manifest = json.loads(read(Path(target) / "package.json", 1048576))
             require(all(manifest[k] == source[k] for k in ("name", "version")), "package identity differs from plan")
             objects[key] = target

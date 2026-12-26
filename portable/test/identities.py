@@ -1,10 +1,9 @@
 """Independent, scripts-off checks of unmodeled files and owner identity."""
 from pathlib import Path
-import shutil
 import sys
 from tempfile import TemporaryDirectory
 
-from fixture import prepare
+from fixture import expected, host, prepare
 import mixed
 import reference as registry
 from zones import Experiment, sources
@@ -48,25 +47,34 @@ def owners(fixture, work, *, registry_packages):
     assert npm.execute(native, "app", "node", "-p", 'require(".")') == "false"
     return sources(native, work / (native.name + "-copy"))
 
+
 def check(cli, fixture):
     prepare(fixture)
     with TemporaryDirectory() as temp:
         work = Path(temp).resolve()
         registry.seed_cache(fixture, work)
         run = Experiment(cli, work)
-        for root, reason in ((siblings(fixture, work), "unsupported producer files"),
-                             (owners(fixture, work, registry_packages=True), "multiple registry producers")):
-            run.call(root, "plan", reject=reason)
-            for mode in ("--nix", "--tracked"):
-                run.call(root, "install", mode, "--mirror", fixture / "mirror", reject=reason)
-            assert not list(run.roots.iterdir()) and not (root / "app/node_modules").is_symlink()
+        extra = siblings(fixture, work)
+        run.call(extra, "plan", reject="unsupported producer files")
+        for mode in ("--nix", "--tracked"):
+            run.call(extra, "install", mode, "--mirror", fixture / "mirror", reject="unsupported producer files")
+        assert not list(run.roots.iterdir()) and not (extra / "app/node_modules").is_symlink()
+        pair = owners(fixture, work, registry_packages=True)
+        result = run.call(pair, "install", "--nix", "--mirror", fixture / "mirror")
+        proof = run.call(pair, "proof")
+        assert proof["target"] == result["target"] and len(proof["paths"]) == 5 + 2 * len(expected(host()))
+        for key, shell in (("first", "lib"), ("second", "binding")):
+            target = (pair / "app/node_modules/@zone" / shell / "node_modules" / mixed.PUBLIC).resolve(strict=True)
+            registry.observe(fixture, work, pair / key, runtime=target)
+        assert npm.execute(pair, "app", "node", "-p", 'require(".")') == "false"
+        assert not run.install(pair, fast=True)["changed"]
         root = owners(fixture, work, registry_packages=False)
         record = run.install(root)
         proof = run.call(root, "proof")
         assert proof["target"] == record["target"] and len(proof["paths"]) == 5
         assert npm.execute(root, "app", "node", "-p", 'require(".")') == "false"
         assert not run.install(root, fast=True)["changed"]
-    print("Independent CommonJS objects matched npm. Extra producer files and a second registry owner were refused.")
+    print("Two registry owners and two vendor owners matched npm. Extra producer files were refused.")
 
 
 if __name__ == "__main__":
