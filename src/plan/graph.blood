@@ -1,7 +1,7 @@
-namespace clot
+namespace clotplan
 
 @derive(Show)
-priv struct Invalid { reason: str }
+pub struct Invalid { reason: str }
 
 @derive(std.Json, Eq)
 priv struct Policy {

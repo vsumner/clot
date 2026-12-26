@@ -1,4 +1,4 @@
-namespace clot
+namespace clotplan
 
 test "names cannot inject a path" {
     assert valid_name("clot-leaf")

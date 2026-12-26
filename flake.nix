@@ -27,8 +27,8 @@
         root = ./.;
         fileset = pkgs.lib.fileset.unions [ ./flake.nix ./flake.lock ./nix ./src ./workspace.blood ];
       };
-      core = pkgs.stdenv.mkDerivation {
-        name = "clot-core";
+      compile = name: source: entry: pkgs.stdenv.mkDerivation {
+        inherit name;
         dontUnpack = true;
         dontStrip = true;
         nativeBuildInputs = [ tools ];
@@ -36,23 +36,29 @@
           export HOME="$TMPDIR/home" BLOOD_CACHE_DIR="$TMPDIR/cache" BLOOD_OFFLINE=1
           mkdir -p "$HOME" project
           cd project
-          cp -R ${./src} src
+          cp -R ${source} src
           cp -R ${tools}/pkg pkg
           cp ${./workspace.blood} workspace.blood
           blood load --stage-only .
           blood check src
           blood lint src
           blood test --engine vm src
-          blood build --release clot.main -o clot
+          blood build --release ${entry} -o clot
         '';
         installPhase = ''
           install -Dm755 clot "$out/bin/clot"
         '';
       };
+      validationSource = pkgs.lib.fileset.toSource {
+        root = ./src;
+        fileset = pkgs.lib.fileset.unions [ ./src/plan ./src/verify ];
+      };
+      core = compile "clot-core" validationSource "clotverify.main";
+      cli = compile "clot-cli" ./src "clot.main";
       runCommand = name: inputs: pkgs.runCommand name (inputs // { inherit node; });
       entry = import ./nix/prepare.nix { inherit backend core runCommand; };
       clot = pkgs.runCommand "clot" {} ''
-        install -Dm755 ${core}/bin/clot "$out/bin/clot"
+        install -Dm755 ${cli}/bin/clot "$out/bin/clot"
         install -Dm444 ${entry} "$out/share/clot/nix/project.nix"
       '';
       node = pkgs.nodejs_26;
@@ -78,7 +84,7 @@
         pkgs.lib.nameValuePair "${name}-change" value
       ) (trees "change") // {
         pnpm-peers = fixture "peers" "pnpm";
-        inherit tools node clot;
+        inherit tools node clot cli;
         default = clot;
         import-npm-lock = import ./tests/import-npm-lock.nix { inherit pkgs node; };
         references = pkgs.buildEnv {

@@ -7,7 +7,7 @@ priv struct Install {
     policy: str
 }
 
-priv fn managed_dir(path: str) needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+priv fn managed_dir(path: str) needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
     if std.sys.Fs.exists(path)? {
         require(std.sys.Fs.stat(path)?.kind is .Dir, "expected a real directory at $path")?
     } else {
@@ -17,12 +17,17 @@ priv fn managed_dir(path: str) needs { std.sys.Fs } fails { Invalid, std.sys.IoE
 
 priv fn generation_name(name: str) -> bool {
     let parts = name.split("-")
-    parts.len() == 4 && parts[0].len() == 32 && valid_name(parts[0])
-        && parts[1] == "clot" && (parts[2] == "npm" || parts[2] == "pnpm" || parts[2] == "bun")
+    if parts.len() != 4 || parts[0].len() != 32 { return false }
+    for i in 0..32 {
+        let c = parts[0].byte(i)
+        if !(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'z') { return false }
+    }
+    parts[1] == "clot"
+        && (parts[2] == "npm" || parts[2] == "pnpm" || parts[2] == "bun")
         && parts[3] == "tree"
 }
 
-priv fn prior_link(path: str) -> Option<str> needs { std.sys.Fs } fails { Invalid, std.sys.IoError } {
+priv fn prior_link(path: str) -> Option<str> needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
     if !std.sys.Fs.exists(path)? { return .None }
     require(std.sys.Fs.stat(path)?.kind is .Symlink, "refusing to replace unmanaged $path")?
     let link = std.sys.Fs.read_link(path)?
@@ -33,18 +38,18 @@ priv fn prior_link(path: str) -> Option<str> needs { std.sys.Fs } fails { Invali
     .Some(link)
 }
 
-priv fn execute(program: str, args: Vec<str>) -> str needs { std.sys.Process } fails { Invalid, std.sys.IoError } {
+priv fn execute(program: str, args: Vec<str>) -> str needs { std.sys.Process } fails { InstallError, std.sys.IoError } {
     let cmd = std.sys.command(program)
     cmd.args = args.clone()
     cmd.stderr = .Inherit
     let result = std.sys.Process.run(cmd) catch {
-        std.sys.Nonzero { .. } => fail Invalid { reason: "$program failed, no tree published" },
+        std.sys.Nonzero { .. } => fail InstallError { reason: "$program failed, no tree published" },
         _ => ?
     }
     result.stdout.trim()
 }
 
-priv fn realize(job: Install, state: str) -> str needs { std.sys.Fs, std.sys.Process } fails { Invalid, std.sys.IoError } {
+priv fn realize(job: Install, state: str) -> str needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
     let pending = "$state/candidate"
     if std.sys.Fs.exists(pending)? {
         require(std.sys.Fs.stat(pending)?.kind is .Symlink, "refusing to replace unmanaged candidate")?
@@ -78,27 +83,26 @@ priv fn realize(job: Install, state: str) -> str needs { std.sys.Fs, std.sys.Pro
     generation.clone()
 }
 
-priv fn frozen_inputs(job: Install) -> Frozen needs { std.sys.Fs }
-    fails { Invalid, std.sys.IoError, std.Malformed } {
+priv fn frozen_inputs(job: Install) -> clotplan.Frozen needs { std.sys.Fs }
+    fails { InstallError, std.sys.IoError, std.Malformed } {
     let file = match job.adapter {
         "npm" => "package-lock.json",
         "pnpm" => "pnpm-lock.yaml",
         "bun" => "bun.lock",
-        _ => fail Invalid { reason: "unsupported lock adapter" }
+        _ => fail InstallError { reason: "unsupported lock adapter" }
     }
-    Frozen {
-        adapter: job.adapter.clone()
-        manifest: std.sys.Fs.read_text("${job.project}/package.json")?
-        lock: std.sys.Fs.read_text("${job.project}/$file")?
-        config: std.sys.Fs.read_text(job.policy)?
-    }
+    clotverify.read(job.adapter, clotverify.Files {
+        manifest: "${job.project}/package.json"
+        lock: "${job.project}/$file"
+        policy: job.policy.clone()
+    })?
 }
 
 priv fn install(job: Install) needs { std.sys.Fs, std.sys.Stdio, std.sys.Process }
-    fails { Invalid, std.sys.IoError, std.Malformed } {
+    fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
     let initial = frozen_inputs(job)?
     let plan_file = "${job.project}/${job.adapter}.plan.json"
-    let planned = "${std.json.encode_pretty(plan(initial)?)}\n"
+    let planned = clotplan.render(initial)?
     require(std.sys.Fs.read_text(plan_file)? == planned, "stale plan")?
     let state = "${job.project}/.clot"
     let live = "${job.project}/node_modules"

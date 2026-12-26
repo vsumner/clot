@@ -1,4 +1,4 @@
-namespace clot
+namespace clotplan
 
 priv fn npm_slot(path: str, entry: std.json.Value, policy: Policy) -> Slot fails { Invalid } {
     fields(entry, ["version", "resolved", "integrity", "dependencies", "license"])?

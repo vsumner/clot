@@ -1,4 +1,4 @@
-namespace clot
+namespace clotplan
 
 priv fn parse_json(text: str) -> std.json.Value fails { Invalid } {
     std.json.Value.parse(text) catch {

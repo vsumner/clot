@@ -1,0 +1,5 @@
+Package {
+    name: "clotplan"
+    caps: []
+    deps: [Dep { name: "yaml", caps: [] }]
+}

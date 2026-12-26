@@ -50,7 +50,8 @@ def replay(entries, tmp, rebuild, reference):
         raise AssertionError("incomplete derivation coverage")
     if rebuild:
         extras = {Path(env["clot"]) for env in envs.values() if "clot" in env}
-        extras.update([reference, (ROOT / ".clot/build").resolve(strict=True)])
+        extras.update([reference, (ROOT / ".clot/build").resolve(strict=True),
+                       Path(output([*NIX, "build", "--no-link", "--print-out-paths", ".#cli"]))])
         drv.extend(output(["nix-store", "--query", "--deriver", *sorted(extras)]).splitlines())
         if len(set(drv)) != len(entries) + len(extras) or any(not d.endswith(".drv") for d in drv):
             raise AssertionError("missing or ambiguous derivation for rebuild")

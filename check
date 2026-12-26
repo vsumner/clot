@@ -25,7 +25,8 @@ export PATH="$PWD/.clot/references/bin:$PATH"
 ./dev --version
 ./dev check src
 ./dev lint src
-export BLOOD_NO_VERDICT_CACHE=1
+export BLOOD_NO_VERDICT_CACHE=1 BLOOD_OFFLINE=1
+python3 -B tests/boundary.py
 ./dev test --engine vm src
 ./dev test --engine vm --seeds 0:128 src
 /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:48737"))' \

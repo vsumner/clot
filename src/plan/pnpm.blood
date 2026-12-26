@@ -1,4 +1,4 @@
-namespace clot
+namespace clotplan
 
 priv fn yaml_node(doc: yaml.Doc, id: yaml.NodeId) -> std.json.Value fails { Invalid } {
     require(doc.anchor(id).is_none() && doc.tag(id).is_none(), "unsupported YAML anchor or tag")?

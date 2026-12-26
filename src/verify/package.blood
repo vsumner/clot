@@ -1,0 +1,6 @@
+Package {
+    name: "clotverify"
+    entry: "clotverify.main"
+    caps: [.Env, .Fs, .Stdio]
+    deps: [Dep { name: "clotplan", caps: [] }]
+}
