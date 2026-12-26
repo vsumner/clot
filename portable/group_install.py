@@ -4,8 +4,8 @@ import json
 import os
 from pathlib import Path
 
-from host import (SHARE, USAGE, Checkout, Compilation, admit, admitted, command, encode, guard, inspect_outputs,
-                  nix, publish, receipt_path, registered, separate, state, unique, verify)
+from host import (ROOT, SHARE, STORE, USAGE, Checkout, Compilation, admit, admitted, check_live, command, encode, guard, inspect_outputs,
+                  nix, receipt_path, registered, separate, state, unique, verify)
 from inputs import capture, digest, read, require
 
 
@@ -42,12 +42,12 @@ def verify_all(jobs, candidates, built):
     return checked
 
 
-def realize_many(directory, jobs, mirror, writer):
+def realize_many(directory, jobs, mirror, writer, expected=None):
     requests = []
     for job in jobs.values():
-        root, packet = job.graph.packet(job.project.parent, mirror)
+        root, packet = job.graph.packet(mirror)
         packet["plan"] = job.graph.plan.decode()
-        requests.append(dict(snapshot=json.dumps(packet), mirror=str(root)))
+        requests.append(dict(snapshot=json.dumps(packet), mirror=str(root), expected=str(STORE / expected) if expected else ""))
     first = unique(directory, "candidate")
     links = [first, *(directory / f"{first.name}-{i}" for i in range(1, len(jobs)))]
     require(not any(os.path.lexists(link) for link in links), "candidate already exists")
@@ -75,11 +75,11 @@ def evaluate_frames(frames):
     return answers
 
 
-def compile_checkouts(args, projects, held, directory):
+def compile_checkouts(args, projects, held, directory, mode=None):
     snapshots, answers, frames = [], [], []
     size = 0
     for project in projects:
-        snapshot = capture(project)
+        snapshot = capture(project, mode)
         frame = json.dumps(snapshot[0]).encode()
         require(len(frame) <= 1048576, "oversized zone input")
         if size + len(frame) + 1 > 8388608:
@@ -91,26 +91,52 @@ def compile_checkouts(args, projects, held, directory):
     answers.extend(evaluate_frames(frames))
     jobs = []
     for arg, path, fd, snapshot, answer in zip(args, projects, held, snapshots, answers, strict=True):
-        graph = Compilation(path, None, snapshot=snapshot, answer=answer)
+        graph = Compilation(path, mode, snapshot=snapshot, answer=answer)
         jobs.append(Checkout(arg, path, fd, directory, graph))
     return jobs
 
 
-def install_many(args):
+def workspace_command(args, mode):
+    require(mode == "frozen", USAGE)
+    op, given, _, *options = args
+    if op == "proof":
+        require(not options, USAGE)
+        directory = state()
+        project, = separate(directory, [given])
+        with guard(project, True) as held, guard(directory, False):
+            graph = Compilation(project, mode)
+            job = Checkout(given, project, held, directory, graph)
+            row = graph.admission(directory)
+            paths, owners = check_live(directory, job.link, graph.current, graph.plan, row, job.recheck)
+            return dict(mode=mode, target=row, paths=paths, outputs=owners, observed=graph.answer["evidence"])
+    expected = None
+    if len(options) >= 2 and options[-2] == "--expect":
+        expected = options.pop()
+        options.pop()
+        require(ROOT.fullmatch(expected), "expected a Clot root basename")
+    require(options in ([], ["--nix"]), USAGE)
+    return install_many([*options, given], single=mode, expected=expected)["installs"][0]
+
+
+def install_many(args, *, single=None, expected=None):
+    mode = single
+    if not single and args[:1] == ["--frozen"]:
+        mode, args = "frozen", args[1:]
     force = args[:1] == ["--nix"]
     if force or args[:1] == ["--tracked"]:
         args = args[1:]
     mirror = None
-    if args[:1] == ["--mirror"]:
+    if not mode and args[:1] == ["--mirror"]:
         require(len(args) >= 4 and args[1], USAGE)
         mirror = Path(args[1])
         args = args[2:]
-    require(2 <= len(args) <= 100 and all(s and not s.startswith("--") for s in args), USAGE)
+    require((len(args) == 1 if single else 2 <= len(args) <= 100) and all(s and not s.startswith("--") for s in args), USAGE)
     directory = state()
     projects = separate(directory, args)
+    require(len({(p.stat().st_dev, p.stat().st_ino) for p in projects}) == len(args), "duplicate checkout identity")
     with ExitStack() as locks:
         held = [locks.enter_context(guard(path, True)) for path in projects]
-        jobs = compile_checkouts(args, projects, held, directory)
+        jobs = compile_checkouts(args, projects, held, directory, mode)
         missing = {}
         for job in jobs:
             key = job.graph.key
@@ -121,18 +147,21 @@ def install_many(args):
             for job in jobs:
                 if job.graph.key not in missing:
                     admitted(directory, job.graph.admission(directory))
-            realize_many(directory, missing, mirror, writer)
+            realize_many(directory, missing, mirror, writer, expected)
         rows = [job.graph.admission(directory) for job in jobs]
         for job, row in zip(jobs, rows, strict=True):
             admitted(directory, row)
+            require(expected is None or row["root"] == expected, "different frozen snapshot")
             if missing:
                 job.before_admission()
         results = []
         for job, row in zip(jobs, rows, strict=True):
-            changed = publish(directory, job.project, row, job.old, job.recheck)
+            changed = job.install(row)
             route = "nix" if job.graph.key in missing else "tracked"
             results.append(dict(target=row, changed=changed, route=route,
                                 observations=len(job.graph.answer["evidence"])))
+            if mode:
+                results[-1].update(mode=mode, app=str(STORE / row["root"] / "@zone/app"))
         for job, row in zip(jobs, rows, strict=True):
             job.confirm(row, "group publication")
     return dict(action="install-many", installs=results)

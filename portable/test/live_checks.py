@@ -1,6 +1,8 @@
 """Compare the packaged workspace CLI with pnpm's actual frozen choices."""
 from contextlib import contextmanager
 import json
+import os
+from pathlib import Path
 import subprocess
 
 import live_native as native
@@ -105,3 +107,59 @@ def planning(run):
     assert not any(run.roots.iterdir())
     print(f"{len(cases)} native lock shapes, {refused} invalid plans refused. Live source excluded only from backing.")
     return refused
+
+
+def frozen(run):
+    from linked import Linked, zone_files
+
+    source = run.work / "source"
+    native.seed(source, run.work / "store")
+    repo = Linked(source, zone_files(source))
+    projects = [repo.create(run.work / key) for key in ("left", "right")]
+    left, right = projects
+    baseline, repeated = call(run, "install-many", "--frozen", *projects)["installs"]
+    assert baseline == repeated and baseline["changed"] and baseline["route"] == "nix"
+    expected = baseline["target"]
+    app = Path(baseline["app"])
+    old = call(run, "proof", right, "--frozen")
+    assert len(old["paths"]) == 8 and old["target"] == expected
+    pin = ("--expect", expected["root"])
+    for path in projects:
+        repo.check(path)
+        assert not os.path.lexists(path / "node_modules")
+        assert os.path.samestat((path / ".clot-ci").lstat(), (run.roots / expected["root"]).lstat())
+        assert call(run, "proof", path, "--frozen") == old
+        assert native.observe(path / ".clot-ci/@zone/app") == native.expected()
+    confirmed = call(run, "install", right, "--frozen", "--nix", *pin)
+    assert not confirmed["changed"] and confirmed["target"] == expected
+    native.edit(left / "reader/index.js", "experiment")
+    call(run, "proof", left, "--frozen", reject="admission")
+    call(run, "install", left, "--frozen", *pin, reject="differs")
+    assert (left / ".clot-ci").resolve() == app.parents[1]
+    assert native.observe(app) == native.expected()
+    changed = call(run, "install", left, "--frozen")
+    after = call(run, "proof", left, "--frozen")
+    assert after["target"] == changed["target"] != expected
+    assert native.observe(Path(changed["app"])) == native.expected("experiment")
+    reused = {name for name, path in old["outputs"].items() if after["outputs"].get(name) == path}
+    assert reused == {"pin-lib", "pin-binding"}
+    call(run, "install", left, "--frozen", *pin, fast=True, reject="different frozen snapshot")
+    assert call(run, "proof", left, "--frozen") == after
+    assert call(run, "proof", right, "--frozen") == old
+    before = (left / "app/index.js").read_bytes()
+    (left / "app/index.js").write_bytes(before + b"\n")
+    call(run, "proof", left, "--frozen", reject="admission")
+    call(run, "install", left, "--frozen")
+    app_edit = call(run, "proof", left, "--frozen")
+    assert {k for k in after["outputs"] if after["outputs"][k] != app_edit["outputs"][k]} == {"root", "app"}
+    (left / "app/index.js").write_bytes(before)
+    native.edit(left / "reader/index.js", "base")
+    restored = call(run, "install", left, "--frozen", *pin, fast=True)
+    assert restored["route"] == "tracked" and restored["changed"] and restored["target"] == expected
+    assert call(run, "proof", left, "--frozen") == old
+    for path in projects:
+        repo.check(path)
+        path.rename(path.with_suffix(".away"))
+    assert native.observe(app) == native.expected()
+    print("Frozen app runs without checkout. Two identical pins, two providers retained, two pin mismatches refused.")
+    return dict(initial=old, readerEdit=after, entryEdit=app_edit)

@@ -10,7 +10,7 @@ import stat
 import subprocess
 import sys
 
-from pnpm_workspace import MODES, check_workspace
+from pnpm_workspace import FILE, MODES, check_workspace
 from inputs import ENGINE, LOCKS, SHARE, SYSTEM, archives, capture, check_bindings, digest, prior, read, require
 
 STORE = Path(ENGINE.get("store", "/nix/store"))
@@ -20,6 +20,9 @@ NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow
        "false", "--option", "substituters", "", "--option", "builders", ""]
 USAGE = """usage: clot plan [PROJECT] [--from npm|pnpm|bun]
        clot plan WORKSPACE (--live | --frozen)
+       clot install WORKSPACE --frozen [--nix] [--expect ROOT]
+       clot proof WORKSPACE --frozen
+       clot install-many --frozen [--nix] WORKSPACE WORKSPACE...
        clot install [PROJECT] [--from npm|pnpm|bun] [--nix | --tracked] [--mirror DIR]
        clot install-many [--nix | --tracked] [--mirror DIR] PROJECT PROJECT...
        clot activate-many --tracked [--from npm|pnpm|bun] PROJECT PROJECT...
@@ -153,6 +156,8 @@ def check_layout(directory, packages, bins=(), entry=False):
 def closure(tree, graph, info):
     owners = {z["id"]: z for z in graph["zones"]}
     independent = sum(z["packages"]["adapter"] == "npm-v3-flat" for z in owners.values()) > 1
+    live = "workspace" in graph and graph["workspace"][0]["mode"] == "live"
+    pins = {z["id"] for z in owners.values() if z["packages"]["adapter"] == FILE}
     paths, bound, locations = {}, {}, {}
     packages = set()
 
@@ -168,6 +173,20 @@ def closure(tree, graph, info):
         paths[owner] = path
         zone = owners[owner]
         directory = tree if owner == graph["entry"] else Path(path) / "node_modules"
+        if owner in pins:
+            source, = zone["packages"]["archives"]
+            label = "clot-" + owner + "-" + source["name"] + "-" + source["version"]
+            package = json.loads(read(Path(path) / "package.json", 65536))
+            require(Path(path).name.partition("-")[2] == label and not info[path]["references"]
+                    and all(package[k] == source[k] for k in ("name", "version")), "wrong workspace provider")
+            check_layout(directory, [])
+            return
+        if live:
+            check_layout(directory, pins, entry=True)
+            for pin in pins:
+                visit(pin, link(directory, pin))
+            require(set(info[path]["references"]) == {paths[pin] for pin in pins}, "unexpected live backing")
+            return
         if owner != graph["entry"]:
             main = "app.js" if zone["packages"]["adapter"] == "npm-v3-flat" else "index.js"
             require(digest(read(Path(path) / "package.json", 65536)) == zone["manifest"],
@@ -228,7 +247,8 @@ def closure(tree, graph, info):
         require(refs == set(info[path]["references"]), "producer outputs differ")
 
     visit(graph["entry"], str(tree))
-    require(paths.keys() == owners.keys(), "incomplete zone closure")
+    expected = pins | {graph["entry"]} if live else owners.keys()
+    require(paths.keys() == expected, "incomplete zone closure")
     require(set(info) == packages | set(paths.values()), "unexpected closure")
     records = [dict(path=p, narHash=info[p]["narHash"], references=sorted(info[p]["references"]))
                for p in sorted(info)]
@@ -356,8 +376,7 @@ def owned(directory, link):
     return tree
 
 
-def publish(directory, project, row, old, recheck):
-    link = project / "node_modules"
+def publish(directory, link, row, old, recheck):
     anchor = admitted(directory, row)
     tree = STORE / row["root"]
     if old == tree:
@@ -422,15 +441,15 @@ def build(directory, current, plan, mirror, packet, expected, recheck, writer):
         candidate.unlink(missing_ok=True)
 
 
-def check_live(directory, project, current, plan, row, recheck):
+def check_live(directory, link, current, plan, row, recheck):
     admitted(directory, row)
     tree = STORE / row["root"]
-    require(owned(directory, project / "node_modules") == tree, "project does not hold the locked tree")
+    require(owned(directory, link) == tree, "project does not hold the locked tree")
     actual, paths, owners = verify(current, STORE / row["drv"], tree, plan)
     require(actual == row, "live contents differ from lock")
     recheck()
     admitted(directory, row)
-    require(owned(directory, project / "node_modules") == tree, "lease changed during proof")
+    require(owned(directory, link) == tree, "lease changed during proof")
     return paths, owners
 
 
@@ -521,7 +540,7 @@ def activate_many(directory, args, option, adapter):
                 recheck_dir(given, project, held)
                 check(project)
 
-            changed += publish(directory, project, row, old, recheck)
+            changed += publish(directory, project / "node_modules", row, old, recheck)
     return dict(action="activate-many", target=row, changed=changed, total=len(projects))
 
 
@@ -563,9 +582,9 @@ def local(args, directory, project, option, held, writer):
         if op == "install":
             realize(directory, inputs, Path(args[2]), row, before_admission, writer)
     if op == "proof":
-        paths, _ = check_live(directory, project, current, selected(inputs), row, recheck)
+        paths, _ = check_live(directory, project / "node_modules", current, selected(inputs), row, recheck)
         return dict(target=row, closure=paths)
-    changed = publish(directory, project, row, live, recheck)
+    changed = publish(directory, project / "node_modules", row, live, recheck)
     return dict(action=op, target=row, changed=changed)
 
 
@@ -618,27 +637,32 @@ class Compilation:
             check_bindings(self.request, self.product)
         if adapter in MODES:
             check_workspace(project, adapter, self.answer, self.files)
-        self.sources = archives(project if adapter in MODES else project.parent, self.product)
+        self.root = project if adapter in MODES else project.parent
+        self.sources = archives(self.root, self.product)
         self.plan_hash = digest(self.plan)
         self.key = digest(encode(self.current)) if self.public else self.plan_hash
 
-    def packet(self, root, mirror):
+    def packet(self, mirror):
         if self.public:
             require(mirror is not None, "first realization requires --mirror DIR")
             return mirror, {key: value.decode() for key, value in self.public.items()}
         payload = {}
         for owner, raw in self.files.items():
-            source = raw.get("index.js", raw.get("app.js", b""))
+            source = b"" if self.adapter == "live" else raw.get("index.js", raw.get("app.js", b""))
             payload[owner] = dict(manifest=raw["package.json"].decode(), source=source.decode())
         packet = dict(files=payload)
-        if self.adapter or any("app.js" in raw for raw in self.files.values()):
+        if self.adapter in LOCKS or any("app.js" in raw for raw in self.files.values()):
             require(mirror is not None, "first realization requires --mirror DIR")
             packet["registry"] = str(mirror.resolve(strict=True))
-        return root, packet
+        return self.root, packet
 
     def check_directories(self, project, directory):
         for owner in self.files:
-            project_dir(project if self.adapter else project.parent / owner, directory)
+            if self.adapter in MODES:
+                folder = project if owner == "root" else project / owner
+            else:
+                folder = project if self.adapter else project.parent / owner
+            project_dir(folder, directory)
 
     def recheck(self, project):
         require(capture(project, self.adapter) == (self.request, self.files)
@@ -655,7 +679,6 @@ def workspace(args, adapter):
     op, given = args[0], Path(args[1])
     project = given.resolve(strict=True)
     require(not given.is_symlink() and project.is_dir(), "expected a direct project directory")
-    root = project.parent
     with guard(project, True) as held:
         graph = Compilation(project, adapter)
         answer = graph.answer
@@ -672,7 +695,7 @@ def workspace(args, adapter):
         graph.check_directories(project, directory)
 
         def install(row, route, old):
-            changed = publish(directory, project, row, old, recheck)
+            changed = publish(directory, project / "node_modules", row, old, recheck)
             return encode(dict(target=row, changed=changed, route=route, observations=len(answer["evidence"])))
 
         if op == "proof" or args[2] == "--tracked":
@@ -680,7 +703,7 @@ def workspace(args, adapter):
                 if op == "proof" or os.path.lexists(receipt_path(directory, graph.key)):
                     row = graph.admission(directory)
                     if op == "proof":
-                        paths, owners = check_live(directory, project, graph.current, graph.plan, row, recheck)
+                        paths, owners = check_live(directory, project / "node_modules", graph.current, graph.plan, row, recheck)
                         return encode(dict(target=row, paths=paths, pins=pins(answer, owners),
                                            observed=answer["evidence"], selected=graph.sources))
                     return install(row, "tracked", owned(directory, project / "node_modules"))
@@ -692,7 +715,7 @@ def workspace(args, adapter):
                 recheck()
                 require(owned(directory, project / "node_modules") == old, "lease changed before admission")
 
-            mirror, packet = graph.packet(root, Path(args[4]) if len(args) == 5 else None)
+            mirror, packet = graph.packet(Path(args[4]) if len(args) == 5 else None)
             row = build(directory, graph.current, graph.plan, mirror, packet, None, before_admission, writer)
             return install(row, "nix", old)
 
@@ -705,7 +728,14 @@ class Checkout:
         self.graph = graph if graph is not None else Compilation(project, None)
         self.graph.check_directories(project, directory)
         self.directory = directory
-        self.old = owned(directory, project / "node_modules")
+        self.link = project / (".clot-ci" if self.graph.adapter == "frozen" else "node_modules")
+        self.old = self.prior()
+
+    def prior(self):
+        return owned(self.directory, self.link)
+
+    def install(self, row):
+        return publish(self.directory, self.link, row, self.old, self.recheck)
 
     def recheck(self):
         recheck_dir(self.given, self.project, self.held)
@@ -713,19 +743,19 @@ class Checkout:
 
     def before_admission(self):
         self.recheck()
-        require(owned(self.directory, self.project / "node_modules") == self.old, "lease changed before admission")
+        require(self.prior() == self.old, "lease changed before admission")
 
     def confirm(self, row, operation):
         self.recheck()
         admitted(self.directory, row)
-        require(owned(self.directory, self.project / "node_modules") == STORE / row["root"],
+        require(self.prior() == STORE / row["root"],
                 f"lease changed during {operation}")
 
     def inspect(self, directory):
         import explain
 
         self.row = self.graph.admission(directory)
-        paths, locations = check_live(directory, self.project, self.graph.current, self.graph.plan,
+        paths, locations = check_live(directory, self.link, self.graph.current, self.graph.plan,
                                       self.row, self.recheck)
         origins = command([SHARE / "select", "lineage"], self.graph.plan)
         return dict(root=self.row["root"], rows=explain.indexed(origins, locations, paths))
@@ -768,8 +798,13 @@ def main(args):
         return inspect(args)
     if args and args[0] in ("plan", "proof", "install") and (len(args) == 1 or args[1].startswith("--")):
         args.insert(1, ".")
-    if len(args) == 3 and args[0] == "plan" and args[2] in ("--live", "--frozen"):
-        return workspace(args, args[2][2:])
+    if len(args) >= 3 and args[0] in ("plan", "install", "proof") and args[2] in ("--live", "--frozen"):
+        mode = args[2][2:]
+        if args[0] == "plan":
+            require(len(args) == 3, USAGE)
+            return workspace(args, mode)
+        from group_install import workspace_command
+        return encode(workspace_command(args, mode))
     adapter = None
     group = args[:2] == ["activate-many", "--tracked"]
     if len(args) >= 4 and (group or args[0] in ("plan", "proof", "install")) and args[2] == "--from":

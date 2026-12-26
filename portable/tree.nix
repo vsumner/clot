@@ -20,7 +20,7 @@ let
     let
       inherit (job) data mirror;
       inherit (record) name version integrity;
-      vendor = adapter == "npm-v3-vendor";
+      vendor = builtins.elem adapter [ "npm-v3-vendor" "pnpm-v9-file" ];
       digest = builtins.convertHash { hash = integrity; toHashFormat = "base16"; };
       path = builtins.toPath (if vendor then mirror + "/${owner}/vendor/${name}.tgz"
                               else if adapter == "npm-v3-flat" then (data.registry or mirror) + "/${digest}.tgz"
@@ -40,20 +40,24 @@ let
               else stored;
     };
   declarations = job: builtins.concatMap
-    (zone: map (archive job zone.id zone.packages.adapter) zone.packages.archives) job.graph.zones;
+    (zone: map (archive job (zone.origin or zone.id) zone.packages.adapter) zone.packages.archives) job.graph.zones;
   verified = builtins.listToAttrs (builtins.concatMap declarations jobs);
 
   project = job:
     let
       inherit (job) data graph expected expectedDrv;
       recipes = index "id" graph.zones;
+      live = graph ? workspace && (builtins.head graph.workspace).mode == "live";
+      pins = builtins.filter (zone: zone.packages.adapter == "pnpm-v9-file") graph.zones;
       independent = builtins.length (builtins.filter (z: z.packages.adapter == "npm-v3-flat") graph.zones) > 1;
       realize = id: zone:
         let
           entry = id == graph.entry;
           graphForZone = zone.packages;
           inherit (graphForZone) adapter;
-          vendor = adapter == "npm-v3-vendor";
+          file = adapter == "pnpm-v9-file";
+          directory = adapter == "pnpm-v9-directory";
+          vendor = file || adapter == "npm-v3-vendor";
           isolated = builtins.elem adapter [ "npm" "pnpm" "bun" ];
           occurrences = builtins.groupBy (slot: slot.archive) graphForZone.instances;
           instances = index "id" graphForZone.instances;
@@ -70,11 +74,12 @@ let
               inherit (record) name version;
               label = builtins.replaceStrings [ "@" "/" ] [ "" "-" ] name;
               slot = builtins.hashString "sha256" (builtins.toJSON [ key record.integrity ]);
-              output = if vendor then "clot-leaf-${name}-${version}"
+              output = if file then "clot-${id}-${label}-${version}"
+                       else if vendor then "clot-leaf-${name}-${version}"
                        else if independent then "clot-slot-${id}-${slot}"
                        else "clot-pkg-${label}-${version}";
               source = builtins.toJSON record;
-              tarball = verified.${(archive job id adapter record).name};
+              tarball = verified.${(archive job (zone.origin or id) adapter record).name};
               peers = instance.peers or [];
             in
             assert validName name && builtins.match "[0-9]+[.][0-9]+[.][0-9]+" version != null;
@@ -108,18 +113,25 @@ let
             assert edge.owner == id && recipes.${edge.target}.name == edge.name;
             { inherit (edge) name; path = toString outputs.${edge.target}; }
           ) zone.imports;
-          links = builtins.toJSON (imports ++ map packageLink graphForZone.layout);
-          files = data.files.${id};
-          manifest = if entry then builtins.toJSON (builtins.removeAttrs
+          links = builtins.toJSON (if live && entry then
+            map (pin: { name = pin.id; path = toString outputs.${pin.id}; }) pins
+            else imports ++ map packageLink graphForZone.layout);
+          files = data.files.${zone.origin or id};
+          manifest = if entry && !directory then builtins.toJSON (builtins.removeAttrs
             (builtins.fromJSON files.manifest) [ "private" ]) else files.manifest;
           name = if entry then "clot-zones-tree" else "clot-zone-${id}";
           plan = builtins.toFile "clot-plan.json" data.plan;
         in
         assert safe id && graphForZone.schema == 2 && graphForZone.system == system;
-        assert vendor || isolated || adapter == "npm-v3-flat";
+        assert vendor || directory || isolated || adapter == "npm-v3-flat";
+        assert (file || directory) == (graph ? workspace);
         assert isolated || graphForZone.layout == builtins.attrNames instances;
         assert !isolated || (entry && zone.imports == [] && builtins.length graph.zones == 1);
-        if entry && adapter == "npm-v3-flat" then
+        if file then
+          assert !entry && zone.imports == [] && builtins.length graphForZone.layout == 1;
+          assert id == "pin-${zone.origin}" && graphForZone.layout == [ "node_modules/${zone.name}" ];
+          packages."node_modules/${zone.name}"
+        else if entry && adapter == "npm-v3-flat" then
           assert zone.imports == [] && builtins.length graph.zones == 1;
           build "clot-portable-tree" builder "tree" {
             inherit core node plan links;
@@ -130,13 +142,13 @@ let
         else
           assert (if vendor then zone.name == "@zone/${id}" else validName zone.name);
           assert builtins.hashString "sha256" manifest == zone.manifest;
-          assert entry || builtins.hashString "sha256" files.source == zone.source;
+          assert entry || (!live && builtins.hashString "sha256" files.source == zone.source);
           build name publish (if entry then "entry" else "zone") ({
             inherit links;
           } // (if entry then { inherit plan; } else {
             manifest = builtins.toFile "package.json" files.manifest;
             source = builtins.toFile "index.js" files.source;
-          } // (if vendor then {} else { main = "app.js"; policy = zone.policy; })));
+          } // (if vendor || directory then {} else { main = "app.js"; policy = zone.policy; })));
       outputs = builtins.mapAttrs realize recipes;
       tree = outputs.${graph.entry};
     in
