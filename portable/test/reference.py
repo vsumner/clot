@@ -73,12 +73,12 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def payloads(fixture, target):
+def payloads(fixture, target, runtime=None):
     """Check all installed bytes before allowing the fixture probe to load esbuild."""
     for name, digest in FILES.items():
         assert sha((target / name).read_bytes()) == digest
     data = json.loads((target / "package-lock.json").read_bytes())["packages"]
-    modules = target / "node_modules"
+    modules = (runtime or target) / "node_modules"
     result = {}
     for name in sorted(expected(host())):
         entry = data[f"node_modules/{name}"]
@@ -113,10 +113,10 @@ def payloads(fixture, target):
     return result
 
 
-def observe(fixture, work, target):
-    payload = payloads(fixture, target)
+def observe(fixture, work, target, runtime=None):
+    payload = payloads(fixture, target, runtime)
     js = (HERE / "test/oracle.cjs").read_text()
-    report = json.loads(execute(work, target, "node", "-e", js))
+    report = json.loads(execute(work, runtime or target, "node", "-e", js))
     system = host()
     assert set(report["observed"]) == expected(system)
     assert len(report["edges"]) == len(expected(system)) + 1
