@@ -18,6 +18,10 @@ Once the pinned tools and reference managers are present, run this from the chec
 
 It builds the current CLI and verifier in a disposable Nix store. You’ll see Node load both leaf versions, a second worktree reuse the same generation, one changed dependency and two peer contexts for one archive. It also pins the peer example in `clot.lock`, installs four linked worktrees with zero install-time Nix calls, then verifies each with Node and `clot proof` and rejects a one-byte change. The fourth checkout uses `clot activate` without a mirror. The demo uses the supplied fixtures offline and removes its temporary projects and store on exit.
 
+### Compare lock formats
+
+Run `./check --formats` to test a single packed file against the two separate files. It uses synthetic packages, a loopback registry to prime isolated caches and a disposable Nix store. It checks exact rebuilds after collection and then runs each manager offline with frozen inputs. [The results](docs/companion.md#does-clot-need-a-replacement-lock) explain why Clot keeps the upstream filename.
+
 ## Replay 100 worktrees
 
 With the pinned tools present, run this from the checkout on the local Nix 2.36.0 daemon.

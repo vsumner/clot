@@ -81,6 +81,54 @@ def locks(prefix=""):
     return dict(companion_matches=8, replay_matches=8, graph_matches=0, other_trees=8, other_packages=len(packages))
 
 
+def packets(versions):
+    data = json.loads((DOCS / "packets.json").read_bytes())
+    locks = {"npm": "package-lock.json", "pnpm": "pnpm-lock.yaml", "bun": "bun.lock"}
+    assert data["schema"] == 1 and data["versions"] == {key: versions[key] for key in locks}
+    groups = {}
+    sizes = []
+    successes = []
+
+    def digest(raw):
+        return hashlib.sha256(raw).hexdigest()
+
+    for row in data["trials"]:
+        case, manager, newline = row["case"], row["manager"], row["newline"]
+        pair = groups.setdefault((case, manager), {})
+        assert type(newline) is bool and newline not in pair and case in ("base", "peers")
+        assert row["original"] == row["rebuilt"] and row["dual_exit"] == 0
+        assert row["proof"] == row["rebuilt_proof"] and len(bytes.fromhex(row["proof"])) == 32
+        outcome = pair[newline] = row["original"]
+        count = 6 if case == "peers" else 4
+        assert len(set(outcome["packages"])) == len(set(outcome["recipes"])) == count
+        assert row["collected"] == count + 1
+        first, second = ("clot-red", "clot-blue") if case == "peers" else ("clot-a", "clot-b")
+        assert outcome["node"] == {first: "1.0.0/1.0.0", second: "1.0.0/2.0.0"}
+        assert row["single_exit"] == (0 if manager == "bun" else 1)
+        if not row["single_exit"]:
+            successes.append(manager)
+        if manager == "bun" and not newline:
+            assert row["bun_changed"] == dict.fromkeys(("packet", "invalid", "absent"), "1.1.0/2.0.0")
+        else:
+            assert row["bun_changed"] is None
+        fixture = DOCS.parent / "fixtures" / case
+        raw = (fixture / locks[manager]).read_bytes() + b"\n" * newline
+        header = dict(schema=1, system="aarch64-darwin", adapter=manager,
+                      manifest_sha256=digest((fixture / "package.json").read_bytes()), upstream_sha256=digest(raw),
+                      policy_sha256=digest((DOCS.parent / "policy.json").read_bytes()), root=outcome["root"])
+        packet = (json.dumps(header, indent=2) + "\n").encode() + raw
+        assert len(packet) == row["bytes"] and digest(packet) == row["packet"]
+        sizes.append(len(packet))
+    assert set(groups) == {("base", m) for m in locks} | {("peers", "pnpm")}
+    for pair in groups.values():
+        assert set(pair) == {False, True}, "expected both original and newline packet trials"
+        a, b = pair[False], pair[True]
+        assert a["root"] != b["root"] and a["drv"] != b["drv"]
+        assert all(a[k] == b[k] for k in ("packages", "recipes", "nar", "node"))
+    return dict(rebuilt=len(sizes), bytes=[min(sizes), max(sizes)], dual_passed=len(sizes),
+                single_passed=len(successes), single_managers=sorted(set(successes)))
+
+
 def checkouts(inventory, prefix=""):
     result = {}
     unique = {}
@@ -451,7 +499,12 @@ def report(data):
     for k, r in data["native"]["cases"].items():
         print(f'  {k:>8} · {r["manager"][0]:.2f} / {r["retained"][0]:.2f} / {r["activate"][0]:.2f} · '
               f'{r["vs_retained"]["wins"]}/12 faster retained')
-    print('Standalone lock · 8/8 exact paths with original bytes, 0/8 with the graph alone')
+    formats = verified["locks"]
+    packet = data["packets"]
+    print(f'Exact roots · companion {formats["companion_matches"]}/8 · source and graph {formats["replay_matches"]}/8 · '
+          f'graph alone {formats["graph_matches"]}/8 · unpacked after collection {packet["rebuilt"]}/8')
+    print(f'Native frozen commands · both files {packet["dual_passed"]}/8 · one file {packet["single_passed"]}/8 '
+          f'({", ".join(packet["single_managers"])} also installed with a missing or invalid packet)')
     print('Checked saved evidence only. Run ./check --worktrees for a live group or ./check --demo for the isolated example.')
 
 
@@ -472,7 +525,7 @@ if __name__ == "__main__":
     assert revisions[-1] == native["revision"]
     data = dict(schema=1, revisions=revisions, original=summarize(""), verified=summarize("verified/"), release=summarize("release/"),
                 serial_volume=volumes(), volume=volumes("release/"), digest=archive_comparison(),
-                native=native, measured=same_inputs(native))
+                native=native, measured=same_inputs(native), packets=packets(native["versions"]))
     if args.json:
         json.dump(data, sys.stdout, indent=2)
         print()

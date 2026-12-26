@@ -108,6 +108,22 @@ The [graph-only test linker](../tests/standalone.nix) reproduced the original NA
 
 The [395-byte pnpm companion](verified/clot.lock) stores a schema version, system, adapter, SHA-256 of each of the manifest, upstream lock and policy, and the expected generation basename. Exact bytes matter, including whitespace. A one-byte change requires an explicit `clot lock`. No install writes the upstream lock or silently refreshes the companion.
 
+### Can one file do the same job without duplicating the graph?
+
+Yes for replay, with an unpacking step. In a [separate test](../tests/packet.py) we combined the exact companion header and the raw upstream bytes. The file takes **1,407–1,862 bytes**, exactly the size of the two separate files together. It carries no plan. This is a test transport only. The CLI still requires both named files.
+
+We removed the original project, collected the disposable store and checked that the entire installed closure and its root derivation were gone. The source directory contained just `package.json` and the packed `clot.lock`. A test helper split that file into the two original files in a new project. A one-byte edit failed in every case. With the original bytes, `clot install --locked` rebuilt all eight exact roots, package paths and recipes from the existing mirror. NAR hashes, full proofs and Node results matched. The pinned tools, policy and synthetic archive mirror stayed available. Each within-run comparison uses the same isolated store prefix.
+
+| Frozen command with warm local cache | Both files | Only the packed lock |
+| --- | ---: | --- |
+| npm 11.21.3 ci | 2/2 | 0/2, required a native lock |
+| pnpm 12.9.0 install | 4/4 | 0/4, reported `ERR_PNPM_NO_LOCKFILE` |
+| Bun 1.4.5 install | 2/2 | 2/2, also succeeded with no lock |
+
+**A successful exit alone would have missed the Bun result.** We changed the manifest pin for `clot-b` from 1.0.0 to 1.1.0 and kept the old lock. With `bun.lock` present, both Bun’s frozen command and Clot refused. With only the old packed file, a malformed packet, or no lock at all, Bun returned success and Node loaded 1.1.0 in all three cases. No `bun.lock` appeared. These observations apply to the pinned version, exact synthetic pins, primed caches and disabled network and scripts.
+
+The [before and after records](packets.json) include the native exit codes and Bun controls. `./check --formats` repeats the live test. A single packet may be useful for transport. Keeping the upstream filename in a working tree preserves native checks at the same total byte count.
+
 ## When Nix actually rebuilds
 
 The [paired disposable-store run](release/cycle.csv) rebuilt the 17-instance npm fixture ten times per route. It used the same packaged test binary and host build tools in both arms, with a prepared plan or companion. Each pair reversed the order of the previous pair. The script collected only its own validated temporary store and checked that each previous package output was gone. Compiler inputs and tools were still warm.
@@ -207,6 +223,7 @@ Start in the checkout with the pinned tools available, as in the [README](../REA
 export PATH="$PWD/.clot/references/bin:$PATH"
 ./check --results
 ./check --demo
+./check --formats
 ./check --isolated
 python3 -B -u tests/standalone.py
 python3 -B -u tests/lease_control.py

@@ -1,0 +1,470 @@
+{
+  "schema": 1,
+  "versions": {
+    "npm": "11.21.3",
+    "pnpm": "12.9.0",
+    "bun": "1.4.5"
+  },
+  "trials": [
+    {
+      "case": "base",
+      "manager": "npm",
+      "newline": false,
+      "bytes": 1824,
+      "packet": "704a3e8b36c4950d68ccc26b576a800c3ccc5cd35d7b92819dda5c2345edf552",
+      "original": {
+        "root": "m1nc6s7v2ipz0148ka1344xlvnq0gwp9-clot-npm-tree",
+        "drv": "r3ayvh0492qc5ayp93q4v7s1nqp00a3b-clot-npm-tree.drv",
+        "nar": "sha256:1cr1pl67cn8axshzx98959ln3lb1330d1l6ryywd62xly2knpdxr",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "rebuilt": {
+        "root": "m1nc6s7v2ipz0148ka1344xlvnq0gwp9-clot-npm-tree",
+        "drv": "r3ayvh0492qc5ayp93q4v7s1nqp00a3b-clot-npm-tree.drv",
+        "nar": "sha256:1cr1pl67cn8axshzx98959ln3lb1330d1l6ryywd62xly2knpdxr",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "proof": "17a7148f41afd193c6ad76d68578f8848376a1fd57c68dc525c8cf2921e120f1",
+      "rebuilt_proof": "17a7148f41afd193c6ad76d68578f8848376a1fd57c68dc525c8cf2921e120f1",
+      "collected": 5,
+      "dual_exit": 0,
+      "single_exit": 1,
+      "bun_changed": null
+    },
+    {
+      "case": "base",
+      "manager": "npm",
+      "newline": true,
+      "bytes": 1825,
+      "packet": "0ac8ad4b61ce77e79d91b0a8452b5aa6bbdfba3aa946a9d1d9ce5dcb97b610cf",
+      "original": {
+        "root": "y4s84ka93w8arbgllhzyz5q151q22pr0-clot-npm-tree",
+        "drv": "582jvp86kmyb01jmr8c8k4mnzdkc5p1k-clot-npm-tree.drv",
+        "nar": "sha256:1cr1pl67cn8axshzx98959ln3lb1330d1l6ryywd62xly2knpdxr",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "rebuilt": {
+        "root": "y4s84ka93w8arbgllhzyz5q151q22pr0-clot-npm-tree",
+        "drv": "582jvp86kmyb01jmr8c8k4mnzdkc5p1k-clot-npm-tree.drv",
+        "nar": "sha256:1cr1pl67cn8axshzx98959ln3lb1330d1l6ryywd62xly2knpdxr",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "proof": "a01832c5295afe799072d9c42dcfc9247b79564a945870d5b3f14f7abf469846",
+      "rebuilt_proof": "a01832c5295afe799072d9c42dcfc9247b79564a945870d5b3f14f7abf469846",
+      "collected": 5,
+      "dual_exit": 0,
+      "single_exit": 1,
+      "bun_changed": null
+    },
+    {
+      "case": "base",
+      "manager": "pnpm",
+      "newline": false,
+      "bytes": 1407,
+      "packet": "30cac0b8b6955a0260d4d62d4ee42168b79afb6d3e9d2d0c2dddcbd50aca61d7",
+      "original": {
+        "root": "qwz2qm4sfp3rfxhaiq7p6rl7qd4y8gkl-clot-pnpm-tree",
+        "drv": "bvhx3rj18gixa20wzlf9dmga00cs3b0s-clot-pnpm-tree.drv",
+        "nar": "sha256:1c9xsafg44j3ifpp3vhgvpa6sf1g97vrhpr08lc3imn3kjm8jljs",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "rebuilt": {
+        "root": "qwz2qm4sfp3rfxhaiq7p6rl7qd4y8gkl-clot-pnpm-tree",
+        "drv": "bvhx3rj18gixa20wzlf9dmga00cs3b0s-clot-pnpm-tree.drv",
+        "nar": "sha256:1c9xsafg44j3ifpp3vhgvpa6sf1g97vrhpr08lc3imn3kjm8jljs",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "proof": "ac32e982645536c66d3a29f3e5589384ee9412108fd7587c733081ab7da7b9ea",
+      "rebuilt_proof": "ac32e982645536c66d3a29f3e5589384ee9412108fd7587c733081ab7da7b9ea",
+      "collected": 5,
+      "dual_exit": 0,
+      "single_exit": 1,
+      "bun_changed": null
+    },
+    {
+      "case": "base",
+      "manager": "pnpm",
+      "newline": true,
+      "bytes": 1408,
+      "packet": "47dec948c1b4480bf5cb93f4ea6e6521b74cf1ce8bec508d72881f57081d8c04",
+      "original": {
+        "root": "1k5x8ixlvdqh2w1wqfkkynav47cxijqd-clot-pnpm-tree",
+        "drv": "l470cm4skpz50507bd9m7r21xpdf0s9w-clot-pnpm-tree.drv",
+        "nar": "sha256:1c9xsafg44j3ifpp3vhgvpa6sf1g97vrhpr08lc3imn3kjm8jljs",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "rebuilt": {
+        "root": "1k5x8ixlvdqh2w1wqfkkynav47cxijqd-clot-pnpm-tree",
+        "drv": "l470cm4skpz50507bd9m7r21xpdf0s9w-clot-pnpm-tree.drv",
+        "nar": "sha256:1c9xsafg44j3ifpp3vhgvpa6sf1g97vrhpr08lc3imn3kjm8jljs",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "proof": "e627440e0e8c69dcf8e65a0478da0175ac2ce2a8ca4c0b470cb2e69c45cceb7d",
+      "rebuilt_proof": "e627440e0e8c69dcf8e65a0478da0175ac2ce2a8ca4c0b470cb2e69c45cceb7d",
+      "collected": 5,
+      "dual_exit": 0,
+      "single_exit": 1,
+      "bun_changed": null
+    },
+    {
+      "case": "base",
+      "manager": "bun",
+      "newline": false,
+      "bytes": 1486,
+      "packet": "e227bae495bf48c2a9fff3ee0035ff46849f0502f23251ecc5abed3fd82fd70a",
+      "original": {
+        "root": "3139cwbpssvj5s49pmdrp770rzq5ndm8-clot-bun-tree",
+        "drv": "q3qqxn2v442v2ypl1g7agcw5bd5yp6rc-clot-bun-tree.drv",
+        "nar": "sha256:1dam0iba286z4z5v4kr7b17cl4c0vyhm44bqgsqg2v4vn6yk2vh5",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "rebuilt": {
+        "root": "3139cwbpssvj5s49pmdrp770rzq5ndm8-clot-bun-tree",
+        "drv": "q3qqxn2v442v2ypl1g7agcw5bd5yp6rc-clot-bun-tree.drv",
+        "nar": "sha256:1dam0iba286z4z5v4kr7b17cl4c0vyhm44bqgsqg2v4vn6yk2vh5",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "proof": "a655191053c4149f1c83acf36f66078d06e058ecb58e89b4691ed4a027a1504c",
+      "rebuilt_proof": "a655191053c4149f1c83acf36f66078d06e058ecb58e89b4691ed4a027a1504c",
+      "collected": 5,
+      "dual_exit": 0,
+      "single_exit": 0,
+      "bun_changed": {
+        "packet": "1.1.0/2.0.0",
+        "invalid": "1.1.0/2.0.0",
+        "absent": "1.1.0/2.0.0"
+      }
+    },
+    {
+      "case": "base",
+      "manager": "bun",
+      "newline": true,
+      "bytes": 1487,
+      "packet": "770cbb9b7df5fe7312c7148486182e78b4a651d8debf077abfc48ffc11714472",
+      "original": {
+        "root": "il1hkdmyby0zd0wwfyxkz3qphkgpj28h-clot-bun-tree",
+        "drv": "zqdqyhf0ar0173sc817ikzb35jmdf13a-clot-bun-tree.drv",
+        "nar": "sha256:1dam0iba286z4z5v4kr7b17cl4c0vyhm44bqgsqg2v4vn6yk2vh5",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "rebuilt": {
+        "root": "il1hkdmyby0zd0wwfyxkz3qphkgpj28h-clot-bun-tree",
+        "drv": "zqdqyhf0ar0173sc817ikzb35jmdf13a-clot-bun-tree.drv",
+        "nar": "sha256:1dam0iba286z4z5v4kr7b17cl4c0vyhm44bqgsqg2v4vn6yk2vh5",
+        "node": {
+          "clot-a": "1.0.0/1.0.0",
+          "clot-b": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "025r5scphws5hhnxk44j0zsi454l1n0p-clot-clot-b-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "hx2gyg3mcp2m2z79bnq3pc0pcn83wr7a-clot-clot-a-1.0.0"
+        ],
+        "recipes": [
+          "4jpg4g0smq0242lhac1f72hx58cvk3v0-clot-clot-a-1.0.0.drv",
+          "4s430vckkg8p9iz771h9mfrqqp5plygw-clot-clot-b-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "proof": "f6be24e8802fb9518f94375fe15762f8a88e6611ba0c477ee0bab909f5ec1578",
+      "rebuilt_proof": "f6be24e8802fb9518f94375fe15762f8a88e6611ba0c477ee0bab909f5ec1578",
+      "collected": 5,
+      "dual_exit": 0,
+      "single_exit": 0,
+      "bun_changed": null
+    },
+    {
+      "case": "peers",
+      "manager": "pnpm",
+      "newline": false,
+      "bytes": 1861,
+      "packet": "0d42c78e508067d691b6d6b88bfab857599535e64936c6cc3b5ba02a11dbb943",
+      "original": {
+        "root": "1xb0mw6vv7sid60yz6rkq8nsb4nf7vnl-clot-pnpm-tree",
+        "drv": "wn3jkx0icfi6bvvmmr8jw4q7m6gz3vrp-clot-pnpm-tree.drv",
+        "nar": "sha256:09savzis752655jim8aak9fch9b7j6lbfsb5jdc1gfdkxarv1cj5",
+        "node": {
+          "clot-red": "1.0.0/1.0.0",
+          "clot-blue": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "5p9q8nk1isywfnbpcc0wzilnxqpxa083-clot-clot-blue-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "l26b20jk0h132xwhmvplbbw67q5w1c7j-clot-clot-adapter-1.0.0",
+          "li0xycrksis44ky4gi9ckqrwj7myy1k6-clot-clot-adapter-1.0.0",
+          "rx1vgv3wjpvvh6kbjmxxnf8cldyb4afi-clot-clot-red-1.0.0"
+        ],
+        "recipes": [
+          "51hbj97ah2hy2w2xgks9dcniqsgm3vb5-clot-clot-adapter-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "g745c3k5jp8vj7jf08shdi2ci0fjx3rs-clot-clot-blue-1.0.0.drv",
+          "jb24myb3r2y57rcax0hw0hy9grqh7n3w-clot-clot-adapter-1.0.0.drv",
+          "mjp2jvn3bz8rp2961lrr8xnmix2j1iif-clot-clot-red-1.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "rebuilt": {
+        "root": "1xb0mw6vv7sid60yz6rkq8nsb4nf7vnl-clot-pnpm-tree",
+        "drv": "wn3jkx0icfi6bvvmmr8jw4q7m6gz3vrp-clot-pnpm-tree.drv",
+        "nar": "sha256:09savzis752655jim8aak9fch9b7j6lbfsb5jdc1gfdkxarv1cj5",
+        "node": {
+          "clot-red": "1.0.0/1.0.0",
+          "clot-blue": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "5p9q8nk1isywfnbpcc0wzilnxqpxa083-clot-clot-blue-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "l26b20jk0h132xwhmvplbbw67q5w1c7j-clot-clot-adapter-1.0.0",
+          "li0xycrksis44ky4gi9ckqrwj7myy1k6-clot-clot-adapter-1.0.0",
+          "rx1vgv3wjpvvh6kbjmxxnf8cldyb4afi-clot-clot-red-1.0.0"
+        ],
+        "recipes": [
+          "51hbj97ah2hy2w2xgks9dcniqsgm3vb5-clot-clot-adapter-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "g745c3k5jp8vj7jf08shdi2ci0fjx3rs-clot-clot-blue-1.0.0.drv",
+          "jb24myb3r2y57rcax0hw0hy9grqh7n3w-clot-clot-adapter-1.0.0.drv",
+          "mjp2jvn3bz8rp2961lrr8xnmix2j1iif-clot-clot-red-1.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "proof": "0fffe23d7b97e720521a594248446cb57ed5127bac0cad7c18beb3c53a94ceeb",
+      "rebuilt_proof": "0fffe23d7b97e720521a594248446cb57ed5127bac0cad7c18beb3c53a94ceeb",
+      "collected": 7,
+      "dual_exit": 0,
+      "single_exit": 1,
+      "bun_changed": null
+    },
+    {
+      "case": "peers",
+      "manager": "pnpm",
+      "newline": true,
+      "bytes": 1862,
+      "packet": "1decf507aa9d9b79a12a6385bd0266e040e61695c17da15587ceac918b63f8e3",
+      "original": {
+        "root": "9ax458v5y4c88xnkiamry5wm0a0czrzn-clot-pnpm-tree",
+        "drv": "9grrh98b1x8rvrd18b3bdaxx1z56nciw-clot-pnpm-tree.drv",
+        "nar": "sha256:09savzis752655jim8aak9fch9b7j6lbfsb5jdc1gfdkxarv1cj5",
+        "node": {
+          "clot-red": "1.0.0/1.0.0",
+          "clot-blue": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "5p9q8nk1isywfnbpcc0wzilnxqpxa083-clot-clot-blue-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "l26b20jk0h132xwhmvplbbw67q5w1c7j-clot-clot-adapter-1.0.0",
+          "li0xycrksis44ky4gi9ckqrwj7myy1k6-clot-clot-adapter-1.0.0",
+          "rx1vgv3wjpvvh6kbjmxxnf8cldyb4afi-clot-clot-red-1.0.0"
+        ],
+        "recipes": [
+          "51hbj97ah2hy2w2xgks9dcniqsgm3vb5-clot-clot-adapter-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "g745c3k5jp8vj7jf08shdi2ci0fjx3rs-clot-clot-blue-1.0.0.drv",
+          "jb24myb3r2y57rcax0hw0hy9grqh7n3w-clot-clot-adapter-1.0.0.drv",
+          "mjp2jvn3bz8rp2961lrr8xnmix2j1iif-clot-clot-red-1.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "rebuilt": {
+        "root": "9ax458v5y4c88xnkiamry5wm0a0czrzn-clot-pnpm-tree",
+        "drv": "9grrh98b1x8rvrd18b3bdaxx1z56nciw-clot-pnpm-tree.drv",
+        "nar": "sha256:09savzis752655jim8aak9fch9b7j6lbfsb5jdc1gfdkxarv1cj5",
+        "node": {
+          "clot-red": "1.0.0/1.0.0",
+          "clot-blue": "1.0.0/2.0.0"
+        },
+        "packages": [
+          "5p9q8nk1isywfnbpcc0wzilnxqpxa083-clot-clot-blue-1.0.0",
+          "66b0dfvw4sfqy81bsj81z42s912zgi24-clot-clot-leaf-1.0.0",
+          "d2vb7ilakkh4idxshqx3aqyfj68gv8g2-clot-clot-leaf-2.0.0",
+          "l26b20jk0h132xwhmvplbbw67q5w1c7j-clot-clot-adapter-1.0.0",
+          "li0xycrksis44ky4gi9ckqrwj7myy1k6-clot-clot-adapter-1.0.0",
+          "rx1vgv3wjpvvh6kbjmxxnf8cldyb4afi-clot-clot-red-1.0.0"
+        ],
+        "recipes": [
+          "51hbj97ah2hy2w2xgks9dcniqsgm3vb5-clot-clot-adapter-1.0.0.drv",
+          "8ffx2znymshihw0x41hvfz733z1wk5fn-clot-clot-leaf-2.0.0.drv",
+          "g745c3k5jp8vj7jf08shdi2ci0fjx3rs-clot-clot-blue-1.0.0.drv",
+          "jb24myb3r2y57rcax0hw0hy9grqh7n3w-clot-clot-adapter-1.0.0.drv",
+          "mjp2jvn3bz8rp2961lrr8xnmix2j1iif-clot-clot-red-1.0.0.drv",
+          "yl7486iai7rpndagqd8q4ny6k3rvaaps-clot-clot-leaf-1.0.0.drv"
+        ]
+      },
+      "proof": "8ef3a5e5f746e0f0cafad8f3fc11772d60a7f46535305a419e315fabdda7eb7f",
+      "rebuilt_proof": "8ef3a5e5f746e0f0cafad8f3fc11772d60a7f46535305a419e315fabdda7eb7f",
+      "collected": 7,
+      "dual_exit": 0,
+      "single_exit": 1,
+      "bun_changed": null
+    }
+  ]
+}
