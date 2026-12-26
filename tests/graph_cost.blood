@@ -1,0 +1,28 @@
+namespace clotplan
+
+priv fn measure_graph(mut b: std.perf.Bencher, size: u64, chain: bool) -> u64 {
+    let slots: Vec<Slot> = []
+    let request: Vec<Pin> = []
+    let policy = Policy { version: 1, registry: "http://127.0.0.1:48737", layout: "isolated", scripts: "deny" }
+    for i in 0..size {
+        let pin = Pin { name: "clot-wide-$i", version: "1.0.0" }
+        if !chain || i == 0 { request.push(pin.clone()) }
+        let dependencies: Vec<Pin> = []
+        if chain && i+1 < size { dependencies.push(Pin { name: "clot-wide-${i+1}", version: "1.0.0" }) }
+        let source = Archive { name: pin.name.clone(), version: "1.0.0", integrity: "synthetic-archive-$i" }
+        slots.push(Slot { id: pin.name.clone(), source, dependencies })
+    }
+    let sum = 0u64
+    while b.step() {
+        try {
+            let graph = assemble("npm", policy, request, slots)?
+            assert graph.archives.len() == size && graph.instances.len() == size && graph.roots.len() == request.len()
+            sum = sum.wrapping_add(graph.instances.len())
+        } catch { Invalid { .. } => { assert false } }
+    }
+    sum
+}
+
+pub fn bench_four(mut b: std.perf.Bencher) -> u64 { measure_graph(mut b, 4, false) }
+pub fn bench_wide(mut b: std.perf.Bencher) -> u64 { measure_graph(mut b, 128, false) }
+pub fn bench_chain(mut b: std.perf.Bencher) -> u64 { measure_graph(mut b, 128, true) }
