@@ -74,8 +74,11 @@ def run_trial(store, binary, label, trace, work, fixtures, index, expected):
         assert tree.parent == store.store
         outputs.update(store.closure(tree))
         drv = store.call(STORE, "--query", "--deriver", tree)
+        query = expression(project, "npm", binary, mirror)
+        if label == "refresh" and step == "warm":
+            query.extend(["--argstr", "expected", tree])
         start = time.perf_counter_ns()
-        recipe = store.call(NIX, "--offline", "eval", "--raw", *expression(project, "npm", binary, mirror), "drvPath")
+        recipe = store.call(NIX, "--offline", "eval", "--raw", *query, "drvPath")
         eval_ms = round((time.perf_counter_ns() - start) / 1e6, 3)
         assert drv == recipe and drv.endswith(".drv")
         entries = check_tree(project, scenario, store.env)
