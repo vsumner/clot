@@ -1,0 +1,216 @@
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.parse import parse_qsl, urlsplit
+
+from bench import linked_worktree
+from install import paths
+from recovery import command, prepare
+from reference import ROOT, check_tree, run
+
+NIX = Path(shutil.which("nix"))
+STORE = Path(shutil.which("nix-store"))
+BINARY = (ROOT / ".clot/build/bin/clot").resolve(strict=True)
+
+
+class LocalStore:
+    def __init__(self, folder):
+        self.root = folder.resolve(strict=True)
+        self.store = self.root / "store"
+        self.state = self.root / "state"
+        self.dirs = dict(store=str(self.store), state=str(self.state), log=str(self.root / "log"))
+        self.uri = "local?" + "&".join(f"{k}={v}" for k, v in self.dirs.items())
+        self.env = dict(PATH=os.environ["PATH"], HOME=str(self.root / "home"), LC_ALL="C",
+                        NIX_USER_CONF_FILES="/dev/null", NIX_CONF_DIR=str(self.root / "etc"),
+                        NIX_STORE_DIR=str(self.store), NIX_STATE_DIR=str(self.state),
+                        NIX_LOG_DIR=self.dirs["log"], NIX_REMOTE=self.uri,
+                        GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_NOSYSTEM="1", GIT_TERMINAL_PROMPT="0",
+                        NIX_CONFIG="sandbox = false\nbuild-users-group =\nsubstituters =\nbuilders =\n"
+                                   "experimental-features = nix-command flakes\nkeep-derivations = false\n"
+                                   "keep-outputs = false\nallow-import-from-derivation = false\n")
+        for d in ("home", "etc", "bin"):
+            (self.root / d).mkdir()
+        self.marker = self.root / "created-by-clot"
+        self.marker.write_text(self.uri)
+        self.validate()
+
+    def call(self, program, *args):
+        return run([program, "--store", self.uri, *args], self.root, self.env)
+
+    def validate(self):
+        if (self.root.parent != ROOT or not self.root.name.startswith("store-test-")
+                or self.marker.is_symlink() or self.marker.read_text() != self.uri
+                or self.env["NIX_REMOTE"] != self.uri or self.env["NIX_STATE_DIR"] != str(self.state)
+                or self.env["NIX_STORE_DIR"] != str(self.store)
+                or any(Path(p).resolve() != Path(p) or Path(p).parent != self.root for p in self.dirs.values())):
+            raise RuntimeError("refusing an unverified store")
+        info = urlsplit(json.loads(self.call(NIX, "store", "info", "--json"))["url"])
+        actual = self.call(NIX, "eval", "--raw", "--expr", "builtins.storeDir")
+        db = self.state / "db/db.sqlite"
+        if (info.scheme != "local" or info.netloc or info.path or dict(parse_qsl(info.query)) != self.dirs
+                or actual != str(self.store) or not db.is_file() or db.resolve() != db):
+            raise RuntimeError("store identity mismatch")
+
+    def collect(self):
+        self.validate()
+        self.call(STORE, "--gc")
+
+    def closure(self, tree):
+        refs = {Path(p) for p in self.call(STORE, "--query", "--requisites", tree).splitlines()}
+        if tree not in refs or any(p.parent != self.store or not p.exists() for p in refs):
+            raise AssertionError(("unexpected closure", refs))
+        return refs
+
+    def use_host_tools(self):
+        entry = BINARY.parents[1] / "share/clot/nix/project.nix"
+        keyword, module, hint = entry.read_text().split()
+        assert keyword == "import" and Path(module).is_file()
+        core = json.loads(Path(hint).read_text())["core"]["value"]
+        defaults = dict(builder="/bin/bash", system="aarch64-darwin", args=["-eu", "-c", 'eval "$buildCommand"'],
+                        PATH="/usr/bin:/bin", node=str(Path(shutil.which("node")).resolve().parents[1]))
+        spec = dict(defaults=dict(value=defaults, context={}), core=dict(value=core, context={}))
+        metadata = self.root / "builder.json"
+        metadata.write_text(json.dumps(spec))
+        replacement = self.root / "project.nix"
+        replacement.write_text(f"import {module} {metadata}\n")
+        wrapper = self.root / "bin/nix"
+        wrapper.write_text(f"""#!{sys.executable}
+import os, sys
+args = sys.argv[1:]
+pos = args.index('--file') + 1
+if args[pos] != {str(entry)!r}:
+    raise RuntimeError('unexpected Nix entry')
+args[pos] = {str(replacement)!r}
+os.execv({str(NIX)!r}, ['nix', '--store', {self.uri!r}, *args])
+""")
+        wrapper.chmod(0o700)
+        self.env["PATH"] = str(self.root / "bin") + os.pathsep + self.env["PATH"]
+
+
+def installed(store, project, case):
+    live = project / "node_modules"
+    root = live.resolve(strict=True).parent
+    if root.parent != store.store or not live.is_symlink():
+        raise AssertionError(("wrong physical store", live, root))
+    closure = store.closure(root)
+    if set(paths(root).values()) | {root} != closure:
+        raise AssertionError(("wrong package closure", closure))
+    check_tree(project, case, store.env)
+    return root
+
+
+def install(store, project, case):
+    frozen = {p: p.read_bytes() for p in project.glob("*.json")}
+    run(command(BINARY, project, "npm"), project, store.env)
+    if any(p.read_bytes() != b for p, b in frozen.items()) or list((project / ".clot").glob("candidate*")):
+        raise AssertionError("changed inputs or leftover hold")
+    return installed(store, project, case)
+
+
+def interrupt(store, project):
+    gate = store.root / "gate"
+    gate.mkdir()
+    wrapper = gate / "nix-store"
+    wrapper.write_text("""#!/bin/sh
+set -eu
+"$REAL_STORE" --store "$NIX_REMOTE" "$@"
+touch "$GATE/ready"
+for i in $(seq 1 1000); do
+    test ! -e "$GATE/done" || exit 0
+    sleep 0.02
+done
+exit 1
+""")
+    wrapper.chmod(0o700)
+    env = dict(store.env, GATE=str(gate), REAL_STORE=str(STORE), PATH=str(gate) + ":" + store.env["PATH"])
+    with subprocess.Popen(command(BINARY, project, "npm"), env=env, cwd=project,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as writer:
+        try:
+            end = time.monotonic() + 90
+            while not (gate / "ready").exists():
+                if writer.poll() is not None:
+                    raise AssertionError(writer.communicate())
+                if time.monotonic() >= end:
+                    raise TimeoutError("no retained generation")
+                time.sleep(0.02)
+            installed(store, project, "base")
+        finally:
+            if writer.poll() is None:
+                writer.kill()
+            (gate / "done").touch()
+        writer.communicate(timeout=20)
+        if writer.returncode != -signal.SIGKILL:
+            raise AssertionError("interruption missed")
+
+
+def qualify(store):
+    first, other = store.root / "first", store.root / "second"
+    files = ["package.json", "package-lock.json", "npm.plan.json"]
+    prepare(first, "npm", "base")
+    linked_worktree(first, other, files, store.env)
+    base = install(store, first, "base")
+    assert install(store, other, "base") == base
+    old = store.closure(base)
+    prepare(other, "npm", "change")
+    interrupt(store, other)
+    roots = other / ".clot/roots"
+    candidate, = (other / ".clot").glob("candidate-*")
+    changed = candidate.resolve(strict=True)
+    assert changed.parent == store.store and (roots / changed.name).resolve(strict=True) == changed != base
+    candidate.unlink()
+    new = store.closure(changed)
+    assert len(old & new) == 3 and len(old - new) == len(new - old) == 2
+    store.collect()
+    assert installed(store, first, "base") == installed(store, other, "base") == base
+    assert store.closure(changed) == new
+    print("after SIGKILL and isolated GC both worktrees load the old tree and the retained replacement survives")
+    assert install(store, other, "change") == changed
+    (roots / base.name).unlink()
+    store.collect()
+    assert installed(store, first, "base") == base and installed(store, other, "change") == changed
+    (first / "node_modules").unlink()
+    (first / ".clot/roots" / base.name).unlink()
+    unregistered = store.root / "plain-link"
+    unregistered.symlink_to(base)
+    store.collect()
+    assert not unregistered.exists() and all(not p.exists() for p in old - new)
+    assert store.closure(changed) == new and installed(store, other, "change") == changed
+    print("released first root, collected two unshared outputs, preserved all three shared packages")
+    git = ["git", "-c", "core.hooksPath=/dev/null", "worktree", "move"]
+    moved, lost = store.root / "moved", store.root / "lost"
+    run([*git, other, moved], first, store.env)
+    assert install(store, moved, "change") == changed
+    store.collect()
+    assert installed(store, moved, "change") == changed
+    run([*git, moved, lost], first, store.env)
+    store.collect()
+    assert not changed.exists() and not (lost / "node_modules").exists()
+    assert install(store, lost, "change") == changed
+    store.collect()
+    assert installed(store, lost, "change") == changed
+    print("move with reinstall stayed live, move alone lost retention, offline reinstall recovered the identical root")
+
+
+if __name__ == "__main__":
+    if not __debug__:
+        raise RuntimeError("run without -O")
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="store-test-") as folder:
+        local = LocalStore(Path(folder))
+        local.env["NIX_REMOTE"] = "invalid-test-uri"
+        try:
+            local.validate()
+        except RuntimeError as error:
+            if "refusing an unverified store" not in str(error):
+                raise
+            print("rejected store identity drift before contacting Nix")
+        else:
+            raise AssertionError("store gate accepted changed binding")
+        local.env["NIX_REMOTE"] = local.uri
+        local.use_host_tools()
+        qualify(local)
