@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Clot · Two locks, 100 worktrees</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#faf9f6, #191a1b);
+  --ink: light-dark(#222429, #f5f3ef);
+  --quiet: light-dark(#50565d, #b9bec5);
+  --line: light-dark(#d8d7d4, #404244);
+  --single: light-dark(#116459, #92dac5);
+  --double: light-dark(#6c407d, #e5b8f3);
+  --change: light-dark(#a12718, #ffb2a7);
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box }
+body { background: var(--paper); color: var(--ink); margin: 0; font: 15px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums }
+main { width: min(1200px, 94%); margin: auto; padding: 32px 0 60px }
+h1, h2, h3, p, figure, dl, dd { margin: 0 }
+h1 { margin: 8px 0 10px; font: 500 clamp(36px, 5vw, 66px)/1.1 Georgia, serif; letter-spacing: -.034em }
+h2 { font-size: 23px; line-height: 1.25; letter-spacing: -.02em }
+h3 { font-size: 17px }
+a { color: inherit; text-underline-offset: .2em }
+code, .mono, button { font: 13px/1.45 var(--mono); overflow-wrap: anywhere }
+.eyebrow { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .09em; color: var(--change) }
+.small, .legend, dt, footer { font-size: 13px; color: var(--quiet) }
+.lead { font-size: 17px; max-width: 78ch }
+.split { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 22px }
+section, footer { border-top: 1px solid var(--line); margin-top: 28px; padding-top: 22px }
+#current { background: var(--ink); color: var(--paper); border-radius: 4px; padding: 4px 8px; font: 15px var(--mono) }
+.grid { display: grid; grid-template-columns: minmax(0,1.33fr) minmax(0,1fr); gap: 3%; align-items: start; margin-top: 20px }
+.grid > * { min-width: 0 }
+.scroll { overflow-x: auto; max-width: 100% }
+table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px }
+th { color: var(--quiet); font-weight: 500 }
+td, th { border-bottom: 1px solid var(--line); padding: 9px 12px 9px 0; vertical-align: top }
+#map { border-collapse: separate; border-spacing: 3px; table-layout: fixed; min-width: 510px }
+#map th, #map td { border: 0; text-align: center; padding: 0; vertical-align: middle }
+#map th { font: 11px var(--mono); padding: 3px 0 }
+#map th:first-child { width: 52px; text-align: right; padding-right: 6px }
+#map button { font-size: 12px; width: 100%; height: 35px; border-radius: 4px; border: 0; padding: 0; color: var(--tone); background: color-mix(in srgb, var(--tone) 12%, transparent) }
+#map button:hover { text-decoration: underline }
+#map button[aria-pressed="true"] { background: var(--ink); color: var(--paper); font-weight: 700; text-decoration: underline; text-underline-offset: .22em }
+#map td:empty::after { content: "·"; color: var(--quiet) }
+#map .zero { --tone: var(--quiet) }
+.one { --tone: var(--single) }
+.both { --tone: var(--double) }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px }
+.legend strong { color: var(--tone); font-weight: 600 }
+#entry { padding: 12px 0; border-bottom: 1px solid var(--line) }
+.paths { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0 }
+.paths section { border: none; padding: 0; margin: 0 }
+.flow { list-style: none; padding: 0; margin: 10px 0 12px }
+.flow li { padding: 5px 9px; border-left: 2px solid var(--line); margin-bottom: 4px }
+.flow li strong, #entry strong { font-weight: 550 }
+.flow li span { display: block; color: var(--quiet); font: 12px/1.6 var(--mono) }
+.flow .changed { border-color: var(--change); background: color-mix(in srgb, var(--change) 7%, transparent) }
+.changed strong, .changed span, .changed td:first-child { color: var(--change) }
+#outcome { line-height: 1.7; overflow-wrap: anywhere }
+summary { font-weight: 600; padding: 10px 0 }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 10px 0 20px }
+dd { font: 12px/1.55 var(--mono); overflow-wrap: anywhere }
+#paths { table-layout: fixed }
+#paths td { overflow-wrap: anywhere; font: 12px/1.5 var(--mono) }
+#paths th:first-child { width: 22% }
+#paths td span { display: block; margin-top: 5px; color: var(--quiet) }
+select { font: inherit; padding: 5px }
+#speed, #reuse { margin: 14px 0; min-width: 500px }
+:is(#speed, #reuse) :is(td, th):not(:first-child) { text-align: right }
+#speed .primary { font-weight: 650; background: color-mix(in srgb, var(--single) 8%, transparent) }
+#speed td:first-child { padding-left: 8px }
+#scope, #direct, #sample { margin-top: 10px }
+@media(max-width: 960px) {
+  .grid { display: block }
+  .paths { gap: 10px }
+  aside { margin-top: 22px }
+  #map { min-width: 476px }
+}
+@media(max-width: 560px) {
+  dl { display: block }
+  dt { margin-top: 10px }
+  #paths { min-width: 560px }
+  #map { min-width: 430px }
+  #map thead span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg) }
+  .paths { grid-template-columns: 1fr }
+  .flow li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 8px }
+}
+@media(pointer: coarse) {
+  #map { min-width: 575px }
+  #map button { height: 44px }
+  select { min-height: 44px; font-size: 16px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="split"><span class="eyebrow">Clot / local experiment</span><span class="small mono" id="release"></span></div>
+  <h1>Two locks, 100 worktrees</h1>
+  <p class="lead" id="totals"></p>
+</header>
+<section aria-labelledby="picked">
+  <div class="split">
+    <h2 id="picked" aria-live="polite"><code id="current"></code> <span id="delta"></span></h2>
+    <a href="#timings">Jump to paired timings</a>
+  </div>
+  <div class="grid">
+    <figure>
+      <figcaption>Choose a branch by the two locked versions of <code>get-tsconfig</code>.</figcaption>
+      <p class="small">Rows are Orders. Columns are Report. Both start at 4.10.0 on main.</p>
+      <div class="scroll"><table id="map" aria-label="Orders by Report, get-tsconfig versions"></table></div>
+      <div class="legend"><strong class="one">One lock changed · 5 paths</strong><strong class="both">Both changed · 9 paths</strong><span>· Untested pair</span></div>
+    </figure>
+    <aside>
+      <h3>Installed paths from the app</h3>
+      <div id="entry" class="split"></div>
+      <div class="paths" id="lineage"></div>
+      <p class="small" id="outcome"></p>
+    </aside>
+  </div>
+  <details>
+    <summary>Compare the receipt, 32 store paths and NAR hashes</summary>
+    <dl id="receipt"></dl>
+    <div class="scroll">
+      <table id="paths">
+        <thead><tr><th scope="col">Output</th><th scope="col">main</th><th scope="col" id="versus"></th></tr></thead>
+        <tbody id="objects"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+<section id="timings">
+  <div class="split">
+    <h2>What did batching save?</h2>
+    <label>Worktrees <select id="size"><option>2</option><option>16</option><option selected>100</option></select></label>
+    <label>Operation <select id="phase">
+      <option value="admit">First admission</option>
+      <option value="fresh">Recreate links</option>
+      <option value="repeat">Recheck unchanged</option>
+      <option value="rotate">Edit all</option>
+      <option value="restore">Revert all</option>
+      <option value="one">Edit one, check all</option>
+    </select></label>
+  </div>
+  <p id="scope" aria-live="polite"></p>
+  <div class="scroll">
+    <table id="speed">
+      <thead><tr><th scope="col">Method</th><th scope="col">Median</th><th scope="col">Full range</th><th scope="col">Time ÷ batch¹</th><th scope="col">Batch wins</th></tr></thead>
+      <tbody id="results"></tbody>
+    </table>
+  </div>
+  <p class="small" id="sample"></p>
+  <p id="direct"></p>
+</section>
+<section id="followup" hidden>
+  <h2>Reusing 100 retained checkouts</h2>
+  <p id="configuration"></p>
+  <div class="scroll">
+    <table id="reuse">
+      <thead><tr><th scope="col">Median time</th><th scope="col">Serial CLI</th><th scope="col">Parallel CLI</th>
+        <th scope="col">One batch</th><th scope="col">Concurrent groups</th></tr></thead>
+      <tbody id="reuseTimes"></tbody>
+    </table>
+  </div>
+  <p class="small" id="reuseRange"></p>
+</section>
+<section id="cold" hidden>
+  <h2>How much did Nix build?</h2>
+  <p id="bothOrders"></p>
+</section>
+<footer id="context"></footer>
+</main>
+<script id="evidence" type="application/json">__CLOT_BRANCHES__</script>
+<script>
+"use strict"
+const $ = key => document.getElementById(key)
+const study = JSON.parse($("evidence").textContent)
+const {branches, base, objects, summary, machine} = study
+const counts = summary.counts[100]
+const names = Object.keys(base)
+const buttons = new Map()
+const short = path => path.split("/").pop().slice(0, 8)
+const text = (type, body, className = "") => {
+  const el = document.createElement(type)
+  el.textContent = body
+  el.className = className
+  return el
+}
+$("release").textContent = "Apple Silicon · Nix " + machine.daemon.version + " · " + study.source.slice(0, 7)
+$("totals").textContent = "Each checkout uses " + names.length + " Nix paths. Across main and every edit, " +
+  counts.references.toLocaleString("en-US") + " path references reach " + counts.objects + " distinct objects. " +
+  "All " + counts.ci + " offline npm installs passed with scripts disabled."
+
+function display(key) {
+  const row = branches[key]
+  const {changes, node, target} = row
+  const paths = {...base, ...changes}
+  const n = Object.keys(changes).length
+  for (const [name, button] of buttons) button.setAttribute("aria-pressed", String(key === name))
+  $("current").textContent = key
+  $("delta").textContent = n + " paths changed · " + (names.length - n) + " reused vs main"
+  const status = id => (changes[id] ? "Changed · " : "Reused · ") + short(paths[id])
+  $("entry").className = "split" + (changes.app ? " changed" : "")
+  $("entry").replaceChildren(text("strong", "app / node_modules"), text("span", status("app"), "mono"))
+  $("lineage").replaceChildren()
+  for (const [title, shell, owner] of [["Orders", "lib", "typescript"], ["Report", "binding", "report"]]) {
+    const [pin, peer, value] = node[shell]
+    const side = document.createElement("section")
+    const list = text("ol", "", "flow")
+    for (const id of [shell, owner, owner + "/tsx", owner + "/get-tsconfig"]) {
+      const item = text("li", "", changes[id] ? "changed" : "")
+      item.append(text("strong", id.split("/").pop()), text("span", status(id)))
+      list.append(item)
+    }
+    side.append(text("h3", title + " · " + pin), list, text("p", peer, "mono"), text("p", "Node result → " + value))
+    $("lineage").append(side)
+  }
+  $("outcome").textContent = "Node matched npm in both load orders. Each app kept its own esbuild module and " +
+    "Darwin binary path. The unrelated " + node.spare + " stayed in place."
+  $("versus").textContent = key
+  $("receipt").replaceChildren()
+  for (const [label, value] of [["Git commit", row.commit], ["Orders lock", row.locks[0]], ["Report lock", row.locks[1]],
+    ["Nix derivation", target.drv], ["Root", target.root], ["Plan SHA-256", target.plan_sha256], ["Closure SHA-256", target.closure_sha256]]) {
+    $("receipt").append(text("dt", label), text("dd", value))
+  }
+  $("objects").replaceChildren()
+  for (const id of [...Object.keys(changes), ...names.filter(name => !changes[name])]) {
+    const tr = text("tr", "", changes[id] ? "changed" : "")
+    tr.append(text("td", id))
+    for (const path of [base[id], paths[id]]) {
+      const cell = text("td", path)
+      cell.append(text("span", objects[path].narHash))
+      tr.append(cell)
+    }
+    $("objects").append(tr)
+  }
+}
+function matrix() {
+  const versions = [...new Set(Object.values(branches).map(v => v.pair[0]))]
+  const pairs = new Map(Object.entries(branches).map(([key, data]) => [data.pair.join("/"), key]))
+  const heading = document.createElement("thead")
+  const columns = document.createElement("tr")
+  for (const name of ["", ...versions]) {
+    const th = document.createElement("th")
+    th.scope = "col"
+    th.append(text("span", name))
+    columns.append(th)
+  }
+  heading.append(columns)
+  const body = document.createElement("tbody")
+  for (const left of versions) {
+    const tr = document.createElement("tr")
+    const th = text("th", left)
+    th.scope = "row"
+    tr.append(th)
+    for (const right of versions) {
+      const name = pairs.get(left + "/" + right)
+      const cell = document.createElement("td")
+      if (name) {
+        const n = Object.keys(branches[name].changes).length
+        const button = text("button", name.replace("edit-", ""), n === 0 ? "zero" : n === 5 ? "one" : "both")
+        button.type = "button"
+        button.setAttribute("aria-label", name + ", Orders " + left + ", Report " + right + ", " + n + " changed paths")
+        button.addEventListener("click", () => display(name))
+        buttons.set(name, button)
+        cell.append(button)
+      }
+      tr.append(cell)
+    }
+    body.append(tr)
+  }
+  $("map").append(heading, body)
+  display("edit-001")
+}
+const labels = {
+  individual: "Serial CLI", plain: "Batch, ordinary Nix map", batch: "Batch, shared archive inputs",
+  sharded: "Parallel CLI, separate state", parallel: "Parallel CLI, shared state"
+}
+const time = n => n < 1000 ? n.toFixed(1) + " ms" : (n / 1000).toFixed(2) + " s"
+const range = row => time(row.minimum) + " – " + time(row.maximum)
+function measure() {
+  const size = Number($("size").value)
+  const phase = $("phase").value
+  const cases = summary.timings[size].phases
+  const workers = Math.min(size, summary.workers)
+  const steps = {
+    admit: "All outputs already exist in Nix. Each method verifies the outputs, records local state and creates links.",
+    fresh: "Remove only the active links, then recreate them from retained state with Nix unavailable.",
+    repeat: "Check all inputs and leases again without changing any link or invoking Nix.",
+    rotate: "Rotate known versions across all checkouts. Each changes " + (size === 2 ? "both locks." : "only Report."),
+    restore: "Return every checkout to its original resolution. All of those outputs are still held.",
+    one: "Return edit-001 to main, which is new to this state. Recheck the full group and change one link."
+  }
+  $("scope").textContent = steps[phase]
+  $("results").replaceChildren()
+  for (const [key, sample] of Object.entries(cases[phase])) {
+    const tr = text("tr", "", key === "batch" ? "primary" : "")
+    tr.append(text("td", labels[key]), text("td", time(sample.median)), text("td", range(sample)),
+      text("td", sample.ratio ? sample.ratio.toFixed(2) + "×" : "—"),
+      text("td", sample.ratio ? sample.wins + " / 6" : "—"))
+    $("results").append(tr)
+  }
+  $("sample").textContent = "¹ Median of six paired time ratios. Above 1× favors the shared batch. " +
+    "Times cover all " + size + " worktrees through receipt parsing, including sandbox launch." +
+    (phase === "one" ? "" : " The parallel run used up to " + workers + " clients.")
+  const known = cases.known.targeted
+  $("direct").textContent = phase === "one" ?
+    "If you already know which checkout changed, checking only that one took " + time(known.median) +
+    " (" + range(known) + "). This separate run skips the other " + (size - 1) + "." : ""
+}
+if (summary.retained) {
+  const {clients, phases, total} = summary.retained
+  $("followup").hidden = false
+  $("configuration").textContent = "A separate six-round test split the same 100 ready checkouts among " +
+    clients.groups + " simultaneous install-many calls. Parallel CLI ran one install per checkout with up to " +
+    clients.parallel + " clients. Nix was unavailable during every timed call."
+  for (const [key, name] of [["fresh", "Recreate links"], ["repeat", "Recheck"], ["rotate", "Edit all"], ["restore", "Revert all"]]) {
+    const tr = document.createElement("tr")
+    tr.append(text("td", name))
+    for (const arm of ["individual", "parallel", "batch", "groups"]) {
+      tr.append(text("td", time(phases[key][arm].median)))
+    }
+    $("reuseTimes").append(tr)
+  }
+  $("reuseRange").textContent = "Concurrent groups recreated the links in " + range(phases.fresh.groups) +
+    ". The test checked all " + total.receipts.toLocaleString("en-US") + " receipts and " +
+    total.changed.toLocaleString("en-US") + " link changes. Groups publish independently."
+}
+if (summary.builds) {
+  const {staged, grouped} = summary.builds
+  $("cold").hidden = false
+  $("bothOrders").textContent = "The first empty store built main and then " +
+    staged.slice(1).map(r => r.newPaths).join(", ") + " more runtime paths at 2, 16 and 100 worktrees respectively. " +
+    "A second empty store at the same path built all 100 first. Returning the first checkout to main required " +
+    grouped[1].builds + " new build. Both orders ended with the same " + grouped[1].total +
+    " runtime paths and one intermediate build."
+}
+$("context").textContent = "Frozen public and synthetic npm v3 inputs · Node " + machine.node + " · npm " +
+  machine.npm + ". Clot read both locks. The two TypeScript snippets use esbuild to run locally. " +
+  "The varied dependency is checked by bytes, installed version and resolution. No lifecycle scripts ran. " +
+  "The timing excludes checkout setup, the npm comparison and independent verification after each sample."
+matrix()
+$("phase").addEventListener("change", measure)
+$("size").addEventListener("change", measure)
+measure()
+</script>
+</body>
+</html>

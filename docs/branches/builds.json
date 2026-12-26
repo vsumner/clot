@@ -1,0 +1,23 @@
+{
+  "source": {"head":"f2a3bd8d3dd283b92e5654a3537ec56522c5e20c","dirty":false},
+  "cli": "/nix/store/f3l8sq3mrf8i4l0bsn0fj3c52ysyr05a-clot-portable/bin/clot",
+  "size": 100,
+  "inputDigest": "ed42623d710dac4b28ddf1381b4e0f6a45dbddfc581a8b362e95d3aef5c5965a",
+  "staged": [
+    {"step":"base","checkouts":1,"links":1,"admitted":1,"builds":33,"newPaths":32,"total":32},
+    {"step":"grow-2","checkouts":2,"links":2,"admitted":2,"builds":10,"newPaths":10,"total":42},
+    {"step":"grow-16","checkouts":16,"links":14,"admitted":14,"builds":46,"newPaths":46,"total":88},
+    {"step":"grow-100","checkouts":100,"links":84,"admitted":84,"builds":124,"newPaths":124,"total":212}
+  ],
+  "grouped": [
+    {"step":"all","checkouts":100,"links":100,"admitted":100,"builds":212,"newPaths":211,"total":211},
+    {"step":"one","checkouts":100,"links":1,"admitted":1,"builds":1,"newPaths":1,"total":212},
+    {"step":"restore","checkouts":100,"links":1,"admitted":0,"builds":0,"newPaths":0,"total":212},
+    {"step":"base-last","checkouts":1,"links":1,"admitted":0,"builds":0,"newPaths":0,"total":212}
+  ],
+  "roots": 101,
+  "paths": 212,
+  "built": 213,
+  "stagedDigest": "0d3c8d0037bfb6f012e84c561c0cd22b196c71b1a071f3cbf871b0f5c92e3f1f",
+  "groupedDigest": "0d3c8d0037bfb6f012e84c561c0cd22b196c71b1a071f3cbf871b0f5c92e3f1f"
+}

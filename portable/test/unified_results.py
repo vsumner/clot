@@ -192,7 +192,7 @@ def formats(data, system):
     return {v["target"]["root"]: v["target"] for v in cases.values()}
 
 
-def live(targets):
+def check_store(targets):
     system = host()
     roots = []
     for name, row in targets.items():
@@ -206,7 +206,7 @@ def live(targets):
     with TemporaryDirectory() as home:
         env = dict(HOME=home, PATH=os.environ["PATH"], NIX_USER_CONF_FILES="/dev/null",
                    NIX_REMOTE="daemon" if system == MAC else "local",
-                   NIX_CONFIG="experimental-features = nix-command\nallow-import-from-derivation = false\n"
+                   NIX_CONFIG="experimental-features = nix-command flakes\nallow-import-from-derivation = false\n"
                               "substituters =\nbuilders =\naccept-flake-config = false\n")
 
         def nix(*args):
@@ -233,7 +233,12 @@ def live(targets):
         assert digest(closure) == row["closure_sha256"]
         covers[row["root"]] = {v["path"] for v in closure}
     assert set(records) == set.union(*covers.values())
-    if system == MAC:
+    return records, covers
+
+
+def live(targets):
+    records, covers = check_store(targets)
+    if host() == MAC:
         measured = load("paired")
         app = load("unified-" + MAC)
         original = set(app["labels"].values())
@@ -245,7 +250,7 @@ def live(targets):
                 patch = measured["start"] + i * 2 + j
                 assert {p.split("-clot-", 1)[1] for p in new - keep} == {
                     "zones-tree", "zone-lib", "peer-reader-1.0.0", "leaf-provider-1.0." + str(patch)}
-    return dict(roots=len(roots), paths=len(records))
+    return dict(roots=len(covers), paths=len(records))
 
 
 def report(check_live=False):

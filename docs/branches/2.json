@@ -1,0 +1,375 @@
+{
+  "schema": 2,
+  "source": {"head":"f2a3bd8d3dd283b92e5654a3537ec56522c5e20c","dirty":false},
+  "leases": 3,
+  "size": 2,
+  "cli": "/nix/store/f3l8sq3mrf8i4l0bsn0fj3c52ysyr05a-clot-portable/bin/clot",
+  "setupMs": 3587.234,
+  "start": {"daemon":{"trusted":false,"url":"daemon","version":"2.36.0"},"load":[2.59130859375,2.70068359375,2.83447265625],"cores":18,"node":"v26.15.1","npm":"11.21.3"},
+  "end": {"daemon":{"trusted":false,"url":"daemon","version":"2.36.0"},"load":[2.84814453125,2.76171875,2.853515625],"cores":18,"node":"v26.15.1","npm":"11.21.3"},
+  "git": {
+    "files": {
+      "app/index.js": "83eba4bdfb3a033f122270dacdea47a3784fb3a01f99f90d6088c51aab8dc4d1",
+      "app/orders.ts": "8d04bc87233b189369a64327ec9f65bd7850f2bee71abc903436314927720875",
+      "app/package-lock.json": "db89f16d33ac13cade0858678bd706e4d0508fc95cbd1d06db7597a6ad825528",
+      "app/package.json": "9dadc496055cf2c0b40d87895a3c24800bd66d10daa6c9b7692e16fd77e2e95c",
+      "app/report.ts": "662b54a4346f6f1fd380b3b85cd18129aa71d49eae02504351a458042be46518",
+      "binding/index.js": "0d56f8d092ae19fe0778149e4dc7db481ac1ea1cf038842cf8ebe6b439823ddf",
+      "binding/package-lock.json": "f8900e63cddaf4d560d946c5fbc116d6b72e293d05185d5fca1124c52eaad593",
+      "binding/package.json": "c042bad75a5b0ab5e80a491289f58382dfed9241d4a5344a2bb48d99ee303de6",
+      "binding/vendor/provider.tgz": "8f20b10a34ffc61606ed1c927a8b87453d53a1354e6f76e4621c1d82ca323bf1",
+      "binding/vendor/reader.tgz": "7976d5895c76aa47abceb799b55def46790667ef4152a0b68e09fe8dcbc5e910",
+      "lib/index.js": "bb7195ec9927c44992860c5aba7486c9d44e5fb59cbe57b386cbff235fa50885",
+      "lib/package-lock.json": "9a1f86f2d29a72f0c44743ab225e3d9885c9925f4d18f3ecd4f4451eb1b113b9",
+      "lib/package.json": "90ddd2c22156b996998c8977107a61e8a5116b7f1ed9ec5446a88f0d67ca4022",
+      "lib/vendor/provider.tgz": "dc3b53ac411f0041f15e5a587ed6853e84bbd670d2eb69a59d52a91deb9e2f35",
+      "lib/vendor/reader.tgz": "7976d5895c76aa47abceb799b55def46790667ef4152a0b68e09fe8dcbc5e910",
+      "report/app.js": "34d6b2a999111bc3c56af4d833a03a6c882f24c6515b4331a7c45699d137acc7",
+      "report/package-lock.json": "0c6a28face49fac4932ed8ead715a037a2a728638873a6478f8cecd5ce6b9abf",
+      "report/package.json": "8541c765c59d8b423cd832689ad54bc6949cc15fbd50eb0f16dafa065cb2fbf9",
+      "spare/index.js": "8d03fd3f20bd156344c65434c86f7850d2ca78293e772c7fcaf2166b00876149",
+      "spare/package-lock.json": "3231db84775dc0c85495ecc072a70e44e9a7151a3b9966f558be895d318c1e93",
+      "spare/package.json": "689c5ece7a8d7e93474ff9d5290c3b33049e9f2d0845f20ace32099a448a9839",
+      "spare/vendor/native-darwin.tgz": "71dd3695258c8702644500f6fc5196838df0c8f62e377aef6500c3e814cb87f3",
+      "spare/vendor/native-linux.tgz": "f032152a16d65ed6214cc8ecf3c5d4bcf18395141b73376b481cf75bb2942538",
+      "typescript/app.js": "34d6b2a999111bc3c56af4d833a03a6c882f24c6515b4331a7c45699d137acc7",
+      "typescript/package-lock.json": "556fea82338691a5b44b73e7907a95337ba9d9972d2a735f0ffef3582df80921",
+      "typescript/package.json": "e03f62417e863c6189b3d049156cdc76d502622c9ac563239dfd35f697fac90c"
+    },
+    "branches": {
+      "main": {
+        "pair": ["4.10.0","4.10.0"],
+        "commit": "d1cbe72680a73bec5ba4bc1954cf2dbadb6c8ac0",
+        "tree": "7d1b4d5f272fc02555f923357bc095458fe059ba",
+        "locks": ["556fea82338691a5b44b73e7907a95337ba9d9972d2a735f0ffef3582df80921","0c6a28face49fac4932ed8ead715a037a2a728638873a6478f8cecd5ce6b9abf"]
+      },
+      "edit-001": {
+        "pair": ["4.7.5","4.10.0"],
+        "commit": "28d98e6edbfd186a595e26bb3b8d1a6758ea2be4",
+        "tree": "99090f10eaa0e7bd0d543303cbb527e28b95da90",
+        "locks": ["3434a518a5cc6aa0631d30ca33080a0cc97ef1dffa685a6206f18baa06959714","0c6a28face49fac4932ed8ead715a037a2a728638873a6478f8cecd5ce6b9abf"]
+      },
+      "edit-002": {
+        "pair": ["4.10.0","4.7.5"],
+        "commit": "929e50a7cbfc5569b892afcaf2358402833317eb",
+        "tree": "aef2e14b049dd5f9ab3766a93ab1236b42339bfd",
+        "locks": ["556fea82338691a5b44b73e7907a95337ba9d9972d2a735f0ffef3582df80921","93c95c4352c61298a297eea4277bba7407511e2cd55ca08678f706751917a001"]
+      }
+    }
+  },
+  "npm": {
+    "main": {
+      "node": {"binding":["4.10.0","provider@1.0.1","2 invoices"],"lib":["4.10.0","provider@1.0.0",42],"spare":"native-darwin@1.0.0"},
+      "orders": {
+        "lib/binding": {"lib":["4.10.0","provider@1.0.0",42],"binding":["4.10.0","provider@1.0.1","2 invoices"],"spare":"native-darwin@1.0.0"},
+        "binding/lib": {"binding":["4.10.0","provider@1.0.1","2 invoices"],"lib":["4.10.0","provider@1.0.0",42],"spare":"native-darwin@1.0.0"}
+      },
+      "oracle": "bc9357096fdeb190c7e4ed0cd4a98b201355390003422711b5fdb0422beed41e",
+      "ci": {
+        "typescript": {"ms":353.243,"cpuMs":605.713,"builds":0,"code":0},
+        "report": {"ms":256.721,"cpuMs":361.312,"builds":0,"code":0},
+        "lib": {"ms":141.798,"cpuMs":172.071,"builds":0,"code":0},
+        "binding": {"ms":139.523,"cpuMs":159.763,"builds":0,"code":0},
+        "spare": {"ms":136.489,"cpuMs":154.822,"builds":0,"code":0},
+        "app": {"ms":132.936,"cpuMs":152.048,"builds":0,"code":0}
+      }
+    },
+    "edit-001": {
+      "node": {"binding":["4.10.0","provider@1.0.1","2 invoices"],"lib":["4.7.5","provider@1.0.0",42],"spare":"native-darwin@1.0.0"},
+      "orders": {
+        "lib/binding": {"lib":["4.7.5","provider@1.0.0",42],"binding":["4.10.0","provider@1.0.1","2 invoices"],"spare":"native-darwin@1.0.0"},
+        "binding/lib": {"binding":["4.10.0","provider@1.0.1","2 invoices"],"lib":["4.7.5","provider@1.0.0",42],"spare":"native-darwin@1.0.0"}
+      },
+      "oracle": "92f220d05a6e18da5f1ac65b9963e318114ca25107c8b461488dddfa55fbb4aa",
+      "ci": {
+        "typescript": {"ms":401.358,"cpuMs":778.181,"builds":0,"code":0},
+        "report": {"ms":273.98,"cpuMs":408.591,"builds":0,"code":0},
+        "lib": {"ms":144.909,"cpuMs":164.897,"builds":0,"code":0},
+        "binding": {"ms":145.249,"cpuMs":164.868,"builds":0,"code":0},
+        "spare": {"ms":141.541,"cpuMs":159.812,"builds":0,"code":0},
+        "app": {"ms":140.735,"cpuMs":159.426,"builds":0,"code":0}
+      }
+    },
+    "edit-002": {
+      "node": {"binding":["4.7.5","provider@1.0.1","2 invoices"],"lib":["4.10.0","provider@1.0.0",42],"spare":"native-darwin@1.0.0"},
+      "orders": {
+        "lib/binding": {"lib":["4.10.0","provider@1.0.0",42],"binding":["4.7.5","provider@1.0.1","2 invoices"],"spare":"native-darwin@1.0.0"},
+        "binding/lib": {"binding":["4.7.5","provider@1.0.1","2 invoices"],"lib":["4.10.0","provider@1.0.0",42],"spare":"native-darwin@1.0.0"}
+      },
+      "oracle": "cffc4a3d28c958ac7b86531cda95364e853ac8ad82a2974cb3125a6009f0def0",
+      "ci": {
+        "typescript": {"ms":405.809,"cpuMs":784.837,"builds":0,"code":0},
+        "report": {"ms":276.996,"cpuMs":408.794,"builds":0,"code":0},
+        "lib": {"ms":146.003,"cpuMs":166.203,"builds":0,"code":0},
+        "binding": {"ms":146.111,"cpuMs":166.644,"builds":0,"code":0},
+        "spare": {"ms":142.477,"cpuMs":161.126,"builds":0,"code":0},
+        "app": {"ms":139.324,"cpuMs":158.457,"builds":0,"code":0}
+      }
+    }
+  },
+  "clot": {
+    "base": {
+      "app": "/nix/store/rnhq1xkznbkyll3wwhbzm4wcm3b4pyky-clot-zones-tree",
+      "binding": "/nix/store/d9c1x54wra3hwplfv3080vrdjrxibr50-clot-zone-binding",
+      "binding/provider": "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1",
+      "binding/reader": "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0",
+      "lib": "/nix/store/ki8ngs9n4vv47pxq6qm64k6kh1wc0h2h-clot-zone-lib",
+      "lib/provider": "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0",
+      "lib/reader": "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0",
+      "report": "/nix/store/s1g1bgjy5myal6nrpjrk04dfxrqvcvrb-clot-zone-report",
+      "report/@esbuild/darwin-arm64": "/nix/store/5kjqd8shkdkhlsakw2fj6zivp5061l6j-clot-slot-report-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600",
+      "report/@types/node": "/nix/store/rkjchigasmx5z6xswgzpkcp0xlfjyld1-clot-slot-report-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6",
+      "report/esbuild": "/nix/store/lhs6nii7v04cka947l6pcgbzxairn6kl-clot-slot-report-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec",
+      "report/fsevents": "/nix/store/57y3rj98ksg7v1baqv3bmzr75zgs5wkx-clot-slot-report-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214",
+      "report/get-tsconfig": "/nix/store/5h890rdmfz1bhi0ljqi9vyfb33hp3fa4-clot-slot-report-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e",
+      "report/resolve-pkg-maps": "/nix/store/mvy2cdym0i2j3f58r56dzg8iim3w66cq-clot-slot-report-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033",
+      "report/tsx": "/nix/store/mdmz5f8py35vkhk79hnw260xq16000a9-clot-slot-report-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458",
+      "report/typescript": "/nix/store/k7rackgy3hzjkdsmckh34my6j5wxijn5-clot-slot-report-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d",
+      "report/undici-types": "/nix/store/8cbx6ra7z6n3y1fddfa38cfx5rbpbwdq-clot-slot-report-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778",
+      "spare": "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+      "spare/native-darwin": "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0",
+      "typescript": "/nix/store/nx04nwhldfknjwlvihcq7lc5ir0hnc82-clot-zone-typescript",
+      "typescript/@esbuild/darwin-arm64": "/nix/store/dqi6iicwram753fjc9z7fi58sjk0lh4b-clot-slot-typescript-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600",
+      "typescript/@restatedev/restate-sdk": "/nix/store/f67lzikw8axgrfwb21lph8h66pi41fx5-clot-slot-typescript-9856a80ecc67ea6bfeb6e7d96a555a88009f42389c6f31542e1fdc1bdd3051f2",
+      "typescript/@restatedev/restate-sdk-core": "/nix/store/a7rgs43kjvyyf30rk2106i1vivfmdxwa-clot-slot-typescript-cc3b3ff840965a4ee849647bd79d971043cc81ecc6a5eb92171beb3f1986c30a",
+      "typescript/@types/node": "/nix/store/774iildcwy0y8i67yyqbfvg20apg8hxx-clot-slot-typescript-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6",
+      "typescript/esbuild": "/nix/store/gx2mpnw745s7hwisfsnbs334268wd3b3-clot-slot-typescript-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec",
+      "typescript/fsevents": "/nix/store/lxr7csgchywaw4jam39qb8hwn83imkff-clot-slot-typescript-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214",
+      "typescript/get-tsconfig": "/nix/store/6cplrcrpyhknvz5qqjqjmdqbcqg151rw-clot-slot-typescript-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e",
+      "typescript/resolve-pkg-maps": "/nix/store/khfnb6rhsh3kdm92bhj53x1811lsmp0h-clot-slot-typescript-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033",
+      "typescript/tsx": "/nix/store/zhkyglf3zpcxc94bnbnnm21hcp5pgaf5-clot-slot-typescript-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458",
+      "typescript/typescript": "/nix/store/z2q0hrdh0v8f4yfwk998jgqf1d5qqvir-clot-slot-typescript-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d",
+      "typescript/undici-types": "/nix/store/zian92hr54z8iwv5wl0a3p8rqscrr92h-clot-slot-typescript-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778",
+      "typescript/zod": "/nix/store/q6y0xsg8gc8csi9yr997q0ja505ggz3q-clot-slot-typescript-8baebf99d1171ff14cf72489a70e78e824c1b96b4a983e7c820c9c52805df338"
+    },
+    "objects": {
+      "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0": {
+        "path": "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0",
+        "narHash": "sha256-6j0/tl3Ppn0aGJYkPW5XIFTZGUsVm22dA+s+U7NFNN8=",
+        "references": ["/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0"]
+      },
+      "/nix/store/57y3rj98ksg7v1baqv3bmzr75zgs5wkx-clot-slot-report-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214": {
+        "path": "/nix/store/57y3rj98ksg7v1baqv3bmzr75zgs5wkx-clot-slot-report-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214",
+        "narHash": "sha256-D6wVS/LN69UY1ZmsfUdCxx/J023KyLuVi5Gl5lbIsQs=",
+        "references": []
+      },
+      "/nix/store/5h890rdmfz1bhi0ljqi9vyfb33hp3fa4-clot-slot-report-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e": {
+        "path": "/nix/store/5h890rdmfz1bhi0ljqi9vyfb33hp3fa4-clot-slot-report-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e",
+        "narHash": "sha256-w5eOCmK96AkvA0YqijIz2odHJC08+jGDAWHEF5SoeVI=",
+        "references": ["/nix/store/mvy2cdym0i2j3f58r56dzg8iim3w66cq-clot-slot-report-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033"]
+      },
+      "/nix/store/5kjqd8shkdkhlsakw2fj6zivp5061l6j-clot-slot-report-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600": {
+        "path": "/nix/store/5kjqd8shkdkhlsakw2fj6zivp5061l6j-clot-slot-report-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600",
+        "narHash": "sha256-t2P16rtIODK0iinki/ExxwV4foCGyEPhd8q/KG5OxB0=",
+        "references": []
+      },
+      "/nix/store/6cplrcrpyhknvz5qqjqjmdqbcqg151rw-clot-slot-typescript-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e": {
+        "path": "/nix/store/6cplrcrpyhknvz5qqjqjmdqbcqg151rw-clot-slot-typescript-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e",
+        "narHash": "sha256-B+6Ta52C+Lrcff4q6RJAgy4YmafnvhgM44j9DtO3XB0=",
+        "references": ["/nix/store/khfnb6rhsh3kdm92bhj53x1811lsmp0h-clot-slot-typescript-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033"]
+      },
+      "/nix/store/774iildcwy0y8i67yyqbfvg20apg8hxx-clot-slot-typescript-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6": {
+        "path": "/nix/store/774iildcwy0y8i67yyqbfvg20apg8hxx-clot-slot-typescript-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6",
+        "narHash": "sha256-9255agbyF2LTB4WKAYNzfFypRsduNbGbBD4o6dx8dis=",
+        "references": ["/nix/store/zian92hr54z8iwv5wl0a3p8rqscrr92h-clot-slot-typescript-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778"]
+      },
+      "/nix/store/8cbx6ra7z6n3y1fddfa38cfx5rbpbwdq-clot-slot-report-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778": {
+        "path": "/nix/store/8cbx6ra7z6n3y1fddfa38cfx5rbpbwdq-clot-slot-report-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778",
+        "narHash": "sha256-ZVjuBtBSB0H8zJpQiphRxjNQ0GSu0FZ6vAkLT41hkn0=",
+        "references": []
+      },
+      "/nix/store/a7rgs43kjvyyf30rk2106i1vivfmdxwa-clot-slot-typescript-cc3b3ff840965a4ee849647bd79d971043cc81ecc6a5eb92171beb3f1986c30a": {
+        "path": "/nix/store/a7rgs43kjvyyf30rk2106i1vivfmdxwa-clot-slot-typescript-cc3b3ff840965a4ee849647bd79d971043cc81ecc6a5eb92171beb3f1986c30a",
+        "narHash": "sha256-olzybI2Cmlgd8OnFcYcraLfw9vhgbakjMofXxZzt5xc=",
+        "references": []
+      },
+      "/nix/store/d9c1x54wra3hwplfv3080vrdjrxibr50-clot-zone-binding": {
+        "path": "/nix/store/d9c1x54wra3hwplfv3080vrdjrxibr50-clot-zone-binding",
+        "narHash": "sha256-OzzYRpRSYZ6GRbx+9AcwC2o9hs8aEM7uP6+ZbbCKPQg=",
+        "references": ["/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1","/nix/store/s1g1bgjy5myal6nrpjrk04dfxrqvcvrb-clot-zone-report","/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0"]
+      },
+      "/nix/store/dqi6iicwram753fjc9z7fi58sjk0lh4b-clot-slot-typescript-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600": {
+        "path": "/nix/store/dqi6iicwram753fjc9z7fi58sjk0lh4b-clot-slot-typescript-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600",
+        "narHash": "sha256-t2P16rtIODK0iinki/ExxwV4foCGyEPhd8q/KG5OxB0=",
+        "references": []
+      },
+      "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare": {
+        "path": "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+        "narHash": "sha256-Y0GunM3SRMP5vmkIJxCiq8Nj/jF0uqpcKX3xtvZy/yY=",
+        "references": ["/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0"]
+      },
+      "/nix/store/f67lzikw8axgrfwb21lph8h66pi41fx5-clot-slot-typescript-9856a80ecc67ea6bfeb6e7d96a555a88009f42389c6f31542e1fdc1bdd3051f2": {
+        "path": "/nix/store/f67lzikw8axgrfwb21lph8h66pi41fx5-clot-slot-typescript-9856a80ecc67ea6bfeb6e7d96a555a88009f42389c6f31542e1fdc1bdd3051f2",
+        "narHash": "sha256-SGt5+PkER2JaYfN+I3RRnNzkleSgiaK3ABhb3AJHPQw=",
+        "references": ["/nix/store/a7rgs43kjvyyf30rk2106i1vivfmdxwa-clot-slot-typescript-cc3b3ff840965a4ee849647bd79d971043cc81ecc6a5eb92171beb3f1986c30a"]
+      },
+      "/nix/store/gx2mpnw745s7hwisfsnbs334268wd3b3-clot-slot-typescript-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec": {
+        "path": "/nix/store/gx2mpnw745s7hwisfsnbs334268wd3b3-clot-slot-typescript-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec",
+        "narHash": "sha256-ijH4ZGZFAz14lKdRwUsXMOyf2eBHsNrtIvi12d5tFKU=",
+        "references": ["/nix/store/dqi6iicwram753fjc9z7fi58sjk0lh4b-clot-slot-typescript-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600"]
+      },
+      "/nix/store/k7rackgy3hzjkdsmckh34my6j5wxijn5-clot-slot-report-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d": {
+        "path": "/nix/store/k7rackgy3hzjkdsmckh34my6j5wxijn5-clot-slot-report-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d",
+        "narHash": "sha256-QXUdgCMBnGd5bbmaM7N2HJ+N7pXDsHi00EJgwy9AcT0=",
+        "references": []
+      },
+      "/nix/store/khfnb6rhsh3kdm92bhj53x1811lsmp0h-clot-slot-typescript-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033": {
+        "path": "/nix/store/khfnb6rhsh3kdm92bhj53x1811lsmp0h-clot-slot-typescript-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033",
+        "narHash": "sha256-WhDCNuft7AEjoatAOEQOHp17eYsaft0BFCkgDRPRwNQ=",
+        "references": []
+      },
+      "/nix/store/ki8ngs9n4vv47pxq6qm64k6kh1wc0h2h-clot-zone-lib": {
+        "path": "/nix/store/ki8ngs9n4vv47pxq6qm64k6kh1wc0h2h-clot-zone-lib",
+        "narHash": "sha256-3aEfJQr5cRDXiMfS/LiSAQbuxvfX+UbZWCJ3vbqODbw=",
+        "references": ["/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0","/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0","/nix/store/nx04nwhldfknjwlvihcq7lc5ir0hnc82-clot-zone-typescript"]
+      },
+      "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1": {"path":"/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1","narHash":"sha256-7q+/zYM8MNYU72ZKQSrCGUlbQg82POjahy8WGFfZd/M=","references":[]},
+      "/nix/store/lhs6nii7v04cka947l6pcgbzxairn6kl-clot-slot-report-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec": {
+        "path": "/nix/store/lhs6nii7v04cka947l6pcgbzxairn6kl-clot-slot-report-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec",
+        "narHash": "sha256-8xVM3zTQl0fAUBlZL/jONN1Bcp682mmBiChVZjaWvEc=",
+        "references": ["/nix/store/5kjqd8shkdkhlsakw2fj6zivp5061l6j-clot-slot-report-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600"]
+      },
+      "/nix/store/lxr7csgchywaw4jam39qb8hwn83imkff-clot-slot-typescript-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214": {
+        "path": "/nix/store/lxr7csgchywaw4jam39qb8hwn83imkff-clot-slot-typescript-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214",
+        "narHash": "sha256-D6wVS/LN69UY1ZmsfUdCxx/J023KyLuVi5Gl5lbIsQs=",
+        "references": []
+      },
+      "/nix/store/mdmz5f8py35vkhk79hnw260xq16000a9-clot-slot-report-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458": {
+        "path": "/nix/store/mdmz5f8py35vkhk79hnw260xq16000a9-clot-slot-report-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458",
+        "narHash": "sha256-5kJDj5zwU6IUnUw3Wh2Ie57eivThSXlFuObD/RBpaN8=",
+        "references": ["/nix/store/57y3rj98ksg7v1baqv3bmzr75zgs5wkx-clot-slot-report-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214","/nix/store/5h890rdmfz1bhi0ljqi9vyfb33hp3fa4-clot-slot-report-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e","/nix/store/lhs6nii7v04cka947l6pcgbzxairn6kl-clot-slot-report-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec"]
+      },
+      "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0": {"path":"/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0","narHash":"sha256-YcMxP6GvR45naWZwjJ+AnaynshopusdAOVZQGRHIcYo=","references":[]},
+      "/nix/store/mvy2cdym0i2j3f58r56dzg8iim3w66cq-clot-slot-report-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033": {
+        "path": "/nix/store/mvy2cdym0i2j3f58r56dzg8iim3w66cq-clot-slot-report-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033",
+        "narHash": "sha256-WhDCNuft7AEjoatAOEQOHp17eYsaft0BFCkgDRPRwNQ=",
+        "references": []
+      },
+      "/nix/store/nx04nwhldfknjwlvihcq7lc5ir0hnc82-clot-zone-typescript": {
+        "path": "/nix/store/nx04nwhldfknjwlvihcq7lc5ir0hnc82-clot-zone-typescript",
+        "narHash": "sha256-p03UQJU2ekT3nLmqIsQWC4OEfQdrOVUjCUuU58Ckb94=",
+        "references": ["/nix/store/6cplrcrpyhknvz5qqjqjmdqbcqg151rw-clot-slot-typescript-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e","/nix/store/774iildcwy0y8i67yyqbfvg20apg8hxx-clot-slot-typescript-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6","/nix/store/a7rgs43kjvyyf30rk2106i1vivfmdxwa-clot-slot-typescript-cc3b3ff840965a4ee849647bd79d971043cc81ecc6a5eb92171beb3f1986c30a","/nix/store/dqi6iicwram753fjc9z7fi58sjk0lh4b-clot-slot-typescript-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600","/nix/store/f67lzikw8axgrfwb21lph8h66pi41fx5-clot-slot-typescript-9856a80ecc67ea6bfeb6e7d96a555a88009f42389c6f31542e1fdc1bdd3051f2","/nix/store/gx2mpnw745s7hwisfsnbs334268wd3b3-clot-slot-typescript-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec","/nix/store/khfnb6rhsh3kdm92bhj53x1811lsmp0h-clot-slot-typescript-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033","/nix/store/lxr7csgchywaw4jam39qb8hwn83imkff-clot-slot-typescript-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214","/nix/store/q6y0xsg8gc8csi9yr997q0ja505ggz3q-clot-slot-typescript-8baebf99d1171ff14cf72489a70e78e824c1b96b4a983e7c820c9c52805df338","/nix/store/z2q0hrdh0v8f4yfwk998jgqf1d5qqvir-clot-slot-typescript-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d","/nix/store/zhkyglf3zpcxc94bnbnnm21hcp5pgaf5-clot-slot-typescript-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458","/nix/store/zian92hr54z8iwv5wl0a3p8rqscrr92h-clot-slot-typescript-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778"]
+      },
+      "/nix/store/q6y0xsg8gc8csi9yr997q0ja505ggz3q-clot-slot-typescript-8baebf99d1171ff14cf72489a70e78e824c1b96b4a983e7c820c9c52805df338": {
+        "path": "/nix/store/q6y0xsg8gc8csi9yr997q0ja505ggz3q-clot-slot-typescript-8baebf99d1171ff14cf72489a70e78e824c1b96b4a983e7c820c9c52805df338",
+        "narHash": "sha256-X357Zsv6SRBBpPp1SPJXQD5xVBb/HyWUvt79gRlSzvc=",
+        "references": []
+      },
+      "/nix/store/rkjchigasmx5z6xswgzpkcp0xlfjyld1-clot-slot-report-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6": {
+        "path": "/nix/store/rkjchigasmx5z6xswgzpkcp0xlfjyld1-clot-slot-report-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6",
+        "narHash": "sha256-p8uVtsj8VZAsoYikSC4BDgjXBB0JrmrJl9IL3yH4q2E=",
+        "references": ["/nix/store/8cbx6ra7z6n3y1fddfa38cfx5rbpbwdq-clot-slot-report-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778"]
+      },
+      "/nix/store/rnhq1xkznbkyll3wwhbzm4wcm3b4pyky-clot-zones-tree": {
+        "path": "/nix/store/rnhq1xkznbkyll3wwhbzm4wcm3b4pyky-clot-zones-tree",
+        "narHash": "sha256-D1X1jfxJAMVIs3mCb9TrtOejfXyhCK0hLndagdiO8mI=",
+        "references": ["/nix/store/d9c1x54wra3hwplfv3080vrdjrxibr50-clot-zone-binding","/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare","/nix/store/ki8ngs9n4vv47pxq6qm64k6kh1wc0h2h-clot-zone-lib"]
+      },
+      "/nix/store/s1g1bgjy5myal6nrpjrk04dfxrqvcvrb-clot-zone-report": {
+        "path": "/nix/store/s1g1bgjy5myal6nrpjrk04dfxrqvcvrb-clot-zone-report",
+        "narHash": "sha256-v50/9YPk7F4q8E7PSa8o0XGvXPHTj+65HCks4Q8gOdc=",
+        "references": ["/nix/store/57y3rj98ksg7v1baqv3bmzr75zgs5wkx-clot-slot-report-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214","/nix/store/5h890rdmfz1bhi0ljqi9vyfb33hp3fa4-clot-slot-report-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e","/nix/store/5kjqd8shkdkhlsakw2fj6zivp5061l6j-clot-slot-report-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600","/nix/store/8cbx6ra7z6n3y1fddfa38cfx5rbpbwdq-clot-slot-report-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778","/nix/store/k7rackgy3hzjkdsmckh34my6j5wxijn5-clot-slot-report-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d","/nix/store/lhs6nii7v04cka947l6pcgbzxairn6kl-clot-slot-report-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec","/nix/store/mdmz5f8py35vkhk79hnw260xq16000a9-clot-slot-report-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458","/nix/store/mvy2cdym0i2j3f58r56dzg8iim3w66cq-clot-slot-report-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033","/nix/store/rkjchigasmx5z6xswgzpkcp0xlfjyld1-clot-slot-report-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6"]
+      },
+      "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0": {
+        "path": "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0",
+        "narHash": "sha256-1y5cKeW/ePHoR7XY65YiD6yPkiDnmlYM4gFwmSZfXks=",
+        "references": ["/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1"]
+      },
+      "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0": {"path":"/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0","narHash":"sha256-b04B6RvguIkR2zmHhwsAehBQ4wOB5ikKHsLIg+5f8Rc=","references":[]},
+      "/nix/store/z2q0hrdh0v8f4yfwk998jgqf1d5qqvir-clot-slot-typescript-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d": {
+        "path": "/nix/store/z2q0hrdh0v8f4yfwk998jgqf1d5qqvir-clot-slot-typescript-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d",
+        "narHash": "sha256-QXUdgCMBnGd5bbmaM7N2HJ+N7pXDsHi00EJgwy9AcT0=",
+        "references": []
+      },
+      "/nix/store/zhkyglf3zpcxc94bnbnnm21hcp5pgaf5-clot-slot-typescript-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458": {
+        "path": "/nix/store/zhkyglf3zpcxc94bnbnnm21hcp5pgaf5-clot-slot-typescript-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458",
+        "narHash": "sha256-1UXflODQCXwQJvU7v9DK9l6s+1l5pp0e8yblu5ONPoY=",
+        "references": ["/nix/store/6cplrcrpyhknvz5qqjqjmdqbcqg151rw-clot-slot-typescript-2db47450490a4d8204c7b14d35bfae61922e7130e64154fcd594ec6235b4f17e","/nix/store/gx2mpnw745s7hwisfsnbs334268wd3b3-clot-slot-typescript-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec","/nix/store/lxr7csgchywaw4jam39qb8hwn83imkff-clot-slot-typescript-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214"]
+      },
+      "/nix/store/zian92hr54z8iwv5wl0a3p8rqscrr92h-clot-slot-typescript-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778": {
+        "path": "/nix/store/zian92hr54z8iwv5wl0a3p8rqscrr92h-clot-slot-typescript-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778",
+        "narHash": "sha256-ZVjuBtBSB0H8zJpQiphRxjNQ0GSu0FZ6vAkLT41hkn0=",
+        "references": []
+      },
+      "/nix/store/27q8s3anbq2szyry4gqi547kpjy9g2i6-clot-zone-typescript": {
+        "path": "/nix/store/27q8s3anbq2szyry4gqi547kpjy9g2i6-clot-zone-typescript",
+        "narHash": "sha256-LNao2dwD219nC9zuhna+huEFcuC4P5vJKPXkOjeeAAY=",
+        "references": ["/nix/store/774iildcwy0y8i67yyqbfvg20apg8hxx-clot-slot-typescript-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6","/nix/store/a7rgs43kjvyyf30rk2106i1vivfmdxwa-clot-slot-typescript-cc3b3ff840965a4ee849647bd79d971043cc81ecc6a5eb92171beb3f1986c30a","/nix/store/dqi6iicwram753fjc9z7fi58sjk0lh4b-clot-slot-typescript-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600","/nix/store/f67lzikw8axgrfwb21lph8h66pi41fx5-clot-slot-typescript-9856a80ecc67ea6bfeb6e7d96a555a88009f42389c6f31542e1fdc1bdd3051f2","/nix/store/gx2mpnw745s7hwisfsnbs334268wd3b3-clot-slot-typescript-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec","/nix/store/khfnb6rhsh3kdm92bhj53x1811lsmp0h-clot-slot-typescript-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033","/nix/store/lxr7csgchywaw4jam39qb8hwn83imkff-clot-slot-typescript-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214","/nix/store/q6y0xsg8gc8csi9yr997q0ja505ggz3q-clot-slot-typescript-8baebf99d1171ff14cf72489a70e78e824c1b96b4a983e7c820c9c52805df338","/nix/store/sqba6gpk3q8s9cql7v2jidsxs1d2j5y3-clot-slot-typescript-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d","/nix/store/wbwqax8yzm3vwswrqq1zxkqjb7jj7561-clot-slot-typescript-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458","/nix/store/z2q0hrdh0v8f4yfwk998jgqf1d5qqvir-clot-slot-typescript-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d","/nix/store/zian92hr54z8iwv5wl0a3p8rqscrr92h-clot-slot-typescript-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778"]
+      },
+      "/nix/store/iqwzzmqc7y506dpfpksbhk5zdr115nb0-clot-zones-tree": {
+        "path": "/nix/store/iqwzzmqc7y506dpfpksbhk5zdr115nb0-clot-zones-tree",
+        "narHash": "sha256-F1/QLMBr3lTfXfxWMEjlel2hr/XNnamnID6XVd0wlWM=",
+        "references": ["/nix/store/d9c1x54wra3hwplfv3080vrdjrxibr50-clot-zone-binding","/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare","/nix/store/jhn96nrj5qcwhhim9926yqsla1y9c896-clot-zone-lib"]
+      },
+      "/nix/store/jhn96nrj5qcwhhim9926yqsla1y9c896-clot-zone-lib": {
+        "path": "/nix/store/jhn96nrj5qcwhhim9926yqsla1y9c896-clot-zone-lib",
+        "narHash": "sha256-0pxwWqqe4/I6eVRBUpX1ogKg/1nlxz+11A1yN7F6k2k=",
+        "references": ["/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0","/nix/store/27q8s3anbq2szyry4gqi547kpjy9g2i6-clot-zone-typescript","/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0"]
+      },
+      "/nix/store/sqba6gpk3q8s9cql7v2jidsxs1d2j5y3-clot-slot-typescript-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d": {
+        "path": "/nix/store/sqba6gpk3q8s9cql7v2jidsxs1d2j5y3-clot-slot-typescript-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d",
+        "narHash": "sha256-UnOS0i/wWSVjLv//TERPGEHWQSqiKEauq9Cmq/A6NdQ=",
+        "references": ["/nix/store/khfnb6rhsh3kdm92bhj53x1811lsmp0h-clot-slot-typescript-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033"]
+      },
+      "/nix/store/wbwqax8yzm3vwswrqq1zxkqjb7jj7561-clot-slot-typescript-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458": {
+        "path": "/nix/store/wbwqax8yzm3vwswrqq1zxkqjb7jj7561-clot-slot-typescript-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458",
+        "narHash": "sha256-jejxVflDctAHHjrGTZX0243YyAWPl29y8r+dls1bw7g=",
+        "references": ["/nix/store/gx2mpnw745s7hwisfsnbs334268wd3b3-clot-slot-typescript-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec","/nix/store/lxr7csgchywaw4jam39qb8hwn83imkff-clot-slot-typescript-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214","/nix/store/sqba6gpk3q8s9cql7v2jidsxs1d2j5y3-clot-slot-typescript-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d"]
+      },
+      "/nix/store/5a9pgasn0k54480nxz863f5x2rkshaih-clot-zones-tree": {
+        "path": "/nix/store/5a9pgasn0k54480nxz863f5x2rkshaih-clot-zones-tree",
+        "narHash": "sha256-nv3Hc+ai2xUuDn3hy4CLmY+OroAcmIkofYkSA3zgTAI=",
+        "references": ["/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare","/nix/store/ki8ngs9n4vv47pxq6qm64k6kh1wc0h2h-clot-zone-lib","/nix/store/z8cksm9j7vb4zyzvivpsj0wmif6yyr05-clot-zone-binding"]
+      },
+      "/nix/store/r6m7qlmh15x8mbb3s30sz44jl031hbp0-clot-slot-report-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d": {
+        "path": "/nix/store/r6m7qlmh15x8mbb3s30sz44jl031hbp0-clot-slot-report-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d",
+        "narHash": "sha256-Qe3k+NlYGTzhnlD5DTwqzewTU+EQx90V8ubQHFPhgSA=",
+        "references": ["/nix/store/mvy2cdym0i2j3f58r56dzg8iim3w66cq-clot-slot-report-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033"]
+      },
+      "/nix/store/vc5d9zi835qyjlvxjvcwahd2m7xl9nhj-clot-slot-report-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458": {
+        "path": "/nix/store/vc5d9zi835qyjlvxjvcwahd2m7xl9nhj-clot-slot-report-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458",
+        "narHash": "sha256-vBsLJMySfy/SqPT5giBeWKkJ9LfjODxRvy0UNppQPBU=",
+        "references": ["/nix/store/57y3rj98ksg7v1baqv3bmzr75zgs5wkx-clot-slot-report-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214","/nix/store/lhs6nii7v04cka947l6pcgbzxairn6kl-clot-slot-report-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec","/nix/store/r6m7qlmh15x8mbb3s30sz44jl031hbp0-clot-slot-report-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d"]
+      },
+      "/nix/store/w6y19dfak6aaplpzjnwmk5hlrvkx1plw-clot-zone-report": {
+        "path": "/nix/store/w6y19dfak6aaplpzjnwmk5hlrvkx1plw-clot-zone-report",
+        "narHash": "sha256-qL5AMSArr3B9foVvKQdpWn+6S9G8mDg4qFAE4lr3CkU=",
+        "references": ["/nix/store/57y3rj98ksg7v1baqv3bmzr75zgs5wkx-clot-slot-report-67911a2ccd681c459b2e8e79d56201c93fc66af7aab5e06dfb55d09b6ea27214","/nix/store/5kjqd8shkdkhlsakw2fj6zivp5061l6j-clot-slot-report-adc3be9f5766bdbc44452e7ea9ddd20288776c160fee573a22c5a827daaff600","/nix/store/8cbx6ra7z6n3y1fddfa38cfx5rbpbwdq-clot-slot-report-c54b47cf3c9d7736d9e18700820496d45e38129a91735645cfc27c7589f72778","/nix/store/k7rackgy3hzjkdsmckh34my6j5wxijn5-clot-slot-report-3d3fe33438a4449867470caaea02dd9347d77e4dc7404e35d8079ae7849bfb1d","/nix/store/lhs6nii7v04cka947l6pcgbzxairn6kl-clot-slot-report-b0b5d616d5f6d7dd574b8308123e72ae033ffb92b35c6bf743181a6f6c9bd9ec","/nix/store/mvy2cdym0i2j3f58r56dzg8iim3w66cq-clot-slot-report-4a1a66224804c198e52f39088ff7331e4844b1eef17f0d17c02ae3d32331e033","/nix/store/r6m7qlmh15x8mbb3s30sz44jl031hbp0-clot-slot-report-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d","/nix/store/rkjchigasmx5z6xswgzpkcp0xlfjyld1-clot-slot-report-09a768c1ecd51225cdace7e31a72986d807ba257c4dc877a478c3d5696d02fb6","/nix/store/vc5d9zi835qyjlvxjvcwahd2m7xl9nhj-clot-slot-report-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458"]
+      },
+      "/nix/store/z8cksm9j7vb4zyzvivpsj0wmif6yyr05-clot-zone-binding": {
+        "path": "/nix/store/z8cksm9j7vb4zyzvivpsj0wmif6yyr05-clot-zone-binding",
+        "narHash": "sha256-7I8Dhs+BxvTXNKjUUHHQSntGtODfmCEa9Hl69cu4SKY=",
+        "references": ["/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1","/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0","/nix/store/w6y19dfak6aaplpzjnwmk5hlrvkx1plw-clot-zone-report"]
+      }
+    },
+    "branches": {
+      "main": {
+        "target": {"system":"aarch64-darwin","inputs_sha256":"cc1a81afb0783aaeb1b3f8a9e9f7040f7012107882141c99a6fea3eb95fe6503","plan_sha256":"cc1a81afb0783aaeb1b3f8a9e9f7040f7012107882141c99a6fea3eb95fe6503","drv":"a274fzwimhdc0lm4zh3v14nnfnxdsmdb-clot-zones-tree.drv","root":"rnhq1xkznbkyll3wwhbzm4wcm3b4pyky-clot-zones-tree","closure_sha256":"861752d2100d78ac6c20f325a4576b8315640c22ae582c1d8ea277d4479acdf1"},
+        "direct": {"root":"rnhq1xkznbkyll3wwhbzm4wcm3b4pyky-clot-zones-tree","drv":"a274fzwimhdc0lm4zh3v14nnfnxdsmdb-clot-zones-tree.drv"},
+        "outputs": {},
+        "observed": "0ac28422c1b95396ad4500b4bf1bf2f42465a5ff7f1331dbf8e758fd5794eb33",
+        "oracle": "bc9357096fdeb190c7e4ed0cd4a98b201355390003422711b5fdb0422beed41e",
+        "orders": {"lib/binding":{"lib":["4.10.0","provider@1.0.0",42],"binding":["4.10.0","provider@1.0.1","2 invoices"],"spare":"native-darwin@1.0.0"},"binding/lib":{"binding":["4.10.0","provider@1.0.1","2 invoices"],"lib":["4.10.0","provider@1.0.0",42],"spare":"native-darwin@1.0.0"}},
+        "install": {"ms":418.179,"cpuMs":348.527,"builds":0,"code":0,"built":[]}
+      },
+      "edit-001": {
+        "target": {"system":"aarch64-darwin","inputs_sha256":"5c454e94b6abf417da1ea1340fdcb7d1b73b22466a50fb126c93c28201a456d6","plan_sha256":"5c454e94b6abf417da1ea1340fdcb7d1b73b22466a50fb126c93c28201a456d6","drv":"3c13xshnpzc7zrjsv9dg1k4mw71cb605-clot-zones-tree.drv","root":"iqwzzmqc7y506dpfpksbhk5zdr115nb0-clot-zones-tree","closure_sha256":"654dba3062081ebf48f25c340e7a44528216768e8e5cd5bfdde6a4bcbe58802e"},
+        "direct": {"root":"iqwzzmqc7y506dpfpksbhk5zdr115nb0-clot-zones-tree","drv":"3c13xshnpzc7zrjsv9dg1k4mw71cb605-clot-zones-tree.drv"},
+        "outputs": {"app":"/nix/store/iqwzzmqc7y506dpfpksbhk5zdr115nb0-clot-zones-tree","lib":"/nix/store/jhn96nrj5qcwhhim9926yqsla1y9c896-clot-zone-lib","typescript":"/nix/store/27q8s3anbq2szyry4gqi547kpjy9g2i6-clot-zone-typescript","typescript/get-tsconfig":"/nix/store/sqba6gpk3q8s9cql7v2jidsxs1d2j5y3-clot-slot-typescript-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d","typescript/tsx":"/nix/store/wbwqax8yzm3vwswrqq1zxkqjb7jj7561-clot-slot-typescript-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458"},
+        "observed": "719dfcfd28b4746520eaf4ab419f34f79c5b6a29c3e66ce3c91bf2c84d1dda00",
+        "oracle": "92f220d05a6e18da5f1ac65b9963e318114ca25107c8b461488dddfa55fbb4aa",
+        "orders": {"lib/binding":{"lib":["4.7.5","provider@1.0.0",42],"binding":["4.10.0","provider@1.0.1","2 invoices"],"spare":"native-darwin@1.0.0"},"binding/lib":{"binding":["4.10.0","provider@1.0.1","2 invoices"],"lib":["4.7.5","provider@1.0.0",42],"spare":"native-darwin@1.0.0"}},
+        "install": {"ms":403.348,"cpuMs":339.295,"builds":0,"code":0,"built":[]}
+      },
+      "edit-002": {
+        "target": {"system":"aarch64-darwin","inputs_sha256":"90f4bc6497420c0dbbd1ed9d48cc3efcb93f0e54180928823fbb0cc6037721c6","plan_sha256":"90f4bc6497420c0dbbd1ed9d48cc3efcb93f0e54180928823fbb0cc6037721c6","drv":"m9ag4ajiynjc41ygjlzhngz04kgpf6lk-clot-zones-tree.drv","root":"5a9pgasn0k54480nxz863f5x2rkshaih-clot-zones-tree","closure_sha256":"632f5f4a8a14dfa0005e003d71454dbd99e9c12a1415f3d2b8f0844b395bdd82"},
+        "direct": {"root":"5a9pgasn0k54480nxz863f5x2rkshaih-clot-zones-tree","drv":"m9ag4ajiynjc41ygjlzhngz04kgpf6lk-clot-zones-tree.drv"},
+        "outputs": {"app":"/nix/store/5a9pgasn0k54480nxz863f5x2rkshaih-clot-zones-tree","binding":"/nix/store/z8cksm9j7vb4zyzvivpsj0wmif6yyr05-clot-zone-binding","report":"/nix/store/w6y19dfak6aaplpzjnwmk5hlrvkx1plw-clot-zone-report","report/get-tsconfig":"/nix/store/r6m7qlmh15x8mbb3s30sz44jl031hbp0-clot-slot-report-f7f19f5e4246327a767a3a6066c471acb77b42e2530f6d17e1419d43f309e53d","report/tsx":"/nix/store/vc5d9zi835qyjlvxjvcwahd2m7xl9nhj-clot-slot-report-3ad809c1eb0dc9d2426ba6d58c0a5fa15b2532339a36d503511369871dc11458"},
+        "observed": "b59d9b833b2719096f5d8a18fe4cb6963fe9512961aaba44544e92bdc2e20753",
+        "oracle": "cffc4a3d28c958ac7b86531cda95364e853ac8ad82a2974cb3125a6009f0def0",
+        "orders": {"lib/binding":{"lib":["4.10.0","provider@1.0.0",42],"binding":["4.7.5","provider@1.0.1","2 invoices"],"spare":"native-darwin@1.0.0"},"binding/lib":{"binding":["4.7.5","provider@1.0.1","2 invoices"],"lib":["4.10.0","provider@1.0.0",42],"spare":"native-darwin@1.0.0"}},
+        "install": {"ms":408.243,"cpuMs":345.948,"builds":0,"code":0,"built":[]}
+      }
+    }
+  }
+}
