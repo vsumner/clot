@@ -25,6 +25,7 @@ priv fn run(args: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.
             project: std.sys.Fs.resolve(args[2])?
             mirror: std.sys.Fs.resolve(args[3])?
             policy: std.sys.Fs.resolve(args[4])?
+            given: InputPaths { project: args[2].clone(), mirror: args[3].clone(), policy: args[4].clone() }
             locked: locked
             expected: if args.len() == 7 { .Some(args[6].clone()) } else { .None }
         }

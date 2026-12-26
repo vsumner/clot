@@ -1,5 +1,5 @@
 hint:
-{ project, adapter, mirror, policy, expected ? "" }:
+{ project, adapter, mirror, policy, expected ? "", snapshot ? null }:
 let
   source = toString ../.;
   inherit (builtins.fromJSON (builtins.readFile hint)) defaults core;
@@ -20,16 +20,22 @@ let
       (builtins.getFlake ("path:" + source)).lib.${builtins.currentSystem}.install;
   files = { npm = "package-lock.json"; pnpm = "pnpm-lock.yaml"; bun = "bun.lock"; };
   dir = /. + project;
+  frozen = builtins.fromJSON snapshot;
+  # Re-import with the original basename and normal NAR mode. toFile alone has a text identity.
+  input = name: field: path:
+    if snapshot == null then path
+    else builtins.path { inherit name; path = builtins.toFile "clot-input" frozen.${field}; };
   tree = install {
     inherit adapter;
-    manifest = dir + "/package.json";
-    lock = dir + "/${files.${adapter}}";
-    planFile = dir + "/${adapter}.plan.json";
-    policy = /. + policy;
+    manifest = input "package.json" "manifest" (dir + "/package.json");
+    lock = input files.${adapter} "lock" (dir + "/${files.${adapter}}");
+    planFile = input "${adapter}.plan.json" "plan" (dir + "/${adapter}.plan.json");
+    policy = input "policy.json" "policy" (/. + policy);
     mirror = /. + mirror;
   };
+  result = if expected == "" || tree.outPath == expected then tree else [];
 in
 assert builtins.elem (builtins.dirOf source) [ builtins.storeDir "/nix/store" ];
 assert builtins.hasAttr adapter files;
-if expected == "" || tree.outPath == expected then tree
-else []
+# Selecting an attribute explicitly avoids a second stdin read during default installable lookup.
+if snapshot == null then result else { locked = assert snapshot != ""; result; }

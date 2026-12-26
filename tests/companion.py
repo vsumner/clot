@@ -150,6 +150,12 @@ exit 1
     env = dict(os.environ, REAL_TOOL=shutil.which("nix"), GATE=str(gate),
                PATH=str(gate) + os.pathsep + os.environ["PATH"])
     args = command(CLI, project, "npm", mirror)
+    if action == "policy":
+        for branch in ("old", "new"):
+            (project / branch).mkdir()
+            (project / branch / "policy.json").write_bytes(POLICY.read_bytes() + (b"\n" if branch == "new" else b""))
+        args[-1] = project / "policy.json"
+        args[-1].symlink_to("old/policy.json")
     if kill:
         args[1] = "lock"
     else:
@@ -167,6 +173,9 @@ exit 1
             if kill:
                 invoke(project, lock=True, error="another install is active")
                 proc.kill()
+            elif action == "policy":
+                (project / "policy.json").unlink()
+                (project / "policy.json").symlink_to("new/policy.json")
             elif action == "mode":
                 (project / "package-lock.json").chmod(0o755)
             elif action == "symlink":
@@ -185,7 +194,7 @@ exit 1
         if kill:
             assert proc.returncode == -signal.SIGKILL
         else:
-            reason = dict(mode="plain frozen inputs", symlink="regular clot.lock", archive="integrity mismatch")
+            reason = dict(policy="frozen input location changed", mode="plain frozen inputs", symlink="regular clot.lock", archive="integrity mismatch")
             assert proc.returncode == 2 and reason[action] in stderr and not stdout, stderr
         assert not (project / "node_modules").is_symlink() and not (project / ".clot/next").is_symlink()
 
@@ -198,25 +207,50 @@ def recovery(folder):
     paused(project, mirror, "kill", kill=True)
     assert not (project / "clot.lock").exists()
     hold, = state.glob("candidate-*")
-    scratch, = state.glob("frozen-*")
-    assert hold.is_symlink() and (scratch / ".clot-snapshot").read_text() == scratch.name
+    assert hold.is_symlink() and not list(state.glob("frozen-*"))
     foreign = state / "frozen-1-2"
     foreign.mkdir()
     (foreign / ".clot-snapshot").write_text(foreign.name)
-    (foreign / "foreign").write_bytes(b"unchanged")
-    invoke(project, lock=True)
-    assert not hold.is_symlink() and not scratch.exists() and (foreign / "foreign").read_bytes() == b"unchanged"
+    copy = foreign / "policy.json"
+    shutil.copyfile(POLICY, copy)
+    invoke(project, lock=True, policy=copy)
+    assert not hold.is_symlink() and copy.read_bytes() == POLICY.read_bytes()
     frozen = (project / "clot.lock").read_bytes()
     paused(project, mirror, "mode")
     (project / "package-lock.json").chmod(0o644)
     paused(project, mirror, "symlink")
     (project / "clot.lock").unlink()
     (project / "copy").rename(project / "clot.lock")
+    paused(project, mirror, "policy")
     paused(project, mirror, "archive")
     assert (project / "clot.lock").read_bytes() == frozen
-    invoke(project)
+    invoke(project, policy=copy)
+    assert copy.read_bytes() == POLICY.read_bytes()
     check_tree(project, "base", os.environ)
-    print("lock recovered from SIGKILL, rejected a second writer and three edits after real Nix registration")
+    print("lock recovered from SIGKILL, rejected a second writer and four edits after real Nix registration")
+
+
+def large_packet(folder):
+    project, ref = folder / "locked", folder / "reference"
+    seed(project, "npm", "base")
+    prepare(ref, "npm", "base")
+    upstream = project / "package-lock.json"
+    content = upstream.read_bytes().ljust(1048576, b" ")
+    upstream.write_bytes(content)
+    (ref / upstream.name).write_bytes(content)
+    subprocess.run(command(CLI, ref, "npm"), cwd=ref, check=True, capture_output=True, timeout=120)
+    invoke(project, lock=True)
+    invoke(project)
+    tree = (project / "node_modules").resolve(strict=True).parent
+    assert (ref / "node_modules").resolve(strict=True).parent == tree
+    plan = ref / "npm.plan.json"
+    plan.chmod(0o755)
+    subprocess.run(command(CLI, ref, "npm"), cwd=ref, check=True, capture_output=True, timeout=120)
+    assert (ref / "node_modules").resolve(strict=True).parent != tree
+    upstream.write_bytes(content + b" ")
+    invoke(project, lock=True, error="input exceeds prototype limit")
+    assert not list((project / ".clot").glob("frozen-*"))
+    print("streamed the full 1 MiB lock limit, rejected one more byte, distinguished executable reference plans")
 
 
 if __name__ == "__main__":
@@ -224,6 +258,7 @@ if __name__ == "__main__":
         raise RuntimeError("run through ./check --isolated")
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="companion-") as tmp:
         recovery(Path(tmp) / "recovery")
+        large_packet(Path(tmp) / "full")
         for case, adapter in JOBS:
             project = compare(Path(tmp) / f"{case}-{adapter}", adapter, case)
             if case == "base" and adapter == "npm":

@@ -145,6 +145,20 @@ def retained(store, folder):
     assert not trace.exists() and lease(work, expected).lstat().st_ino == inode
     print("rejected forged same-NAR output, stale bytes, copied or moved trust, unsafe modes, store drift and mirror substitution")
 
+    ordinary = folder / "ordinary"
+    prepare(ordinary, "npm", "base")
+    run(command(binary, ordinary, "npm"), ordinary, store.env)
+    assert lease(ordinary, expected).lstat().st_ino != inode
+    (ordinary / "clot.lock").write_bytes(frozen)
+    invoke(ordinary, binary=binary, env=no_nix)
+    invoke(ordinary, binary=binary, env=no_nix)
+    assert not trace.exists() and lease(ordinary, expected).lstat().st_ino == inode
+    relocated = ordinary.rename(folder / "relocated")
+    store.collect()
+    assert installed(store, relocated, "base") == expected
+    release(relocated, expected)
+    print("upgraded an ordinary direct root without a Nix invocation and retained it across relocation")
+
     foreign = roots / ("clot-v1-" + "a" * 64 + "-1-1")
     foreign.symlink_to(expected)
     foreign_file = roots / "not-a-pin"

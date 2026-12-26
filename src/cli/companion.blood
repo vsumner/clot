@@ -44,6 +44,8 @@ priv fn companion_name(saved: str, adapter: str, files: Observations) -> str fai
 
 priv fn fingerprints(job: Install, store: str, inputs: clotplan.Frozen, planned: str, roots: str) -> Observations
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
+    require(std.sys.Fs.resolve(job.given.project)? == job.project && std.sys.Fs.resolve(job.given.mirror)? == job.mirror
+            && std.sys.Fs.resolve(job.given.policy)? == job.policy, "frozen input location changed")?
     require(job.policy.ends_with("/policy.json"), "locked installs require a file named policy.json")?
     let resources = package_dir(store)?
     let lock = lock_name(job.adapter)?
@@ -66,29 +68,39 @@ priv fn fingerprints(job: Install, store: str, inputs: clotplan.Frozen, planned:
     Observations { manifest: values[0].clone(), upstream: values[1].clone(), policy: values[2].clone(), key: values[3].clone() }
 }
 
-priv fn saved_build(job: Install, store: str, state: str, inputs: clotplan.Frozen, planned: str,
-                   files: Observations, link: str, expected: str) -> str
-    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
-    let (pid, seed) = std.sys.Fs.temp_seed("frozen")
-    let tag = "frozen-$pid-$seed"
-    let folder = "$state/$tag"
-    std.sys.Fs.create_dir_mode(folder, 448)?
-    defer std.sys.Fs.remove_tree(folder) ?? ()
-    std.sys.Fs.write_atomic("$folder/.clot-snapshot", tag)?
-    let lock = lock_name(job.adapter)?
-    std.sys.Fs.write_atomic("$folder/package.json", inputs.manifest)?
-    std.sys.Fs.write_atomic("$folder/$lock", inputs.lock)?
-    std.sys.Fs.write_atomic("$folder/policy.json", inputs.config)?
-    std.sys.Fs.write_atomic("$folder/${job.adapter}.plan.json", planned)?
-    let copy = Install {
-        project: folder.clone()
-        adapter: job.adapter.clone()
-        mirror: job.mirror.clone()
-        policy: "$folder/policy.json"
-        expected: .None
+@derive(std.Json)
+priv struct Packet { manifest: str, lock: str, policy: str, plan: str }
+
+priv fn streamed_build(arguments: Vec<str>, snapshot: str) -> str needs { std.sys.Process }
+    fails { InstallError, std.sys.IoError } {
+    let cmd = std.sys.command("nix")
+    cmd.args = arguments.clone()
+    cmd.args.push("--arg-from-stdin")
+    cmd.args.push("snapshot")
+    cmd.args.push("locked")
+    let options = std.sys.SpawnOptions.piped()
+    options.stderr = .Inherit
+    let child = std.sys.spawn_io(cmd, options)?
+    child.write_all(snapshot) catch {
+        std.sys.IoError { .. } => {
+            child.abort()
+            fail InstallError { reason: "nix failed to read frozen input" }
+        }
     }
-    require(fingerprints(copy, store, inputs, planned, "")? == files, "frozen inputs changed before build")?
-    let .Some(tree) = build(copy, store, link, expected)? else {
+    let result = child.close()?
+    require(result.status == .Code { code: 0 }, "nix failed")?
+    result.stdout.trim()
+}
+
+priv fn saved_build(job: Install, store: str, inputs: clotplan.Frozen, planned: str, link: str, expected: str) -> str
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let packet = Packet {
+        manifest: inputs.manifest.clone()
+        lock: inputs.lock.clone()
+        policy: inputs.config.clone()
+        plan: planned.clone()
+    }
+    let .Some(tree) = build(job, store, link, expected, .Some(packet))? else {
         fail InstallError { reason: "clot.lock does not match the calculated Nix output" }
     }
     require(valid_tree(tree, store) && tree.ends_with("-clot-${job.adapter}-tree")
@@ -122,7 +134,7 @@ priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.P
     require(!std.sys.Fs.exists(link)?, "fresh candidate path required")?
     let anchor = shared_tree(pins, job, store, state, inputs, planned, files, "", "")?
     let tree = if anchor is .Some(found) { found.clone() } else {
-        saved_build(job, store, state, inputs, planned, files, link, "")?
+        saved_build(job, store, inputs, planned, link, "")?
     }
     defer { if anchor.is_none() { std.sys.Fs.remove(link) ?? () } }
     require(frozen_inputs(job)? == inputs && std.sys.Fs.read_text("$tree/clot-plan.json")? == planned
@@ -146,7 +158,7 @@ priv fn realize_companion(job: Install, session: Session, snapshot: Snapshot) ->
     let _ = root_link_exists(root, tree)?
     let anchor = shared_tree(pins, job, session.store, session.state, snapshot.inputs, snapshot.planned, files, tree, root)?
     let output = if anchor is .Some(found) { found.clone() } else {
-        saved_build(job, session.store, session.state, snapshot.inputs, snapshot.planned, files, root, tree)?
+        saved_build(job, session.store, snapshot.inputs, snapshot.planned, root, tree)?
     }
     Realized { permit: Permit {}, tree: output, temporary: .None }
 }
