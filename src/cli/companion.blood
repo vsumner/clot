@@ -57,14 +57,19 @@ priv fn archive_checks(planned: str) -> Vec<ArchiveCheck> fails { InstallError, 
 
 priv fn fingerprints(job: Install, store: str, inputs: clotplan.Frozen, checks: Vec<ArchiveCheck>, roots: str) -> Observations
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
-    require(std.sys.Fs.resolve(job.given.project)? == job.project && std.sys.Fs.resolve(job.given.mirror)? == job.mirror
+    require(std.sys.Fs.resolve(job.given.project)? == job.project
             && std.sys.Fs.resolve(job.given.policy)? == job.policy, "frozen input location changed")?
     require(job.policy.ends_with("/policy.json"), "locked installs require a file named policy.json")?
     let resources = package_dir(store)?
     let lock = lock_name(job.adapter)?
     let args: Vec<str> = ["observe", roots.clone(), resources.clone(), job.adapter.clone(),
                 "${job.project}/package.json", "${job.project}/$lock", job.policy.clone()]
-    for check in checks { args.push("${job.mirror}/${check.filename}") }
+    if job.source is .Mirror { given, path } {
+        require(std.sys.Fs.resolve(given)? == path, "frozen input location changed")?
+        for check in checks { args.push("$path/${check.filename}") }
+    } else {
+        require(checks.is_empty(), "unexpected activation inputs")?
+    }
     let observed = execute("$resources/host", args)?
     let prefix = "${inputs.manifest.len()}:${inputs.manifest}${inputs.lock.len()}:${inputs.lock}${inputs.config.len()}:${inputs.config}"
     require(observed.starts_with(prefix), "frozen inputs changed during observation")?
@@ -165,6 +170,12 @@ priv fn realize_companion(job: Install, session: Session, snapshot: Snapshot) ->
     let tree = "${session.store}/$name"
     let root = "${session.state}/roots/$name"
     let _ = root_link_exists(root, tree)?
+    if job.source is .Admission {
+        let lease = Lease { state: session.state.clone(), dest: root.clone() }
+        let binding = AdmissionKey { adapter: job.adapter.clone(), store: session.store.clone(), key: files.key.clone() }
+        let held = activate_tree(pins, binding, tree, lease)?
+        return Realized { permit: Permit {}, tree: tree.clone(), temporary: .None, anchor: .Some(held) }
+    }
     let anchor = shared_tree(pins, job, session.store, session.state, snapshot.inputs, snapshot.planned, files, tree, root)?
     let output = if anchor is .Some(found) { found.tree.clone() } else {
         saved_build(job, session.store, snapshot.inputs, snapshot.planned, root, tree)?

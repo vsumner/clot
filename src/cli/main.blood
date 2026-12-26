@@ -7,12 +7,16 @@ priv fn require(ok: bool, reason: str) fails { InstallError } {
     if !ok { fail InstallError { reason: reason.clone() } }
 }
 
-priv fn request(adapter: str, given: InputPaths, locked: bool, expected: Option<str> = .None) -> Install
+priv fn archives(path: str) -> Acquisition needs { std.sys.Fs } fails { std.sys.IoError } {
+    .Mirror { given: path.clone(), path: std.sys.Fs.resolve(path)? }
+}
+
+priv fn request(adapter: str, given: InputPaths, source: Acquisition, locked: bool, expected: Option<str> = .None) -> Install
     needs { std.sys.Fs } fails { std.sys.IoError } {
     Install {
         adapter: adapter.clone()
         project: std.sys.Fs.resolve(given.project)?
-        mirror: std.sys.Fs.resolve(given.mirror)?
+        source: source.clone()
         policy: std.sys.Fs.resolve(given.policy)?
         given: given.clone()
         locked
@@ -27,7 +31,8 @@ priv fn install_many(args: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Pr
     let jobs: Vec<Install> = []
     let store = store_dir()?
     for i in 4..args.len() {
-        let job = request(args[1], InputPaths { project: args[i].clone(), mirror: args[2].clone(), policy: args[3].clone() }, true)?
+        let given = InputPaths { project: args[i].clone(), policy: args[3].clone() }
+        let job = request(args[1], given, archives(args[2])?, true)?
         let _ = project_pins(job, store)?
         for prior in jobs {
             require(separate(job.project, prior.project), "expected separate worktrees")?
@@ -45,13 +50,18 @@ priv fn install_many(args: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Pr
 }
 
 priv fn run(args: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
-    let usage = "usage: clot plan <npm|pnpm|bun> MANIFEST LOCK POLICY\n       clot lock <npm|pnpm|bun> PROJECT MIRROR POLICY\n       clot install <npm|pnpm|bun> PROJECT MIRROR POLICY [--locked | --expect-root GENERATION]\n       clot install-many <npm|pnpm|bun> MIRROR POLICY PROJECT PROJECT...\n       clot prune\n       clot proof PROJECT\n       clot why PROJECT INSTANCE\n       clot diff PROJECT PREVIOUS_GENERATION"
+    let usage = "usage: clot plan <npm|pnpm|bun> MANIFEST LOCK POLICY\n       clot lock <npm|pnpm|bun> PROJECT MIRROR POLICY\n       clot install <npm|pnpm|bun> PROJECT MIRROR POLICY [--locked | --expect-root GENERATION]\n       clot activate <npm|pnpm|bun> PROJECT POLICY\n       clot install-many <npm|pnpm|bun> MIRROR POLICY PROJECT PROJECT...\n       clot prune\n       clot proof PROJECT\n       clot why PROJECT INSTANCE\n       clot diff PROJECT PREVIOUS_GENERATION"
     if args.len() == 1 && args[0] == "prune" {
         prune()?
         return
     }
     if (args.len() == 2 && args[0] == "proof") || (args.len() == 3 && (args[0] == "why" || args[0] == "diff")) {
         inspect(args)?
+        return
+    }
+    if args.len() == 4 && args[0] == "activate" {
+        let given = InputPaths { project: args[2].clone(), policy: args[3].clone() }
+        install(request(args[1], given, .Admission, true)?)?
         return
     }
     if args.len() >= 6 && args[0] == "install-many" {
@@ -61,9 +71,9 @@ priv fn run(args: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.
     let locked = args.len() == 6 && args[0] == "install" && args[5] == "--locked"
     require(locked || args.len() == 5 || (args.len() == 7 && args[0] == "install" && args[5] == "--expect-root"), usage)?
     if args[0] == "install" || args[0] == "lock" {
-        let given = InputPaths { project: args[2].clone(), mirror: args[3].clone(), policy: args[4].clone() }
+        let given = InputPaths { project: args[2].clone(), policy: args[4].clone() }
         let expected: Option<str> = if args.len() == 7 { .Some(args[6].clone()) } else { .None }
-        let job = request(args[1], given, locked, expected)?
+        let job = request(args[1], given, archives(args[3])?, locked, expected)?
         if args[0] == "lock" { write_companion(job)? } else { install(job)? }
         return
     }

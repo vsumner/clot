@@ -12,6 +12,7 @@ import time
 
 from bench import linked_worktree
 from companion import invoke
+from plans import POLICY
 from proof import inspect
 from recovery import command, prepare
 from reference import FIXTURES, LOCKS, check_tree, run, seed
@@ -50,6 +51,80 @@ def pin(roots, tree):
 def prune(binary, folder, env, count):
     result = run([binary, "prune"], folder, env)
     assert result == f"removed {count} unused Clot anchors", result
+
+
+def activate(binary, project, env, adapter="npm", *, policy=None, error=None):
+    args = [binary, "activate", adapter, project, policy or POLICY]
+    command = subprocess.run(args, cwd=project, env=env, capture_output=True, text=True, timeout=30)
+    if error is None:
+        assert command.returncode == 0 and command.stdout.startswith(f"{project}/node_modules -> "), command
+    else:
+        assert command.returncode == 2 and error in command.stderr and not command.stdout, command
+
+
+def activation(store, folder):
+    binary = store.binary
+    denied, trace = deny_nix(folder, store.env)
+    mirror = folder / "archives"
+    shutil.copytree(FIXTURES / "archives", mirror)
+    policy = folder / "policy.json"
+    shutil.copyfile(POLICY, policy)
+    for adapter in LOCKS:
+        case = "peers" if adapter == "pnpm" else "base"
+        roots, source, other = (folder / adapter / k for k in ("pins", "source", "other"))
+        roots.mkdir(mode=0o700, parents=True)
+        env = dict(store.env, CLOT_ROOTS=str(roots))
+        trapped = dict(denied, CLOT_ROOTS=str(roots))
+        seed(source, adapter, case)
+        invoke(source, adapter, lock=True, binary=binary, mirror=mirror, env=env, policy=policy)
+        raw = (source / "clot.lock").read_bytes()
+        tree = store.store / json.loads(raw)["root"]
+        ticket = pin(roots, tree)
+        assert ticket.lstat().st_nlink == 1 and not (source / "node_modules").is_symlink()
+        linked_worktree(source, other, ["package.json", LOCKS[adapter], "clot.lock"], store.env)
+        hidden = folder / "unavailable"
+        mirror.rename(hidden)
+        live = other / "node_modules"
+        activate(binary, other, denied, adapter, policy=policy, error="requires CLOT_ROOTS")
+        assert not live.is_symlink()
+        activate(binary, other, trapped, adapter, policy=policy)
+        assert (other / "clot.lock").read_bytes() == raw
+        assert lease(other, tree).lstat().st_ino == ticket.lstat().st_ino
+        assert installed(store, other, case) == tree
+        receipt = inspect(other, binary=binary, env=env)
+        inode = live.lstat().st_ino
+
+        def reject(reason):
+            activate(binary, other, trapped, adapter, policy=policy, error=reason)
+            assert live.lstat().st_ino == inode and live.resolve(strict=True).parent == tree
+            assert not (other / ".clot/next").is_symlink() and not trace.exists()
+
+        for path in (other / "package.json", other / LOCKS[adapter], policy, other / "clot.lock"):
+            data = path.read_bytes()
+            path.write_bytes(data + b"\n")
+            reject("clot.lock")
+            path.write_bytes(data)
+        record, = roots.glob("*.record")
+        hidden_record = roots / "disabled"
+        record.rename(hidden_record)
+        reject("no local admission")
+        hidden_record.rename(record)
+        moved = roots.with_name("moved")
+        roots.rename(moved)
+        activate(binary, other, dict(denied, CLOT_ROOTS=str(moved)), adapter, policy=policy,
+                 error="no matching registered generation")
+        moved.rename(roots)
+        assert live.lstat().st_ino == inode and ticket.lstat().st_nlink == 2
+        store.collect()
+        assert not mirror.exists() and installed(store, other, case) == tree
+        activate(binary, other, trapped, adapter, policy=policy)
+        assert not trace.exists() and live.lstat().st_ino == inode and inspect(other, binary=binary, env=env) == receipt
+        hidden.rename(mirror)
+        release(other, tree)
+        prune(binary, folder, env, 1)
+        activate(binary, other, trapped, adapter, policy=policy, error="no local admission")
+        assert not live.is_symlink() and not trace.exists()
+        print(adapter, "activated after lock with no archive mirror, survived GC, rejected missing and changed observations")
 
 
 def retained(store, folder):
@@ -130,6 +205,8 @@ def retained(store, folder):
     different = installed(store, near, "base")
     assert different != expected and json.loads(inspect(near, env=env, binary=binary))["nar_hash"] == json.loads(receipt)["nar_hash"]
     (work / "clot.lock").write_bytes(frozen.replace(expected.name.encode(), different.name.encode()))
+    activate(binary, work, no_nix, error="no matching registered generation")
+    assert not trace.exists() and not (work / "node_modules").is_symlink()
     invoke(work, binary=binary, env=env, error="clot.lock does not match")
     assert not (work / "node_modules").is_symlink()
     (work / "clot.lock").write_bytes(frozen)
@@ -226,8 +303,6 @@ def physical_damage(store, folder):
 
 
 def batch(store, folder):
-    from plans import POLICY
-
     binary = store.binary
     mirror = FIXTURES / "archives"
     roots = folder / "pins"
@@ -318,6 +393,8 @@ fi
     probe = folder / "other-release"
     seed(probe, "npm", "base")
     shutil.copyfile(base / "clot.lock", probe / "clot.lock")
+    activate(store.binary, probe, deny, error="no local admission")
+    assert not trace.exists() and not (probe / "node_modules").is_symlink()
     invoke(probe, env=deny, binary=store.binary, error="nix failed")
     assert trace.exists() and not (probe / "node_modules").is_symlink()
     trace.unlink()
@@ -332,10 +409,10 @@ fi
     args = [*command(binary, work, "npm"), "--locked"]
 
     @contextlib.contextmanager
-    def paused():
+    def paused(argv):
         for event in ("ready", "done"):
             (gate / event).unlink(missing_ok=True)
-        with subprocess.Popen(args, cwd=work, env=deny, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as writer:
+        with subprocess.Popen(argv, cwd=work, env=deny, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as writer:
             try:
                 end = time.monotonic() + 45
                 while not (gate / "ready").exists():
@@ -352,7 +429,7 @@ fi
                     writer.kill()
                 writer.communicate(timeout=10)
 
-    with paused() as writer:
+    with paused(args) as writer:
         with (roots / ".anchors.lock").open("rb") as fd:
             try:
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -370,19 +447,22 @@ fi
     store.collect()
     assert installed(store, work, "base") == old and store.closure(next_tree) == following
     inode = (work / "node_modules").lstat().st_ino
-    with paused() as writer:
-        held = lease(work, next_tree)
-        ticket = pin(roots, next_tree)
-        assert held.lstat().st_ino == ticket.lstat().st_ino
-        held.unlink()
-        held.symlink_to(next_tree)
-        assert held.lstat().st_ino != ticket.lstat().st_ino and ticket.lstat().st_nlink == 1
-        (gate / "done").touch()
-        stdout, stderr = writer.communicate(timeout=20)
-        assert writer.returncode == 2 and not stdout and "retained lease changed" in stderr, (stdout, stderr)
-    assert (work / "node_modules").lstat().st_ino == inode and installed(store, work, "base") == old
-    assert not (work / ".clot/next").is_symlink()
-    print("same-target replacement lost its hardlink, refused before publication, previous generation intact")
+    for argv in (args, [binary, "activate", "npm", work, POLICY]):
+        with paused(argv) as writer:
+            held = lease(work, next_tree)
+            ticket = pin(roots, next_tree)
+            assert held.lstat().st_ino == ticket.lstat().st_ino
+            held.unlink()
+            held.symlink_to(next_tree)
+            assert held.lstat().st_ino != ticket.lstat().st_ino and ticket.lstat().st_nlink == 1
+            (gate / "done").touch()
+            stdout, stderr = writer.communicate(timeout=20)
+            assert writer.returncode == 2 and not stdout and "retained lease changed" in stderr, (stdout, stderr)
+        assert (work / "node_modules").lstat().st_ino == inode and installed(store, work, "base") == old
+        assert not (work / ".clot/next").is_symlink()
+        print(argv[1], "refused a same-target copy before publication, previous generation intact")
+        if argv[1] == "install":
+            held.unlink()
     invoke(work, binary=binary, env=deny)
     assert not trace.exists() and installed(store, work, "change") == next_tree
     release(work, old)
@@ -403,6 +483,6 @@ fi
 
 def qualify_pins(store):
     store.validate()
-    for test in (retained, interrupted, batch, physical_damage):
+    for test in (retained, interrupted, batch, physical_damage, activation):
         with tempfile.TemporaryDirectory(dir=store.root, prefix="pins-") as directory:
             test(store, Path(directory))

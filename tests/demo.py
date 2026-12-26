@@ -28,26 +28,27 @@ def companion_demo(store, binary, trace, source, reference):
     tree = store.store / name
     print("clot.lock pinned", name, "in", len(companion), "bytes with one Nix call")
 
-    dest = [store.root / f"peer-copy-{i}" for i in range(3)]
+    dest = [store.root / f"peer-copy-{i}" for i in range(4)]
     files = ["package.json", LOCKS["pnpm"], "clot.lock"]
     linked_worktree(source, dest[0], files, env)
     for project in dest[1:]:
         run(["git", "-c", "core.hooksPath=/dev/null", "worktree", "add", "-q", "--detach", project, "HEAD"], source, env)
     trace.write_bytes(b"")
     single = [*command(binary, dest[0], "pnpm"), "--locked"]
-    many = [binary, "install-many", "pnpm", FIXTURES / "archives", POLICY, *dest[1:]]
+    many = [binary, "install-many", "pnpm", FIXTURES / "archives", POLICY, *dest[1:3]]
     assert not measure(single, dest[0], env)["builds"]
     assert not measure(many, store.root, env)["builds"]
+    assert not measure([binary, "activate", "pnpm", dest[3], POLICY], dest[3], env)["builds"]
     assert not trace.read_bytes()
     anchor = pin(pins, tree)
-    assert anchor.lstat().st_nlink == 4
+    assert anchor.lstat().st_nlink == 5
     for project in dest:
         assert not (project / "pnpm.plan.json").exists()
         assert (project / "clot.lock").read_bytes() == companion
         assert lease(project, tree).lstat().st_ino == anchor.lstat().st_ino
         assert json.loads(inspect(project, env=env, binary=binary)) == reference
         check_tree(project, "peers", env)
-    print("3 linked worktrees, 1 retained generation, 0 install-time Nix calls. Node and all three proofs matched.")
+    print("4 linked worktrees, 1 retained generation, 0 install-time Nix calls. The fourth used no mirror. Node and all proofs matched.")
 
     raw = dest[0] / LOCKS["pnpm"]
     raw.write_bytes(raw.read_bytes() + b"\n")

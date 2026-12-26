@@ -1,11 +1,12 @@
 namespace clot
 
-priv struct InputPaths { project: str, mirror: str, policy: str }
+priv struct InputPaths { project: str, policy: str }
+priv enum Acquisition { Mirror { given: str, path: str }, Admission }
 
 priv struct Install {
     project: str
     adapter: str
-    mirror: str
+    source: Acquisition
     policy: str
     expected: Option<str>
     locked: bool = false
@@ -170,12 +171,13 @@ priv fn proposed_root(job: Install, session: Session, snapshot: Snapshot) -> Opt
 
 priv fn build(job: Install, store: str, link: str, expected: str, snapshot: Option<Packet> = .None) -> Option<str>
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let .Mirror { path, .. } = job.source else { fail InstallError { reason: "activation cannot build" } }
     let resources = package_dir(store)?
     let args: Vec<str> = [
         "--extra-experimental-features", "nix-command flakes", "--option", "allow-import-from-derivation", "false",
         "build", "--offline", "--out-link", link.clone(), "--print-out-paths", "--file", std.sys.Fs.resolve("$resources/nix/project.nix")?,
         "--argstr", "project", job.project.clone(), "--argstr", "adapter", job.adapter.clone(),
-        "--argstr", "mirror", job.mirror.clone(), "--argstr", "policy", job.policy.clone(),
+        "--argstr", "mirror", path.clone(), "--argstr", "policy", job.policy.clone(),
         "--argstr", "expected", expected.clone()
     ]
     let tree = if snapshot is .Some(packet) { streamed_build(args, std.json.encode_pretty(packet))? } else { execute("nix", args)? }
@@ -323,7 +325,7 @@ priv fn install(job: Install, batch: Option<Batch> = .None) needs { std.sys.Env,
     let computed = if batch is .Some(prior) {
         require(inputs == prior.inputs && saved == prior.companion, "batch inputs changed")?
         prior.result.clone()
-    } else { calculate(inputs, job.locked)? }
+    } else { calculate(inputs, job.locked && job.source is .Mirror { .. })? }
     let Calculation { planned, checks } = move computed
     require(job.locked || saved == planned, "stale plan")?
     let state = "${job.project}/.clot"
@@ -334,9 +336,9 @@ priv fn install(job: Install, batch: Option<Batch> = .None) needs { std.sys.Env,
     let session = Session { state, live, previous, store }
     recover(mut session)?
     let path = "${session.state}/observation"
-    let prior: Option<str> = if path == job.policy { .None } else { previous_observation(path) ?? .None }
+    let prior: Option<str> = if job.locked || path == job.policy { .None } else { previous_observation(path) ?? .None }
     let hint = prior.clone() ?? ""
-    let observed = observation(inputs)
+    let observed = if job.locked { "" } else { observation(inputs) }
     let snapshot = Snapshot { inputs, plan_file, planned, checks, hint, observed, companion: if job.locked { saved } else { "" } }
     let built = if job.locked { realize_companion(job, session, snapshot)? } else { realize(job, session, snapshot)? }
     let held = retain(move built, session)?

@@ -26,8 +26,11 @@ priv fn project_pins(job: Install, store: str) -> Pins needs { std.sys.Env, std.
     fails { InstallError, std.sys.IoError } {
     let pins = pin_locations(store)?
     if !pins.dir.is_empty() {
-        require(separate(pins.dir, job.project) && separate(pins.dir, job.mirror)
-                && !job.policy.starts_with("${pins.dir}/"), "CLOT_ROOTS must be separate from project inputs")?
+        if job.source is .Mirror { path, .. } {
+            require(separate(pins.dir, path), "CLOT_ROOTS must be separate from the mirror")?
+        }
+        require(separate(pins.dir, job.project) && !job.policy.starts_with("${pins.dir}/"),
+                "CLOT_ROOTS must be separate from project inputs")?
     }
     pins
 }
@@ -85,6 +88,34 @@ priv fn enroll(pins: Pins, path: str, tree: str, lease: Lease) -> Option<Anchor>
     .Some(held)
 }
 
+priv struct AdmissionKey { adapter: str, store: str, key: str }
+
+priv fn from_record(pins: Pins, binding: AdmissionKey, expected: str, lease: Lease)
+    -> Option<Anchor> needs { std.sys.Fs, std.sys.Process }
+    fails { InstallError, std.sys.IoError, std.Malformed } {
+    let AdmissionKey { adapter, store, key } = binding
+    let lines = admission("${pins.dir}/clot-v1-$key.record")?.split("\n")
+    require(lines.len() == 2 && anchor_key(lines[0]) == .Some(key.clone())
+            && valid_tree(lines[1], store) && lines[1].ends_with("-clot-$adapter-tree"),
+            "invalid Clot retention record")?
+    if !expected.is_empty() && expected != lines[1] { return .None }
+    enroll(pins, "${pins.dir}/${lines[0]}", lines[1], lease)?
+}
+
+// Activation is lookup only. It cannot seed a record or fall back to direct registration.
+priv fn activate_tree(pins: Pins, binding: AdmissionKey, tree: str, lease: Lease)
+    -> Anchor needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
+    require(!pins.dir.is_empty(), "activate requires CLOT_ROOTS")?
+    let guard = std.sys.Fs.lock_path("${pins.dir}/anchors")?
+    defer guard.release()
+    require(std.sys.Fs.exists("${pins.dir}/clot-v1-${binding.key}.record")?,
+            "no local admission for these inputs and release, run clot lock with the archive mirror")?
+    let .Some(held) = from_record(pins, binding, tree, lease)? else {
+        fail InstallError { reason: "no matching registered generation, run clot install with the archive mirror" }
+    }
+    held
+}
+
 // The private record binds the exact output to a successful local build. Never replace an
 // anchor inode. Its hardlinks protect the tree even after a worker dies or a checkout moves.
 priv fn shared_tree(pins: Pins, job: Install, store: str, state: str, inputs: clotplan.Frozen,
@@ -98,14 +129,8 @@ priv fn shared_tree(pins: Pins, job: Install, store: str, state: str, inputs: cl
     let guard = std.sys.Fs.lock_path("$dir/anchors")?
     defer guard.release()
     if std.sys.Fs.exists(record)? {
-        let lines = admission(record)?.split("\n")
-        require(lines.len() == 2 && anchor_key(lines[0]) == .Some(key.clone())
-                && valid_tree(lines[1], store) && lines[1].ends_with("-clot-${job.adapter}-tree"),
-                "invalid Clot retention record")?
-        let path = "$dir/${lines[0]}"
-        let tree = lines[1]
-        if !expected.is_empty() && expected != tree { return .None }
-        return enroll(pins, path, tree, lease)?
+        let binding = AdmissionKey { adapter: job.adapter.clone(), store: store.clone(), key: key.clone() }
+        return from_record(pins, binding, expected, lease)?
     }
     let (pid, seed) = std.sys.Fs.temp_seed("anchor")
     let name = "clot-v1-$key-$pid-$seed"
