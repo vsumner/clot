@@ -1,4 +1,4 @@
-{ runCommand, clot }:
+{ runCommand, clot, refresh ? false }:
 { adapter, manifest, lock, planFile, policy, mirror }:
 let
   id = x: x;
@@ -15,7 +15,7 @@ let
   nodes = indexed "id" id plan.instances;
   occurrences = builtins.groupBy (instance: instance.archive) plan.instances;
 
-  source = import ./archive.nix mirror;
+  source = import ./archive.nix { inherit mirror refresh; };
 
   links = edges: builtins.toJSON (map (edge:
     let

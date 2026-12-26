@@ -5,7 +5,7 @@ let
     package = builtins.fromJSON (builtins.readFile (fixture + "/package.json"));
     packageLock = lock;
     packageSourceOverrides = builtins.mapAttrs (location: entry:
-      import ../nix/archive.nix mirror {
+      import ../nix/archive.nix { inherit mirror; } {
         name = builtins.baseNameOf location;
         inherit (entry) version integrity;
       }

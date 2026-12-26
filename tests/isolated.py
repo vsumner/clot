@@ -9,10 +9,10 @@ from reference import ROOT, run
 from store import LocalStore, NIX, STORE, qualify
 
 
-def install_tools(store, cli, verifier, name):
+def install_tools(store, cli, verifier, name, recipe=ROOT / "tests/isolated.nix"):
     store.validate()
     package = Path(store.call(NIX, "build", "--offline", "--print-out-paths", "--out-link", store.root / name,
-                              "--file", ROOT / "tests/isolated.nix", "--argstr", "verifier", verifier,
+                              "--file", recipe, "--argstr", "verifier", verifier,
                               "--argstr", "cli", cli, "--argstr", "python", Path(sys.executable).resolve(),
                               "--argstr", "node", Path(shutil.which("node")).resolve().parents[1]))
     assert package.parent == store.store and (store.root / name).resolve(strict=True) == package

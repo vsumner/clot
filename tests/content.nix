@@ -1,7 +1,7 @@
 { mirror, leafHash, parentHash, node, context, mode ? "input" }:
 assert builtins.elem mode [ "input" "floating" "named" ];
 let
-  fromMirror = import ../nix/archive.nix (/. + mirror);
+  fromMirror = import ../nix/archive.nix { mirror = /. + mirror; };
   package = name: integrity: dependencies: extra:
     let
       version = "1.0.0";

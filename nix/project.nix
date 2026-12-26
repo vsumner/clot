@@ -5,6 +5,7 @@ let
   inherit (builtins.fromJSON (builtins.readFile hint)) defaults core;
   ready = item: builtins.all builtins.pathExists (builtins.attrNames item.context);
   prepared = import ./install.nix {
+    refresh = expected != "";
     clot = builtins.appendContext core.value core.context;
     runCommand = name: inputs: buildCommand: builtins.derivation (defaults.value // inputs // {
       inherit name buildCommand;

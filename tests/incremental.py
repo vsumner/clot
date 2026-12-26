@@ -46,8 +46,11 @@ def verify(folder):
         raise AssertionError("lost identical generation")
     archive = mirror / "clot-a-1.0.0.tgz"
     valid = archive.read_bytes()
-    archive.write_bytes(valid + b"broken")
-    if install("modified archive", ["nix"], error="integrity mismatch") != first:
+    original = archive.stat()
+    archive.write_bytes(valid[:-1] + bytes([valid[-1] ^ 1]))
+    os.utime(archive, ns=(original.st_atime_ns, original.st_mtime_ns))
+    assert archive.stat().st_mtime_ns == original.st_mtime_ns and archive.stat().st_size == original.st_size
+    if install("modified archive with unchanged size and mtime", ["nix"], error="integrity mismatch") != first:
         raise AssertionError("replaced live tree after integrity failure")
     archive.write_bytes(valid)
     lock = project / "package-lock.json"
