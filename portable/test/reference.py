@@ -23,14 +23,19 @@ def sandbox(work):
     return [sys.executable, "-B", HERE / "test/no_network.py"]
 
 
-def execute(work, cwd, *cmd):
+def invocation(work, *cmd):
     home = work / "home"
     home.mkdir(exist_ok=True)
     env = dict(HOME=str(home), PATH=os.environ["PATH"], LC_ALL="C", CI="true",
                npm_config_userconfig="/dev/null", npm_config_globalconfig=str(home / "empty"),
                npm_config_cache=str(home / "cache"), NO_UPDATE_NOTIFIER="1", npm_config_update_notifier="false",
                npm_config_ignore_scripts="true", npm_config_offline="true")
-    proc = subprocess.run([*sandbox(work), *cmd], cwd=cwd, env=env, capture_output=True, text=True, timeout=90)
+    return [*sandbox(work), *cmd], env
+
+
+def execute(work, cwd, *cmd):
+    args, env = invocation(work, *cmd)
+    proc = subprocess.run(args, cwd=cwd, env=env, capture_output=True, text=True, timeout=90)
     if proc.returncode:
         raise RuntimeError(f"{cmd[0]} ({proc.returncode}) {proc.stderr[-1400:]}")
     return proc.stdout.strip()
@@ -56,9 +61,12 @@ def project(fixture, target):
         shutil.copyfile(fixture / f, target / f)
 
 
+NPM_CI = ("npm", "ci", "--offline", "--ignore-scripts", "--no-audit", "--no-fund",
+          "--include=dev", "--include=optional")
+
+
 def npm(work, target):
-    execute(work, target, "npm", "ci", "--offline", "--ignore-scripts", "--no-audit",
-            "--no-fund", "--include=dev", "--include=optional")
+    execute(work, target, *NPM_CI)
 
 
 def sha(data):
