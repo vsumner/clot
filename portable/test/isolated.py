@@ -189,7 +189,7 @@ def swapped(run, project, fixture):
         entry.write_text(original)
 
 
-def named_holds(scratch, roots, live, released):
+def named_holds(scratch, roots, live, released, size):
     """Check each retained output against Nix's own root listing before any collection."""
     scratch.validate()
     wanted = {path: set() for path in live | released}
@@ -197,7 +197,7 @@ def named_holds(scratch, roots, live, released):
         if not app.endswith("-clot-zones-tree"):
             continue
         closure = scratch.command("nix-store", "--query", "--requisites", app).splitlines()
-        assert len(closure) == output_count() and set(closure) <= live
+        assert len(closure) == size and set(closure) <= live
         for path in closure:
             wanted[path].add(str(roots / Path(app).name) + " -> " + app)
     assert {path for path, links in wanted.items() if links} == live
@@ -214,7 +214,7 @@ def named_holds(scratch, roots, live, released):
 
 def combined(cli, fixture, *, collect=True):
     import mixed
-    from linked import Linked, zone_files
+    from linked import Linked, replace_leaf, zone_files
     from retention import exercise
 
     mixed.prepare(fixture)
@@ -234,7 +234,7 @@ def combined(cli, fixture, *, collect=True):
 
         def inspect(live, gone):
             if not collect:
-                observations.append(named_holds(scratch, run.roots, live, gone))
+                observations.append(named_holds(scratch, run.roots, live, gone, count))
             if not live:
                 scratch.validate()
                 package, = (p for p in gone if "-clot-pkg-zod-" in p)
@@ -246,7 +246,10 @@ def combined(cli, fixture, *, collect=True):
                         assert package not in scratch.command("nix-store", "--gc", "--print-dead").splitlines()
 
         count = output_count()
-        report = exercise(run, scratch.collect if collect else None, repo, change, initial, edited, observe,
+        def edit(project):
+            replace_leaf(project, change, name="provider")
+
+        report = exercise(run, scratch.collect if collect else None, repo, edit, initial, edited, observe,
                           count, 4, fixture / "mirror", inspect=inspect)
         report["runtimeHold"] = True
         if not collect:

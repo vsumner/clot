@@ -23,10 +23,10 @@ def check(run, sweep=None):
     npm.npm_ci(change)
     new = npm.observe(change)
     assert new["lib"] != expected["lib"] and new["binding"] == expected["binding"]
-    return exercise(run, sweep, repo, change, expected, new, behavior, 5, 3)
+    return exercise(run, sweep, repo, lambda folder: replace_leaf(folder, change), expected, new, behavior, 5, 3)
 
 
-def exercise(run, sweep, repo, change, expected, new, observe, count, delta, mirror=None, *, inspect=None):
+def exercise(run, sweep, repo, edit, expected, new, observe, count, delta, mirror=None, *, inspect=None):
     source = repo.source
     extra = ("--mirror", mirror) if mirror is not None else ()
 
@@ -41,7 +41,7 @@ def exercise(run, sweep, repo, change, expected, new, observe, count, delta, mir
     old = {item["path"] for item in base["paths"]}
     assert run.install(b, fast=True)["target"] == initial["target"]
     assert proof(b, initial) == base
-    replace_leaf(b, change, name="leaf" if mirror is None else "provider")
+    edit(b)
     first = a / "app/node_modules"
     second = b / "app/node_modules"
     with paused(run, "publish", "staged.replace(link)", "install", b / "app", "--tracked", *extra):

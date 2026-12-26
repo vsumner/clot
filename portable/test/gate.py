@@ -141,6 +141,13 @@ if __name__ == "__main__":
 
         extras = two_apps.prepare(FIXTURE, fetch=True)
         print(f"Verified the public fixture and {len(extras)} pinned get-tsconfig releases.")
+    elif mode == "--twins-gc":
+        import twin_retention
+
+        result = twin_retention.check(CLI, FIXTURE)
+        for step, report in result["checkpoints"].items():
+            print(f'{step:>10}   {len(report["live"])} live   {len(report["released"])} reclaimed')
+        (LAB / "twins-gc.json").write_text(json.dumps(result, indent=2) + "\n")
     elif mode == "--twins":
         import twin_checks
 

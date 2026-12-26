@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 from fixture import FILES, ROOT, expected, host, prepare
 from harness import POLICY
-from linked import Linked, zone_files
+from linked import Linked, replace_leaf, zone_files
 from retention import exercise
 import mixed
 import reference as registry
@@ -175,7 +175,7 @@ def hold_check(cli, fixture, work):
     original = mixed.generate(fixture, base)
     edited = mixed.generate(fixture, change, edit="lib")
     repo = Linked(base, zone_files(base))
-    return exercise(run, None, repo, change, original, edited,
+    return exercise(run, None, repo, lambda p: replace_leaf(p, change, name="provider"), original, edited,
                     lambda project, app: mixed.observe(fixture, project, app),
                     10 + len(expected(host())), 4, fixture / "mirror")
 
