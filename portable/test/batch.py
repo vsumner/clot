@@ -60,6 +60,18 @@ def check(run):
         run.call("prune", reject="another writer")
         empty(b, c)
     assert run.proof(a, "--local") == full
+    (a / "node_modules").unlink()
+    with paused(run, "publish", "return True", *activate) as process:
+        saved = b.rename(run.work / "saved-b")
+        run.checkout("b")
+        stdout, stderr = process.communicate(b"x", timeout=15)
+        assert process.returncode == 2 and not stdout and b"project changed" in stderr, (stdout, stderr)
+        empty(saved, b, c)
+        for name in FILES:
+            (b / name).unlink()
+        b.rmdir()
+        saved.rename(b)
+    assert run.proof(a, "--local") == full
     inode = (a / "node_modules").lstat()
     for changed in (2, 0):
         assert run.call(*activate, fast=True) == dict(action="activate-many", total=3, changed=changed, target=row)

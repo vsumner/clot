@@ -140,11 +140,13 @@ def run(args):
                         recheck()
                         return encode(dict(target=row, paths=paths, pins=pins(answer, zones),
                                            observed=answer["evidence"], selected=selected))
-                    changed = host.publish(state, project, row, recheck)
+                    old = host.owned(state, project / "node_modules")
+                    changed = host.publish(state, project, row, old, recheck)
                     return encode(dict(target=row, changed=changed, route="tracked", observations=len(answer["evidence"])))
         with guard(state, True):
+            old = host.owned(state, project / "node_modules")
             row = realize(state, root, plan, files)
-            changed = host.publish(state, project, row, recheck)
+            changed = host.publish(state, project, row, old, recheck)
             return encode(dict(target=row, changed=changed, route="nix", observations=len(answer["evidence"])))
 
 

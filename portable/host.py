@@ -1,5 +1,5 @@
 """Local effects for Clot's two-target npm experiment."""
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import fcntl
 import hashlib
 import json
@@ -265,19 +265,20 @@ def owned(directory, link):
     return tree
 
 
-def publish(directory, project, row, recheck):
+def publish(directory, project, row, old, recheck):
     link = project / "node_modules"
-    old = owned(directory, link)
     anchor = admitted(directory, row)
     tree = STORE / row["root"]
     if old == tree:
         recheck()
+        require(owned(directory, link) == old, "lease changed")
         return False
     staged = unique(directory, "stage")
     try:
         os.link(anchor, staged, follow_symlinks=False)
         require(owned(directory, staged) == tree and owned(directory, link) == old, "lease changed")
         recheck()
+        require(owned(directory, link) == old, "lease changed")
         staged.replace(link)
     finally:
         staged.unlink(missing_ok=True)
@@ -381,17 +382,19 @@ def activate_many(directory, args, option):
         require(frozen(project, policy) == inputs and prior(project / "clot.lock") == before,
                 "expected identical frozen worktrees")
 
-    for project in projects:
-        check(project)
-        owned(directory, project / "node_modules")
-    changed = 0
-    for given, project in zip(args[2:], projects, strict=True):
-        with guard(project, True) as held:
+    with ExitStack() as locks:
+        previous = []
+        for project in projects:
+            held = locks.enter_context(guard(project, True))
+            check(project)
+            previous.append((held, owned(directory, project / "node_modules")))
+        changed = 0
+        for given, project, (held, old) in zip(args[2:], projects, previous, strict=True):
             def recheck():
                 recheck_dir(given, project, held)
                 check(project)
 
-            changed += publish(directory, project, row, recheck)
+            changed += publish(directory, project, row, old, recheck)
     return dict(action="activate-many", target=row, changed=changed, total=len(projects))
 
 
@@ -407,6 +410,7 @@ def local(args, directory, project, option, held):
         recheck_dir(args[1], project, held)
         require(frozen(project, policy) == inputs and prior(lock) == before, "frozen inputs changed")
 
+    live = owned(directory, project / "node_modules")
     if op == "lock":
         old = json.loads(merge(before, before)) if before else None
         stale = old and old["shared"] != current
@@ -430,7 +434,7 @@ def local(args, directory, project, option, held):
         result = check_live(directory, project, inputs, row)
         recheck()
         return result
-    changed = publish(directory, project, row, recheck)
+    changed = publish(directory, project, row, live, recheck)
     return dict(action=op, target=row, changed=changed)
 
 
