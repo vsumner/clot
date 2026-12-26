@@ -15,7 +15,7 @@ def verify_archives():
     lock = (fixture / "package-lock.json").read_bytes()
     assert sha(lock) == FILES["package-lock.json"]
     table = json.loads(lock)["packages"]
-    payloads = packages()["typescript"]
+    payloads = packages().payloads["typescript"]
     pins = json.loads((HERE / "test/ts_releases.json").read_bytes())
     expected = {table["node_modules/" + name]["integrity"]: row for name, row in payloads[BASE].items()}
     expected.update({pin: payloads[v]["get-tsconfig"] for v, pin in pins.items()})
@@ -33,10 +33,10 @@ def verify_archives():
 
 def test(folder):
     two, full = read(folder, 2), read(folder, 100)
-    payloads = packages()
+    registry = packages()
 
     def record(d):
-        return qualify(d, 2, payloads)
+        return qualify(d, 2, registry)
 
     def edits(d):
         return d["clot"]["branches"]["edit-001"]
@@ -66,6 +66,10 @@ def test(folder):
         lambda d: d["git"]["files"].update({"lib/index.js": "d" * 64}),
         wrong_hash,
     ])
+    count += rejected(lambda r: qualify(two, 2, r), registry,
+                      lambda r: r.pins["4.7.5"].update({"get-tsconfig": r.pins["4.7.6"]["get-tsconfig"]}))
+    count += rejected(lambda r: qualify(two, 2, r), registry,
+                      lambda r: r.pins[BASE].update(esbuild=r.pins[BASE]["tsx"]))
     calibration = read(folder, "tuning")
     width, _ = tuning(full, calibration)
     trials = read(folder, "trials-2")
@@ -90,6 +94,10 @@ def test(folder):
                       lambda d: d["samples"]["batch-admit"]["spans"].pop("capture"))
     count += rejected(lambda d: profile(full, d), traces,
                       lambda d: d["samples"]["plain-admit"]["spans"]["nix build"].pop("sumMs"))
+    count += rejected(lambda d: profile(full, d), traces,
+                      lambda d: d["samples"]["batch-admit"]["spans"]["nix build"].update(spanMs=0.1))
+    count += rejected(lambda d: profile(full, d), traces,
+                      lambda d: d["samples"]["batch-admit"]["spans"]["nix-store"].update(spanMs=0.1))
     probes = read(folder, "retained")
     retained(full, probes)
     count += rejected(lambda d: retained(full, d), probes, lambda d: d["calibration"].pop())
@@ -97,6 +105,9 @@ def test(folder):
     count += rejected(lambda d: retained(full, d), probes, lambda d: d["samples"][0].update(nix=1))
     count += rejected(lambda d: retained(full, d), probes,
                       lambda d: next(s for s in d["samples"] if s["arm"] == "groups").update(calls=1))
+    count += rejected(lambda d: retained(full, d), probes,
+                      lambda d: next(s for s in d["samples"] if s["arm"] == "groups").update(ms=0.1))
+    count += rejected(lambda d: retained(full, d), probes, lambda d: d["prime"].update(driverCpuMs=1e8))
     empty = read(folder, "builds")
     builds(full, empty)
     count += rejected(lambda d: builds(full, d), empty, lambda d: d["staged"].pop())

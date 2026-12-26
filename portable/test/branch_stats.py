@@ -1,6 +1,6 @@
 from statistics import median
 
-from branch_records import duration, same_machine, stamp
+from branch_records import check_time, duration, same_machine, stamp
 
 WIDTHS = [2, 4, 8, 12, 16]
 FIRST = ["individual", "plain", "sharded", "batch"]
@@ -53,11 +53,12 @@ def receipts(data, names, rotation, phase):
                 nix=sum(r["route"] == "nix" for r in rows), errors=0, builds=0)
 
 
-def measurement(sample, expected, names):
+def measurement(sample, expected, names, cores):
     for field, value in expected.items():
         assert type(sample[field]) is type(value) and sample[field] == value, (field, sample["phase"], sample["arm"])
     assert all(type(sample[k]) is int for k in ("calls", "workers", "position", "trial"))
-    assert all(duration(sample[k]) for k in ("ms", "cpuMs", "driverCpuMs"))
+    assert duration(sample["driverCpuMs"])
+    check_time(sample, cores)
     grouped = sample["arm"] in ("batch", "plain", "targeted", "groups")
     assert sample["calls"] == (sample["workers"] if grouped else len(names))
 
@@ -104,7 +105,7 @@ def tuning(data, result):
             samples = [s for s in result["samples"] if (s["arm"], s["workers"]) == (arm, width)]
             for row in samples:
                 assert row["phase"] == phase and not row["checked"]
-                measurement(row, expected, names)
+                measurement(row, expected, names, data["start"]["cores"])
             summaries[arm][width] = stats([s["ms"] for s in samples])
     a, b = summaries["parallel"], summaries["sharded"]
     x, y = (min(r["median"] for r in rows.values()) for rows in (a, b))
@@ -160,7 +161,7 @@ def performance(data, result, size, width):
         runs = {arm: [s for s in result["samples"] if s["arm"] == arm and s["phase"] == phase] for arm in arms}
         for samples in runs.values():
             for row in samples:
-                measurement(row, expected, subset)
+                measurement(row, expected, subset, data["start"]["cores"])
                 probes(row, names)
         summary[phase] = summarize(runs, "batch")
     total = totals(result["samples"], size)
@@ -179,7 +180,11 @@ def profile(data, report):
             result = report["samples"][mode + "-" + phase]
             counts = {key: item["calls"] for key, item in result["spans"].items()}
             for row in result["spans"].values():
-                assert all(duration(row[k]) for k in ("sumMs", "spanMs"))
+                assert type(row["calls"]) is int and all(duration(row[k]) for k in ("sumMs", "spanMs"))
+                if row["calls"] == 1:
+                    assert row["sumMs"] == row["spanMs"]
+                else:
+                    assert row["sumMs"] <= (row["spanMs"] + 0.001) * min(8, row["calls"])
             reads = 600 if phase == "admit" else 300
             expected = {"select compile-many": 1, "compile_checkouts": 1, "capture": reads, "archives": reads,
                         "confirm": 100, "publish": 100, "check_bindings": 100, "admitted": 300}
@@ -199,7 +204,7 @@ def retained(data, result):
     prime = result["prime"]
     assert result["tune"] is False and (prime["phase"], prime["arm"], prime["workers"]) == ("admit", "batch", 1)
     assert not prime["checked"] and prime["trial"] == prime["position"] == 0
-    measurement(prime, receipts(data, names, result["rotation"], "admit"), names)
+    measurement(prime, receipts(data, names, result["rotation"], "admit"), names, data["start"]["cores"])
     wanted = {phase: receipts(data, names, result["rotation"], phase) for phase in ACTIONS}
     calibration = result["calibration"]
     clients, choices = {}, {}
@@ -210,7 +215,7 @@ def retained(data, result):
             assert [r["trial"] for r in rows] == list(range(6))
             for row in rows:
                 assert row["phase"] == "fresh" and not row["checked"]
-                measurement(row, wanted["fresh"], names)
+                measurement(row, wanted["fresh"], names, data["start"]["cores"])
             choices[arm][w] = stats([r["ms"] for r in rows])
         clients[arm] = min(WIDTHS, key=lambda width: (choices[arm][width]["median"], width))
     assert clients == result["clients"]
@@ -226,7 +231,7 @@ def retained(data, result):
     rows = result["samples"]
     assert order_of(calibration) == tune and order_of(rows) == expected
     for row in rows:
-        measurement(row, wanted[row["phase"]], names)
+        measurement(row, wanted[row["phase"]], names, data["start"]["cores"])
         probes(row, names, retained=True)
     results = {}
     for phase in ACTIONS:

@@ -3,9 +3,10 @@ import hashlib
 import json
 import math
 import re
+from typing import NamedTuple
 
 from fixture import FILES, HERE, ROOT, expected
-from unified_results import MAC, TREE, digest, reachable
+from unified_results import MAC, TREE, digest, load, reachable
 
 DATA = ROOT / "docs/branches"
 BASE = "4.10.0"
@@ -16,6 +17,11 @@ SIZES = (2, 16, 100)
 
 def duration(value):
     return type(value) in (float, int) and math.isfinite(value) and value > 0
+
+
+def check_time(row, cores):
+    assert duration(row["ms"]) and duration(row["cpuMs"])
+    assert row["cpuMs"] + row.get("driverCpuMs", 0) <= (row["ms"] + 1) * cores
 
 
 def sha(raw):
@@ -79,17 +85,35 @@ def edits(versions):
     return affected
 
 
+class Registry(NamedTuple):
+    payloads: dict
+    pins: dict
+
+
 def packages():
     docs = json.loads((ROOT / "docs/portable/proofs.json").read_bytes())
     original = docs["targets"][MAC]["public"]["npm"]["packages"]
     assert original.keys() == expected(MAC)
     leaves = json.loads((DATA / "payloads.json").read_bytes())
-    assert leaves.keys() == json.loads((HERE / "test/ts_releases.json").read_bytes()).keys()
+    releases = json.loads((HERE / "test/ts_releases.json").read_bytes())
+    assert leaves.keys() == releases.keys() and BASE not in releases
     leaves[BASE] = original["get-tsconfig"]
     assert len(leaves) == len({h for _, h in leaves.values()}) == 11
-    return {name: {v: {**{k: original[k] for k in included}, "get-tsconfig": files}
-                   for v, files in leaves.items()}
-            for name, included in (("typescript", original.keys()), ("report", original.keys() - EXTRA))}
+    owners = {"typescript": original.keys(), "report": original.keys() - EXTRA}
+    payloads = {name: {v: {**{k: original[k] for k in included}, "get-tsconfig": files}
+                       for v, files in leaves.items()} for name, included in owners.items()}
+    selected = load("unified-" + MAC)["base"]["selected"]
+    base = {pkg: selected["typescript/node_modules/" + pkg] for pkg in original}
+    pins = {v: {**base, "get-tsconfig": sri} for v, sri in releases.items()}
+    return Registry(payloads, {BASE: base, **pins})
+
+
+def check_slots(paths, registry, versions):
+    for owner, version in zip(OWNERS[:2], versions, strict=True):
+        for package in registry.payloads[owner][version]:
+            identity = ["node_modules/" + package, registry.pins[version][package]]
+            slot = sha(json.dumps(identity, separators=(",", ":")).encode())
+            assert paths[owner + "/" + package].endswith(f"-clot-slot-{owner}-{slot}")
 
 
 def same_machine(data, sample):
@@ -100,11 +124,12 @@ def same_machine(data, sample):
             assert instant[key] == data["start"][key]
 
 
-def qualify(data, size, payloads):
+def qualify(data, size, registry):
     assert data["schema"] == 2 and data["source"]["dirty"] is False
     assert data["size"] == size and data["leases"] == size + 1 and duration(data["setupMs"])
     assert re.fullmatch("[a-f0-9]{40}", data["source"]["head"])
-    assert data["start"]["daemon"]["url"] == "daemon" and data["start"]["cores"] > 0
+    cores = data["start"]["cores"]
+    assert data["start"]["daemon"]["url"] == "daemon" and type(cores) is int and cores > 0
     assert re.fullmatch("/nix/store/[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-portable/bin/clot", data["cli"])
     same_machine(data, data)
     git, npm, installed = data["git"], data["npm"], data["clot"]["branches"]
@@ -115,7 +140,7 @@ def qualify(data, size, payloads):
         assert git["files"]["typescript/" + k] == v
     names = ["main", *(f"edit-{i:03}" for i in range(1, size+1))]
     assert list(installed) == names == list(git["branches"]) == list(npm)
-    versions = payloads["typescript"].keys()
+    versions = registry.payloads["typescript"].keys()
     keys, locks, labels, targets, changes, builds = set(), {}, {}, {}, Counter(), []
     for name in names:
         facts = git["branches"][name]
@@ -140,6 +165,7 @@ def qualify(data, size, payloads):
         assert set(delta) == edits(combo) and all(value != base[k] for k, value in delta.items())
         changes[len(delta)] += 1
         paths = base | delta
+        check_slots(paths, registry, combo)
         assert len(set(paths.values())) == 32 and paths["app"] == "/nix/store/" + row["root"]
         records = reachable(objects, paths["app"])
         assert {r["path"] for r in records} == set(paths.values()) and digest(records) == row["closure_sha256"]
@@ -158,12 +184,12 @@ def qualify(data, size, payloads):
                     spare="native-darwin@1.0.0")
         assert control["node"] == node
         assert actual["orders"] == control["orders"] == {"lib/binding": node, "binding/lib": node}
-        payload = {key: payloads[key][v] for key, v in zip(OWNERS[:2], combo, strict=True)}
+        payload = {key: registry.payloads[key][v] for key, v in zip(OWNERS[:2], combo, strict=True)}
         assert actual["oracle"] == control["oracle"] == stamp(dict(payload=payload, result=node))
         assert set(control["ci"]) == set(OWNERS)
         for result in (*control["ci"].values(), actual["install"]):
             assert type(result["code"]) is int and result["code"] == 0
-            assert duration(result["ms"]) and duration(result["cpuMs"])
+            check_time(result, cores)
             assert type(result["builds"]) is int and result["builds"] == len(result.get("built", []))
         builds.extend(actual["install"]["built"])
     sides = sum(len(set(items)) for items in zip(*keys, strict=True))
