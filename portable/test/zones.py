@@ -183,8 +183,27 @@ def controls(run, live, expected, initial, original):
     lock.write_bytes(raw)
     unchanged()
 
+    entry = live / "app/package.json"
+    data = entry.read_bytes()
+    entry.write_bytes(data + b"\n")
+    same = run.install(live, fast=True)
+    assert not same["changed"] and same["target"] == initial["target"]
+    reformatted = run.proof(live, same)
+    assert reformatted["paths"] == original["paths"]
+    assert altered(original["pins"], reformatted["pins"]) == ["app"]
+    assert run.install(live, "--nix")["target"] == initial["target"]
+    entry.write_bytes(data)
+    unchanged()
+
     manifest = live / "lib/package.json"
     first = manifest.read_bytes()
+    manifest.write_bytes(first + b"\n")
+    copied = run.install(live)
+    assert altered(projected(original), projected(run.proof(live, copied))) == ["app", "lib"]
+    behavior(live, expected)
+    manifest.write_bytes(first)
+    assert run.install(live, fast=True)["target"] == initial["target"]
+    unchanged()
     manifest.write_bytes(first.replace(b"1.0.0", b"2.0.0"))
     refused("stale zone manifest")
     lock.write_bytes(raw.replace(b"1.0.0", b"2.0.0", 2))

@@ -46,10 +46,12 @@ let
     let
       entry = id == graph.entry;
       files = packet.files.${id};
+      manifest = if entry then builtins.toJSON (builtins.removeAttrs
+        (builtins.fromJSON files.manifest) [ "private" ]) else files.manifest;
       name = if entry then "clot-zones-tree" else "clot-zone-${id}";
     in
     assert safe id && zone.name == "@zone/${id}";
-    assert builtins.hashString "sha256" files.manifest == zone.manifest;
+    assert builtins.hashString "sha256" manifest == zone.manifest;
     assert entry || builtins.hashString "sha256" files.source == zone.source;
     build name publish (if entry then "entry" else "zone") ({
       links = edges zone;

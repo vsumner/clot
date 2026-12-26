@@ -79,7 +79,12 @@ def check(cli, home, mask, edges, entry):
     for zone in product["zones"]:
         z = zone["id"]
         assert zone["imports"] == [dict(owner=z, name="@zone/" + t, target=t) for t in sorted(edges[z])]
-        assert zone["manifest"] == sha((home / z / "package.json").read_bytes())
+        manifest = (home / z / "package.json").read_bytes()
+        if z == entry:
+            package = json.loads(manifest)
+            del package["private"]
+            manifest = json.dumps(package, separators=(",", ":"), sort_keys=True).encode()
+        assert zone["manifest"] == sha(manifest)
         assert zone["source"] == ("" if z == entry else sha((home / z / "index.js").read_bytes()))
     platform = "darwin" if host() == "aarch64-darwin" else "linux"
     paths = [f"binding/vendor/native-{platform}.tgz", "lib/vendor/leaf.tgz"]

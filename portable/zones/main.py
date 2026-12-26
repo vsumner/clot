@@ -93,7 +93,8 @@ def pins(answer, paths):
     records = {}
     for zone in answer["product"]["zones"]:
         owner = zone["id"]
-        records[owner] = dict(system=SYSTEM, manifest=zone["manifest"], upstream=inputs[owner + "/package-lock.json"],
+        records[owner] = dict(system=SYSTEM, manifest=inputs[owner + "/package.json"],
+                              upstream=inputs[owner + "/package-lock.json"],
                               source=zone["source"], output=paths[owner],
                               imports={e["name"]: paths[e["target"]] for e in zone["imports"]})
     return records
@@ -108,7 +109,7 @@ def run(args):
     project = given.resolve(strict=True)
     require(not given.is_symlink() and project.is_dir(), "expected a direct project directory")
     root = project.parent
-    with guard(project, True):
+    with guard(project, True) as held:
         request, files = capture(project)
         answer = evaluate(request)
         product = answer["product"]
@@ -117,16 +118,16 @@ def run(args):
         require(product["entry"] == project.name and product["system"] == SYSTEM, "unexpected query result")
 
         def recheck():
-            require(given.resolve(strict=True) == project and not given.is_symlink() and
-                    capture(project) == (request, files) and archives(root, product) == selected,
+            host.recheck_dir(given, project, held)
+            require(capture(project) == (request, files) and archives(root, product) == selected,
                     "changed before publication")
 
         if args[0] == "plan":
             recheck()
             return encode(dict(**answer, selected=selected))
         state = host.state()
-        require(not state.is_relative_to(project) and not project.is_relative_to(state)
-                and state.stat().st_dev == project.stat().st_dev, "need separate same-filesystem state")
+        for owner in files:
+            host.project_dir(root / owner, state)
         if args[0] == "proof" or args[2] == "--tracked":
             with guard(state, False):
                 prior = host.receipt_path(state, digest(plan))

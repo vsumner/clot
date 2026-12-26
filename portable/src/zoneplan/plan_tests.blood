@@ -93,3 +93,17 @@ test "reject a stale export a cycle and a missing provider" {
     r.members[0].bindings[0].edge.target = "unknown"
     assert (try evaluate(r)).is_err()
 }
+
+test "observe the entry bytes but retain only its validated declaration in the product" {
+    let r = sample()
+    let original = evaluate(r)?
+    r.observations[1].digest = std.text.repeat("e", 64)
+    let reformatted = evaluate(r)?
+    assert reformatted.evidence != original.evidence
+    assert reformatted.product == original.product
+    r.members[0].declaration = "changed"
+    assert evaluate(r)?.product != original.product
+    r.members[0].declaration = "app"
+    r.observations[3].digest = std.text.repeat("d", 64)
+    assert evaluate(r)?.product != original.product
+}

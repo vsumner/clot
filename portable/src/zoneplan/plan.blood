@@ -176,7 +176,7 @@ priv fn visit(request: Request, id: str, mut wave: Wave) fails { Invalid } {
     wave.outputs.push(Zone {
         id: id.clone()
         name: provider.name.clone()
-        manifest
+        manifest: if id == request.entry { provider.declaration.clone() } else { manifest }
         source
         imports
         leaves: select_for(provider, request.system)?
