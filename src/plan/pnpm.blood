@@ -22,7 +22,7 @@ priv fn yaml_node(doc: yaml.Doc, id: yaml.NodeId) -> std.json.Value fails { Inva
     obj.finish()
 }
 
-priv fn pnpm_lock(text: str) -> std.json.Value fails { Invalid } {
+pub fn pnpm_lock(text: str, auto_peers: bool) -> std.json.Value fails { Invalid } {
     let options = yaml.Options { max_depth: 16, max_nodes: 16384, allow_duplicate_keys: false, validate_aliases: true }
     let doc = yaml.parse_with(text, options) catch {
         yaml.Error { line, msg, .. } => fail Invalid { reason: "YAML line $line: $msg" }
@@ -33,7 +33,7 @@ priv fn pnpm_lock(text: str) -> std.json.Value fails { Invalid } {
     require(text_field(lock, "lockfileVersion")? == "9.0", "expected pnpm lockfileVersion 9.0")?
     let settings = field(lock, "settings")?
     fields(settings, ["autoInstallPeers", "excludeLinksFromLockfile"])?
-    require(field(settings, "autoInstallPeers")?.as_bool() == .Some(true)
+    require(field(settings, "autoInstallPeers")?.as_bool() == .Some(auto_peers)
             && field(settings, "excludeLinksFromLockfile")?.as_bool() == .Some(false), "unsupported pnpm settings")?
     lock
 }
@@ -89,7 +89,7 @@ priv fn pnpm_slot(id: str, metadata: std.json.Value, snapshot: std.json.Value) -
 }
 
 priv fn pnpm(project: std.json.Value, text: str, policy: Policy) -> Plan fails { Invalid } {
-    let lock = pnpm_lock(text)?
+    let lock = pnpm_lock(text, true)?
     let importers = field(lock, "importers")?
     fields(importers, ["."])?
     let root = field(importers, ".")?

@@ -10,6 +10,7 @@ import stat
 import subprocess
 import sys
 
+from pnpm_workspace import MODES, check_workspace
 from inputs import ENGINE, LOCKS, SHARE, SYSTEM, archives, capture, check_bindings, digest, prior, read, require
 
 STORE = Path(ENGINE.get("store", "/nix/store"))
@@ -18,6 +19,7 @@ ROOT = re.compile(r"[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-(?:portable|zones)-tree
 NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation",
        "false", "--option", "substituters", "", "--option", "builders", ""]
 USAGE = """usage: clot plan [PROJECT] [--from npm|pnpm|bun]
+       clot plan WORKSPACE (--live | --frozen)
        clot install [PROJECT] [--from npm|pnpm|bun] [--nix | --tracked] [--mirror DIR]
        clot install-many [--nix | --tracked] [--mirror DIR] PROJECT PROJECT...
        clot activate-many --tracked [--from npm|pnpm|bun] PROJECT PROJECT...
@@ -614,7 +616,9 @@ class Compilation:
                 "unexpected query result")
         if adapter is None:
             check_bindings(self.request, self.product)
-        self.sources = archives(project.parent, self.product)
+        if adapter in MODES:
+            check_workspace(project, adapter, self.answer, self.files)
+        self.sources = archives(project if adapter in MODES else project.parent, self.product)
         self.plan_hash = digest(self.plan)
         self.key = digest(encode(self.current)) if self.public else self.plan_hash
 
@@ -638,7 +642,8 @@ class Compilation:
 
     def recheck(self, project):
         require(capture(project, self.adapter) == (self.request, self.files)
-                and archives(project.parent, self.product) == self.sources, "changed before publication")
+                and archives(project if self.adapter in MODES else project.parent, self.product) == self.sources,
+                "changed before publication")
 
     def admission(self, directory):
         row = find_admission(directory, self.key)
@@ -763,6 +768,8 @@ def main(args):
         return inspect(args)
     if args and args[0] in ("plan", "proof", "install") and (len(args) == 1 or args[1].startswith("--")):
         args.insert(1, ".")
+    if len(args) == 3 and args[0] == "plan" and args[2] in ("--live", "--frozen"):
+        return workspace(args, args[2][2:])
     adapter = None
     group = args[:2] == ["activate-many", "--tracked"]
     if len(args) >= 4 and (group or args[0] in ("plan", "proof", "install")) and args[2] == "--from":

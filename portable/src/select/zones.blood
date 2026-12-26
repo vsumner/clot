@@ -72,6 +72,7 @@ priv struct Request {
     members: Vec<Member>
     wiring: Vec<Edge>
     observations: Vec<Observation>
+    @std.Json(omit_empty: true) workspace: Vec<WorkspaceInput> = []
 }
 
 @derive(std.Json, Eq)
@@ -83,6 +84,7 @@ priv struct Zone {
     imports: Vec<Edge>
     packages: Plan
     policy: str = ""
+    @std.Json(omit_empty: true) origin: str = ""
 }
 
 @derive(std.Json, Eq)
@@ -91,6 +93,7 @@ priv struct Product {
     system: str
     entry: str
     zones: Vec<Zone>
+    @std.Json(omit_empty: true) workspace: Vec<WorkspaceGraph> = []
 }
 
 @derive(std.Json)
@@ -126,13 +129,16 @@ priv fn hash_text(value: str) -> bool {
 }
 
 priv fn read(request: Request, id: str, kind: Facet, mut seen: Vec<Observation>) -> str fails { Invalid } {
-    let key = observation_key(id, kind)
+    observe(request, observation_key(id, kind), kind is .Composition || kind is .Companion, mut seen)?
+}
+
+priv fn observe(request: Request, key: str, optional: bool, mut seen: Vec<Observation>) -> str fails { Invalid } {
     for row in request.observations {
         if row.key != key { continue }
         if row.present {
             require(hash_text(row.digest), "invalid observation for $key")?
         } else {
-            require((kind is .Composition || kind is .Companion) && row.digest.is_empty(), "absent required input $key")?
+            require(optional && row.digest.is_empty(), "absent required input $key")?
         }
         seen.push(row.clone())
         return row.digest.clone()
@@ -294,6 +300,7 @@ priv fn visit_zone(request: Request, id: str, mut wave: Wave) fails { Invalid } 
 
 priv fn evaluate(request: Request) -> Answer fails { Invalid } {
     let _ = platform(request.system)?
+    if !request.workspace.is_empty() { return workspace_graph(request)? }
     require(!request.members.is_empty() && request.members.len() <= 32, "unsupported zone count")?
     let registries: u64 = 0
     for m in request.members {

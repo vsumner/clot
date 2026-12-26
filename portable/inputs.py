@@ -154,6 +154,9 @@ def isolated(adapter, manifest, upstream):
 
 
 def capture(project, adapter=None):
+    if adapter in ("live", "frozen"):
+        from pnpm_workspace import capture_workspace
+        return capture_workspace(project, adapter)
     root = project if adapter else project.parent
     entry = "root" if adapter else component(project.name)
     lock = LOCKS.get(adapter, "package-lock.json")
@@ -230,7 +233,8 @@ def archives(root, product):
             if packages["adapter"] == "npm-v3-flat":
                 result[owner + "/node_modules/" + item["name"]] = item["integrity"]
                 continue
-            require(packages["adapter"] == "npm-v3-vendor", "unknown archive source")
+            require(packages["adapter"] in ("npm-v3-vendor", "pnpm-v9-file"), "unknown archive source")
+            owner = zone.get("origin", zone["id"])
             path = Path(owner) / "vendor" / (item["name"] + ".tgz")
             require(not (root / path.parent).is_symlink(), "vendor must be local")
             data = read(root / path, 1048576)

@@ -32,6 +32,7 @@ def pure(folder):
 
 
 SURFACE = {
+    "clotplan.pnpm_lock": "pub fn pnpm_lock(text: str, auto_peers: bool) -> std.json.Value fails { Invalid }",
     "clotplan.render": "pub fn render(input: Frozen) -> str fails { Invalid }",
     "clotplan.plan": "pub fn plan(input: Frozen) -> Plan fails { Invalid }",
     "clotplan.Frozen": "pub struct Frozen",
