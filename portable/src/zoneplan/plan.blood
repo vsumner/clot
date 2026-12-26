@@ -28,6 +28,21 @@ priv struct Binding {
 }
 
 @derive(std.Json, Eq)
+priv struct PeerRequest {
+    reader: str
+    name: str
+    spec: str
+}
+
+@derive(std.Json, Eq)
+priv struct BoundPeer {
+    name: str
+    spec: str
+    version: str
+    integrity: str
+}
+
+@derive(std.Json, Eq)
 priv struct Leaf {
     name: str
     version: str
@@ -35,6 +50,7 @@ priv struct Leaf {
     optional: bool
     os: Vec<str>
     cpu: Vec<str>
+    @std.Json(omit_empty: true) peers: Vec<BoundPeer> = []
 }
 
 @derive(std.Json, Eq)
@@ -44,6 +60,7 @@ priv struct Member {
     declaration: str
     bindings: Vec<Binding>
     leaves: Vec<Leaf>
+    @std.Json(omit_empty: true) requests: Vec<PeerRequest> = []
 }
 
 @derive(std.Json)
@@ -123,6 +140,40 @@ priv fn member(request: Request, id: str) -> Member fails { Invalid } {
     fail Invalid { reason: "missing producer '$id'" }
 }
 
+priv fn direct(leaves: Vec<Leaf>, name: str) -> u64 fails { Invalid } {
+    for i in 0..leaves.len() {
+        let leaf = leaves[i]
+        if leaf.name == name {
+            require(!leaf.optional && leaf.os.is_empty() && leaf.cpu.is_empty(),
+                    "peer requires unconditional direct packages")?
+            return i
+        }
+    }
+    fail Invalid { reason: "missing direct peer package $name" }
+}
+
+priv fn bind(requests: Vec<PeerRequest>, mut leaves: Vec<Leaf>) fails { Invalid } {
+    for request in requests {
+        let reader = direct(leaves, request.reader)?
+        require(leaves[reader].peers.is_empty(), "multiple peer declarations")?
+        for other in requests {
+            require(request.name != other.reader, "chained or cyclic peer binding")?
+        }
+        let provider = leaves[direct(leaves, request.name)?].clone()
+        let parts = provider.version.split(".")
+        require(parts.len() == 3, "expected a numeric provider version")?
+        let major = parts[0]
+        require(request.spec == provider.version || (major != "0" && request.spec == "^${major}.0.0"),
+                "unsupported or incompatible peer range")?
+        leaves[reader].peers.push(BoundPeer {
+            name: provider.name.clone()
+            spec: request.spec.clone()
+            version: provider.version.clone()
+            integrity: provider.integrity.clone()
+        })
+    }
+}
+
 priv fn select_for(m: Member, system: str) -> Vec<Leaf> fails { Invalid } {
     let darwin = system == "aarch64-darwin"
     let os = if darwin { "darwin" } else { "linux" }
@@ -130,7 +181,10 @@ priv fn select_for(m: Member, system: str) -> Vec<Leaf> fails { Invalid } {
     let chosen: Vec<Leaf> = []
     let alternatives = false
     let matches: u64 = 0
+    let names: Vec<str> = []
     for leaf in m.leaves {
+        require(!names.contains(leaf.name) && leaf.peers.is_empty(), "ambiguous or prebound package")?
+        names.push(leaf.name.clone())
         require(leaf.os.len() <= 1 && leaf.cpu.len() <= 1, "only singleton selectors supported")?
         if leaf.optional { alternatives = true }
         let valid = (leaf.os.is_empty() || leaf.os[0] == os) && (leaf.cpu.is_empty() || leaf.cpu[0] == cpu)
@@ -140,6 +194,7 @@ priv fn select_for(m: Member, system: str) -> Vec<Leaf> fails { Invalid } {
         chosen.push(leaf.clone())
     }
     require(!alternatives || matches == 1, "expected one compatible optional variant")?
+    bind(m.requests, mut chosen)?
     chosen.sort_by { a, b => a.name.cmp(b.name) }
     chosen
 }

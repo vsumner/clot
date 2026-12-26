@@ -8,6 +8,7 @@ let
     inherit system;
     python = "${pkgs.python3}/bin/python3";
     unpack = "${../build.py}";
+    peerSource = "${./peer_source.py}";
     publish = "${./emit.py}";
   };
   prepared = prepare ./tree.nix inputs;
@@ -21,11 +22,15 @@ let
     cd "$out/share/clot"
     ln -s ${prepared} tree.nix
     ln -s ${core}/bin/clot select
-    echo '${builtins.toJSON { inherit system; }}' > engine.json
+    ${base.node}/bin/node -e '
+      const builtins = require("node:module").builtinModules
+      console.log(JSON.stringify({system: "${system}", builtins}))
+    ' > engine.json
     cat > pins <<'EOF'
     ${builtins.unsafeDiscardOutputDependency pkgs.python3.drvPath}
     ${inputs.unpack}
     ${inputs.publish}
+    ${inputs.peerSource}
     EOF
   '';
 in {

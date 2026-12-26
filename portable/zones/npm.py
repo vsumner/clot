@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 
-from effects import SYSTEM, digest, prior, read, require
+from effects import ENGINE, SYSTEM, digest, prior, read, require
 
 COMPONENT = re.compile(r"[a-z][a-z0-9-]{0,48}")
 VERSION = re.compile(r"(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}")
@@ -39,7 +39,8 @@ def declaration(obj):
 
 
 def leaf(name, spec, item, optional):
-    fields(item, ("version", "integrity", "resolved", "optional", "os", "cpu"))
+    require(name not in ENGINE["builtins"], "local package shadows a Node builtin")
+    fields(item, ("version", "integrity", "resolved", "optional", "os", "cpu", "peerDependencies"))
     require(spec == item["resolved"] == f"file:vendor/{component(name)}.tgz", "unexpected local archive")
     require(item.get("optional", False) is optional and VERSION.fullmatch(item["version"]), "leaf mismatch")
     integrity = item["integrity"]
@@ -65,7 +66,7 @@ def unpack(owner, manifest, upstream):
             and package["version"] == lock["version"], "stale zone manifest " + owner)
     signature = declaration(root)
     locations = {""}
-    bindings, leaves = [], []
+    bindings, leaves, requests = [], [], []
     require(not (root.get("dependencies", {}).keys() & root.get("optionalDependencies", {}).keys()),
             "ambiguous local requirement")
     for key in ("dependencies", "optionalDependencies"):
@@ -83,8 +84,14 @@ def unpack(owner, manifest, upstream):
                 locations.add(link)
             else:
                 leaves.append(leaf(name, spec, item, key == "optionalDependencies"))
+                if "peerDependencies" in item:
+                    peers = item["peerDependencies"]
+                    require(type(peers) is dict and len(peers) == 1, "expected one mandatory peer")
+                    (peer, version), = peers.items()
+                    require(type(version) is str and 0 < len(version) <= 32, "invalid peer range")
+                    requests.append(dict(reader=name, name=component(peer), spec=version))
     require(set(table) == locations, "unexpected or unreachable npm locations")
-    return dict(id=owner, name=root["name"], declaration=signature, bindings=bindings, leaves=leaves)
+    return dict(id=owner, name=root["name"], declaration=signature, bindings=bindings, leaves=leaves, requests=requests)
 
 
 def capture(project):

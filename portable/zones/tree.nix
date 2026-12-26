@@ -1,4 +1,4 @@
-{ system, python, unpack, publish }:
+{ system, python, unpack, publish, peerSource }:
 { snapshot, mirror, expected ? "", expectedDrv ? "" }:
 let
   packet = builtins.fromJSON snapshot;
@@ -11,7 +11,7 @@ let
     preferLocalBuild = true;
   });
   safe = s: builtins.match "[a-z][a-z0-9-]{0,48}" s != null;
-  leaf = id: record:
+  verifiedArchive = id: record:
     let
       inherit (record) name version integrity;
       file = builtins.toPath (mirror + "/${id}/vendor/${name}.tgz");
@@ -25,22 +25,54 @@ let
     in
     assert safe id && safe name;
     assert builtins.hashFile "sha512" archive == expected;
-    build "clot-leaf-${name}-${version}" unpack "package" {
-      source = builtins.toJSON { inherit name version integrity; };
-      instance = builtins.toJSON {
-        inherit (record) os cpu;
-        archive = integrity;
-        bins = []; dependencies = []; optionalDependencies = [];
-      };
-      tarball = archive;
-      links = "[]";
-    };
+    archive;
+
+  instances = zone:
+    let
+      records = builtins.listToAttrs (map (item: { inherit (item) name; value = item; }) zone.leaves);
+      providers = builtins.concatMap (item: map (p: p.name) (item.peers or [])) zone.leaves;
+      outputsByName = builtins.mapAttrs (name: record:
+        let
+          inherit (record) version integrity;
+          source = builtins.toJSON { inherit name version integrity; };
+          tarball = verifiedArchive zone.id record;
+          peers = record.peers or [];
+        in
+        if peers == [] then
+          build "clot-leaf-${name}-${version}" unpack "package" ({
+            inherit source tarball;
+            instance = builtins.toJSON {
+              inherit (record) os cpu;
+              archive = integrity;
+              bins = []; dependencies = []; optionalDependencies = [];
+            };
+            links = "[]";
+          } // (if builtins.elem name providers then { bindingOwner = zone.id; } else {}))
+        else
+          let
+            peer = builtins.head peers;
+            provider = records.${peer.name};
+            files = build "clot-peer-source-${name}-${version}" peerSource "source" {
+              inherit source tarball;
+              declaration = builtins.toJSON { inherit (peer) name spec; };
+            };
+          in
+          assert builtins.length peers == 1 && (provider.peers or []) == [];
+          assert peer.version == provider.version && peer.integrity == provider.integrity;
+          assert !record.optional && !provider.optional;
+          build "clot-peer-${name}-${version}" publish "zone" {
+            manifest = "${files}/package.json";
+            source = "${files}/index.js";
+            links = builtins.toJSON [{ inherit (peer) name; path = toString outputsByName.${peer.name}; }];
+          }
+      ) records;
+    in outputsByName;
 
   recipes = builtins.listToAttrs (map (zone: { name = zone.id; value = zone; }) graph.zones);
-  edges = zone: builtins.toJSON (
+  edges = zone: let local = instances zone; in builtins.toJSON (
     map (edge: assert recipes.${edge.target}.name == edge.name;
       { inherit (edge) name; path = toString outputs.${edge.target}; }) zone.imports
-    ++ map (item: { inherit (item) name; path = toString (leaf zone.id item); }) zone.leaves
+    ++ map (item: { inherit (item) name; path = toString local.${item.name}; }) zone.leaves
   );
   outputs = builtins.mapAttrs (id: zone:
     let

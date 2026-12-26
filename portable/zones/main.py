@@ -40,6 +40,7 @@ def verify(tree, drv, plan):
     zones = {z["id"]: z for z in graph["zones"]}
     found = {}
     packages = set()
+    peer_owners = {}
 
     def inspect(owner, path):
         if owner in found:
@@ -57,7 +58,15 @@ def verify(tree, drv, plan):
             package = os.readlink(directory / leaf["name"])
             refs.add(package)
             packages.add(package)
-            require(not info[package]["references"], "unexpected leaf dependency")
+            dependencies = set()
+            for peer in leaf.get("peers", []):
+                provider = os.readlink(directory / peer["name"])
+                require(os.readlink(Path(package) / "node_modules" / peer["name"]) == provider,
+                        "bound peer differs from host provider")
+                for instance in (package, provider):
+                    require(peer_owners.setdefault(instance, owner) == owner, "peer instance shared across owners")
+                dependencies.add(provider)
+            require(set(info[package]["references"]) == dependencies, "unexpected leaf dependency")
         require(refs == set(info[str(path)]["references"]), "producer outputs differ")
 
     inspect(graph["entry"], tree)

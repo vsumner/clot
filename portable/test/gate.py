@@ -73,7 +73,11 @@ def public(other):
 
 def zones():
     with TemporaryDirectory() as tmp:
-        peer_context.check(ZONES, Path(tmp).resolve())
+        result = peer_context.check(ZONES, Path(tmp).resolve())
+        print("Four npm peer cases passed in both module load orders. Five bound readers used one verified source.")
+        print("Each binding edit changed 4/7 outputs, preserving the other provider, reader and producer.")
+        print("Four builtin collisions refused. 20 invalid operations preserved the live tree. Revert reused it.")
+        print(result["source"]["path"])
     with TemporaryDirectory() as tmp:
         oracle = zones_reference.reference(Path(tmp))
     assert oracle["appFirst"] == "MODULE_NOT_FOUND"

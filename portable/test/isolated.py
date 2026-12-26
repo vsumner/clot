@@ -79,6 +79,7 @@ class Scratch:
         pins, = re.findall(r"builtins.readFile (/nix/store/\S+-clot-tools.json)\)", entry)
         tools = {name: field["value"] for name, field in json.loads(Path(pins).read_bytes()).items()}
         assert Path(tools["unpack"]).read_bytes() == (HERE / "build.py").read_bytes()
+        assert Path(tools["peerSource"]).read_bytes() == (HERE / "zones/peer_source.py").read_bytes()
         assert Path(tools["publish"]).read_bytes() == (HERE / "zones/emit.py").read_bytes()
         tree, = re.findall(r"tree = import (/nix/store/\S+-tree.nix) tools", entry)
         assert Path(tree).read_bytes() == (HERE / "zones/tree.nix").read_bytes()

@@ -107,3 +107,47 @@ test "observe the entry bytes but retain only its validated declaration in the p
     r.observations[3].digest = std.text.repeat("d", 64)
     assert evaluate(r)?.product != original.product
 }
+
+priv fn reader_request() -> Request {
+    let r = sample()
+    let reader = Leaf { name: "reader", version: "1.0.0", integrity: "reader", optional: false, os: [], cpu: [] }
+    let provider = Leaf { name: "provider", version: "1.0.1", integrity: "provider", optional: false, os: [], cpu: [] }
+    r.members[1].leaves = [provider, reader]
+    r.members[1].requests = [PeerRequest { reader: "reader", name: "provider", spec: "^1.0.0" }]
+    r
+}
+
+test "peer binding follows the actual provider even at the same version" (seed: u64, mut t: std.Tape) {
+    let r = reader_request()
+    let before = evaluate(r)?
+    r.members[1].leaves[0].integrity = "new-$seed"
+    if t.pick(2) == 1 { r.members[1].leaves.reverse() }
+    let after = evaluate(r)?
+    let a = before.product.zones[1].leaves[1]
+    let b = after.product.zones[1].leaves[1]
+    assert a.integrity == b.integrity
+    assert a.peers[0].version == b.peers[0].version
+    assert a.peers[0].integrity != b.peers[0].integrity
+    assert b.peers[0].integrity == "new-$seed"
+}
+
+test "peer declarations cannot resolve missing optional chained or conflicting providers" {
+    let r = reader_request()
+    r.members[1].requests[0].name = "absent"
+    assert (try evaluate(r)).is_err()
+    r = reader_request()
+    r.members[1].leaves[0].optional = true
+    assert (try evaluate(r)).is_err()
+    r = reader_request()
+    r.members[1].requests[0].spec = "^0.0.0"
+    r.members[1].leaves[0].version = "0.0.1"
+    assert (try evaluate(r)).is_err()
+    r.members[1].requests[0].spec = "0.0.1"
+    let _ = evaluate(r)?
+    r.members[1].requests.push(PeerRequest { reader: "provider", name: "reader", spec: "1.0.0" })
+    assert (try evaluate(r)).is_err()
+    r = reader_request()
+    let duplicate = r.members[1].leaves[0].clone()
+    r.members[1].leaves.push(duplicate)
+    assert (try evaluate(r)).is_err()
+}
