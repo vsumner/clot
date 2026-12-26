@@ -132,6 +132,7 @@ def paired(run):
 
 
 def variants(run):
+    records = {}
     for label, options in (("linked", dict(injected=False)), ("all-contexts", dict(dedupe=False))):
         source, store = run.work / label, run.work / "store"
         native.seed(source, store, **options)
@@ -152,7 +153,9 @@ def variants(run):
         compare(source, oracle, native.expected("save", **options))
         assert proof(run, source, "--live")["target"] == job["target"]
         assert native.observe(Path(ci["app"])) == native.expected(**options)
+        records[label] = dict(refresh=result["changed"], live=job["target"], frozen=ci["target"])
     print("One shared reader and two injected readers match native pnpm before and after both save styles.")
+    return records
 
 
 def controls(run):
@@ -280,3 +283,4 @@ def growth(run):
                                    dict(PATH=native.PATH, HOME="/dev/null"))
         assert json.loads(actual) == ["provider@1.0.0", "provider@1.0.0", "provider@1.0.1"]
     print("Adding a third consumer retained the previous providers and matched native resolution.")
+    return dict(providers=actual, before=old["outputs"], after=current["outputs"])

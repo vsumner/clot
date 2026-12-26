@@ -1,6 +1,7 @@
 """Independent Node observation of all roots in one CommonJS cache."""
 import json
 import os
+from pathlib import Path
 import subprocess
 
 from live_native import CONSUMERS, PATH, TOOLS, expected
@@ -68,6 +69,14 @@ def observe(apps):
     assert forward == run(True)
     assert list(apps) == [r["key"] for r in forward["rows"]]
     return forward
+
+
+def workers(apps):
+    jobs = [dict(key=key, app=str(app)) for key, app in apps.items()]
+    probe = Path(__file__).with_name("live_workers.cjs")
+    data = subprocess.check_output([*BLOCK, TOOLS / "node", probe], env=dict(HOME="/dev/null", PATH=PATH),
+                                   input=json.dumps(jobs).encode(), timeout=120)
+    return json.loads(data)
 
 
 def profile(i):

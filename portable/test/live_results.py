@@ -21,11 +21,15 @@ def read(name):
     return json.loads((DATA / f"{name}.json").read_bytes())
 
 
-def machine(data, reference, size):
+def release(data, reference, size):
     assert data["schema"] == 1 and data["size"] == size
     assert data["source"]["dirty"] is False and re.fullmatch("[a-f0-9]{40}", data["source"]["head"])
     assert data["cli"] == reference["cli"]
     assert re.fullmatch("/nix/store/[0-9a-z]{32}-clot-portable/bin/clot", data["cli"])
+
+
+def machine(data, reference, size):
+    release(data, reference, size)
     assert data["start"]["daemon"]["url"] == "daemon"
     same_machine(reference, data)
 
@@ -157,12 +161,30 @@ def timings(data, bench):
                 phases={p: {a: interval(samples) for a, samples in arms.items()} for p, arms in result.items()})
 
 
+def rebuilt(data, trial, counts):
+    size = data["size"]
+    release(trial, data, size)
+    ci = counts["paths"] - size
+    providers = counts["providers"]
+    assert trial["ciFirst"] == dict(frozen=ci, live=size)
+    assert trial["liveFirst"] == dict(live=providers + size, frozen=ci - providers)
+    assert trial["afterLive"] == ci and trial["afterCI"] == 0
+    assert HASH.fullmatch(trial["original"]) and trial["original"] == trial["rebuilt"]
+    assert list(trial["observed"]) == list(PHASES)
+    for phase, actual in trial["observed"].items():
+        assert actual["providers"] == providers and actual["readers"] == counts["frozen"] + counts["live"]
+        assert stamp(actual["values"]) == data["references"][phase]["digest"]
+    return dict(source=trial["source"]["head"], combined=counts["live"] + counts["frozen"],
+                before=counts["paths"], afterLive=ci, afterCI=0, reproduced=trial["rebuilt"])
+
+
 def report(live):
     sizes = {n: read(n) for n in SIZES}
     full = sizes[100]
     result = dict(source=full["source"], cli=full["cli"],
                   sizes={n: qualify(data, full, n) for n, data in sizes.items()},
                   timings=timings(full, read("trials")))
+    result["rebuild"] = {n: rebuilt(data, read(f"rebuild-{n}"), result["sizes"][n]) for n, data in sizes.items()}
     if live:
         result["verified"] = store(full)
     return result, full
@@ -173,6 +195,8 @@ def show(result):
     for size, row in result["sizes"].items():
         print(f'{size:3} locks   {row["live"]:3} live readers   {row["frozen"]:2} frozen readers'
               f'   {row["providers"]:2} providers   {row["paths"]:3} Nix paths')
+    cold = result["rebuild"][100]
+    print(f'{cold["combined"]} live and CI readers in one cache. Reproduced all {cold["before"]} outputs after collection.')
     totals = result["timings"]
     print(f'{totals["rounds"]} paired rounds, {totals["samples"]} CLI calls, {totals["receipts"]} receipts,'
           f' {totals["changed"]} selector changes, {totals["errors"]} errors')
