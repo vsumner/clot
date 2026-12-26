@@ -58,6 +58,6 @@ nix build --offline --option allow-import-from-derivation false --no-link --prin
 
 For the edit loop use `./dev check src`, `./dev lint src` and `./dev test --engine vm src`. The wrapper pins Blood 0.0.23 and checks the local library copy. Blood requires its cache outside the checkout. Set `BLOOD_CACHE_DIR` to an isolated directory to override the default Clot cache.
 
-See [the experiment](docs/experiment.md) for commands, evidence, measured tradeoffs and open questions.
+The packaged CLI prepares its Nix builder once. See [the evaluation benchmarks](docs/evaluation.md) for timings and store-path checks, and [the original experiment](docs/experiment.md) for the design and qualification limits.
 
 [MIT licensed](LICENSE).

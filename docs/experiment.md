@@ -1,5 +1,7 @@
 # Frozen install experiment
 
+This report records the original installer. See [the follow-up benchmarks](evaluation.md) for the prepared builder and current timings.
+
 **Proceed with the importer and isolated Nix layout.** The narrow graph works. A dependency edit reused three of four package paths, and equivalent npm, pnpm and Bun graphs shared those paths. Clot is too slow on this tiny project to recommend as an everyday installer. There is no demonstrated speed advantage over Nixpkgs `importNpmLock`.
 
 ## Measured results
