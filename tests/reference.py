@@ -49,7 +49,7 @@ def archive(manifest, module, stamp, *, entry="index.js"):
     return out.getvalue()
 
 
-def registry_data(stamp):
+def registry_data(stamp, extend=None):
     files, packages = {}, {}
 
     def add(name, version, body, **fields):
@@ -72,6 +72,8 @@ def registry_data(stamp):
     for name, leaf in [("clot-red", "1.0.0"), ("clot-blue", "2.0.0")]:
         add(name, "1.0.0", "'1.0.0/' + require('clot-adapter')",
             dependencies={"clot-adapter": "1.0.0", "clot-leaf": leaf})
+    if extend is not None:
+        extend(add)
     files.update({"/" + name: encode(meta) for name, meta in packages.items()})
     return files
 
@@ -93,7 +95,10 @@ def registry(files):
         def log_message(self, *args):
             pass
 
-    with http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Handler) as server:
+    class Loopback(http.server.ThreadingHTTPServer):
+        request_queue_size = 64
+
+    with Loopback(("127.0.0.1", PORT), Handler) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:

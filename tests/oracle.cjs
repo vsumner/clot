@@ -9,6 +9,14 @@ const expectations = {
   change:  { "clot-a": "1.0.0/1.0.0", "clot-b": "1.1.0/2.0.0" },
   peers:   { "clot-red": "1.0.0/1.0.0", "clot-blue": "1.0.0/2.0.0" },
 };
+if (scenario === "layers" || scenario === "layers-change") {
+  const odd = scenario === "layers" ? "2.0.0" : "2.0.0-changed";
+  expectations[scenario] = {};
+  for (let i = 0; i < 12; i++) {
+    const name = "clot-entry-" + String(i).padStart(2, "0");
+    expectations[scenario][name] = "1.0.0/1.0.0+1.0.0/" + (i % 2 ? odd : "1.0.0");
+  }
+}
 if (scenario === "wide") {
   const names = Object.keys(load("./package.json").dependencies);
   expectations.wide = Object.fromEntries(names.map(name => [name, name]));

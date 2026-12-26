@@ -48,6 +48,7 @@ if __name__ == "__main__":
         pkg = release(local)
         cli = pkg / "bin/clot"
         drive(local, "tests/plans.py", cli)
+        drive(local, "tests/layers.py")
         drive(local, "tests/install.py", "--rebuild")
         drive(local, "tests/recovery.py", cli)
         drive(local, "tests/incremental.py")

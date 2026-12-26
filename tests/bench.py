@@ -31,7 +31,7 @@ def measure(args, cwd, env):
     if result.returncode or "evaluating pinned flake" in result.stderr:
         raise RuntimeError((result.returncode, result.stderr[-1000:], result.stdout[-300:]))
     rss = int(re.search(r"(\d+)\s+maximum resident set size", result.stderr).group(1))
-    builds = re.findall(r"building '/nix/store/[^']+\.drv'", result.stderr)
+    builds = re.findall(r"building '/[^']+\.drv'", result.stderr)
     return dict(ms=round(elapsed, 3), rss_bytes=rss, builds=len(builds))
 
 
