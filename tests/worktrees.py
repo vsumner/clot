@@ -26,13 +26,13 @@ def timed(call):
     return result, round((time.perf_counter_ns() - start) / 1e6, 3)
 
 
-def trial(store, binary, trace, case, adapter, mirror, rounds):
+def trial(store, binary, trace, case, adapter, mirror, rounds, record=None):
     folder = store.root / case / adapter
     original = folder / "original"
     files = inputs(original, mirror.parent, adapter)
     frozen = [(original / name).read_bytes() for name in files] + [POLICY.read_bytes()]
     linked_worktree(original, folder / "0-ordinary", files, store.env)
-    run(command(binary, original, adapter, mirror), original, store.env)
+    prepared = measure(command(binary, original, adapter, mirror), original, store.env)
     reference = inspect(original, binary=binary, env=store.env)
     name = json.loads(reference)["root"]
     tree = store.store / name
@@ -42,6 +42,8 @@ def trial(store, binary, trace, case, adapter, mirror, rounds):
     assert recipe.endswith(".drv")
     count = len(store.closure(tree)) - 1
     assert count == (17 if case == "layers" else 128)
+    if record is not None:
+        record(original, adapter, mirror, tree, recipe, reference, count, prepared)
     samples = []
     for i in range(rounds):
         receipt, proof_ms = timed(lambda: inspect(original, binary=binary, env=store.env))
@@ -64,20 +66,25 @@ def trial(store, binary, trace, case, adapter, mirror, rounds):
             assert frozen == [p.read_bytes() for p in inputs_at]
             plan = invoke(binary, adapter, work)
             assert not plan.returncode and plan.stdout == frozen[2]
-            trace.write_bytes(b"")
+            if trace is not None:
+                trace.write_bytes(b"")
             sample = measure(args, work, store.env)
-            calls = trace.read_text().splitlines()
-            assert calls == (["nix"] if pinned else ["nix", "nix-store"]) and not sample["builds"]
+            calls = None
+            if trace is not None:
+                calls = trace.read_text().splitlines()
+                assert calls == (["nix"] if pinned else ["nix", "nix-store"])
+            assert not sample["builds"]
             assert live.resolve(strict=True).parent == tree and str(live.readlink()) == link
             assert (work / ".clot/roots" / name).resolve(strict=True) == tree
             assert frozen == [p.read_bytes() for p in inputs_at]
             declared, eval_ms = timed(lambda: store.call(NIX, "--offline", "eval", "--raw", *query, "drvPath"))
             assert declared == recipe
             check_tree(work, case, store.env)
-            assert inspect(work, binary=binary, env=store.env) == reference
+            observed = inspect(work, binary=binary, env=store.env)
+            assert observed == reference
             samples.append(dict(packages=count, adapter=adapter, round=i, variant=variant, **sample,
-                                calls=len(calls), eval_ms=eval_ms, proof_ms=proof_ms, readlink_ms=link_ms,
-                                root=name, recipe=Path(recipe).name, proof=hashlib.sha256(receipt.encode()).hexdigest()))
+                                calls=len(calls) if calls is not None else None, eval_ms=eval_ms, proof_ms=proof_ms, readlink_ms=link_ms,
+                                root=name, recipe=Path(recipe).name, proof=hashlib.sha256(observed.encode()).hexdigest()))
     ordinary, pinned = [[row["ms"] for row in samples if row["variant"] == key] for key in ("ordinary", "pinned")]
     print(count, adapter, "median", statistics.median(ordinary), statistics.median(pinned),
           "pinned wins", sum(a > b for a, b in zip(ordinary, pinned)), file=sys.stderr, flush=True)
