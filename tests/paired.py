@@ -31,9 +31,9 @@ def control(store):
     shutil.copyfile(source / "workspace.blood", work / "workspace.blood")
     installer = work / "src/cli/install.blood"
     text = installer.read_text()
-    start = text.index("    if matching_root(session, snapshot)? is .Some(expected)")
-    end = text.index("    let (pid, seed)", start)
-    installer.write_text(text[:start] + text[end:])
+    proposal = "    matching_root(session, snapshot)?\n"
+    assert text.count(proposal) == 1
+    installer.write_text(text.replace(proposal, "    .None\n"))
     cli = work / "clot"
     with tempfile.TemporaryDirectory(dir="/tmp", prefix="clot-control-") as cache:
         env = dict(store.env, BLOOD_OFFLINE="1", BLOOD_NO_VERDICT_CACHE="1", BLOOD_CACHE_DIR=cache)

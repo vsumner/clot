@@ -5,6 +5,7 @@ priv struct Install {
     adapter: str
     mirror: str
     policy: str
+    expected: Option<str>
 }
 
 priv fn managed_dir(path: str) needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
@@ -120,6 +121,12 @@ priv fn previous_observation(path: str) -> Option<str> needs { std.sys.Fs } fail
     .Some(text)
 }
 
+priv fn root_link_exists(path: str, tree: str) -> bool needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
+    if !std.sys.Fs.exists(path)? { return false }
+    require(std.sys.Fs.stat(path)?.kind is .Symlink && std.sys.Fs.read_link(path)? == tree, "invalid retained root")?
+    true
+}
+
 priv fn matching_root(session: Session, snapshot: Snapshot) -> Option<str>
     needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
     let .Some(previous) = session.previous else { return .None }
@@ -127,13 +134,21 @@ priv fn matching_root(session: Session, snapshot: Snapshot) -> Option<str>
     let name = previous.split("/")[2]
     let root = "${session.state}/roots/$name"
     let tree = "${session.store}/$name"
-    if !std.sys.Fs.exists(root)? { return .None }
-    require(std.sys.Fs.stat(root)?.kind is .Symlink && std.sys.Fs.read_link(root)? == tree,
-            "invalid retained root")?
+    if !root_link_exists(root, tree)? { return .None }
     if !std.sys.Fs.exists("$tree/clot-plan.json")?
             || std.sys.Fs.read_text("$tree/clot-plan.json")? != snapshot.planned
             || std.sys.Fs.read_text("$tree/package.json")? != snapshot.inputs.manifest { return .None }
     .Some(tree)
+}
+
+priv fn proposed_root(job: Install, session: Session, snapshot: Snapshot) -> Option<str>
+    needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
+    if job.expected is .Some(name) {
+        let tree = "${session.store}/$name"
+        let _ = root_link_exists("${session.state}/roots/$name", tree)?
+        return .Some(tree)
+    }
+    matching_root(session, snapshot)?
 }
 
 priv fn build(job: Install, store: str, link: str, expected: str) -> Option<str>
@@ -151,13 +166,14 @@ priv fn build(job: Install, store: str, link: str, expected: str) -> Option<str>
 
 priv fn realize(job: Install, session: Session, snapshot: Snapshot) -> Realized
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
-    if matching_root(session, snapshot)? is .Some(expected) {
+    if proposed_root(job, session, snapshot)? is .Some(expected) {
         let name = expected[session.store.len()+1..expected.len()]
         let link = "${session.state}/roots/$name"
         if build(job, session.store, link, expected)? is .Some(tree) {
             require(tree == expected && std.sys.Fs.read_link(link)? == tree, "unexpected refresh output")?
             return Realized { permit: Permit {}, tree: tree.clone(), temporary: .None }
         }
+        require(job.expected.is_none(), "frozen inputs do not produce the expected generation")?
     }
     let (pid, seed) = std.sys.Fs.temp_seed("candidate")
     let pending = "${session.state}/candidate-$pid-$seed"
@@ -174,9 +190,7 @@ priv fn retain(move built: Realized, session: Session) -> Retained
     errdefer abort(move permit)
     let name = tree[session.store.len()+1..tree.len()]
     let root = "${session.state}/roots/$name"
-    if std.sys.Fs.exists(root)? {
-        require(std.sys.Fs.stat(root)?.kind is .Symlink && std.sys.Fs.read_link(root)? == tree, "invalid retained root")?
-    }
+    let _ = root_link_exists(root, tree)?
     if temporary.is_some() {
         let _ = execute("nix-store", ["--option", "substitute", "false", "--realise", tree.clone(), "--add-root", root.clone()])?
     }
@@ -251,6 +265,10 @@ priv fn store_dir() -> str needs { std.sys.Env } fails { InstallError } {
 
 priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process }
     fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
+    if job.expected is .Some(name) {
+        require(generation_name(name) && name.ends_with("-clot-${job.adapter}-tree"),
+                "expected a matching generation name from clot proof")?
+    }
     let live = "${job.project}/node_modules"
     let .Some(writer) = std.sys.Fs.try_lock_path(live)? else {
         fail InstallError { reason: "another install is active for ${job.project}" }

@@ -23,13 +23,14 @@ priv struct Publication {
 }
 
 @derive(Copy, Eq, Show)
-priv enum Action { Left, Right, Recover, Build, Retain, DropHold, Refresh, Confirm, Stage, Rename, Interrupt, LeaveChild, FinishChild, Collect }
+priv enum Action { Left, Right, Recover, Build, Retain, DropHold, Refresh, Pin, Confirm, Stage, Rename, Interrupt, LeaveChild, FinishChild, Collect }
 
 @derive(Copy)
 priv struct Protocol {
     skip_retention: bool = false
     skip_lock: bool = false
     trust_link: bool = false
+    trust_pin: bool = false
     share_hold: bool = false
 }
 
@@ -82,6 +83,11 @@ priv fn transition(m: Protocol, s: Publication, a: Action) -> Publication {
             if !m.trust_link { next.retained = true }
             next.phase = .Released
         },
+        .Pin => {
+            next.complete = true
+            if !m.trust_pin { next.retained = true }
+            next.phase = .Released
+        },
         .Confirm => {
             next.published = true
             next.phase = .Idle
@@ -129,6 +135,7 @@ impl verify.Model<Publication, Action> for Protocol {
             if s.phase != .Idle {
                 out.push(progress(m, s))
                 out.push(.Interrupt)
+                if s.phase == .Ready && !s.current { out.push(.Pin) }
                 if s.phase == .Ready && progress(m, s) == .Build && s.orphan == .None { out.push(.LeaveChild) }
             }
         }
@@ -182,7 +189,7 @@ test "publication excludes a second writer and recovers every interrupted phase"
     }
     assert late == 2
     assert explored.space.states_len() == 189
-    assert explored.space.generated_edges() == 617
+    assert explored.space.generated_edges() == 635
 }
 
 priv fn counterexample(protocol: Protocol, expected: Vec<Action>) needs { std.test.Asserts } {
@@ -206,6 +213,10 @@ test "publication requires mutual exclusion" {
 
 test "publication cannot trust a moved symlink for retention" {
     counterexample(Protocol { trust_link: true }, [.Left, .Recover, .Refresh, .Confirm])
+}
+
+test "publication cannot treat an expected generation as a retained root" {
+    counterexample(Protocol { trust_pin: true }, [.Left, .Recover, .Pin, .Stage, .Rename])
 }
 
 test "publication needs a private hold when an earlier Nix child survives" {

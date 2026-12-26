@@ -118,13 +118,14 @@ def install(store, project, case):
     return installed(store, project, case)
 
 
-def interrupt(store, project):
-    gate = store.root / "gate"
+def interrupt(store, project, expected=None):
+    gate = store.root / ("expected-gate" if expected else "gate")
     gate.mkdir()
-    wrapper = gate / "nix-store"
+    tool = "nix" if expected else "nix-store"
+    wrapper = gate / tool
     wrapper.write_text("""#!/bin/sh
 set -eu
-"$REAL_STORE" --store "$NIX_REMOTE" "$@"
+if test -n "$REAL_STORE"; then "$REAL_STORE" --store "$NIX_REMOTE" "$@"; else "$REAL_TOOL" "$@"; fi
 touch "$GATE/ready"
 for i in $(seq 1 1000); do
     test ! -e "$GATE/done" || exit 0
@@ -133,8 +134,13 @@ done
 exit 1
 """)
     wrapper.chmod(0o700)
-    env = dict(store.env, GATE=str(gate), REAL_STORE=str(STORE), PATH=str(gate) + ":" + store.env["PATH"])
-    with subprocess.Popen(command(store.binary, project, "npm"), env=env, cwd=project,
+    original = shutil.which(tool, path=store.env["PATH"])
+    env = dict(store.env, GATE=str(gate), REAL_STORE="" if expected else str(STORE),
+               REAL_TOOL=original, PATH=str(gate) + ":" + store.env["PATH"])
+    args = command(store.binary, project, "npm")
+    if expected:
+        args.extend(["--expect-root", expected])
+    with subprocess.Popen(args, env=env, cwd=project,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as writer:
         try:
             end = time.monotonic() + 90
@@ -152,6 +158,80 @@ exit 1
         writer.communicate(timeout=20)
         if writer.returncode != -signal.SIGKILL:
             raise AssertionError("interruption missed")
+
+
+def expect_root(store):
+    def invoke(name, error=None):
+        files = {p: p.read_bytes() for p in project.glob("*.json")}
+        args = [*command(store.binary, project, "npm"), "--expect-root", name]
+        result = subprocess.run(args, cwd=project, env=store.env, capture_output=True, text=True, timeout=90)
+        if error:
+            assert result.returncode == 2 and error in result.stderr and not result.stdout, (name, result)
+        else:
+            assert not result.returncode, result.stderr
+        assert files == {p: p.read_bytes() for p in project.glob("*.json")}
+        assert not list((project / ".clot").glob("candidate*"))
+
+    with tempfile.TemporaryDirectory(dir=store.root, prefix="expected-") as folder:
+        parent = Path(folder) / "source"
+        project = Path(folder) / "next"
+        prepare(parent, "npm", "base")
+        linked_worktree(parent, project, ["package.json", "package-lock.json", "npm.plan.json"], store.env)
+        base = install(store, parent, "base")
+        proof = inspect(parent, env=store.env, binary=store.binary)
+        name = json.loads(proof)["root"]
+        assert name == base.name
+        roots = project / ".clot/roots"
+        live = project / "node_modules"
+        for invalid in ("", "../" + name, name.replace("-npm-", "-bun-"), str(base)):
+            invoke(invalid, "expected a matching generation name")
+        assert not roots.exists()
+        mismatch = "0" * 32 + "-clot-npm-tree"
+        invoke(mismatch, "do not produce the expected generation")
+        assert not live.is_symlink() and not list(roots.iterdir())
+        target = roots / name
+        target.write_text("foreign file")
+        invoke(name, "invalid retained root")
+        assert target.read_text() == "foreign file"
+        target.unlink()
+        target.symlink_to(project / "missing")
+        invoke(name, "invalid retained root")
+        assert os.readlink(target) == str(project / "missing")
+        target.unlink()
+        invoke(name)
+        assert inspect(project, env=store.env, binary=store.binary) == proof
+        (parent / "node_modules").unlink()
+        (parent / ".clot/roots" / name).unlink()
+        store.collect()
+        assert installed(store, project, "base") == base
+        print("receipt pin independently retained a linked tree, refused mismatches and preserved foreign entries")
+
+        lock = project / "package-lock.json"
+        lock.write_bytes(lock.read_bytes() + b"\n")
+        inode = live.lstat().st_ino
+        invoke(name, "do not produce the expected generation")
+        assert live.lstat().st_ino == inode and installed(store, project, "base") == base
+        prepare(parent, "npm", "change")
+        changed = install(store, parent, "change")
+        prepare(project, "npm", "change")
+        invoke(name, "do not produce the expected generation")
+        assert live.lstat().st_ino == inode and list(roots.iterdir()) == [target]
+        interrupt(store, project, changed.name)
+        (parent / "node_modules").unlink()
+        (parent / ".clot/roots" / changed.name).unlink()
+        store.collect()
+        assert live.lstat().st_ino == inode and installed(store, project, "base") == base
+        assert (roots / changed.name).resolve(strict=True) == changed
+        invoke(changed.name)
+        assert installed(store, project, "change") == changed
+        check_tree(base, "base", store.env)
+        live.unlink()
+        (roots / changed.name).unlink()
+        store.collect()
+        assert not changed.exists()
+        invoke(changed.name)
+        assert installed(store, project, "change") == changed
+        print("interrupted pinned replacement retained both trees, recovered and rebuilt a collected generation")
 
 
 def late_child(store):
@@ -260,6 +340,7 @@ def swapped(store, project, tree):
 
 
 def qualify(store):
+    expect_root(store)
     late_child(store)
     first, other = store.root / "first", store.root / "second"
     files = ["package.json", "package-lock.json", "npm.plan.json"]
