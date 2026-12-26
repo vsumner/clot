@@ -13,14 +13,14 @@ def install_tools(store, cli, verifier, name, recipe):
     store.validate()
     package = Path(store.call(NIX, "build", "--offline", "--print-out-paths", "--out-link", store.root / name,
                               "--file", recipe, "--argstr", "verifier", verifier,
-                              "--argstr", "cli", cli, "--argstr", "python", Path(sys.executable).resolve(),
+                              "--argstr", "cli", cli, "--argstr", "host", store.root / "host", "--argstr", "python", Path(sys.executable).resolve(),
                               "--argstr", "node", Path(shutil.which("node")).resolve().parents[1]))
     assert package.parent == store.store and (store.root / name).resolve(strict=True) == package
     return package
 
 
 def inputs(project):
-    names = ("workspace.blood", "tests/isolated.nix", "tools/acquire.py", "tools/resolve.cjs")
+    names = ("workspace.blood", "tests/isolated.nix", "tools/acquire.py", "tools/resolve.cjs", "tools/host.c")
     files = [project / name for name in names]
     files.extend((project / "src").rglob("*.blood"))
     files.extend((project / "nix").glob("*"))
@@ -62,6 +62,8 @@ def release(store, trace=None, project=None):
         compile_entry(tools, core, "clotverify.main", verifier / "bin/clot",
                       dict(env, BLOOD_CACHE_DIR=tmp + "/core"))
         compile_entry(tools, work, "clot.main", cli, dict(env, BLOOD_CACHE_DIR=tmp + "/cli"))
+    run(["/usr/bin/clang", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", work / "tools/host.c",
+         "-o", store.root / "host"], work, dict(env, CLANG_MODULE_CACHE_PATH=str(store.root / "clang")))
     if inputs(project) != snapshot:
         raise RuntimeError("release inputs changed during compilation")
     package = install_tools(store, cli, verifier, "package", work / "tests/isolated.nix")

@@ -1,4 +1,4 @@
-{ cli, verifier, node, python }:
+{ cli, verifier, node, python, host }:
 let
   backend = builtins.path {
     path = ../.;
@@ -17,11 +17,13 @@ let
 in runCommand "clot-isolated" {
   inherit core entry python;
   binary = builtins.path { path = /. + cli; name = "clot-cli"; };
+  platform = builtins.path { path = /. + host; name = "clot-host"; };
   acquisition = ../tools/acquire.py;
   resolver = ../tools/resolve.cjs;
 } ''
   mkdir -p "$out/bin" "$out/share/clot/nix"
   cp "$binary" "$out/bin/clot"
+  cp "$platform" "$out/share/clot/host"
   cp "$entry" "$out/share/clot/nix/project.nix"
   ln -s "$core" "$out/share/clot/core"
   cp "$resolver" "$out/share/clot/resolve.cjs"

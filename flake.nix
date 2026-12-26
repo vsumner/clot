@@ -57,8 +57,12 @@
       cli = compile "clot-cli" ./src "clot.main";
       runCommand = name: inputs: pkgs.runCommand name (inputs // { inherit node; });
       entry = import ./nix/prepare.nix { inherit backend core runCommand; };
+      host = pkgs.runCommandCC "clot-host" {} ''
+        $CC -std=c11 -O2 -Wall -Wextra -Werror -o "$out" ${./tools/host.c}
+      '';
       clot = pkgs.runCommand "clot" {} ''
         install -Dm755 ${cli}/bin/clot "$out/bin/clot"
+        install -Dm755 ${host} "$out/share/clot/host"
         install -Dm444 ${entry} "$out/share/clot/nix/project.nix"
         install -Dm444 ${./tools/resolve.cjs} "$out/share/clot/resolve.cjs"
         ln -s ${node}/bin/node "$out/share/clot/node"
