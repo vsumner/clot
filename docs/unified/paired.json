@@ -1,0 +1,3900 @@
+{
+  "system": "aarch64-darwin",
+  "cli": "/nix/store/qbmymv2kq372gf60p5058b9f4mawfl8w-clot-portable/bin/clot",
+  "start": 672000,
+  "before": {
+    "daemon": {"trusted": false, "url": "daemon", "version": "2.36.0"},
+    "load": [3.24169921875, 2.2841796875, 2.03076171875],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "warm": [
+    {
+      "order": ["nix", "tracked"],
+      "assignment": ["nix", "tracked"],
+      "samples": {
+        "nix": {
+          "admit": {
+            "ms": 402.801,
+            "cpuMs": 299.395,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 306.19,
+            "cpuMs": 260.396,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 324.557,
+            "cpuMs": 265.466,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 371.123,
+            "cpuMs": 288.667,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 598.491,
+            "cpuMs": 323.642,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "30f04309a4d246aa91d38c95345a822157765a2a299e86ef445e3ab54bfd5064",
+              "plan_sha256": "30f04309a4d246aa91d38c95345a822157765a2a299e86ef445e3ab54bfd5064",
+              "drv": "zs2f5c3ih1va7is745mphywgms3appw4-clot-zones-tree.drv",
+              "root": "250cigzlbf1hq0c8997ii2fwkfngm7kp-clot-zones-tree",
+              "closure_sha256": "557254484cbee839e1e06cc866e1f51afd4d8bc894f193e5b4eced4c41ba0787"
+            }
+          },
+          "crossover": {
+            "ms": 437.863,
+            "cpuMs": 327.224,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "7dfe1f0fea7d6287484f5be5e31e9c50aac31dd3c88a5cbc6a74819f5d1199cd",
+              "plan_sha256": "7dfe1f0fea7d6287484f5be5e31e9c50aac31dd3c88a5cbc6a74819f5d1199cd",
+              "drv": "w4lxfvi5r2cyaar8kgmdmzd1zvpkspjw-clot-zones-tree.drv",
+              "root": "r2rmgzrxksgsqqyk1wmynmnwc4k6l0iv-clot-zones-tree",
+              "closure_sha256": "c75dc1c801a95006bd1fec015a1c2e6b08a7526e5129274abc4f8b8acf49a2d5"
+            }
+          },
+          "revert": {
+            "ms": 328.219,
+            "cpuMs": 269.828,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "tracked": {
+          "admit": {
+            "ms": 421.26,
+            "cpuMs": 307.048,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 36.237,
+            "cpuMs": 33.993,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 35.896,
+            "cpuMs": 32.769,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 39.725,
+            "cpuMs": 36.249,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 862.951,
+            "cpuMs": 345.304,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "7dfe1f0fea7d6287484f5be5e31e9c50aac31dd3c88a5cbc6a74819f5d1199cd",
+              "plan_sha256": "7dfe1f0fea7d6287484f5be5e31e9c50aac31dd3c88a5cbc6a74819f5d1199cd",
+              "drv": "w4lxfvi5r2cyaar8kgmdmzd1zvpkspjw-clot-zones-tree.drv",
+              "root": "r2rmgzrxksgsqqyk1wmynmnwc4k6l0iv-clot-zones-tree",
+              "closure_sha256": "c75dc1c801a95006bd1fec015a1c2e6b08a7526e5129274abc4f8b8acf49a2d5"
+            }
+          },
+          "crossover": {
+            "ms": 401.127,
+            "cpuMs": 306.268,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "30f04309a4d246aa91d38c95345a822157765a2a299e86ef445e3ab54bfd5064",
+              "plan_sha256": "30f04309a4d246aa91d38c95345a822157765a2a299e86ef445e3ab54bfd5064",
+              "drv": "zs2f5c3ih1va7is745mphywgms3appw4-clot-zones-tree.drv",
+              "root": "250cigzlbf1hq0c8997ii2fwkfngm7kp-clot-zones-tree",
+              "closure_sha256": "557254484cbee839e1e06cc866e1f51afd4d8bc894f193e5b4eced4c41ba0787"
+            }
+          },
+          "revert": {
+            "ms": 37.946,
+            "cpuMs": 34.732,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "30f04309a4d246aa91d38c95345a822157765a2a299e86ef445e3ab54bfd5064",
+          "plan_sha256": "30f04309a4d246aa91d38c95345a822157765a2a299e86ef445e3ab54bfd5064",
+          "drv": "zs2f5c3ih1va7is745mphywgms3appw4-clot-zones-tree.drv",
+          "root": "250cigzlbf1hq0c8997ii2fwkfngm7kp-clot-zones-tree",
+          "closure_sha256": "557254484cbee839e1e06cc866e1f51afd4d8bc894f193e5b4eced4c41ba0787"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "7dfe1f0fea7d6287484f5be5e31e9c50aac31dd3c88a5cbc6a74819f5d1199cd",
+          "plan_sha256": "7dfe1f0fea7d6287484f5be5e31e9c50aac31dd3c88a5cbc6a74819f5d1199cd",
+          "drv": "w4lxfvi5r2cyaar8kgmdmzd1zvpkspjw-clot-zones-tree.drv",
+          "root": "r2rmgzrxksgsqqyk1wmynmnwc4k6l0iv-clot-zones-tree",
+          "closure_sha256": "c75dc1c801a95006bd1fec015a1c2e6b08a7526e5129274abc4f8b8acf49a2d5"
+        }
+      },
+      "load": [3.50634765625, 2.4208984375, 2.0869140625]
+    },
+    {
+      "order": ["tracked", "nix"],
+      "assignment": ["nix", "tracked"],
+      "samples": {
+        "tracked": {
+          "admit": {
+            "ms": 404.423,
+            "cpuMs": 299.837,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 36.992,
+            "cpuMs": 34.357,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 34.433,
+            "cpuMs": 31.894,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 34.85,
+            "cpuMs": 32.342,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 849.62,
+            "cpuMs": 348.389,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "fa73c1f5ff4ce7602c0380db22fdbcfb8c489972141efd21837231cc0a5396d2",
+              "plan_sha256": "fa73c1f5ff4ce7602c0380db22fdbcfb8c489972141efd21837231cc0a5396d2",
+              "drv": "y5x2lvjqbgk83whvrzdaq668ix92r0rf-clot-zones-tree.drv",
+              "root": "k2jj4qkw2lcpilw82mip49im0xyn174q-clot-zones-tree",
+              "closure_sha256": "47ee06d84c3005e34beb8c20e9c808e988c6389c65ff717e1d3d0fe4967eb268"
+            }
+          },
+          "crossover": {
+            "ms": 423.978,
+            "cpuMs": 320.691,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "cdda9960afdd5a8c6d25ecb51c757ddd23a4c83469787d277518797396a9a8f3",
+              "plan_sha256": "cdda9960afdd5a8c6d25ecb51c757ddd23a4c83469787d277518797396a9a8f3",
+              "drv": "g4wi5cg7qdgvkdawcyzykv1i8nhybd2w-clot-zones-tree.drv",
+              "root": "7wmag0mjjw3kb5s70klvyf61kkciq42f-clot-zones-tree",
+              "closure_sha256": "ea80f35902935e706dc245554dd47baaf7c9c0fbf0001a2d3b600dcf3a4207d2"
+            }
+          },
+          "revert": {
+            "ms": 51.871,
+            "cpuMs": 45.732,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "nix": {
+          "admit": {
+            "ms": 412.485,
+            "cpuMs": 302.188,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 317.767,
+            "cpuMs": 269.703,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 321.694,
+            "cpuMs": 262.578,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 316.094,
+            "cpuMs": 264.116,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 588.578,
+            "cpuMs": 323.266,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "cdda9960afdd5a8c6d25ecb51c757ddd23a4c83469787d277518797396a9a8f3",
+              "plan_sha256": "cdda9960afdd5a8c6d25ecb51c757ddd23a4c83469787d277518797396a9a8f3",
+              "drv": "g4wi5cg7qdgvkdawcyzykv1i8nhybd2w-clot-zones-tree.drv",
+              "root": "7wmag0mjjw3kb5s70klvyf61kkciq42f-clot-zones-tree",
+              "closure_sha256": "ea80f35902935e706dc245554dd47baaf7c9c0fbf0001a2d3b600dcf3a4207d2"
+            }
+          },
+          "crossover": {
+            "ms": 418.658,
+            "cpuMs": 324.357,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "fa73c1f5ff4ce7602c0380db22fdbcfb8c489972141efd21837231cc0a5396d2",
+              "plan_sha256": "fa73c1f5ff4ce7602c0380db22fdbcfb8c489972141efd21837231cc0a5396d2",
+              "drv": "y5x2lvjqbgk83whvrzdaq668ix92r0rf-clot-zones-tree.drv",
+              "root": "k2jj4qkw2lcpilw82mip49im0xyn174q-clot-zones-tree",
+              "closure_sha256": "47ee06d84c3005e34beb8c20e9c808e988c6389c65ff717e1d3d0fe4967eb268"
+            }
+          },
+          "revert": {
+            "ms": 324.928,
+            "cpuMs": 281.182,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "fa73c1f5ff4ce7602c0380db22fdbcfb8c489972141efd21837231cc0a5396d2",
+          "plan_sha256": "fa73c1f5ff4ce7602c0380db22fdbcfb8c489972141efd21837231cc0a5396d2",
+          "drv": "y5x2lvjqbgk83whvrzdaq668ix92r0rf-clot-zones-tree.drv",
+          "root": "k2jj4qkw2lcpilw82mip49im0xyn174q-clot-zones-tree",
+          "closure_sha256": "47ee06d84c3005e34beb8c20e9c808e988c6389c65ff717e1d3d0fe4967eb268"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "cdda9960afdd5a8c6d25ecb51c757ddd23a4c83469787d277518797396a9a8f3",
+          "plan_sha256": "cdda9960afdd5a8c6d25ecb51c757ddd23a4c83469787d277518797396a9a8f3",
+          "drv": "g4wi5cg7qdgvkdawcyzykv1i8nhybd2w-clot-zones-tree.drv",
+          "root": "7wmag0mjjw3kb5s70klvyf61kkciq42f-clot-zones-tree",
+          "closure_sha256": "ea80f35902935e706dc245554dd47baaf7c9c0fbf0001a2d3b600dcf3a4207d2"
+        }
+      },
+      "load": [4.8671875, 2.77490234375, 2.21826171875]
+    },
+    {
+      "order": ["nix", "tracked"],
+      "assignment": ["tracked", "nix"],
+      "samples": {
+        "nix": {
+          "admit": {
+            "ms": 415.358,
+            "cpuMs": 320.314,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 330.88,
+            "cpuMs": 292.568,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 313.928,
+            "cpuMs": 270.523,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 316.515,
+            "cpuMs": 273.68,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 595.246,
+            "cpuMs": 342.272,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "50f3ed2f2c7a35aac50fcda844719ea6ea5386d3eaced922f6abcb82edaaa1ee",
+              "plan_sha256": "50f3ed2f2c7a35aac50fcda844719ea6ea5386d3eaced922f6abcb82edaaa1ee",
+              "drv": "7wnzk3s7f36ad86jimal3h3wlrvbr4zx-clot-zones-tree.drv",
+              "root": "z3j9f6ainavqvsgqz7s9cvwfkmkazlfg-clot-zones-tree",
+              "closure_sha256": "ee8e084aa32f776e844567bcad5f8bbc0e3b4e5e4a66eaa46244a7000080c6b6"
+            }
+          },
+          "crossover": {
+            "ms": 496.674,
+            "cpuMs": 344.66,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "6685e57263061b60883667f92658495aaff183d3e23960a1e7f021d5cf09fb05",
+              "plan_sha256": "6685e57263061b60883667f92658495aaff183d3e23960a1e7f021d5cf09fb05",
+              "drv": "1yriyh5i0v4vfvfbgxn1vyygasnfp7nh-clot-zones-tree.drv",
+              "root": "v7g1qs6cc6xrhxppi20188f2cr7iya3r-clot-zones-tree",
+              "closure_sha256": "84371999518e1830561f10e4904062bffd6de2a12fdd205bafb01ce1a2f17cef"
+            }
+          },
+          "revert": {
+            "ms": 379.55,
+            "cpuMs": 294.47,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "tracked": {
+          "admit": {
+            "ms": 392.071,
+            "cpuMs": 305.83,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 36.715,
+            "cpuMs": 33.869,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 38.385,
+            "cpuMs": 35.307,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 37.051,
+            "cpuMs": 34.235,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 598.004,
+            "cpuMs": 329.376,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "6685e57263061b60883667f92658495aaff183d3e23960a1e7f021d5cf09fb05",
+              "plan_sha256": "6685e57263061b60883667f92658495aaff183d3e23960a1e7f021d5cf09fb05",
+              "drv": "1yriyh5i0v4vfvfbgxn1vyygasnfp7nh-clot-zones-tree.drv",
+              "root": "v7g1qs6cc6xrhxppi20188f2cr7iya3r-clot-zones-tree",
+              "closure_sha256": "84371999518e1830561f10e4904062bffd6de2a12fdd205bafb01ce1a2f17cef"
+            }
+          },
+          "crossover": {
+            "ms": 695.05,
+            "cpuMs": 375.629,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "50f3ed2f2c7a35aac50fcda844719ea6ea5386d3eaced922f6abcb82edaaa1ee",
+              "plan_sha256": "50f3ed2f2c7a35aac50fcda844719ea6ea5386d3eaced922f6abcb82edaaa1ee",
+              "drv": "7wnzk3s7f36ad86jimal3h3wlrvbr4zx-clot-zones-tree.drv",
+              "root": "z3j9f6ainavqvsgqz7s9cvwfkmkazlfg-clot-zones-tree",
+              "closure_sha256": "ee8e084aa32f776e844567bcad5f8bbc0e3b4e5e4a66eaa46244a7000080c6b6"
+            }
+          },
+          "revert": {
+            "ms": 41.59,
+            "cpuMs": 38.621,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "50f3ed2f2c7a35aac50fcda844719ea6ea5386d3eaced922f6abcb82edaaa1ee",
+          "plan_sha256": "50f3ed2f2c7a35aac50fcda844719ea6ea5386d3eaced922f6abcb82edaaa1ee",
+          "drv": "7wnzk3s7f36ad86jimal3h3wlrvbr4zx-clot-zones-tree.drv",
+          "root": "z3j9f6ainavqvsgqz7s9cvwfkmkazlfg-clot-zones-tree",
+          "closure_sha256": "ee8e084aa32f776e844567bcad5f8bbc0e3b4e5e4a66eaa46244a7000080c6b6"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "6685e57263061b60883667f92658495aaff183d3e23960a1e7f021d5cf09fb05",
+          "plan_sha256": "6685e57263061b60883667f92658495aaff183d3e23960a1e7f021d5cf09fb05",
+          "drv": "1yriyh5i0v4vfvfbgxn1vyygasnfp7nh-clot-zones-tree.drv",
+          "root": "v7g1qs6cc6xrhxppi20188f2cr7iya3r-clot-zones-tree",
+          "closure_sha256": "84371999518e1830561f10e4904062bffd6de2a12fdd205bafb01ce1a2f17cef"
+        }
+      },
+      "load": [6.92919921875, 3.29931640625, 2.4130859375]
+    },
+    {
+      "order": ["tracked", "nix"],
+      "assignment": ["tracked", "nix"],
+      "samples": {
+        "tracked": {
+          "admit": {
+            "ms": 492.633,
+            "cpuMs": 369.577,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 40.241,
+            "cpuMs": 37.557,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 39.271,
+            "cpuMs": 36.231,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 35.072,
+            "cpuMs": 32.323,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 568.907,
+            "cpuMs": 311.599,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "4c243a95a2fdb459a479fcd3a469c51259bf8a61030ad775cf9628f5ff55a343",
+              "plan_sha256": "4c243a95a2fdb459a479fcd3a469c51259bf8a61030ad775cf9628f5ff55a343",
+              "drv": "i8lygjd1dv192ffx7rwi0gr6499lvg1d-clot-zones-tree.drv",
+              "root": "r3rf8m14x5xpign04mwq7c6v9kck12fd-clot-zones-tree",
+              "closure_sha256": "b84d33991464babe1ec46d18f500a6fe5c75ff7748c044efe5e663b814f8b4c6"
+            }
+          },
+          "crossover": {
+            "ms": 403.97,
+            "cpuMs": 307.357,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "c098cffc876c92a129f9ee04fefce0621d17bb1acdc721ce89e519bbdd75df80",
+              "plan_sha256": "c098cffc876c92a129f9ee04fefce0621d17bb1acdc721ce89e519bbdd75df80",
+              "drv": "kqxjlxycsjrv8gdxipvzrgjls8nvd0nm-clot-zones-tree.drv",
+              "root": "b1372ak44dxif38yxpakwmw7il037czm-clot-zones-tree",
+              "closure_sha256": "67bbf3c6735d970b379b35af54e248b29899ce450009543d4941dd38c19f62b8"
+            }
+          },
+          "revert": {
+            "ms": 35.551,
+            "cpuMs": 32.506,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "nix": {
+          "admit": {
+            "ms": 412.239,
+            "cpuMs": 324.179,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 322.082,
+            "cpuMs": 279.96,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 381.884,
+            "cpuMs": 279.785,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 316.703,
+            "cpuMs": 261.544,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 569.171,
+            "cpuMs": 322.832,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "c098cffc876c92a129f9ee04fefce0621d17bb1acdc721ce89e519bbdd75df80",
+              "plan_sha256": "c098cffc876c92a129f9ee04fefce0621d17bb1acdc721ce89e519bbdd75df80",
+              "drv": "kqxjlxycsjrv8gdxipvzrgjls8nvd0nm-clot-zones-tree.drv",
+              "root": "b1372ak44dxif38yxpakwmw7il037czm-clot-zones-tree",
+              "closure_sha256": "67bbf3c6735d970b379b35af54e248b29899ce450009543d4941dd38c19f62b8"
+            }
+          },
+          "crossover": {
+            "ms": 400.836,
+            "cpuMs": 297.015,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "4c243a95a2fdb459a479fcd3a469c51259bf8a61030ad775cf9628f5ff55a343",
+              "plan_sha256": "4c243a95a2fdb459a479fcd3a469c51259bf8a61030ad775cf9628f5ff55a343",
+              "drv": "i8lygjd1dv192ffx7rwi0gr6499lvg1d-clot-zones-tree.drv",
+              "root": "r3rf8m14x5xpign04mwq7c6v9kck12fd-clot-zones-tree",
+              "closure_sha256": "b84d33991464babe1ec46d18f500a6fe5c75ff7748c044efe5e663b814f8b4c6"
+            }
+          },
+          "revert": {
+            "ms": 314.865,
+            "cpuMs": 260.179,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "4c243a95a2fdb459a479fcd3a469c51259bf8a61030ad775cf9628f5ff55a343",
+          "plan_sha256": "4c243a95a2fdb459a479fcd3a469c51259bf8a61030ad775cf9628f5ff55a343",
+          "drv": "i8lygjd1dv192ffx7rwi0gr6499lvg1d-clot-zones-tree.drv",
+          "root": "r3rf8m14x5xpign04mwq7c6v9kck12fd-clot-zones-tree",
+          "closure_sha256": "b84d33991464babe1ec46d18f500a6fe5c75ff7748c044efe5e663b814f8b4c6"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "c098cffc876c92a129f9ee04fefce0621d17bb1acdc721ce89e519bbdd75df80",
+          "plan_sha256": "c098cffc876c92a129f9ee04fefce0621d17bb1acdc721ce89e519bbdd75df80",
+          "drv": "kqxjlxycsjrv8gdxipvzrgjls8nvd0nm-clot-zones-tree.drv",
+          "root": "b1372ak44dxif38yxpakwmw7il037czm-clot-zones-tree",
+          "closure_sha256": "67bbf3c6735d970b379b35af54e248b29899ce450009543d4941dd38c19f62b8"
+        }
+      },
+      "load": [6.11328125, 3.29931640625, 2.42822265625]
+    },
+    {
+      "order": ["nix", "tracked"],
+      "assignment": ["nix", "tracked"],
+      "samples": {
+        "nix": {
+          "admit": {
+            "ms": 406.664,
+            "cpuMs": 303.062,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 382.425,
+            "cpuMs": 303.357,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 327.276,
+            "cpuMs": 263.152,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 351.911,
+            "cpuMs": 281.79,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 596.384,
+            "cpuMs": 320.003,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "3e612d28e6bb12f62979701b468366e4de401f974929243ce04f8f363f696c7f",
+              "plan_sha256": "3e612d28e6bb12f62979701b468366e4de401f974929243ce04f8f363f696c7f",
+              "drv": "5h6plbskz85l03nd6mvfvz54h4gxy311-clot-zones-tree.drv",
+              "root": "jdaf2jj0jbr832h4p5a1sx5cwi3lqk5q-clot-zones-tree",
+              "closure_sha256": "9d348291763cbea7c80f8c42744bf2de63b0268f3b9ffb98d69b8ea8fc1b27f7"
+            }
+          },
+          "crossover": {
+            "ms": 382.035,
+            "cpuMs": 296.71,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "74bb2df34fc4e59f3e21396e9527d338ca3a2bcda8e98e464328849ddf4b33aa",
+              "plan_sha256": "74bb2df34fc4e59f3e21396e9527d338ca3a2bcda8e98e464328849ddf4b33aa",
+              "drv": "znmliqy5jd05l7hcmxa6c5fi5v55mk91-clot-zones-tree.drv",
+              "root": "d029qwfg0zw4sa62xijd3famwxzb899c-clot-zones-tree",
+              "closure_sha256": "f14165c911df093a155dae86dc878a11d14a5110154f05ac59b840042cce3a4b"
+            }
+          },
+          "revert": {
+            "ms": 304.039,
+            "cpuMs": 262.021,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "tracked": {
+          "admit": {
+            "ms": 368.95,
+            "cpuMs": 316.794,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 49.047,
+            "cpuMs": 43.178,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 37.737,
+            "cpuMs": 34.677,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 36.882,
+            "cpuMs": 34.397,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 586.697,
+            "cpuMs": 325.662,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "74bb2df34fc4e59f3e21396e9527d338ca3a2bcda8e98e464328849ddf4b33aa",
+              "plan_sha256": "74bb2df34fc4e59f3e21396e9527d338ca3a2bcda8e98e464328849ddf4b33aa",
+              "drv": "znmliqy5jd05l7hcmxa6c5fi5v55mk91-clot-zones-tree.drv",
+              "root": "d029qwfg0zw4sa62xijd3famwxzb899c-clot-zones-tree",
+              "closure_sha256": "f14165c911df093a155dae86dc878a11d14a5110154f05ac59b840042cce3a4b"
+            }
+          },
+          "crossover": {
+            "ms": 509.213,
+            "cpuMs": 328.014,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "3e612d28e6bb12f62979701b468366e4de401f974929243ce04f8f363f696c7f",
+              "plan_sha256": "3e612d28e6bb12f62979701b468366e4de401f974929243ce04f8f363f696c7f",
+              "drv": "5h6plbskz85l03nd6mvfvz54h4gxy311-clot-zones-tree.drv",
+              "root": "jdaf2jj0jbr832h4p5a1sx5cwi3lqk5q-clot-zones-tree",
+              "closure_sha256": "9d348291763cbea7c80f8c42744bf2de63b0268f3b9ffb98d69b8ea8fc1b27f7"
+            }
+          },
+          "revert": {
+            "ms": 38.37,
+            "cpuMs": 35.656,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "3e612d28e6bb12f62979701b468366e4de401f974929243ce04f8f363f696c7f",
+          "plan_sha256": "3e612d28e6bb12f62979701b468366e4de401f974929243ce04f8f363f696c7f",
+          "drv": "5h6plbskz85l03nd6mvfvz54h4gxy311-clot-zones-tree.drv",
+          "root": "jdaf2jj0jbr832h4p5a1sx5cwi3lqk5q-clot-zones-tree",
+          "closure_sha256": "9d348291763cbea7c80f8c42744bf2de63b0268f3b9ffb98d69b8ea8fc1b27f7"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "74bb2df34fc4e59f3e21396e9527d338ca3a2bcda8e98e464328849ddf4b33aa",
+          "plan_sha256": "74bb2df34fc4e59f3e21396e9527d338ca3a2bcda8e98e464328849ddf4b33aa",
+          "drv": "znmliqy5jd05l7hcmxa6c5fi5v55mk91-clot-zones-tree.drv",
+          "root": "d029qwfg0zw4sa62xijd3famwxzb899c-clot-zones-tree",
+          "closure_sha256": "f14165c911df093a155dae86dc878a11d14a5110154f05ac59b840042cce3a4b"
+        }
+      },
+      "load": [5.81787109375, 3.36669921875, 2.46630859375]
+    },
+    {
+      "order": ["tracked", "nix"],
+      "assignment": ["nix", "tracked"],
+      "samples": {
+        "tracked": {
+          "admit": {
+            "ms": 443.39,
+            "cpuMs": 331.472,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 52.861,
+            "cpuMs": 47.406,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 44.734,
+            "cpuMs": 41.243,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 46.262,
+            "cpuMs": 43.373,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 1025.263,
+            "cpuMs": 374.519,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "00fe434952c8128732334889f169e1709b47db24bc307b05b44199d5da9c16f1",
+              "plan_sha256": "00fe434952c8128732334889f169e1709b47db24bc307b05b44199d5da9c16f1",
+              "drv": "j51any3ba8lk1aga26s62wid6fn5yvsw-clot-zones-tree.drv",
+              "root": "ik97wf1i4cx7v15ha2h0dikfhzm49qkx-clot-zones-tree",
+              "closure_sha256": "c131d9619d87aceda4eadbb5ff9dd871efe37279c096a016aec96fb50661dbd0"
+            }
+          },
+          "crossover": {
+            "ms": 557.848,
+            "cpuMs": 378.493,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "4c573e6bccb8185020164ac8c98b8d4e80180791fef6d8b762b2c54081be53b4",
+              "plan_sha256": "4c573e6bccb8185020164ac8c98b8d4e80180791fef6d8b762b2c54081be53b4",
+              "drv": "qi317chpm12kawpj00nzfg8dij87pxmy-clot-zones-tree.drv",
+              "root": "jhkimmjy2dmlgdilgrqvsg8r0928r6kn-clot-zones-tree",
+              "closure_sha256": "1796c960ebd7e1aede81d70cd351557211439c25517aa6efc4fbae7d6bcd8bd7"
+            }
+          },
+          "revert": {
+            "ms": 47.96,
+            "cpuMs": 44.897,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "nix": {
+          "admit": {
+            "ms": 410.733,
+            "cpuMs": 319.788,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 337.449,
+            "cpuMs": 295.69,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 309.983,
+            "cpuMs": 270.921,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 367.591,
+            "cpuMs": 319.132,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 1265.728,
+            "cpuMs": 393.318,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "4c573e6bccb8185020164ac8c98b8d4e80180791fef6d8b762b2c54081be53b4",
+              "plan_sha256": "4c573e6bccb8185020164ac8c98b8d4e80180791fef6d8b762b2c54081be53b4",
+              "drv": "qi317chpm12kawpj00nzfg8dij87pxmy-clot-zones-tree.drv",
+              "root": "jhkimmjy2dmlgdilgrqvsg8r0928r6kn-clot-zones-tree",
+              "closure_sha256": "1796c960ebd7e1aede81d70cd351557211439c25517aa6efc4fbae7d6bcd8bd7"
+            }
+          },
+          "crossover": {
+            "ms": 535.509,
+            "cpuMs": 357.576,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "00fe434952c8128732334889f169e1709b47db24bc307b05b44199d5da9c16f1",
+              "plan_sha256": "00fe434952c8128732334889f169e1709b47db24bc307b05b44199d5da9c16f1",
+              "drv": "j51any3ba8lk1aga26s62wid6fn5yvsw-clot-zones-tree.drv",
+              "root": "ik97wf1i4cx7v15ha2h0dikfhzm49qkx-clot-zones-tree",
+              "closure_sha256": "c131d9619d87aceda4eadbb5ff9dd871efe37279c096a016aec96fb50661dbd0"
+            }
+          },
+          "revert": {
+            "ms": 489.159,
+            "cpuMs": 338.295,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "00fe434952c8128732334889f169e1709b47db24bc307b05b44199d5da9c16f1",
+          "plan_sha256": "00fe434952c8128732334889f169e1709b47db24bc307b05b44199d5da9c16f1",
+          "drv": "j51any3ba8lk1aga26s62wid6fn5yvsw-clot-zones-tree.drv",
+          "root": "ik97wf1i4cx7v15ha2h0dikfhzm49qkx-clot-zones-tree",
+          "closure_sha256": "c131d9619d87aceda4eadbb5ff9dd871efe37279c096a016aec96fb50661dbd0"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "4c573e6bccb8185020164ac8c98b8d4e80180791fef6d8b762b2c54081be53b4",
+          "plan_sha256": "4c573e6bccb8185020164ac8c98b8d4e80180791fef6d8b762b2c54081be53b4",
+          "drv": "qi317chpm12kawpj00nzfg8dij87pxmy-clot-zones-tree.drv",
+          "root": "jhkimmjy2dmlgdilgrqvsg8r0928r6kn-clot-zones-tree",
+          "closure_sha256": "1796c960ebd7e1aede81d70cd351557211439c25517aa6efc4fbae7d6bcd8bd7"
+        }
+      },
+      "load": [5.65380859375, 3.44677734375, 2.51025390625]
+    },
+    {
+      "order": ["nix", "tracked"],
+      "assignment": ["tracked", "nix"],
+      "samples": {
+        "nix": {
+          "admit": {
+            "ms": 626.047,
+            "cpuMs": 389.607,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 453.984,
+            "cpuMs": 331.276,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 632.24,
+            "cpuMs": 354.23,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 375.087,
+            "cpuMs": 316.285,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 748.89,
+            "cpuMs": 341.156,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "d546f2679bd9e7e6b8b96f37caef94416af04b353ef17d3853c8964e2d67e8da",
+              "plan_sha256": "d546f2679bd9e7e6b8b96f37caef94416af04b353ef17d3853c8964e2d67e8da",
+              "drv": "6d9jf17xjdzhc1sn7gqg4y8c6ccpr70i-clot-zones-tree.drv",
+              "root": "gz9b0lb9k2zhqkmmy92gw7r001hn7fgr-clot-zones-tree",
+              "closure_sha256": "bff4b3de58b76b43223b87088909fca37e7e941813f8c39a4137879a1ba756f6"
+            }
+          },
+          "crossover": {
+            "ms": 492.549,
+            "cpuMs": 352.936,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "9aaed46620335c54a2097fd5746b21528ed1e6bbe1f6f4a33775f5b5f6e4d1f1",
+              "plan_sha256": "9aaed46620335c54a2097fd5746b21528ed1e6bbe1f6f4a33775f5b5f6e4d1f1",
+              "drv": "wk7cr6lmbysapk6f74c688crvyk1pbiy-clot-zones-tree.drv",
+              "root": "9pd7q4692zbzxmls0kqflz3dp0rc5s0b-clot-zones-tree",
+              "closure_sha256": "8ca0487d79af7bcd9f207183d71df16e7651bea03cfad18e1790525d4aafea89"
+            }
+          },
+          "revert": {
+            "ms": 308.869,
+            "cpuMs": 267.418,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "tracked": {
+          "admit": {
+            "ms": 566.426,
+            "cpuMs": 385.863,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 49.467,
+            "cpuMs": 45.774,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 59.325,
+            "cpuMs": 52.37,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 50.623,
+            "cpuMs": 46.823,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 827.886,
+            "cpuMs": 390.32,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "9aaed46620335c54a2097fd5746b21528ed1e6bbe1f6f4a33775f5b5f6e4d1f1",
+              "plan_sha256": "9aaed46620335c54a2097fd5746b21528ed1e6bbe1f6f4a33775f5b5f6e4d1f1",
+              "drv": "wk7cr6lmbysapk6f74c688crvyk1pbiy-clot-zones-tree.drv",
+              "root": "9pd7q4692zbzxmls0kqflz3dp0rc5s0b-clot-zones-tree",
+              "closure_sha256": "8ca0487d79af7bcd9f207183d71df16e7651bea03cfad18e1790525d4aafea89"
+            }
+          },
+          "crossover": {
+            "ms": 390.339,
+            "cpuMs": 301.455,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "d546f2679bd9e7e6b8b96f37caef94416af04b353ef17d3853c8964e2d67e8da",
+              "plan_sha256": "d546f2679bd9e7e6b8b96f37caef94416af04b353ef17d3853c8964e2d67e8da",
+              "drv": "6d9jf17xjdzhc1sn7gqg4y8c6ccpr70i-clot-zones-tree.drv",
+              "root": "gz9b0lb9k2zhqkmmy92gw7r001hn7fgr-clot-zones-tree",
+              "closure_sha256": "bff4b3de58b76b43223b87088909fca37e7e941813f8c39a4137879a1ba756f6"
+            }
+          },
+          "revert": {
+            "ms": 37.842,
+            "cpuMs": 34.723,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "d546f2679bd9e7e6b8b96f37caef94416af04b353ef17d3853c8964e2d67e8da",
+          "plan_sha256": "d546f2679bd9e7e6b8b96f37caef94416af04b353ef17d3853c8964e2d67e8da",
+          "drv": "6d9jf17xjdzhc1sn7gqg4y8c6ccpr70i-clot-zones-tree.drv",
+          "root": "gz9b0lb9k2zhqkmmy92gw7r001hn7fgr-clot-zones-tree",
+          "closure_sha256": "bff4b3de58b76b43223b87088909fca37e7e941813f8c39a4137879a1ba756f6"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "9aaed46620335c54a2097fd5746b21528ed1e6bbe1f6f4a33775f5b5f6e4d1f1",
+          "plan_sha256": "9aaed46620335c54a2097fd5746b21528ed1e6bbe1f6f4a33775f5b5f6e4d1f1",
+          "drv": "wk7cr6lmbysapk6f74c688crvyk1pbiy-clot-zones-tree.drv",
+          "root": "9pd7q4692zbzxmls0kqflz3dp0rc5s0b-clot-zones-tree",
+          "closure_sha256": "8ca0487d79af7bcd9f207183d71df16e7651bea03cfad18e1790525d4aafea89"
+        }
+      },
+      "load": [7.33544921875, 3.96826171875, 2.7177734375]
+    },
+    {
+      "order": ["tracked", "nix"],
+      "assignment": ["tracked", "nix"],
+      "samples": {
+        "tracked": {
+          "admit": {
+            "ms": 481.675,
+            "cpuMs": 348.983,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 54.464,
+            "cpuMs": 49.235,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 37.909,
+            "cpuMs": 34.89,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 47.82,
+            "cpuMs": 44.186,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 590.082,
+            "cpuMs": 319.84,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "6ae6df49a34b91fb2359f81f8648d53814a9cfda86412396ef7ff0f8af26690d",
+              "plan_sha256": "6ae6df49a34b91fb2359f81f8648d53814a9cfda86412396ef7ff0f8af26690d",
+              "drv": "62jjw7nars905m62qzv1rin3rwwf2a60-clot-zones-tree.drv",
+              "root": "2x79kgz459gncg63frdsh5w2fn675pwh-clot-zones-tree",
+              "closure_sha256": "977821ede881cbd0663c55c9484e3f82c4928dbbcc8ff8cbe742f6f75b0d624d"
+            }
+          },
+          "crossover": {
+            "ms": 516.354,
+            "cpuMs": 371.381,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "67c506c69a297e9a9d6a27fb9062118589298addb0660270e4f3daeb4f9b7bfe",
+              "plan_sha256": "67c506c69a297e9a9d6a27fb9062118589298addb0660270e4f3daeb4f9b7bfe",
+              "drv": "s0wvi4z8zjf05xrk95v95mmbbcfn5553-clot-zones-tree.drv",
+              "root": "q36g2cgg9zvms232d26yay9mck4dr42z-clot-zones-tree",
+              "closure_sha256": "8ada370bb2c67b82199ddb6dc2e8091ead6a130f06ba11e4c9bf8c605454a64a"
+            }
+          },
+          "revert": {
+            "ms": 42.164,
+            "cpuMs": 39.194,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "nix": {
+          "admit": {
+            "ms": 419.363,
+            "cpuMs": 327.988,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 431.042,
+            "cpuMs": 327.138,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 332.931,
+            "cpuMs": 281.98,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 334.906,
+            "cpuMs": 292.229,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 640.301,
+            "cpuMs": 324.985,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "67c506c69a297e9a9d6a27fb9062118589298addb0660270e4f3daeb4f9b7bfe",
+              "plan_sha256": "67c506c69a297e9a9d6a27fb9062118589298addb0660270e4f3daeb4f9b7bfe",
+              "drv": "s0wvi4z8zjf05xrk95v95mmbbcfn5553-clot-zones-tree.drv",
+              "root": "q36g2cgg9zvms232d26yay9mck4dr42z-clot-zones-tree",
+              "closure_sha256": "8ada370bb2c67b82199ddb6dc2e8091ead6a130f06ba11e4c9bf8c605454a64a"
+            }
+          },
+          "crossover": {
+            "ms": 425.531,
+            "cpuMs": 332.015,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "6ae6df49a34b91fb2359f81f8648d53814a9cfda86412396ef7ff0f8af26690d",
+              "plan_sha256": "6ae6df49a34b91fb2359f81f8648d53814a9cfda86412396ef7ff0f8af26690d",
+              "drv": "62jjw7nars905m62qzv1rin3rwwf2a60-clot-zones-tree.drv",
+              "root": "2x79kgz459gncg63frdsh5w2fn675pwh-clot-zones-tree",
+              "closure_sha256": "977821ede881cbd0663c55c9484e3f82c4928dbbcc8ff8cbe742f6f75b0d624d"
+            }
+          },
+          "revert": {
+            "ms": 342.817,
+            "cpuMs": 282.923,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "6ae6df49a34b91fb2359f81f8648d53814a9cfda86412396ef7ff0f8af26690d",
+          "plan_sha256": "6ae6df49a34b91fb2359f81f8648d53814a9cfda86412396ef7ff0f8af26690d",
+          "drv": "62jjw7nars905m62qzv1rin3rwwf2a60-clot-zones-tree.drv",
+          "root": "2x79kgz459gncg63frdsh5w2fn675pwh-clot-zones-tree",
+          "closure_sha256": "977821ede881cbd0663c55c9484e3f82c4928dbbcc8ff8cbe742f6f75b0d624d"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "67c506c69a297e9a9d6a27fb9062118589298addb0660270e4f3daeb4f9b7bfe",
+          "plan_sha256": "67c506c69a297e9a9d6a27fb9062118589298addb0660270e4f3daeb4f9b7bfe",
+          "drv": "s0wvi4z8zjf05xrk95v95mmbbcfn5553-clot-zones-tree.drv",
+          "root": "q36g2cgg9zvms232d26yay9mck4dr42z-clot-zones-tree",
+          "closure_sha256": "8ada370bb2c67b82199ddb6dc2e8091ead6a130f06ba11e4c9bf8c605454a64a"
+        }
+      },
+      "load": [7.03955078125, 4.08056640625, 2.77978515625]
+    },
+    {
+      "order": ["nix", "tracked"],
+      "assignment": ["nix", "tracked"],
+      "samples": {
+        "nix": {
+          "admit": {
+            "ms": 425.79,
+            "cpuMs": 325.618,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 348.272,
+            "cpuMs": 298.881,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 512.066,
+            "cpuMs": 333.155,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 358.084,
+            "cpuMs": 305.672,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 610.101,
+            "cpuMs": 329.166,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "eaf7cf69e99bfe3c3600dfaf918f23f86b03fec040f6a26bf6c14586348c3ddc",
+              "plan_sha256": "eaf7cf69e99bfe3c3600dfaf918f23f86b03fec040f6a26bf6c14586348c3ddc",
+              "drv": "98cvinqs67b9llx3slc0xjnic2lk54pr-clot-zones-tree.drv",
+              "root": "ddnybnj1hal9jdzq1mmgp9ikynm6apzy-clot-zones-tree",
+              "closure_sha256": "df32ca7b03c15ddd90dd9c775506e7c556e3fcc7e80f1d400d6caa0458b488f3"
+            }
+          },
+          "crossover": {
+            "ms": 415.303,
+            "cpuMs": 313.986,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "9da409586e44ed05ac6b59093689d0657aa26ed5f7585c947ad9716189825869",
+              "plan_sha256": "9da409586e44ed05ac6b59093689d0657aa26ed5f7585c947ad9716189825869",
+              "drv": "lzk4xpwabhm1m6lk86v6g663pj4isys6-clot-zones-tree.drv",
+              "root": "0j7hapq1dgpfqc1ik68y5xs78y8y3570-clot-zones-tree",
+              "closure_sha256": "aab7b07f1d61d36f37d1ef87ab7b21f7a7e0bfac6485f8ee1b8f054a92cd1334"
+            }
+          },
+          "revert": {
+            "ms": 401.713,
+            "cpuMs": 315.517,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "tracked": {
+          "admit": {
+            "ms": 514.464,
+            "cpuMs": 361.093,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 43.565,
+            "cpuMs": 40.475,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 53.727,
+            "cpuMs": 46.276,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 43.208,
+            "cpuMs": 39.556,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 659.797,
+            "cpuMs": 325.309,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "9da409586e44ed05ac6b59093689d0657aa26ed5f7585c947ad9716189825869",
+              "plan_sha256": "9da409586e44ed05ac6b59093689d0657aa26ed5f7585c947ad9716189825869",
+              "drv": "lzk4xpwabhm1m6lk86v6g663pj4isys6-clot-zones-tree.drv",
+              "root": "0j7hapq1dgpfqc1ik68y5xs78y8y3570-clot-zones-tree",
+              "closure_sha256": "aab7b07f1d61d36f37d1ef87ab7b21f7a7e0bfac6485f8ee1b8f054a92cd1334"
+            }
+          },
+          "crossover": {
+            "ms": 395.516,
+            "cpuMs": 304.296,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "eaf7cf69e99bfe3c3600dfaf918f23f86b03fec040f6a26bf6c14586348c3ddc",
+              "plan_sha256": "eaf7cf69e99bfe3c3600dfaf918f23f86b03fec040f6a26bf6c14586348c3ddc",
+              "drv": "98cvinqs67b9llx3slc0xjnic2lk54pr-clot-zones-tree.drv",
+              "root": "ddnybnj1hal9jdzq1mmgp9ikynm6apzy-clot-zones-tree",
+              "closure_sha256": "df32ca7b03c15ddd90dd9c775506e7c556e3fcc7e80f1d400d6caa0458b488f3"
+            }
+          },
+          "revert": {
+            "ms": 41.481,
+            "cpuMs": 38.814,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "eaf7cf69e99bfe3c3600dfaf918f23f86b03fec040f6a26bf6c14586348c3ddc",
+          "plan_sha256": "eaf7cf69e99bfe3c3600dfaf918f23f86b03fec040f6a26bf6c14586348c3ddc",
+          "drv": "98cvinqs67b9llx3slc0xjnic2lk54pr-clot-zones-tree.drv",
+          "root": "ddnybnj1hal9jdzq1mmgp9ikynm6apzy-clot-zones-tree",
+          "closure_sha256": "df32ca7b03c15ddd90dd9c775506e7c556e3fcc7e80f1d400d6caa0458b488f3"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "9da409586e44ed05ac6b59093689d0657aa26ed5f7585c947ad9716189825869",
+          "plan_sha256": "9da409586e44ed05ac6b59093689d0657aa26ed5f7585c947ad9716189825869",
+          "drv": "lzk4xpwabhm1m6lk86v6g663pj4isys6-clot-zones-tree.drv",
+          "root": "0j7hapq1dgpfqc1ik68y5xs78y8y3570-clot-zones-tree",
+          "closure_sha256": "aab7b07f1d61d36f37d1ef87ab7b21f7a7e0bfac6485f8ee1b8f054a92cd1334"
+        }
+      },
+      "load": [8.078125, 4.478515625, 2.94482421875]
+    },
+    {
+      "order": ["tracked", "nix"],
+      "assignment": ["nix", "tracked"],
+      "samples": {
+        "tracked": {
+          "admit": {
+            "ms": 433.196,
+            "cpuMs": 335.195,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 42.48,
+            "cpuMs": 39.156,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 53.373,
+            "cpuMs": 48.437,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 44.066,
+            "cpuMs": 40.865,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 1199.573,
+            "cpuMs": 379.746,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "16e538fe8057234e82f350907004e6faeb5a411ec9f5a3ee575fc778fdec2c25",
+              "plan_sha256": "16e538fe8057234e82f350907004e6faeb5a411ec9f5a3ee575fc778fdec2c25",
+              "drv": "idfh8kam1im5495vn36ypkb6bma1lmpi-clot-zones-tree.drv",
+              "root": "4gx5xpzdpdfr7lhm9zk9w7569qg1c38y-clot-zones-tree",
+              "closure_sha256": "6342476d347e2734d93afeae850ebd9177a8c7c59a25777465507482116bf59d"
+            }
+          },
+          "crossover": {
+            "ms": 414.896,
+            "cpuMs": 309.062,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "fa9e572b03e136542a8b03a137daba952bd2425edb877111511a19ef4aa1fa4d",
+              "plan_sha256": "fa9e572b03e136542a8b03a137daba952bd2425edb877111511a19ef4aa1fa4d",
+              "drv": "h1xcd01px0r8i1dmmaf8mfss753vjd65-clot-zones-tree.drv",
+              "root": "g03wzza5fp5n7n5hdzfwq3cf6yvh44mv-clot-zones-tree",
+              "closure_sha256": "a00a5f01b939198c8a5f83afba5720a9cab0075ac631c66b73f39d2c026df2a9"
+            }
+          },
+          "revert": {
+            "ms": 38.609,
+            "cpuMs": 35.866,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "nix": {
+          "admit": {
+            "ms": 410.687,
+            "cpuMs": 322.065,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 373.486,
+            "cpuMs": 297.886,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 1043.646,
+            "cpuMs": 355.035,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 402.472,
+            "cpuMs": 325.712,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 763.012,
+            "cpuMs": 340.716,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "fa9e572b03e136542a8b03a137daba952bd2425edb877111511a19ef4aa1fa4d",
+              "plan_sha256": "fa9e572b03e136542a8b03a137daba952bd2425edb877111511a19ef4aa1fa4d",
+              "drv": "h1xcd01px0r8i1dmmaf8mfss753vjd65-clot-zones-tree.drv",
+              "root": "g03wzza5fp5n7n5hdzfwq3cf6yvh44mv-clot-zones-tree",
+              "closure_sha256": "a00a5f01b939198c8a5f83afba5720a9cab0075ac631c66b73f39d2c026df2a9"
+            }
+          },
+          "crossover": {
+            "ms": 402.97,
+            "cpuMs": 314.323,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "16e538fe8057234e82f350907004e6faeb5a411ec9f5a3ee575fc778fdec2c25",
+              "plan_sha256": "16e538fe8057234e82f350907004e6faeb5a411ec9f5a3ee575fc778fdec2c25",
+              "drv": "idfh8kam1im5495vn36ypkb6bma1lmpi-clot-zones-tree.drv",
+              "root": "4gx5xpzdpdfr7lhm9zk9w7569qg1c38y-clot-zones-tree",
+              "closure_sha256": "6342476d347e2734d93afeae850ebd9177a8c7c59a25777465507482116bf59d"
+            }
+          },
+          "revert": {
+            "ms": 324.844,
+            "cpuMs": 285.634,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "16e538fe8057234e82f350907004e6faeb5a411ec9f5a3ee575fc778fdec2c25",
+          "plan_sha256": "16e538fe8057234e82f350907004e6faeb5a411ec9f5a3ee575fc778fdec2c25",
+          "drv": "idfh8kam1im5495vn36ypkb6bma1lmpi-clot-zones-tree.drv",
+          "root": "4gx5xpzdpdfr7lhm9zk9w7569qg1c38y-clot-zones-tree",
+          "closure_sha256": "6342476d347e2734d93afeae850ebd9177a8c7c59a25777465507482116bf59d"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "fa9e572b03e136542a8b03a137daba952bd2425edb877111511a19ef4aa1fa4d",
+          "plan_sha256": "fa9e572b03e136542a8b03a137daba952bd2425edb877111511a19ef4aa1fa4d",
+          "drv": "h1xcd01px0r8i1dmmaf8mfss753vjd65-clot-zones-tree.drv",
+          "root": "g03wzza5fp5n7n5hdzfwq3cf6yvh44mv-clot-zones-tree",
+          "closure_sha256": "a00a5f01b939198c8a5f83afba5720a9cab0075ac631c66b73f39d2c026df2a9"
+        }
+      },
+      "load": [8.85791015625, 4.8291015625, 3.0966796875]
+    },
+    {
+      "order": ["nix", "tracked"],
+      "assignment": ["tracked", "nix"],
+      "samples": {
+        "nix": {
+          "admit": {
+            "ms": 421.084,
+            "cpuMs": 317.675,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 326.657,
+            "cpuMs": 286.653,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 309.719,
+            "cpuMs": 274.417,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 321.086,
+            "cpuMs": 280.502,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 591.169,
+            "cpuMs": 329.199,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "9fdfba45bc2888440259cf4f78c1eb4dcfff3f3eb4dfa2592b100939480f30a9",
+              "plan_sha256": "9fdfba45bc2888440259cf4f78c1eb4dcfff3f3eb4dfa2592b100939480f30a9",
+              "drv": "2lsvw7kc0pdsiqfqz77dmy7j7inax0pd-clot-zones-tree.drv",
+              "root": "9jjk1v6sglv30z45a28v4nf2ayy8mfdh-clot-zones-tree",
+              "closure_sha256": "4b9cd7ffd14e255940fc9e225c0d0233b2c741a42c08ac14bb705028bf36a6e1"
+            }
+          },
+          "crossover": {
+            "ms": 399.377,
+            "cpuMs": 302.763,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "27e403171e018094a0413a08add879adfe2f6208dea359b8bdb03bfd37aae0a3",
+              "plan_sha256": "27e403171e018094a0413a08add879adfe2f6208dea359b8bdb03bfd37aae0a3",
+              "drv": "pi6m3qyjl8chffi5p7w9vkg4ky6mivmy-clot-zones-tree.drv",
+              "root": "r4mrwf64rlnl2giahlqfidzcd2p307np-clot-zones-tree",
+              "closure_sha256": "c0e10dd65361031334e40c74c975acc1232e2b34f4fbe6703c4f03ae5fcc7561"
+            }
+          },
+          "revert": {
+            "ms": 322.252,
+            "cpuMs": 259.903,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "tracked": {
+          "admit": {
+            "ms": 411.829,
+            "cpuMs": 328.677,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 40.043,
+            "cpuMs": 36.632,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 39.715,
+            "cpuMs": 36.617,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 37.946,
+            "cpuMs": 34.504,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 593.236,
+            "cpuMs": 325.821,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "27e403171e018094a0413a08add879adfe2f6208dea359b8bdb03bfd37aae0a3",
+              "plan_sha256": "27e403171e018094a0413a08add879adfe2f6208dea359b8bdb03bfd37aae0a3",
+              "drv": "pi6m3qyjl8chffi5p7w9vkg4ky6mivmy-clot-zones-tree.drv",
+              "root": "r4mrwf64rlnl2giahlqfidzcd2p307np-clot-zones-tree",
+              "closure_sha256": "c0e10dd65361031334e40c74c975acc1232e2b34f4fbe6703c4f03ae5fcc7561"
+            }
+          },
+          "crossover": {
+            "ms": 403.61,
+            "cpuMs": 306.07,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "9fdfba45bc2888440259cf4f78c1eb4dcfff3f3eb4dfa2592b100939480f30a9",
+              "plan_sha256": "9fdfba45bc2888440259cf4f78c1eb4dcfff3f3eb4dfa2592b100939480f30a9",
+              "drv": "2lsvw7kc0pdsiqfqz77dmy7j7inax0pd-clot-zones-tree.drv",
+              "root": "9jjk1v6sglv30z45a28v4nf2ayy8mfdh-clot-zones-tree",
+              "closure_sha256": "4b9cd7ffd14e255940fc9e225c0d0233b2c741a42c08ac14bb705028bf36a6e1"
+            }
+          },
+          "revert": {
+            "ms": 37.899,
+            "cpuMs": 34.8,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "9fdfba45bc2888440259cf4f78c1eb4dcfff3f3eb4dfa2592b100939480f30a9",
+          "plan_sha256": "9fdfba45bc2888440259cf4f78c1eb4dcfff3f3eb4dfa2592b100939480f30a9",
+          "drv": "2lsvw7kc0pdsiqfqz77dmy7j7inax0pd-clot-zones-tree.drv",
+          "root": "9jjk1v6sglv30z45a28v4nf2ayy8mfdh-clot-zones-tree",
+          "closure_sha256": "4b9cd7ffd14e255940fc9e225c0d0233b2c741a42c08ac14bb705028bf36a6e1"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "27e403171e018094a0413a08add879adfe2f6208dea359b8bdb03bfd37aae0a3",
+          "plan_sha256": "27e403171e018094a0413a08add879adfe2f6208dea359b8bdb03bfd37aae0a3",
+          "drv": "pi6m3qyjl8chffi5p7w9vkg4ky6mivmy-clot-zones-tree.drv",
+          "root": "r4mrwf64rlnl2giahlqfidzcd2p307np-clot-zones-tree",
+          "closure_sha256": "c0e10dd65361031334e40c74c975acc1232e2b34f4fbe6703c4f03ae5fcc7561"
+        }
+      },
+      "load": [8.35791015625, 4.91748046875, 3.158203125]
+    },
+    {
+      "order": ["tracked", "nix"],
+      "assignment": ["tracked", "nix"],
+      "samples": {
+        "tracked": {
+          "admit": {
+            "ms": 388.895,
+            "cpuMs": 298.155,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 47.262,
+            "cpuMs": 43.861,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 36.552,
+            "cpuMs": 33.295,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 36.4,
+            "cpuMs": 33.53,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 567.736,
+            "cpuMs": 314.452,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "0538980648d9573e2f3943ada96b0055dcfe6eb22ef88ff459e5e507de3f1dd0",
+              "plan_sha256": "0538980648d9573e2f3943ada96b0055dcfe6eb22ef88ff459e5e507de3f1dd0",
+              "drv": "k3rf9gy0zdpz2dkxb3hjf5lq0rfnphsl-clot-zones-tree.drv",
+              "root": "q8k7n5clqkz351r6mm4hry9b7zdq0vvj-clot-zones-tree",
+              "closure_sha256": "f467f6606f37eb15706a63ec2930c68ed291d4ea1e10c3f38477c4fd71a221f6"
+            }
+          },
+          "crossover": {
+            "ms": 433.187,
+            "cpuMs": 320.007,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "29ab27fedf4c557dda46c4ad00bcd13029246ab0056c21e7396874e7d66f534d",
+              "plan_sha256": "29ab27fedf4c557dda46c4ad00bcd13029246ab0056c21e7396874e7d66f534d",
+              "drv": "kjk787fnsxd5s3y4i3d0vilvw9539y2r-clot-zones-tree.drv",
+              "root": "g830srmjga4dmaxz3v89y86adkydx4gz-clot-zones-tree",
+              "closure_sha256": "a896a3ede4dbe6eb225a72dce46c20f78d4e36daa46813036b3bf35b3bf2510c"
+            }
+          },
+          "revert": {
+            "ms": 64.309,
+            "cpuMs": 55.561,
+            "builds": 0,
+            "code": 0,
+            "route": "tracked",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        },
+        "nix": {
+          "admit": {
+            "ms": 422.272,
+            "cpuMs": 322.547,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "fresh": {
+            "ms": 324.42,
+            "cpuMs": 277.631,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "repeat": {
+            "ms": 332.505,
+            "cpuMs": 279.989,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "irrelevant": {
+            "ms": 311.246,
+            "cpuMs": 269.119,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": false,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          },
+          "novel": {
+            "ms": 601.093,
+            "cpuMs": 309.902,
+            "builds": 4,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "29ab27fedf4c557dda46c4ad00bcd13029246ab0056c21e7396874e7d66f534d",
+              "plan_sha256": "29ab27fedf4c557dda46c4ad00bcd13029246ab0056c21e7396874e7d66f534d",
+              "drv": "kjk787fnsxd5s3y4i3d0vilvw9539y2r-clot-zones-tree.drv",
+              "root": "g830srmjga4dmaxz3v89y86adkydx4gz-clot-zones-tree",
+              "closure_sha256": "a896a3ede4dbe6eb225a72dce46c20f78d4e36daa46813036b3bf35b3bf2510c"
+            }
+          },
+          "crossover": {
+            "ms": 518.031,
+            "cpuMs": 340.431,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "0538980648d9573e2f3943ada96b0055dcfe6eb22ef88ff459e5e507de3f1dd0",
+              "plan_sha256": "0538980648d9573e2f3943ada96b0055dcfe6eb22ef88ff459e5e507de3f1dd0",
+              "drv": "k3rf9gy0zdpz2dkxb3hjf5lq0rfnphsl-clot-zones-tree.drv",
+              "root": "q8k7n5clqkz351r6mm4hry9b7zdq0vvj-clot-zones-tree",
+              "closure_sha256": "f467f6606f37eb15706a63ec2930c68ed291d4ea1e10c3f38477c4fd71a221f6"
+            }
+          },
+          "revert": {
+            "ms": 441.46,
+            "cpuMs": 327.183,
+            "builds": 0,
+            "code": 0,
+            "route": "nix",
+            "changed": true,
+            "target": {
+              "system": "aarch64-darwin",
+              "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+              "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+              "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+              "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+            }
+          }
+        }
+      },
+      "targets": {
+        "base": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+          "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+          "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+        },
+        "tracked": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "0538980648d9573e2f3943ada96b0055dcfe6eb22ef88ff459e5e507de3f1dd0",
+          "plan_sha256": "0538980648d9573e2f3943ada96b0055dcfe6eb22ef88ff459e5e507de3f1dd0",
+          "drv": "k3rf9gy0zdpz2dkxb3hjf5lq0rfnphsl-clot-zones-tree.drv",
+          "root": "q8k7n5clqkz351r6mm4hry9b7zdq0vvj-clot-zones-tree",
+          "closure_sha256": "f467f6606f37eb15706a63ec2930c68ed291d4ea1e10c3f38477c4fd71a221f6"
+        },
+        "nix": {
+          "system": "aarch64-darwin",
+          "inputs_sha256": "29ab27fedf4c557dda46c4ad00bcd13029246ab0056c21e7396874e7d66f534d",
+          "plan_sha256": "29ab27fedf4c557dda46c4ad00bcd13029246ab0056c21e7396874e7d66f534d",
+          "drv": "kjk787fnsxd5s3y4i3d0vilvw9539y2r-clot-zones-tree.drv",
+          "root": "g830srmjga4dmaxz3v89y86adkydx4gz-clot-zones-tree",
+          "closure_sha256": "a896a3ede4dbe6eb225a72dce46c20f78d4e36daa46813036b3bf35b3bf2510c"
+        }
+      },
+      "load": [9.7080078125, 5.40478515625, 3.3642578125]
+    }
+  ],
+  "cold": [
+    {
+      "order": ["nix", "tracked"],
+      "samples": {
+        "nix": {
+          "ms": 1881.779,
+          "cpuMs": 1689.074,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "9sbxv7iv736h4cqfnjjbmshix6blinnq-clot-zones-tree.drv",
+            "root": "3x51i0gz0sgq4vdybgwrmivpcvp1hy78-clot-zones-tree",
+            "closure_sha256": "dd9761b4b6ed7cd23553cb2d2af0cd008e12b3e44c47d477437bedba2845fb43"
+          }
+        },
+        "tracked": {
+          "ms": 1793.493,
+          "cpuMs": 1738.897,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "9sbxv7iv736h4cqfnjjbmshix6blinnq-clot-zones-tree.drv",
+            "root": "3x51i0gz0sgq4vdybgwrmivpcvp1hy78-clot-zones-tree",
+            "closure_sha256": "dd9761b4b6ed7cd23553cb2d2af0cd008e12b3e44c47d477437bedba2845fb43"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["tracked", "nix"],
+      "samples": {
+        "tracked": {
+          "ms": 2016.108,
+          "cpuMs": 1902.238,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "mkm4y3b53b0kky87lycxy6ql0gw0n9y7-clot-zones-tree.drv",
+            "root": "i9riqqa55yi2j62z7ymvb1bjyy55mnbr-clot-zones-tree",
+            "closure_sha256": "60e23181174f4dc5d85b4e620b19c15c140275571035ad2f32ba671a918f95b4"
+          }
+        },
+        "nix": {
+          "ms": 1871.989,
+          "cpuMs": 1776.953,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "mkm4y3b53b0kky87lycxy6ql0gw0n9y7-clot-zones-tree.drv",
+            "root": "i9riqqa55yi2j62z7ymvb1bjyy55mnbr-clot-zones-tree",
+            "closure_sha256": "60e23181174f4dc5d85b4e620b19c15c140275571035ad2f32ba671a918f95b4"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["nix", "tracked"],
+      "samples": {
+        "nix": {
+          "ms": 1594.914,
+          "cpuMs": 1553.484,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "x4vsi2vghvdricmvcs4fbw4fhw8ifzm3-clot-zones-tree.drv",
+            "root": "1qpxchafd15lg6i6k7n6j72dp5gk0ahh-clot-zones-tree",
+            "closure_sha256": "884c5f58695f81a258eae487bcce57dd928e56badce01da07adfd05bfa5405dc"
+          }
+        },
+        "tracked": {
+          "ms": 1608.745,
+          "cpuMs": 1561.54,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "x4vsi2vghvdricmvcs4fbw4fhw8ifzm3-clot-zones-tree.drv",
+            "root": "1qpxchafd15lg6i6k7n6j72dp5gk0ahh-clot-zones-tree",
+            "closure_sha256": "884c5f58695f81a258eae487bcce57dd928e56badce01da07adfd05bfa5405dc"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["tracked", "nix"],
+      "samples": {
+        "tracked": {
+          "ms": 1798.096,
+          "cpuMs": 1702.714,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "a3sz0i6yq6fhqgdjx8f8m9a5fk9wqj2y-clot-zones-tree.drv",
+            "root": "nh2ldy0cb8djzprxs4r8815pgqir7c5c-clot-zones-tree",
+            "closure_sha256": "0fcca227090a85da1f4db5c08fd6bc30e51a4b18ec29d58f9bde707867e31d3f"
+          }
+        },
+        "nix": {
+          "ms": 1529.098,
+          "cpuMs": 1482.588,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "a3sz0i6yq6fhqgdjx8f8m9a5fk9wqj2y-clot-zones-tree.drv",
+            "root": "nh2ldy0cb8djzprxs4r8815pgqir7c5c-clot-zones-tree",
+            "closure_sha256": "0fcca227090a85da1f4db5c08fd6bc30e51a4b18ec29d58f9bde707867e31d3f"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["nix", "tracked"],
+      "samples": {
+        "nix": {
+          "ms": 1548.619,
+          "cpuMs": 1508.122,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "992w9j92g28jhk54y0haiixasq2ily0f-clot-zones-tree.drv",
+            "root": "c7zbhqny7pabgm7jrg45dfb336nq1k4z-clot-zones-tree",
+            "closure_sha256": "fe742e224dfbce30b9e00dea7292441d53bcb22b6a962b7dd69ef4772b846fd4"
+          }
+        },
+        "tracked": {
+          "ms": 1543.823,
+          "cpuMs": 1499.939,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "992w9j92g28jhk54y0haiixasq2ily0f-clot-zones-tree.drv",
+            "root": "c7zbhqny7pabgm7jrg45dfb336nq1k4z-clot-zones-tree",
+            "closure_sha256": "fe742e224dfbce30b9e00dea7292441d53bcb22b6a962b7dd69ef4772b846fd4"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["tracked", "nix"],
+      "samples": {
+        "tracked": {
+          "ms": 1532.979,
+          "cpuMs": 1471.422,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "ybdkf5m11xrkcckpgar4y9qcq8q44yih-clot-zones-tree.drv",
+            "root": "8kx47cwdwx33a8ws663bv4xa8wwk6dq6-clot-zones-tree",
+            "closure_sha256": "47ede238e331ab2b65f7bda2e1761ae37533520a3d8fefc69d0e7ea354fdb6d6"
+          }
+        },
+        "nix": {
+          "ms": 1581.964,
+          "cpuMs": 1523.147,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "ybdkf5m11xrkcckpgar4y9qcq8q44yih-clot-zones-tree.drv",
+            "root": "8kx47cwdwx33a8ws663bv4xa8wwk6dq6-clot-zones-tree",
+            "closure_sha256": "47ede238e331ab2b65f7bda2e1761ae37533520a3d8fefc69d0e7ea354fdb6d6"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["nix", "tracked"],
+      "samples": {
+        "nix": {
+          "ms": 1545.312,
+          "cpuMs": 1504.438,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "35mly1npv1c0v0pi20p93iq8n04ckqmf-clot-zones-tree.drv",
+            "root": "m5n4pbn49kh9p3ix77qzki23k5z62lbz-clot-zones-tree",
+            "closure_sha256": "ed62f539ee56647ce39dc67531915184c366e1838405615f493d6505bfdf925d"
+          }
+        },
+        "tracked": {
+          "ms": 1573.21,
+          "cpuMs": 1509.222,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "35mly1npv1c0v0pi20p93iq8n04ckqmf-clot-zones-tree.drv",
+            "root": "m5n4pbn49kh9p3ix77qzki23k5z62lbz-clot-zones-tree",
+            "closure_sha256": "ed62f539ee56647ce39dc67531915184c366e1838405615f493d6505bfdf925d"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["tracked", "nix"],
+      "samples": {
+        "tracked": {
+          "ms": 1536.882,
+          "cpuMs": 1479.826,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "am5vf58zb99hhdfwjmxrhpsqf5v22vpq-clot-zones-tree.drv",
+            "root": "a1yw2ayhrq6qp7swbhp8m2416q5x7gzz-clot-zones-tree",
+            "closure_sha256": "438892d5e125c9abe99fd426c27a36b161b85275e958b9838fdf84d819ea67b5"
+          }
+        },
+        "nix": {
+          "ms": 1554.127,
+          "cpuMs": 1507.334,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "am5vf58zb99hhdfwjmxrhpsqf5v22vpq-clot-zones-tree.drv",
+            "root": "a1yw2ayhrq6qp7swbhp8m2416q5x7gzz-clot-zones-tree",
+            "closure_sha256": "438892d5e125c9abe99fd426c27a36b161b85275e958b9838fdf84d819ea67b5"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["nix", "tracked"],
+      "samples": {
+        "nix": {
+          "ms": 1551.283,
+          "cpuMs": 1507.042,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "kz7r401jbk0jgakqrgc7s2c5xax3nyn2-clot-zones-tree.drv",
+            "root": "2r4dfsmqmfgzs8r4gcwzksc3x1v2900r-clot-zones-tree",
+            "closure_sha256": "c22201f42b28be1b4b709700109c22bbe10141392c7bb7a08fb9b3e242e035c5"
+          }
+        },
+        "tracked": {
+          "ms": 1464.721,
+          "cpuMs": 1426.967,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "kz7r401jbk0jgakqrgc7s2c5xax3nyn2-clot-zones-tree.drv",
+            "root": "2r4dfsmqmfgzs8r4gcwzksc3x1v2900r-clot-zones-tree",
+            "closure_sha256": "c22201f42b28be1b4b709700109c22bbe10141392c7bb7a08fb9b3e242e035c5"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["tracked", "nix"],
+      "samples": {
+        "tracked": {
+          "ms": 1569.428,
+          "cpuMs": 1505.051,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "n7kly0wqp8nglbmn75mn8q5y4svwvx4m-clot-zones-tree.drv",
+            "root": "3g4f7zcaz2krz9ip31brjf8iddc4zz0s-clot-zones-tree",
+            "closure_sha256": "20d6b4e2f838957fd01159e2f97d9c96e83e2f819fd823d45354698a76bbd0c2"
+          }
+        },
+        "nix": {
+          "ms": 1546.5,
+          "cpuMs": 1501.76,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "n7kly0wqp8nglbmn75mn8q5y4svwvx4m-clot-zones-tree.drv",
+            "root": "3g4f7zcaz2krz9ip31brjf8iddc4zz0s-clot-zones-tree",
+            "closure_sha256": "20d6b4e2f838957fd01159e2f97d9c96e83e2f819fd823d45354698a76bbd0c2"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["nix", "tracked"],
+      "samples": {
+        "nix": {
+          "ms": 1530.858,
+          "cpuMs": 1479.277,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "fg7x6jmx8vj0q0dgc5vz4b4c4c9n64dr-clot-zones-tree.drv",
+            "root": "rp0xsak6q928ybk9bklpr99rxsrsfdh4-clot-zones-tree",
+            "closure_sha256": "30d6072440f9d612af1c418f40de29b4fe40148b0c2663de18bcd204fcdca17e"
+          }
+        },
+        "tracked": {
+          "ms": 1549.632,
+          "cpuMs": 1506.22,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "fg7x6jmx8vj0q0dgc5vz4b4c4c9n64dr-clot-zones-tree.drv",
+            "root": "rp0xsak6q928ybk9bklpr99rxsrsfdh4-clot-zones-tree",
+            "closure_sha256": "30d6072440f9d612af1c418f40de29b4fe40148b0c2663de18bcd204fcdca17e"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    },
+    {
+      "order": ["tracked", "nix"],
+      "samples": {
+        "tracked": {
+          "ms": 1557.282,
+          "cpuMs": 1508.233,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "iny0jrpzgyhv92xh2wg6xzgk9cdk1zjh-clot-zones-tree.drv",
+            "root": "khhrzvpizp3aafgnpkr5m19mskcjb8w4-clot-zones-tree",
+            "closure_sha256": "07df98ad96a3609d3150ae6658b10aee4ad6177bdfe035bc2e7f301b8ae601dc"
+          }
+        },
+        "nix": {
+          "ms": 1554.165,
+          "cpuMs": 1488.55,
+          "builds": 23,
+          "code": 0,
+          "route": "nix",
+          "changed": true,
+          "target": {
+            "system": "aarch64-darwin",
+            "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+            "drv": "iny0jrpzgyhv92xh2wg6xzgk9cdk1zjh-clot-zones-tree.drv",
+            "root": "khhrzvpizp3aafgnpkr5m19mskcjb8w4-clot-zones-tree",
+            "closure_sha256": "07df98ad96a3609d3150ae6658b10aee4ad6177bdfe035bc2e7f301b8ae601dc"
+          }
+        }
+      },
+      "plan": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "narCount": 22,
+      "equal": true
+    }
+  ],
+  "profiles": [
+    {
+      "admit": {
+        "total": 415.375,
+        "throughEntry": 25.410083,
+        "spans": [
+          ["capture", 1.348],
+          ["select", 3.326],
+          ["evaluate", 3.468],
+          ["archives", 0.354],
+          ["nix build", 165.796],
+          ["nix path-info", 97.863],
+          ["nix store", 115.923],
+          ["verify", 132.198],
+          ["registered_at", 0.082],
+          ["capture", 1.32],
+          ["archives", 0.315],
+          ["recheck", 1.663],
+          ["recheck", 1.729],
+          ["registered_at", 0.035],
+          ["nix-store", 74.127],
+          ["registered_at", 0.117],
+          ["capture", 1.244],
+          ["archives", 0.279],
+          ["recheck", 1.552],
+          ["recheck", 1.619],
+          ["registered_at", 0.045],
+          ["admitted", 0.166],
+          ["registered_at", 0.039],
+          ["capture", 1.03],
+          ["archives", 0.263],
+          ["recheck", 1.31],
+          ["recheck", 1.351],
+          ["publish", 2.07]
+        ]
+      },
+      "explicit": {
+        "total": 323.404,
+        "throughEntry": 24.843125,
+        "spans": [
+          ["capture", 1.286],
+          ["select", 3.224],
+          ["evaluate", 3.389],
+          ["archives", 0.325],
+          ["nix build", 154.564],
+          ["nix path-info", 96.22],
+          ["nix store", 110.787],
+          ["verify", 126.848],
+          ["registered_at", 0.075],
+          ["capture", 1.306],
+          ["archives", 0.305],
+          ["recheck", 1.646],
+          ["recheck", 1.713],
+          ["registered_at", 0.048],
+          ["capture", 1.104],
+          ["archives", 0.279],
+          ["recheck", 1.402],
+          ["recheck", 1.447],
+          ["registered_at", 0.046],
+          ["admitted", 0.164],
+          ["registered_at", 0.041],
+          ["capture", 1.096],
+          ["archives", 0.273],
+          ["recheck", 1.385],
+          ["recheck", 1.429],
+          ["publish", 2.241]
+        ]
+      },
+      "retained": {
+        "total": 37.797,
+        "throughEntry": 25.799042,
+        "spans": [
+          ["capture", 1.449],
+          ["select", 3.465],
+          ["evaluate", 3.618],
+          ["archives", 0.37],
+          ["find_admission", 0.094],
+          ["registered_at", 0.069],
+          ["admitted", 0.19],
+          ["registered_at", 0.044],
+          ["capture", 1.124],
+          ["archives", 0.255],
+          ["recheck", 1.402],
+          ["recheck", 1.463],
+          ["publish", 2.273]
+        ]
+      }
+    },
+    {
+      "admit": {
+        "total": 411.014,
+        "throughEntry": 25.371333,
+        "spans": [
+          ["capture", 1.334],
+          ["select", 3.328],
+          ["evaluate", 3.475],
+          ["archives", 0.327],
+          ["nix build", 152.999],
+          ["nix path-info", 100.83],
+          ["nix store", 115.169],
+          ["verify", 131.086],
+          ["registered_at", 0.092],
+          ["capture", 1.251],
+          ["archives", 0.302],
+          ["recheck", 1.579],
+          ["recheck", 1.65],
+          ["registered_at", 0.038],
+          ["nix-store", 82.847],
+          ["registered_at", 0.128],
+          ["capture", 1.378],
+          ["archives", 0.339],
+          ["recheck", 1.75],
+          ["recheck", 1.825],
+          ["registered_at", 0.053],
+          ["admitted", 0.202],
+          ["registered_at", 0.044],
+          ["capture", 1.136],
+          ["archives", 0.289],
+          ["recheck", 1.444],
+          ["recheck", 1.492],
+          ["publish", 2.314]
+        ]
+      },
+      "explicit": {
+        "total": 317.104,
+        "throughEntry": 25.219833,
+        "spans": [
+          ["capture", 1.219],
+          ["select", 3.52],
+          ["evaluate", 3.683],
+          ["archives", 0.346],
+          ["nix build", 141.202],
+          ["nix path-info", 102.786],
+          ["nix store", 117.574],
+          ["verify", 133.259],
+          ["registered_at", 0.082],
+          ["capture", 1.324],
+          ["archives", 0.319],
+          ["recheck", 1.674],
+          ["recheck", 1.738],
+          ["registered_at", 0.048],
+          ["capture", 1.135],
+          ["archives", 0.274],
+          ["recheck", 1.428],
+          ["recheck", 1.475],
+          ["registered_at", 0.047],
+          ["admitted", 0.165],
+          ["registered_at", 0.042],
+          ["capture", 1.086],
+          ["archives", 0.274],
+          ["recheck", 1.377],
+          ["recheck", 1.422],
+          ["publish", 2.206]
+        ]
+      },
+      "retained": {
+        "total": 36.475,
+        "throughEntry": 24.879084,
+        "spans": [
+          ["capture", 1.244],
+          ["select", 3.421],
+          ["evaluate", 3.578],
+          ["archives", 0.334],
+          ["find_admission", 0.096],
+          ["registered_at", 0.064],
+          ["admitted", 0.175],
+          ["registered_at", 0.043],
+          ["capture", 1.093],
+          ["archives", 0.276],
+          ["recheck", 1.391],
+          ["recheck", 1.434],
+          ["publish", 2.21]
+        ]
+      }
+    },
+    {
+      "admit": {
+        "total": 414.262,
+        "throughEntry": 24.95625,
+        "spans": [
+          ["capture", 1.213],
+          ["select", 3.285],
+          ["evaluate", 3.458],
+          ["archives", 0.318],
+          ["nix build", 156.27],
+          ["nix path-info", 99.631],
+          ["nix store", 115.983],
+          ["verify", 131.781],
+          ["registered_at", 0.078],
+          ["capture", 1.307],
+          ["archives", 0.314],
+          ["recheck", 1.65],
+          ["recheck", 1.711],
+          ["registered_at", 0.041],
+          ["nix-store", 83.764],
+          ["registered_at", 0.116],
+          ["capture", 1.464],
+          ["archives", 0.316],
+          ["recheck", 1.818],
+          ["recheck", 1.893],
+          ["registered_at", 0.051],
+          ["admitted", 0.185],
+          ["registered_at", 0.045],
+          ["capture", 1.132],
+          ["archives", 0.256],
+          ["recheck", 1.406],
+          ["recheck", 1.452],
+          ["publish", 2.221]
+        ]
+      },
+      "explicit": {
+        "total": 335.115,
+        "throughEntry": 26.05575,
+        "spans": [
+          ["capture", 1.349],
+          ["select", 3.68],
+          ["evaluate", 3.846],
+          ["archives", 0.392],
+          ["nix build", 159.351],
+          ["nix path-info", 107.425],
+          ["nix store", 115.362],
+          ["verify", 131.874],
+          ["registered_at", 0.081],
+          ["capture", 1.338],
+          ["archives", 0.312],
+          ["recheck", 1.681],
+          ["recheck", 1.747],
+          ["registered_at", 0.049],
+          ["capture", 1.147],
+          ["archives", 0.287],
+          ["recheck", 1.453],
+          ["recheck", 1.501],
+          ["registered_at", 0.056],
+          ["admitted", 0.181],
+          ["registered_at", 0.041],
+          ["capture", 1.084],
+          ["archives", 0.276],
+          ["recheck", 1.377],
+          ["recheck", 1.42],
+          ["publish", 2.247]
+        ]
+      },
+      "retained": {
+        "total": 37.042,
+        "throughEntry": 25.311041,
+        "spans": [
+          ["capture", 1.336],
+          ["select", 3.286],
+          ["evaluate", 3.435],
+          ["archives", 0.345],
+          ["find_admission", 0.098],
+          ["registered_at", 0.07],
+          ["admitted", 0.183],
+          ["registered_at", 0.044],
+          ["capture", 1.105],
+          ["archives", 0.261],
+          ["recheck", 1.389],
+          ["recheck", 1.434],
+          ["publish", 2.228]
+        ]
+      }
+    }
+  ],
+  "after": {
+    "daemon": {"trusted": false, "url": "daemon", "version": "2.36.0"},
+    "load": [7.24560546875, 5.576171875, 3.572265625],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "commands": 192,
+  "errors": 0
+}

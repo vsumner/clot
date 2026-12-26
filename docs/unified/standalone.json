@@ -1,0 +1,28 @@
+{
+  "schema": 2,
+  "shared": {
+    "adapter": "npm-v3-flat",
+    "manifest_sha256": "e03f62417e863c6189b3d049156cdc76d502622c9ac563239dfd35f697fac90c",
+    "upstream_sha256": "556fea82338691a5b44b73e7907a95337ba9d9972d2a735f0ffef3582df80921",
+    "policy_sha256": "1b4cdbd78bc022f4862ed972043706ffb0b053575d0d9b9ddca13a1b4db50179",
+    "recipe_sha256": "2b04eeab54e6e61e4ff1b11d75e0ee86dc2a99ee223eaa0dbf71ab645bd95595"
+  },
+  "targets": [
+    {
+      "system": "aarch64-darwin",
+      "inputs_sha256": "05c0214c9be806f0b924533fc11259fbf4ac7343a84207576a27da64609f0ce1",
+      "plan_sha256": "55708086d6aeca1e53eaa038f5087353f840b0f4cdd666ac1d0d45e432994020",
+      "drv": "sx2y65l1vpkan054qvrzw7ihpyw13cw8-clot-portable-tree.drv",
+      "root": "40pgha546h8qb45cpriiy82abiz9031j-clot-portable-tree",
+      "closure_sha256": "a53db62475f9624bb35a8dc62d74af4ddc5827cbeafab600ccba25c6507702e5"
+    },
+    {
+      "system": "x86_64-linux",
+      "inputs_sha256": "05c0214c9be806f0b924533fc11259fbf4ac7343a84207576a27da64609f0ce1",
+      "plan_sha256": "04d1c204af4a20e00c644a86985d1a3437953de3d7a640deb472a09283f53c21",
+      "drv": "bzj10dfyr6wq85dyvpqd14p4kbym6r8a-clot-portable-tree.drv",
+      "root": "pvanig6z0ddli5578g9f3ifirc30d5hi-clot-portable-tree",
+      "closure_sha256": "4455911442e401e728c6bba0e2100b6eb6730207c00937160570500b5155e176"
+    }
+  ]
+}
