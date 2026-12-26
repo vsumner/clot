@@ -33,7 +33,7 @@ def outputs(project, proof):
             labels[name + "/" + package] = str((directory / package).resolve(strict=True))
     assert len(labels) == len(paths) == 10 + len(expected(host()))
     assert set(labels.values()) == paths.keys()
-    return labels
+    return dict(sorted(labels.items()))
 
 
 def changed(edit):

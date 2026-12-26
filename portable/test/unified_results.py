@@ -67,6 +67,7 @@ def graph(data, reference):
     assert data["refused"] == 16
     count = 10 + len(public["packages"])
     base, cases, labels = data["base"], data["cases"], data["labels"]
+    assert list(labels) == sorted(labels), "unstable output label order"
     rows = {r["path"]: r for r in base["paths"]}
     assert len(rows) == len(labels) == count and rows.keys() == set(labels.values())
     packages = {r["path"]: r for r in reference["proof"]["closure"] if "-clot-pkg-" in r["path"]}
