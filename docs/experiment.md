@@ -1,6 +1,6 @@
 # Frozen install experiment
 
-This report records the original installer. See [the follow-up benchmarks](evaluation.md) for the prepared builder and current timings.
+This report records the original installer. See [the prepared builder](evaluation.md) and [the incremental installer](engine.md) for later measurements.
 
 **Proceed with the importer and isolated Nix layout.** The narrow graph works. A dependency edit reused three of four package paths, and equivalent npm, pnpm and Bun graphs shared those paths. Clot is too slow on this tiny project to recommend as an everyday installer. There is no demonstrated speed advantage over Nixpkgs `importNpmLock`.
 
@@ -73,7 +73,7 @@ The flake check evaluated four check targets but scheduled zero builds on the po
 PATH="$PWD/.clot/references/bin:$PATH" python3 -B tests/install.py --rebuild
 ```
 
-The one-writer protocol realizes a candidate, registers a [Nix store root](https://nix.dev/manual/nix/2.36/command-ref/nix-store/realise), rechecks the inputs, stages a symlink and renames it into place. It retains previous generations. The [Blood model](../src/publication_tests.blood) exhausted nine states and thirteen edges. A published candidate must be complete and retained. Four uninterrupted steps after a restart suffice in the model. Skipping retention produced the witness **build → stage → rename**. This is a finite model with an atomic rename and successful primitive operations. The live kill test covers one particular interruption. Neither establishes power-loss durability, simultaneous writers, GC under load or safe extraction of hostile archives.
+The one-writer protocol realizes a candidate, registers a [Nix store root](https://nix.dev/manual/nix/2.36/command-ref/nix-store/realise), rechecks the inputs, stages a symlink and renames it into place. It retains previous generations. The original Blood model exhausted nine states and thirteen edges. It required a complete and retained candidate at publication. Four uninterrupted steps after a restart sufficed. Skipping retention produced the witness **build → stage → rename**. The [current model](../src/cli/publication_tests.blood) covers additional failure modes. This is a finite model with an atomic rename and successful primitive operations. The live kill test covers one particular interruption. Neither establishes power-loss durability, simultaneous writers, GC under load or safe extraction of hostile archives.
 
 ### Replay
 
