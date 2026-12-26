@@ -121,7 +121,22 @@ const wrong: number = foo();`;
   const fooType = inspect(a, "dist/lib/hello-world.d.ts", foo, fooAlias);
   const barType = inspect(b, "dist/lib/bar.d.ts", bar, barAlias);
   assert.equal(barType, "void");
-  return { fooType, barType, declarations, negative: error.code };
+  const output = { fooType, barType, declarations, negative: error.code };
+  const pkg = checker.getSymbolAtLocation(foo.moduleSpecifier);
+  const branch = checker.getExportsOfModule(pkg).find(s => s.name === "Branch");
+  if (branch) {
+    const symbol = checker.getAliasedSymbol(branch);
+    const type = checker.getDeclaredTypeOfSymbol(symbol);
+    assert(type.isStringLiteral());
+    assert.equal(real(symbol.declarations[0].getSourceFile().fileName), real(join(a, "dist/lib/hello-world.d.ts")));
+    output.branchType = type.value;
+  }
+  const helper = join(a, "dist/lib/generated-message.d.ts");
+  if (fs.existsSync(helper)) {
+    assert(program.getSourceFiles().some(f => real(f.fileName) === real(helper)));
+    declarations.push("package-a/dist/lib/generated-message.d.ts");
+  }
+  return output;
 }
 
 async function mainProbe() {
