@@ -13,7 +13,7 @@ TRACE = r"""
 import runpy, sys
 from pathlib import Path
 op, stop, tool = sys.argv[1:4]
-source = Path(tool)
+source = Path(tool).resolve().with_name("host.py")
 lines = source.read_text().splitlines()
 match, = [i for i, s in enumerate(lines, 1) if s.strip() == stop]
 def trace(frame, kind, value):

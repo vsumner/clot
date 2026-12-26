@@ -25,7 +25,7 @@ def sample(frame, kind, result):
     if kind not in ("call", "return"):
         return
     f = frame.f_code
-    if f.co_filename != tool and not f.co_filename.endswith("/inputs.py"):
+    if f.co_filename != tool and not f.co_filename.endswith(("/inputs.py", "/host.py")):
         return
     if f.co_name in ("run", "main") and not first:
         first.append((time.perf_counter_ns() - start) / 1e6)

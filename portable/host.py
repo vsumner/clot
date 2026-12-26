@@ -9,9 +9,7 @@ import re
 import stat
 import subprocess
 import sys
-import tempfile
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 from inputs import ENGINE, LOCKS, SHARE, SYSTEM, archives, capture, digest, prior, read, require
 
 STORE = Path(ENGINE.get("store", "/nix/store"))
@@ -57,6 +55,8 @@ def shared(inputs):
 
 
 def merge(left, right):
+    import tempfile
+
     with tempfile.TemporaryDirectory() as name:
         files = [Path(name) / s for s in ("left", "right")]
         files[0].write_bytes(left)
@@ -69,6 +69,8 @@ def merge(left, right):
 
 
 def selected(inputs, system=SYSTEM):
+    import tempfile
+
     with tempfile.TemporaryDirectory() as d:
         files = [Path(d) / key for key in inputs]
         for path, data in zip(files, inputs.values(), strict=True):
@@ -271,8 +273,7 @@ def receipt(directory, row):
     return receipt_path(directory, row["inputs_sha256"]), data
 
 
-def find_admission(directory, current):
-    key = digest(encode(current))
+def find_admission(directory, key):
     data = prior(receipt_path(directory, key))
     require(data is not None, "no matching local admission")
     row = json.loads(data)["payload"]["target"]
@@ -422,7 +423,7 @@ def recheck_dir(given, project, held):
 def lookup(directory, current, before, option):
     if option == "--local":
         require(before is None, "--local requires a project without clot.lock")
-        return find_admission(directory, current)
+        return find_admission(directory, digest(encode(current)))
     return target(validate(before, current))
 
 
@@ -502,10 +503,7 @@ def local(args, directory, project, option, held):
 
 
 def evaluate(request):
-    with tempfile.NamedTemporaryFile() as tmp:
-        tmp.write(encode(request))
-        tmp.flush()
-        return json.loads(command([SHARE / "select", "compile", tmp.name]))
+    return json.loads(command([SHARE / "select", "compile"], json.dumps(request).encode()))
 
 
 def pins(answer, paths):
@@ -556,7 +554,7 @@ def workspace(args, adapter):
         if op == "proof" or args[2] == "--tracked":
             with guard(directory, False):
                 if op == "proof" or os.path.lexists(receipt_path(directory, key)):
-                    row = find_admission(directory, product)
+                    row = find_admission(directory, key)
                     require(row["plan_sha256"] == key, "wrong admitted projection")
                     if op == "proof":
                         paths, owners = check_live(directory, project, product, plan, row)
@@ -622,7 +620,7 @@ def main(args):
         return encode(local(args, directory, project, option, held))
 
 
-if __name__ == "__main__":
+def execute():
     try:
         sys.stdout.buffer.write(main(sys.argv[1:]))
     except (ValueError, OSError, KeyError, TypeError, AttributeError, RecursionError, subprocess.SubprocessError) as error:

@@ -109,9 +109,16 @@ let
   clot = pkgs.runCommand "clot-portable" {} ''
     mkdir -p "$out/bin" "$out/share/clot"
     echo '#!${inputs.python} -ISB' > "$out/bin/clot"
-    cat ${./host.py} >> "$out/bin/clot"
+    cat >> "$out/bin/clot" <<'PY'
+    import os, sys
+    sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+    import host
+    host.execute()
+    PY
     chmod 0555 "$out/bin/clot"
     cp ${./inputs.py} "$out/bin/inputs.py"
+    cp ${./host.py} "$out/bin/host.py"
+    ${inputs.python} -ISB -m compileall --invalidation-mode checked-hash -q "$out/bin"
     ln -s clot "$out/bin/clot-zones"
     cd "$out/share/clot"
     ln -s ${prepared} tree.nix
