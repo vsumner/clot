@@ -9,10 +9,11 @@ const expectations = {
   change:  { "clot-a": "1.0.0/1.0.0", "clot-b": "1.1.0/2.0.0" },
   peers:   { "clot-red": "1.0.0/1.0.0", "clot-blue": "1.0.0/2.0.0" },
 };
-if (scenario === "layers" || scenario === "layers-change") {
-  const odd = scenario === "layers" ? "2.0.0" : "2.0.0-changed";
+if (["layers", "layers-change", "layers-limit"].includes(scenario)) {
+  const odd = scenario === "layers-change" ? "2.0.0-changed" : "2.0.0";
+  const count = scenario === "layers-limit" ? 123 : 12;
   expectations[scenario] = {};
-  for (let i = 0; i < 12; i++) {
+  for (let i = 0; i < count; i++) {
     const name = "clot-entry-" + String(i).padStart(2, "0");
     expectations[scenario][name] = "1.0.0/1.0.0+1.0.0/" + (i % 2 ? odd : "1.0.0");
   }

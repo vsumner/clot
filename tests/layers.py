@@ -17,12 +17,16 @@ LOCAL = ["/usr/bin/sandbox-exec", "-p",
          f'(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:{PORT}"))']
 
 
-def fixture(folder, changed=False, stamp=0, binary=CLI):
+def fixture(folder, changed=False, stamp=0, binary=CLI, *, limit=False):
+    if changed and limit:
+        raise ValueError("no changed fixture at the limit")
+    front = [f"clot-entry-{i:02d}" for i in range(123)] if limit else FRONT
+
     def extend(add):
         if changed:
             add("clot-leaf", "2.0.0", "'2.0.0-changed'")
         add("clot-common", "1.0.0", "require('clot-a')", dependencies={"clot-a": "1.0.0"})
-        for index, name in enumerate(FRONT):
+        for index, name in enumerate(front):
             branch = "clot-b" if index % 2 else "clot-a"
             add(name, "1.0.0", f"require('clot-common') + '+' + require('{branch}')",
                 dependencies={"clot-common": "1.0.0", branch: "1.0.0"})
@@ -34,10 +38,10 @@ def fixture(folder, changed=False, stamp=0, binary=CLI):
         if path.endswith(".tgz"):
             (mirror / Path(path).name).write_bytes(data)
     manifest = encode(dict(name="clot-layers", version="1.0.0", private=True,
-                           dependencies=dict.fromkeys(FRONT, "1.0.0")))
+                           dependencies=dict.fromkeys(front, "1.0.0")))
     (folder / "package.json").write_bytes(manifest)
     env = environment(folder / "home")
-    case = "layers-change" if changed else "layers"
+    case = "layers-limit" if limit else "layers-change" if changed else "layers"
     with registry(files):
         for adapter, lock in LOCKS.items():
             work = folder / "generate" / adapter
@@ -61,8 +65,9 @@ def fixture(folder, changed=False, stamp=0, binary=CLI):
             raise AssertionError((adapter, plan.stderr))
         (folder / (adapter + ".plan.json")).write_bytes(plan.stdout)
         graph = json.loads(plan.stdout)
-        assert len(graph["archives"]) == len(graph["instances"]) == 17
-        assert len(graph["roots"]) == 12 and sum(len(i["links"]) for i in graph["instances"]) == 27
+        assert len(graph["archives"]) == len(graph["instances"]) == len(front) + 5
+        assert len(graph["roots"]) == len(front)
+        assert sum(len(i["links"]) for i in graph["instances"]) == 2 * len(front) + 3
         digest = hashlib.sha256(plan.stdout).hexdigest()
         if stamp == 0:
             assert digest == json.loads((FIXTURES / "layers.json").read_bytes())[case][adapter]
