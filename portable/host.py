@@ -116,6 +116,31 @@ def inspect_closure(tree, drv):
     return info
 
 
+def directory_entries(directory):
+    if not os.path.lexists(directory):
+        return set()
+    require(directory.is_dir() and not directory.is_symlink(), "invalid module directory")
+    return {entry.name for entry in directory.iterdir()}
+
+
+def check_layout(directory, packages, bins=(), entry=False):
+    wanted = set()
+    scopes = {}
+    for name in packages:
+        head, slash, tail = name.partition("/")
+        wanted.add(head)
+        if slash:
+            scopes.setdefault(head, set()).add(tail)
+    if entry:
+        wanted.add(".clot-plan.json")
+    if bins:
+        wanted.add(".bin")
+        require(directory_entries(directory / ".bin") == set(bins), "unexpected executable layout")
+    require(directory_entries(directory) == wanted, "unexpected module layout")
+    for scope, names in scopes.items():
+        require(directory_entries(directory / scope) == names, "unexpected scoped module layout")
+
+
 def closure(tree, drv, graph):
     info = inspect_closure(tree, drv)
     owners = {z["id"]: z for z in graph["zones"]}
@@ -141,8 +166,10 @@ def closure(tree, drv, graph):
                     "producer manifest differs from plan")
             require(digest(read(Path(path) / main, 65536)) == zone["source"],
                     "producer source differs from plan")
-            require(Path(path).name[33:] == "clot-zone-" + owner, "producer root belongs to another zone")
+            require(Path(path).name.partition("-")[2] == "clot-zone-" + owner, "producer root belongs to another zone")
         refs = set()
+        names = [edge["name"] for edge in zone["imports"]]
+        bins = []
         for edge in zone["imports"]:
             target = link(directory, edge["name"])
             refs.add(target)
@@ -162,12 +189,13 @@ def closure(tree, drv, graph):
                 return target
             if independent and plan["adapter"] == "npm-v3-flat":
                 label = digest(json.dumps([key, slot["archive"]], separators=(",", ":")).encode())
-                require(Path(target).name[33:] == f"clot-slot-{owner}-{label}", "package belongs to another slot")
+                require(Path(target).name.partition("-")[2] == f"clot-slot-{owner}-{label}", "package belongs to another slot")
             manifest = json.loads(read(Path(target) / "package.json", 1048576))
             require(all(manifest[k] == source[k] for k in ("name", "version")), "package identity differs from plan")
             objects[key] = target
             children = Path(target) / "node_modules"
             deps = {instance(child, children) for child in slot["links"]}
+            check_layout(children, (archives[slots[c]["archive"]]["name"] for c in slot["links"]))
             require(set(info[target]["references"]) == deps, "wrong instance references")
             if slot.get("peers"):
                 for item in {target, *deps}:
@@ -177,9 +205,12 @@ def closure(tree, drv, graph):
         for key in plan["layout"]:
             target = instance(key, directory)
             refs.add(target)
+            names.append(archives[slots[key]["archive"]]["name"])
             for executable in slots[key]["bins"]:
+                bins.append(executable["name"])
                 require((directory / ".bin" / executable["name"]).resolve(strict=True)
                         == Path(target) / executable["path"], "wrong executable")
+        check_layout(directory, names, bins, owner == graph["entry"])
         require(objects.keys() == slots.keys(), "unreachable package")
         require(len(set(objects.values())) == len(objects) and not packages.intersection(objects.values()),
                 "unexpected module sharing")

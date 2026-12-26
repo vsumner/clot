@@ -23,7 +23,13 @@ def wrong_owner(run, fixture):
     drift = entry.with_name("crossed.nix")
     label = 'clot-slot-${id}-${slot}'
     edge = 'path = toString outputs.${edge.target};'
+    layout = 'imports ++ map packageLink graphForZone.layout'
+    bins = 'inherit (instances.${key}) bins;'
     cases = [
+        ("alias", layout, layout + ' ++ (if id == "first" then [((packageLink "node_modules/typescript") '
+          '// { name = "extra"; bins = []; })] else [])', "unexpected module layout"),
+        ("command", bins, 'bins = instances.${key}.bins ++ (if id == "first" && name == "typescript" then '
+          '[{name = "extra"; path = "bin/tsc";}] else []);', "unexpected executable layout"),
         ("collapse", label, 'clot-slot-first-${slot}', "package belongs to another slot"),
         ("swap", label, 'clot-slot-${if id == "first" then "second" else "first"}-${slot}',
          "package belongs to another slot"),
