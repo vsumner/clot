@@ -148,6 +148,18 @@ if __name__ == "__main__":
         for step, report in result["checkpoints"].items():
             print(f'{step:>10}   {len(report["live"])} live   {len(report["released"])} reclaimed')
         (LAB / "twins-gc.json").write_text(json.dumps(result, indent=2) + "\n")
+    elif mode == "--live":
+        import live_checks
+        import live_native
+        import live_pair
+
+        report = {}
+        with TemporaryDirectory(suffix=".noindex") as tmp:
+            report["native"] = live_native.reference(Path(tmp).resolve())
+        for check in (live_checks.planning, live_checks.frozen, live_pair.paired, live_pair.variants, live_pair.controls):
+            with TemporaryDirectory(suffix=".noindex") as tmp:
+                report[check.__name__] = check(Experiment(CLI, Path(tmp).resolve()))
+        (LAB / "live.json").write_text(json.dumps(report, indent=2) + "\n")
     elif mode == "--twins":
         import twin_checks
 

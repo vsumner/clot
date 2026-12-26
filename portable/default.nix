@@ -119,6 +119,7 @@ let
     chmod 0555 "$out/bin/clot"
     cp ${./inputs.py} "$out/bin/inputs.py"
     cp ${./pnpm_workspace.py} "$out/bin/pnpm_workspace.py"
+    cp ${./projection.py} "$out/bin/projection.py"
     cp ${./host.py} "$out/bin/host.py"
     cp ${./explain.py} "$out/bin/explain.py"
     cp ${./group_install.py} "$out/bin/group_install.py"

@@ -2,8 +2,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-  --portable|--portable-fetch|--zones|--zones-gc|--branches|--branches-builds|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench|--portable-worktrees) ;;
-  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --branches, --branches-builds, --branches-bench, --twins-fetch, --twins, --twins-gc, --unified, --unified-formats, --unified-roots, --unified-gc, --unified-bench or --portable-worktrees' >&2; exit 2 ;;
+  --portable|--portable-fetch|--zones|--zones-gc|--live|--branches|--branches-builds|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench|--portable-worktrees) ;;
+  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --live, --branches, --branches-builds, --branches-bench, --twins-fetch, --twins, --twins-gc, --unified, --unified-formats, --unified-roots, --unified-gc, --unified-bench or --portable-worktrees' >&2; exit 2 ;;
 esac
 umask 077
 lab="$PWD/.lab/portable"

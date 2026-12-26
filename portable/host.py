@@ -21,8 +21,9 @@ NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow
 USAGE = """usage: clot plan [PROJECT] [--from npm|pnpm|bun]
        clot plan WORKSPACE (--live | --frozen)
        clot install WORKSPACE --frozen [--nix] [--expect ROOT]
-       clot proof WORKSPACE --frozen
-       clot install-many --frozen [--nix] WORKSPACE WORKSPACE...
+       clot install WORKSPACE --live [--nix]
+       clot proof WORKSPACE (--live | --frozen)
+       clot install-many (--live | --frozen) [--nix] WORKSPACE WORKSPACE...
        clot install [PROJECT] [--from npm|pnpm|bun] [--nix | --tracked] [--mirror DIR]
        clot install-many [--nix | --tracked] [--mirror DIR] PROJECT PROJECT...
        clot activate-many --tracked [--from npm|pnpm|bun] PROJECT PROJECT...
@@ -454,6 +455,9 @@ def check_live(directory, link, current, plan, row, recheck):
 
 
 def prune(directory):
+    from projection import prune_views
+
+    prune_views(directory)
     removed = []
     for entry in sorted(directory.iterdir()):
         if re.fullmatch(r"\.(stage-[0-9a-f]{24}|candidate-[0-9a-f]{24}(-[1-9][0-9]?)?)", entry.name) and entry.is_symlink():
@@ -636,7 +640,7 @@ class Compilation:
         if adapter is None:
             check_bindings(self.request, self.product)
         if adapter in MODES:
-            check_workspace(project, adapter, self.answer, self.files)
+            check_workspace(adapter, self.answer, self.files)
         self.root = project if adapter in MODES else project.parent
         self.sources = archives(self.root, self.product)
         self.plan_hash = digest(self.plan)
@@ -666,7 +670,7 @@ class Compilation:
 
     def recheck(self, project):
         require(capture(project, self.adapter) == (self.request, self.files)
-                and archives(project if self.adapter in MODES else project.parent, self.product) == self.sources,
+                and archives(project if self.adapter in MODES else project.parent, self.product, recheck=True) == self.sources,
                 "changed before publication")
 
     def admission(self, directory):
@@ -751,12 +755,14 @@ class Checkout:
         require(self.prior() == STORE / row["root"],
                 f"lease changed during {operation}")
 
+    def proof(self, row):
+        return check_live(self.directory, self.link, self.graph.current, self.graph.plan, row, self.recheck)
+
     def inspect(self, directory):
         import explain
 
         self.row = self.graph.admission(directory)
-        paths, locations = check_live(directory, self.link, self.graph.current, self.graph.plan,
-                                      self.row, self.recheck)
+        paths, locations = self.proof(self.row)
         origins = command([SHARE / "select", "lineage"], self.graph.plan)
         return dict(root=self.row["root"], rows=explain.indexed(origins, locations, paths))
 

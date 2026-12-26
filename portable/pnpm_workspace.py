@@ -52,7 +52,13 @@ def capture_workspace(root, mode):
         ids = {key: inode(folder / key) for key in MEMBER_FILES}
         raw = {key: read(folder / key, 65536) for key in MEMBER_FILES}
         require(ids == {key: inode(folder / key) for key in MEMBER_FILES}, "workspace file replaced while reading")
-        parse(raw["package.json"])
+        pkg = parse(raw["package.json"])
+        vendor = folder / "vendor"
+        if name == "app" or "peerDependencies" in pkg:
+            require(not os.path.lexists(vendor), "unexpected workspace vendor directory")
+        else:
+            require(not vendor.is_symlink() and vendor.is_dir() and len(os.listdir(vendor)) == 1,
+                    "expected one local provider archive")
         reads.update({name + "/" + k: data for k, data in raw.items()})
         members.append(dict(id=name, manifest=raw["package.json"].decode()))
         files[name] = dict(raw, ids=ids, directory=inode(folder))
@@ -62,7 +68,31 @@ def capture_workspace(root, mode):
     return request, files
 
 
-def check_workspace(root, mode, answer, files):
+def check_provider(data, source):
+    """Check the local two-file profile before reporting the lock as a usable plan."""
+    from io import BytesIO
+    import tarfile
+    import zlib
+
+    try:
+        stream = zlib.decompressobj(31)
+        payload = stream.decompress(data, 262145)
+        require(len(payload) <= 262144 and stream.eof and not stream.unused_data, "invalid local archive size")
+        files = {}
+        with tarfile.open(fileobj=BytesIO(payload), mode="r:") as archive:
+            for member in archive:
+                name = member.name
+                require(name in ("package/package.json", "package/index.js") and name not in files
+                        and member.type in (tarfile.REGTYPE, tarfile.AREGTYPE) and member.sparse is None
+                        and 0 < member.size <= 65536, "unexpected workspace archive member")
+                files[name] = archive.extractfile(member).read()
+        require(len(files) == 2 and parse(files["package/package.json"]) ==
+                dict(name=source["name"], version=source["version"]), "workspace archive identity mismatch")
+    except (tarfile.TarError, zlib.error, EOFError) as error:
+        raise ValueError("malformed local provider") from error
+
+
+def check_workspace(mode, answer, files):
     product = answer["product"]
     spec, = product["workspace"]
     evidence = {row["key"]: row["digest"] for row in answer["evidence"]}
@@ -81,8 +111,6 @@ def check_workspace(root, mode, answer, files):
             pin, = plan["archives"]
             require(key == "pin-" + owner and pin["name"] == zone["name"] == peer and not zone["imports"],
                     "wrong peer archive owner")
-            vendor = root / owner / "vendor"
-            require(not vendor.is_symlink() and os.listdir(vendor) == [peer + ".tgz"], "unexpected workspace archive")
             continue
         package = parse(raw["package.json"])
         name = package["name"]

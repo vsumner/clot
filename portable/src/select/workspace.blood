@@ -80,7 +80,7 @@ priv fn edge_to(owner: str, name: str, target: str) -> Edge {
     Edge { owner: owner.clone(), name: name.clone(), target: target.clone() }
 }
 
-priv fn file_zone(graph: WorkspaceGraph, system: str, owner: str, pin: str, lock: std.json.Value, spec: str) -> Zone fails { Invalid } {
+priv fn file_zone(graph: WorkspaceGraph, system: str, owner: str, pin: str, lock: std.json.Value) -> Zone fails { Invalid } {
     let peer = graph.peer
     let id = "$peer@$pin"
     let meta = field(field(lock, "packages")?, id)?
@@ -91,7 +91,6 @@ priv fn file_zone(graph: WorkspaceGraph, system: str, owner: str, pin: str, lock
     fields(field(field(lock, "snapshots")?, id)?, [])?
     let version = text_field(meta, "version")?
     let source = archive(peer, version, text_field(resolution, "integrity")?)?
-    require(accepts(spec, version)?, "incompatible workspace peer")?
     let slot = "node_modules/$peer"
     let node = Instance {
         id: slot.clone(), archive: source.integrity.clone(), dependencies: []
@@ -165,9 +164,13 @@ priv fn consume(graph: WorkspaceGraph, item: Directory, lock: std.json.Value, sp
     require(injection(importer, graph.reader)? == requested, "stale injection metadata")?
     let pin = selected_version(meta, importer, "dependencies", graph.peer, "file:vendor/${graph.peer}.tgz")?
     require(pin == "file:$owner/vendor/${graph.peer}.tgz", "wrong provider location")?
-    zones.push(file_zone(graph, system, owner, pin, lock, spec)?)
+    let provider = file_zone(graph, system, owner, pin, lock)?
     let version = selected_version(meta, importer, "dependencies", graph.reader, "workspace:*")?
     let contextual = access(graph, owner, pin, requested, version)? is .Injected
+    if contextual || owner == graph.anchor {
+        require(accepts(spec, provider.packages.archives[0].version)?, "incompatible workspace peer")?
+    }
+    zones.push(provider)
     let target = graph.reader.clone()
     if contextual {
         snapshot_peer(lock, graph, version, pin, spec)?

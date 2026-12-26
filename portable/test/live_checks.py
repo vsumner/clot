@@ -72,6 +72,7 @@ def invalid(run, root):
         (lock, b"provider: file:binding/", b"provider: file:lib/", "wrong injected snapshot"),
         (lock, b"directory: reader", b"directory: app", "wrong injected directory"),
         (lock, b"link:../lib", b"link:../binding", "wrong workspace link"),
+        (lock, b"version: 1.0.1", b"version: 1.0.4", "archive identity"),
         (lock, b"9.0", b"10.0", "expected pnpm"),
         (lock, b"importers:", b"importers: {}\nimporters:", "YAML"),
         (lock, b"snapshots:", b"snapshots:\n  stale: {}", "inventory"),
@@ -85,7 +86,14 @@ def invalid(run, root):
         with change(path, old, new):
             for mode in ("--live", "--frozen"):
                 call(run, "plan", root, mode, fast=True, reject=why)
-    return 2 * len(cases)
+    extras = ["app", "reader"]
+    for project in extras:
+        vendor = root / project / "vendor"
+        vendor.mkdir()
+        for mode in ("--live", "--frozen"):
+            call(run, "plan", root, mode, fast=True, reject="unexpected workspace vendor")
+        vendor.rmdir()
+    return 2 * (len(cases) + len(extras))
 
 
 def planning(run):
@@ -97,6 +105,13 @@ def planning(run):
         lock = native.seed(root, store, **options)
         if not options:
             refused = invalid(run, root)
+        if options.get("injected") is False:
+            # A linked reader sees its own development provider, even with another version in its consumer.
+            with change(root / "reader/package.json", b"^1.0.0", b"1.0.0"):
+                native.install(root, store)
+                assert native.observe(root / "app") == native.expected(injected=False)
+                for mode in ("--live", "--frozen"):
+                    plan(run, root, mode, options)
         live = plan(run, root, "--live", options)
         frozen = plan(run, root, "--frozen", options)
         native.edit(root / "reader/index.js", "edit")

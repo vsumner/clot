@@ -220,7 +220,7 @@ def capture(project, adapter=None):
     return request, files
 
 
-def archives(root, product):
+def archives(root, product, *, recheck=False):
     result = {}
     for zone in product["zones"]:
         owner = zone["id"]
@@ -240,6 +240,11 @@ def archives(root, product):
             data = read(root / path, 1048576)
             identity = "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode()
             require(identity == item["integrity"], "stale local archive " + str(path))
+            if packages["adapter"] == "pnpm-v9-file":
+                from pnpm_workspace import check_provider
+                require(os.listdir(root / path.parent) == [path.name], "unexpected provider archive")
+                if not recheck:
+                    check_provider(data, item)
             result[str(path)] = identity
     return result
 
