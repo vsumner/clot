@@ -72,7 +72,7 @@ class Scratch:
             # A Mac runtime root can outlive its last named lease briefly.
             for item in pending - dead:
                 roots = self.command("nix-store", "--query", "--roots", item).splitlines()
-                assert all(r.startswith("{") for r in roots), "unexpected named root"
+                assert all(r.startswith("{libproc/") for r in roots), "unexpected root after lease release"
             assert time.monotonic() < deadline, "released paths still live in the isolated store"
             print(f"Rechecking {len(pending - dead)} temporarily held paths", file=sys.stderr)
             time.sleep(0.25)
@@ -196,7 +196,19 @@ def combined(cli, fixture):
         def observe(project, expected):
             return mixed.observe(fixture, project, expected)
 
-        report = exercise(run, scratch.collect, repo, change, initial, edited, observe, 22, 4, fixture / "mirror")
+        def sweep(live, gone):
+            if not live:
+                scratch.validate()
+                package, = (p for p in gone if "-clot-pkg-zod-" in p)
+                with (Path(package) / "package.json").open("rb") as held:
+                    roots = scratch.command("nix-store", "--query", "--roots", package).splitlines()
+                    marker = "{libproc/" + str(os.getpid()) + "/fd/" + str(held.fileno()) + "}"
+                    assert any(r.startswith(marker) for r in roots), "missing test runtime hold"
+                    assert package not in scratch.command("nix-store", "--gc", "--print-dead").splitlines()
+            scratch.collect(live, gone)
+
+        report = exercise(run, sweep, repo, change, initial, edited, observe, 22, 4, fixture / "mirror")
+        report["runtimeHold"] = True
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
         report["recovery"] = without_derivations(Path(name), cli, fixture)
     return report
