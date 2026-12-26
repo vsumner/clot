@@ -8,7 +8,11 @@ priv fn require(ok: bool, reason: str) fails { InstallError } {
 }
 
 priv fn run(args: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process } fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
-    let usage = "usage: clot plan <npm|pnpm|bun> MANIFEST LOCK POLICY\n       clot lock <npm|pnpm|bun> PROJECT MIRROR POLICY\n       clot install <npm|pnpm|bun> PROJECT MIRROR POLICY [--locked | --expect-root GENERATION]\n       clot proof PROJECT\n       clot why PROJECT INSTANCE\n       clot diff PROJECT PREVIOUS_GENERATION"
+    let usage = "usage: clot plan <npm|pnpm|bun> MANIFEST LOCK POLICY\n       clot lock <npm|pnpm|bun> PROJECT MIRROR POLICY\n       clot install <npm|pnpm|bun> PROJECT MIRROR POLICY [--locked | --expect-root GENERATION]\n       clot prune\n       clot proof PROJECT\n       clot why PROJECT INSTANCE\n       clot diff PROJECT PREVIOUS_GENERATION"
+    if args.len() == 1 && args[0] == "prune" {
+        prune()?
+        return
+    }
     if (args.len() == 2 && args[0] == "proof") || (args.len() == 3 && (args[0] == "why" || args[0] == "diff")) {
         inspect(args)?
         return

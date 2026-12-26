@@ -9,11 +9,11 @@ from reference import ROOT, run
 from store import LocalStore, NIX, STORE, qualify
 
 
-def install_tools(store, cli, verifier, name, recipe):
+def install_tools(store, cli, verifier, name, recipe, *, host=None):
     store.validate()
     package = Path(store.call(NIX, "build", "--offline", "--print-out-paths", "--out-link", store.root / name,
                               "--file", recipe, "--argstr", "verifier", verifier,
-                              "--argstr", "cli", cli, "--argstr", "host", store.root / "host", "--argstr", "python", Path(sys.executable).resolve(),
+                              "--argstr", "cli", cli, "--argstr", "host", host or store.root / "host", "--argstr", "python", Path(sys.executable).resolve(),
                               "--argstr", "node", Path(shutil.which("node")).resolve().parents[1]))
     assert package.parent == store.store and (store.root / name).resolve(strict=True) == package
     return package
@@ -102,6 +102,8 @@ if __name__ == "__main__":
         drive(local, "tests/companion.py")
         drive(local, "tests/auth.py")
         local.binary = cli
+        from retention import qualify_pins
+        qualify_pins(local)
         qualify(local)
         if inputs(ROOT) != inputs(local.root / "source"):
             raise RuntimeError("release inputs changed during verification")

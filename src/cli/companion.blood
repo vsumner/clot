@@ -115,12 +115,16 @@ priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.P
     managed_dir(state)?
     let store = store_dir()?
     recover_scratch(state, store)?
-    let files = fingerprints(job, store, inputs, planned, "")?
+    let pins = project_pins(job, store)?
+    let files = fingerprints(job, store, inputs, planned, pins.dir)?
     let (pid, seed) = std.sys.Fs.temp_seed("candidate")
     let link = "$state/candidate-$pid-$seed"
     require(!std.sys.Fs.exists(link)?, "fresh candidate path required")?
-    let tree = saved_build(job, store, state, inputs, planned, files, link, "")?
-    defer std.sys.Fs.remove(link) ?? ()
+    let anchor = shared_tree(pins, job, store, state, inputs, planned, files, "", "")?
+    let tree = if anchor is .Some(found) { found.clone() } else {
+        saved_build(job, store, state, inputs, planned, files, link, "")?
+    }
+    defer { if anchor.is_none() { std.sys.Fs.remove(link) ?? () } }
     require(frozen_inputs(job)? == inputs && std.sys.Fs.read_text("$tree/clot-plan.json")? == planned
             && std.sys.Fs.read_text("$tree/package.json")? == inputs.manifest
             && fingerprints(job, store, inputs, planned, "")? == files, "frozen inputs changed during lock")?
@@ -133,12 +137,16 @@ priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.P
 }
 
 priv fn realize_companion(job: Install, session: Session, snapshot: Snapshot) -> Realized
-    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
-    let files = fingerprints(job, session.store, snapshot.inputs, snapshot.planned, "")?
+    needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
+    let pins = project_pins(job, session.store)?
+    let files = fingerprints(job, session.store, snapshot.inputs, snapshot.planned, pins.dir)?
     let name = companion_name(snapshot.companion, job.adapter, files)?
     let tree = "${session.store}/$name"
     let root = "${session.state}/roots/$name"
     let _ = root_link_exists(root, tree)?
-    let output = saved_build(job, session.store, session.state, snapshot.inputs, snapshot.planned, files, root, tree)?
+    let anchor = shared_tree(pins, job, session.store, session.state, snapshot.inputs, snapshot.planned, files, tree, root)?
+    let output = if anchor is .Some(found) { found.clone() } else {
+        saved_build(job, session.store, session.state, snapshot.inputs, snapshot.planned, files, root, tree)?
+    }
     Realized { permit: Permit {}, tree: output, temporary: .None }
 }

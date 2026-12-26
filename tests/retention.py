@@ -1,0 +1,258 @@
+import concurrent.futures
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import signal
+import subprocess
+import tempfile
+import time
+
+from bench import linked_worktree
+from companion import invoke
+from proof import inspect
+from recovery import command, prepare
+from reference import FIXTURES, LOCKS, check_tree, run, seed
+from store import installed
+
+
+def deny_nix(folder, env):
+    trap = folder / "deny"
+    trap.mkdir()
+    trace = trap / "trace"
+    for name in ("nix", "nix-store"):
+        wrapper = trap / name
+        wrapper.write_text('#!/bin/sh\necho called >> "$TRACE"\nexit 97\n')
+        wrapper.chmod(0o700)
+    return dict(env, TRACE=str(trace), PATH=str(trap) + os.pathsep + env["PATH"]), trace
+
+
+def lease(project, tree):
+    path = project / ".clot/roots" / tree.name
+    assert path.is_symlink() and path.resolve(strict=True) == tree
+    return path
+
+
+def release(project, tree):
+    live = project / "node_modules"
+    if live.is_symlink() and live.resolve(strict=True).parent == tree:
+        live.unlink()
+    lease(project, tree).unlink()
+
+
+def pin(roots, tree):
+    path, = [f for f in roots.glob("clot-v1-*") if f.is_symlink() and f.resolve(strict=True) == tree]
+    return path
+
+
+def prune(binary, folder, env, count):
+    result = run([binary, "prune"], folder, env)
+    assert result == f"removed {count} unused Clot anchors", result
+
+
+def retained(store, folder):
+    roots = folder / "pins"
+    roots.mkdir(mode=0o700)
+    env = dict(store.env, CLOT_ROOTS=str(roots))
+    no_nix, trace = deny_nix(folder, env)
+    binary = store.binary
+    primary, other = folder / "source", folder / "other"
+    seed(primary, "npm", "base")
+    invoke(primary, lock=True, binary=binary, env=store.env)
+    expected = store.store / json.loads((primary / "clot.lock").read_text())["root"]
+    linked_worktree(primary, other, ["package.json", "package-lock.json", "clot.lock"], env)
+    assert not (other / ".clot").exists()
+    invoke(other, env=no_nix, binary=binary, error="nix failed")
+    assert trace.read_text().splitlines() == ["called"] and not (other / "node_modules").is_symlink()
+    trace.unlink()
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        results = [pool.submit(invoke, work, env=env, binary=binary) for work in (other, primary)]
+        for job in results:
+            job.result()
+    assert len(list(roots.glob("*.record"))) == 1
+    anchor = pin(roots, expected)
+    inode = anchor.lstat().st_ino
+    assert anchor.lstat().st_nlink == 3
+    receipt = inspect(primary, env=env, binary=binary)
+    for project in (primary, other):
+        assert installed(store, project, "base") == expected
+        assert lease(project, expected).lstat().st_ino == inode
+        assert inspect(project, env=env, binary=binary) == receipt
+        invoke(project, lock=True, binary=binary, env=no_nix)
+        invoke(project, binary=binary, env=no_nix)
+        assert anchor.lstat().st_ino == inode and anchor.lstat().st_nlink == 3
+    assert not trace.exists()
+    moved = folder / "moved"
+    run(["git", "-c", "core.hooksPath=/dev/null", "worktree", "move", other, moved], primary, env)
+    release(primary, expected)
+    prune(binary, folder, env, 0)
+    store.collect()
+    assert installed(store, moved, "base") == expected
+    assert anchor.lstat().st_ino == inode and anchor.lstat().st_nlink == 2
+    invoke(moved, binary=binary, env=no_nix)
+    assert not trace.exists() and inspect(moved, env=env, binary=binary) == receipt
+    print("two cold writers shared one registered inode, reseeding, worktree move, release and GC kept the survivor")
+
+    work = folder / "untrusted"
+    seed(work, "npm", "base")
+    frozen = (moved / "clot.lock").read_bytes()
+    (work / "clot.lock").write_bytes(frozen)
+    roots.chmod(0o755)
+    invoke(work, binary=binary, env=env, error="owner-only")
+    roots.chmod(0o700)
+    inner = work / "pins"
+    inner.mkdir(mode=0o700)
+    invoke(work, binary=binary, env=dict(env, CLOT_ROOTS=str(inner)), error="separate")
+    invoke(work, binary=binary, env=dict(env, NIX_STATE_DIR=str(inner)), error="qualified local Nix store")
+    side = folder / "alias"
+    side.symlink_to(roots)
+    invoke(work, binary=binary, env=dict(env, CLOT_ROOTS=str(side)), error="owner-only")
+    alias = folder / "renamed"
+    roots.rename(alias)
+    invoke(work, binary=binary, env=dict(no_nix, CLOT_ROOTS=str(alias)), error="nix failed")
+    assert trace.exists() and not (work / "node_modules").is_symlink()
+    alias.rename(roots)
+    trace.unlink()
+    entry, = roots.glob("*.record")
+    value = entry.read_bytes()
+    entry.write_bytes(b"../wrong\n" + str(expected).encode())
+    invoke(work, binary=binary, env=no_nix, error="invalid Clot retention record")
+    entry.write_bytes(value)
+    assert not trace.exists()
+    near = folder / "near"
+    seed(near, "npm", "base")
+    file = near / "package-lock.json"
+    file.write_bytes(file.read_bytes() + b"\n")
+    invoke(near, env=env, binary=binary, lock=True)
+    invoke(near, env=no_nix, binary=binary)
+    different = installed(store, near, "base")
+    assert different != expected and json.loads(inspect(near, env=env, binary=binary))["nar_hash"] == json.loads(receipt)["nar_hash"]
+    (work / "clot.lock").write_bytes(frozen.replace(expected.name.encode(), different.name.encode()))
+    invoke(work, binary=binary, env=env, error="clot.lock does not match")
+    assert not (work / "node_modules").is_symlink()
+    (work / "clot.lock").write_bytes(frozen)
+    mirror = folder / "archives"
+    shutil.copytree(FIXTURES / "archives", mirror)
+    tar = mirror / "clot-a-1.0.0.tgz"
+    old = tar.stat()
+    payload = tar.read_bytes()
+    tar.write_bytes(bytes([payload[0] ^ 1]) + payload[1:])
+    os.utime(tar, ns=(old.st_atime_ns, old.st_mtime_ns))
+    invoke(work, binary=binary, env=no_nix, mirror=mirror, error="integrity mismatch")
+    assert not trace.exists() and not (work / "node_modules").is_symlink()
+    invoke(work, binary=binary, env=no_nix)
+    assert not trace.exists() and lease(work, expected).lstat().st_ino == inode
+    print("rejected forged same-NAR output, stale bytes, copied or moved trust, unsafe modes, store drift and mirror substitution")
+
+    foreign = roots / ("clot-v1-" + "a" * 64 + "-1-1")
+    foreign.symlink_to(expected)
+    foreign_file = roots / "not-a-pin"
+    foreign_file.write_bytes(b"private")
+    for project, tree in ((near, different), (work, expected), (moved, expected)):
+        release(project, tree)
+    prune(binary, folder, env, 2)
+    assert foreign.is_symlink() and foreign_file.read_bytes() == b"private"
+    store.collect()
+    assert not expected.exists() and not different.exists()
+    invoke(work, binary=binary, env=env)
+    assert installed(store, work, "base") == expected
+    release(work, expected)
+    prune(binary, folder, env, 1)
+    print("final release freed only eligible anchors and offline replay rebuilt the exact collected generation")
+
+
+def interrupted(store, folder):
+    from isolated import install_tools
+
+    gate = folder / "gate"
+    gate.mkdir()
+    shim = gate / "host"
+    shim.write_text(f"""#!/bin/sh
+set -eu
+"{store.root / 'host'}" "$@"
+if test "$1" = attach && test -n "$5" && test -f "{gate / 'pause'}"; then
+    touch "{gate / 'ready'}"
+    for i in $(seq 1 1000); do
+        test ! -e "{gate / 'done'}" || exit 0
+        sleep 0.02
+    done
+    exit 1
+fi
+""")
+    shim.chmod(0o700)
+    package = install_tools(store, store.root / "clot", store.root / "verifier", "interrupt-package",
+                            store.root / "source/tests/isolated.nix", host=shim)
+    binary = package / "bin/clot"
+    roots = folder / "pins"
+    roots.mkdir(mode=0o700)
+    env = dict(store.env, CLOT_ROOTS=str(roots))
+    base, work = folder / "base", folder / "work"
+    seed(base, "npm", "base")
+    invoke(base, lock=True, binary=binary, env=env)
+    linked_worktree(base, work, ["package.json", "package-lock.json", "clot.lock"], env)
+    deny, trace = deny_nix(folder, env)
+    for project in (base, work):
+        invoke(project, binary=binary, env=deny)
+    old = installed(store, work, "base")
+    previous = store.closure(old)
+    seed(work, "npm", "change")
+    invoke(work, binary=binary, env=env, lock=True)
+    next_tree = store.store / json.loads((work / "clot.lock").read_text())["root"]
+    following = store.closure(next_tree)
+    assert len(previous & following) == 3 and len(previous - following) == len(following - previous) == 2
+    (gate / "pause").touch()
+    args = [*command(binary, work, "npm"), "--locked"]
+    with subprocess.Popen(args, cwd=work, env=deny, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as writer:
+        try:
+            end = time.monotonic() + 45
+            while not (gate / "ready").exists():
+                if writer.poll() is not None:
+                    raise AssertionError(writer.communicate())
+                if time.monotonic() >= end:
+                    raise TimeoutError("no shared root")
+                time.sleep(0.01)
+            assert not trace.exists() and lease(work, next_tree).lstat().st_nlink == 2
+            with (roots / ".anchors.lock").open("rb") as fd:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError:
+                    pass
+                else:
+                    raise AssertionError("pruning is not excluded")
+            invoke(work, env=env, binary=binary, error="another install is active")
+            store.collect()
+            for project in (work, base):
+                assert installed(store, project, "base") == old
+        finally:
+            if writer.poll() is None:
+                writer.kill()
+            (gate / "done").touch()
+        writer.communicate(timeout=10)
+        assert writer.returncode == -signal.SIGKILL
+    prune(binary, folder, env, 0)
+    store.collect()
+    assert installed(store, work, "base") == old and store.closure(next_tree) == following
+    invoke(work, binary=binary, env=deny)
+    assert not trace.exists() and installed(store, work, "change") == next_tree
+    release(work, old)
+    prune(binary, folder, env, 0)
+    store.collect()
+    assert installed(store, base, "base") == old
+    release(base, old)
+    prune(binary, folder, env, 1)
+    store.collect()
+    assert all(not p.exists() for p in previous - following)
+    assert installed(store, work, "change") == next_tree and store.closure(next_tree) == following
+    release(work, next_tree)
+    prune(binary, folder, env, 1)
+    store.collect()
+    assert all(not p.exists() for p in following)
+    print("post-link pause excluded prune, SIGKILL and GC preserved both trees, final release freed only unshared outputs")
+
+
+def qualify_pins(store):
+    store.validate()
+    for test in (retained, interrupted):
+        with tempfile.TemporaryDirectory(dir=store.root, prefix="pins-") as directory:
+            test(store, Path(directory))

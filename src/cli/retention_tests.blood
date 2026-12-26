@@ -1,0 +1,156 @@
+namespace clot
+
+@derive(Copy, Eq, Hash)
+priv enum AnchorWriter { Free, Seeding, Pruning }
+
+@derive(Copy, Eq, Hash)
+priv enum Client { Absent, Linked, Published, Hidden }
+
+@derive(Copy, Eq, Hash)
+priv struct SharedRoot {
+    writer: AnchorWriter = .Free
+    present: bool = false
+    registered: bool = false
+    ready: bool = false
+    left: Client = .Absent
+    right: Client = .Absent
+}
+
+@derive(Copy, Eq, Show)
+priv enum RootAction {
+    Start, Register, Expose, CheckOne, Prune, Interrupt,
+    LinkLeft, LinkRight, ShowLeft, ShowRight, CrashLeft, CrashRight,
+    HideLeft, HideRight, UnlinkLeft, UnlinkRight, Collect
+}
+
+@derive(Copy)
+priv struct RootProtocol {
+    unlocked: bool = false
+    premature: bool = false
+}
+
+priv fn root_step(s: SharedRoot, action: RootAction) -> SharedRoot {
+    let next = s
+    match action {
+        .Start => {
+            next.writer = .Seeding
+            next.present = true
+            next.registered = false
+        },
+        .Register => next.registered = true,
+        .Expose => {
+            next.ready = true
+            next.writer = .Free
+        },
+        .CheckOne => next.writer = .Pruning,
+        .Prune => {
+            next.ready = false
+            next.registered = false
+            next.writer = .Free
+        },
+        .Interrupt => next.writer = .Free,
+        .LinkLeft => next.left = .Linked,
+        .LinkRight => next.right = .Linked,
+        .ShowLeft => next.left = .Published,
+        .ShowRight => next.right = .Published,
+        .CrashLeft | .HideLeft => next.left = .Hidden,
+        .CrashRight | .HideRight => next.right = .Hidden,
+        .UnlinkLeft => next.left = .Absent,
+        .UnlinkRight => next.right = .Absent,
+        .Collect => if s.writer != .Seeding && !s.registered { next.present = false },
+    }
+    next
+}
+
+impl verify.Model<SharedRoot, RootAction> for RootProtocol {
+    fn init(_m: Self, mut out: Vec<SharedRoot>) {
+        out.push(SharedRoot {})
+    }
+
+    fn actions(m: Self, s: SharedRoot, mut out: Vec<RootAction>) {
+        if s.writer == .Free {
+            if !s.ready { out.push(.Start) }
+            else if s.left == .Absent && s.right == .Absent { out.push(.CheckOne) }
+        }
+        if s.writer == .Seeding {
+            if !s.registered { out.push(.Register) }
+            if s.registered || m.premature { out.push(.Expose) }
+        }
+        if s.writer == .Pruning { out.push(.Prune) }
+        if s.writer != .Free { out.push(.Interrupt) }
+        if s.ready && (s.writer == .Free || m.unlocked) {
+            if s.left == .Absent { out.push(.LinkLeft) }
+            if s.right == .Absent { out.push(.LinkRight) }
+        }
+        if s.left == .Linked {
+            if s.ready && s.present { out.push(.ShowLeft) }
+            out.push(.CrashLeft)
+        }
+        if s.right == .Linked {
+            if s.ready && s.present { out.push(.ShowRight) }
+            out.push(.CrashRight)
+        }
+        if s.left == .Published { out.push(.HideLeft) }
+        if s.right == .Published { out.push(.HideRight) }
+        if s.left == .Hidden { out.push(.UnlinkLeft) }
+        if s.right == .Hidden { out.push(.UnlinkRight) }
+        out.push(.Collect)
+    }
+
+    fn step(m: Self, s: SharedRoot, action: RootAction) -> Option<SharedRoot> {
+        let enabled: Vec<RootAction> = []
+        verify.Model.actions(m, s, mut enabled)
+        if enabled.contains(action) { .Some(root_step(s, action)) } else { .None }
+    }
+
+    fn check(_m: Self, s: SharedRoot, mut broken: Vec<verify.FailureId>) {
+        if (s.left == .Published || s.right == .Published) && (!s.registered || !s.present) {
+            broken.push(verify.FailureId.invariant("anchor", .Custom("published tree can be collected")))
+        }
+    }
+}
+
+test "publication keeps both hardlinks live until the last one is removed" {
+    let spec = verify.spec<RootProtocol, SharedRoot, RootAction>(RootProtocol {})
+    let result = spec.try_explore(.{ name: "retention" })
+    result.verdict.assert_proved()
+    assert result.space.is_exhausted()
+    let together = 0u64
+    for i in 0..result.space.states_len() {
+        let .Some(s) = result.space.get_cloned(i) else {
+            assert false
+            return
+        }
+        if s.left != .Absent || s.right != .Absent {
+            assert s.ready && s.registered && s.present && s.writer == .Free
+        }
+        if s.left == .Published && s.right == .Published { together += 1 }
+    }
+    assert together == 1
+    assert result.space.states_len() == 22
+    assert result.space.generated_edges() == 72
+}
+
+priv fn loses_root(protocol: RootProtocol, expected: Vec<RootAction>) needs { std.test.Asserts } {
+    let mutant = verify.spec<RootProtocol, SharedRoot, RootAction>(protocol)
+    let result = mutant.try_explore(.{ name: "lost root" })
+    result.verdict.assert_violated()
+    let .Violated { witness: .Trace { steps, .. }, .. } = result.verdict else {
+        assert false
+        return
+    }
+    assert steps == expected
+    let s = SharedRoot {}
+    for action in steps { s = root_step(s, action) }
+    let collected = root_step(s, .Collect)
+    assert collected.left == .Published && !collected.present
+}
+
+test "publication serializes hardlink creation with the one-link prune check" {
+    loses_root(RootProtocol { unlocked: true },
+               [.Start, .Register, .Expose, .CheckOne, .LinkLeft, .ShowLeft, .Prune])
+}
+
+test "publication registers a shared anchor before exposing it" {
+    loses_root(RootProtocol { premature: true }, [.Start, .Expose, .LinkLeft, .ShowLeft])
+}

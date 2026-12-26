@@ -74,7 +74,8 @@ def callbacks(tmp):
             '    let data = read("workspace.blood")\n    "$data${std.json.encode_pretty')
     replace("verify/main.blood", "clotplan.render(frozen)",
             'clotplan.render(frozen, { path => std.sys.Stdio.eprintln(std.sys.Fs.read_text(path) ?? "")\n            "" })')
-    replace("cli/install.blood", "clotplan.render(inputs)", 'clotplan.render(inputs, { _ => "" })')
+    for entry in ("cli/install.blood", "cli/companion.blood"):
+        replace(entry, "clotplan.render(inputs)", 'clotplan.render(inputs, { _ => "" })')
     blood(tmp, "check", "src")
     try:
         graph(tmp)
