@@ -28,10 +28,12 @@ def timed(run, project, mode, mirror, route, *, scratch=False):
     args = ["install", project / "app", "--" + mode, "--mirror", mirror]
     # A process-local Mac Nix store must be able to initialize its own build sandbox.
     wrapper = [] if scratch else DAEMON
+    original = mixed.inputs(project)
     output, cost = measure([*wrapper, run.cli, *args], project, run.env)
+    assert mixed.inputs(project) == original
     record = json.loads(output)
     assert record["route"] == route and record["observations"] == 21
-    return record, dict(**cost, route=route, changed=record["changed"])
+    return record, dict(**cost, route=route, changed=record["changed"], target=record["target"])
 
 
 def clean_pair(cli, fixture, seed, native, i):
@@ -123,6 +125,11 @@ def one_pair(cli, fixture, base, seed, native, opposite, index, start):
         for mode in MODES:
             proof, paths = assert_proof(runs[mode], consumers[mode], records[mode], expected, fixture)
             assert proof["target"] == common["target"] and paths == original
+            if step == "irrelevant":
+                assert proof["observed"] != common["observed"]
+                assert proof["selected"] == common["selected"]
+            else:
+                assert proof == common
 
     run_pair("fresh", "tracked", native)
     run_pair("repeat", "tracked", native, changed_link=False)
@@ -133,13 +140,18 @@ def one_pair(cli, fixture, base, seed, native, opposite, index, start):
         replace_leaf(project, seed.source, "spare", other)
         seed.check(project)
 
-    changes = {mode: provider(base, start + 2 * index + offset) for offset, mode in enumerate(MODES)}
+    assigned = order(index // 2)
+    changes = {mode: provider(base, start + 2 * index + offset) for offset, mode in enumerate(assigned)}
     for phase in ("novel", "crossover"):
         for mode in order(index):
             key = mode if phase == "novel" else next(m for m in MODES if m != mode)
             source, value = changes[key]
             run, project = runs[mode], consumers[mode]
             replace_leaf(project, source, "lib", "provider")
+            now = mixed.inputs(project)
+            assert set(now) == {str(k) for k in seed.frozen}
+            assert {str(k) for k, v in seed.frozen.items() if v != now[str(k)]} == {
+                "lib/package-lock.json", "lib/vendor/provider.tgz"}
             result, cost = timed(run, project, mode, mirror, "nix")
             assert cost["changed"] and cost["builds"] == (4 if phase == "novel" else 0), (phase, cost)
             assert rows.setdefault(key, result["target"]) == result["target"]
@@ -151,7 +163,7 @@ def one_pair(cli, fixture, base, seed, native, opposite, index, start):
     for mode in MODES:
         seed.check(consumers[mode])
         assert runs[mode].call(admissions[mode], "proof") == common
-    return dict(order=order(index), samples=sample, targets=rows, load=os.getloadavg())
+    return dict(order=order(index), assignment=assigned, samples=sample, targets=rows, load=os.getloadavg())
 
 
 def profiles(cli, fixture, work, seed, native):
@@ -191,7 +203,9 @@ def benchmark(cli, fixture, rounds, start, *, cold=True):
             for i in range(rounds):
                 print("Fresh store trial", i + 1, file=sys.stderr, flush=True)
                 data["cold"].append(clean_pair(cli, fixture, origin, native, i))
-    return dict(**data, after=inventory())
+    calls = [event for row in data["warm"] for group in row["samples"].values() for event in group.values()]
+    calls.extend(event for row in data["cold"] for event in row["samples"].values())
+    return dict(**data, after=inventory(), commands=len(calls), errors=sum(c["code"] != 0 for c in calls))
 
 
 if __name__ == "__main__":

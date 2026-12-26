@@ -42,7 +42,7 @@ def measure(command, cwd, env):
         raise RuntimeError((p.returncode, command[0], p.stderr.decode()[-1300:]))
     cpu = 1000 * (after.ru_utime + after.ru_stime - before.ru_utime - before.ru_stime)
     builds = len(re.findall(rb"building '/[^']+\.drv'", p.stderr))
-    return p.stdout, dict(ms=round(ms, 3), cpuMs=round(cpu, 3), builds=builds)
+    return p.stdout, dict(ms=round(ms, 3), cpuMs=round(cpu, 3), builds=builds, code=p.returncode)
 
 
 def invoke(run, project, args, fast=False):

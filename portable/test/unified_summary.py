@@ -31,12 +31,16 @@ def benchmark(data):
     assert data["before"]["daemon"]["url"] == data["after"]["daemon"]["url"] == "daemon"
     warm = data["warm"]
     cold = data["cold"]
-    assert len(warm) == len(cold)
+    assert data["errors"] == 0 and len(data["profiles"]) == 3
+    assert data["commands"] == len(ARMS) * (len(STEPS) * len(warm) + len(cold))
     order(warm)
-    order(cold)
+    if cold:
+        assert len(warm) == len(cold)
+        order(cold)
     original = warm[0]["targets"]["base"]
     new = set()
-    for row in warm:
+    for i, row in enumerate(warm):
+        assert tuple(row["assignment"]) == (ARMS[::-1] if (i // 2) % 2 else ARMS)
         assert row["targets"]["base"] == original
         for mode in ARMS:
             target = row["targets"][mode]
@@ -47,21 +51,34 @@ def benchmark(data):
             assert set(samples) == set(STEPS)
             for step, sample in samples.items():
                 hit = mode == "tracked" and step in ("fresh", "repeat", "irrelevant", "revert")
+                expected = mode if step == "novel" else ("tracked" if mode == "nix" else "nix")
+                key = expected if step in ("novel", "crossover") else "base"
+                assert sample["target"] == row["targets"][key]
                 assert sample["route"] == ("tracked" if hit else "nix")
                 assert sample["changed"] == (step not in ("repeat", "irrelevant"))
                 assert sample["builds"] == (4 if step == "novel" else 0)
-                assert sample["ms"] > 0 and sample["cpuMs"] > 0
+                assert sample["ms"] > 0 and sample["cpuMs"] > 0 and sample["code"] == 0
     for pair in cold:
         assert pair["equal"] and pair["narCount"] == 22 and pair["plan"] == original["plan_sha256"]
+        assert pair["samples"]["nix"]["target"] == pair["samples"]["tracked"]["target"]
         for sample in pair["samples"].values():
-            assert sample["builds"] == 23 and sample["route"] == "nix" and sample["changed"]
+            assert sample["target"]["plan_sha256"] == pair["plan"]
+            assert sample["code"] == 0 and sample["builds"] == 23 and sample["route"] == "nix" and sample["changed"]
     for profile in data["profiles"]:
         for stage in ("admit", "explicit", "retained"):
             calls = [key for key, _ in profile[stage]["spans"] if key.startswith("nix")]
-            assert (not calls) == (stage == "retained")
+            required = ["nix build", "nix path-info", "nix store"]
+            if stage == "admit":
+                required.append("nix-store")
+            assert sorted(calls) == (sorted(required) if stage != "retained" else [])
+            assert sum(key == "select" for key, _ in profile[stage]["spans"]) == 1
     results = {step: compare([{arm: row["samples"][arm][step] for arm in ARMS} for row in warm])
                for step in STEPS}
-    results["cold"] = compare([row["samples"] for row in cold])
+    if cold:
+        results["cold"] = compare([row["samples"] for row in cold])
+    for edit in ("novel", "crossover"):
+        results[edit].pop("ratio")
+        results[edit].pop("wins")
     for label, steps in (("admitAndFresh", ("admit", "fresh")), ("sequence", STEPS)):
         results[label] = compare([{arm: {field: sum(row["samples"][arm][s][field] for s in steps)
                                          for field in ("ms", "cpuMs", "builds")} for arm in ARMS} for row in warm])
@@ -74,8 +91,10 @@ def summary(data):
     report = benchmark(data)
     print("Median wall times per operation in milliseconds")
     for step, result in report["results"].items():
+        details = (f'    paired {result["ratio"][1]:.2f}x    wins {result["wins"]}/{report["pairs"]}'
+                   if "ratio" in result else "    different versions")
         print(f'{step:>14}    explicit {result["nix"]["ms"][1]:8.2f}    tracked {result["tracked"]["ms"][1]:8.2f}'
-              f'    paired {result["ratio"][1]:.2f}x    wins {result["wins"]}/{report["pairs"]}')
+              + details)
     print("Fresh reuse threshold", "passed" if report["passed"] else "missed")
 
 
