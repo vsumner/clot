@@ -99,6 +99,7 @@ if __name__ == "__main__":
         drive(local, "tests/recovery.py", cli)
         drive(local, "tests/incremental.py")
         drive(local, "tests/proof.py")
+        drive(local, "tests/companion.py")
         drive(local, "tests/auth.py")
         local.binary = cli
         qualify(local)

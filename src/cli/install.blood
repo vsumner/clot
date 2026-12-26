@@ -6,6 +6,7 @@ priv struct Install {
     mirror: str
     policy: str
     expected: Option<str>
+    locked: bool = false
 }
 
 priv fn managed_dir(path: str) needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
@@ -218,14 +219,18 @@ priv fn stage(move held: Retained, session: Session) -> Staged
     Staged { permit: move permit, tree, target, changed }
 }
 
-priv fn frozen_inputs(job: Install) -> clotplan.Frozen needs { std.sys.Fs }
-    fails { InstallError, std.sys.IoError, std.Malformed } {
-    let file = match job.adapter {
+priv fn lock_name(adapter: str) -> str fails { InstallError } {
+    match adapter {
         "npm" => "package-lock.json",
         "pnpm" => "pnpm-lock.yaml",
         "bun" => "bun.lock",
         _ => fail InstallError { reason: "unsupported lock adapter" }
     }
+}
+
+priv fn frozen_inputs(job: Install) -> clotplan.Frozen needs { std.sys.Fs }
+    fails { InstallError, std.sys.IoError, std.Malformed } {
+    let file = lock_name(job.adapter)?
     clotverify.read(job.adapter, clotverify.Files {
         manifest: "${job.project}/package.json"
         lock: "${job.project}/$file"
@@ -239,6 +244,7 @@ priv struct Snapshot {
     planned: str
     hint: str
     observed: str
+    companion: str = ""
 }
 
 priv fn publish(move ready: Staged, job: Install, snapshot: Snapshot, session: Session) -> Published
@@ -249,8 +255,9 @@ priv fn publish(move ready: Staged, job: Install, snapshot: Snapshot, session: S
         if changed && (std.sys.Fs.read_link(next) ?? "") == target { std.sys.Fs.remove(next) ?? () }
         abort(move permit)
     }
+    let saved = if job.locked { snapshot.companion.clone() } else { snapshot.planned.clone() }
     require(frozen_inputs(job)? == snapshot.inputs
-            && std.sys.Fs.read_text(snapshot.plan_file)? == snapshot.planned
+            && std.sys.Fs.read_text(snapshot.plan_file)? == saved
             && std.sys.Fs.read_text("$tree/package.json")? == snapshot.inputs.manifest
             && std.sys.Fs.read_text("$tree/clot-plan.json")? == snapshot.planned,
             "frozen inputs changed during install")?
@@ -284,9 +291,10 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     }
     defer writer.release()
     let inputs = frozen_inputs(job)?
-    let plan_file = "${job.project}/${job.adapter}.plan.json"
     let planned = clotplan.render(inputs)?
-    require(std.sys.Fs.read_text(plan_file)? == planned, "stale plan")?
+    let plan_file = if job.locked { "${job.project}/clot.lock" } else { "${job.project}/${job.adapter}.plan.json" }
+    let saved = if job.locked { read_companion(plan_file)? } else { std.sys.Fs.read_text(plan_file)? }
+    require(job.locked || saved == planned, "stale plan")?
     let state = "${job.project}/.clot"
     let previous = prior_link(live)?
     let store = store_dir()?
@@ -298,8 +306,8 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     let prior: Option<str> = if path == job.policy { .None } else { previous_observation(path) ?? .None }
     let hint = prior.clone() ?? ""
     let observed = observation(inputs)
-    let snapshot = Snapshot { inputs, plan_file, planned, hint, observed }
-    let built = realize(job, session, snapshot)?
+    let snapshot = Snapshot { inputs, plan_file, planned, hint, observed, companion: if job.locked { saved } else { "" } }
+    let built = if job.locked { realize_companion(job, session, snapshot)? } else { realize(job, session, snapshot)? }
     let held = retain(move built, session)?
     let ready = stage(move held, session)?
     let result = publish(move ready, job, snapshot, session)?
