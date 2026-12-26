@@ -40,7 +40,7 @@ accept-flake-config = false' \
 echo "$run"
 ```
 
-The serial archive used `.lab/portable/pack` and `.lab/portable/zones-pack`. The 16-checkout comparison ran only on the later build. The new trials used `.lab/portable/check-tools`. Each JSON record identifies the actual immutable executable. For the earlier npm, pnpm and Bun trials, the pinned tools and references from the original `./check` must also be present. Run `./check --worktrees` first to prepare `.clot/worktree-demo`. From the same shell as above, use the following commands with a fresh output directory.
+The serial archive used `.lab/portable/pack` and `.lab/portable/zones-pack`. The 16-checkout comparison ran only on the later build. The combined trials used the packaged commands at `142baa3`. The current public executable still has the same store path. The later zone command supports the direct peer case. Use the measured snapshot below to recover the earlier zone executable. Each JSON record identifies the actual immutable executable. For the earlier npm, pnpm and Bun trials, the pinned tools and references from the original `./check` must also be present. Run `./check --worktrees` first to prepare `.clot/worktree-demo`. From the same shell as above, use the following commands with a fresh output directory.
 
 ```sh
 (
@@ -65,6 +65,11 @@ accept-flake-config = false'
 Use the same local serial release for each comparison. Commit `86569c2` packages the original two commands and all the tool inputs for this trial. The following steps work in the local history containing that commit. Insert these lines inside the first subshell above, immediately after the `trial` function definition. The new trial directory holds an isolated copy of the earlier sources.
 
 ```sh
+mkdir "$run/measured"
+git archive 142baa3 flake.lock portable | tar -x -C "$run/measured"
+nix --extra-experimental-features 'nix-command flakes' --option allow-import-from-derivation false \
+  --option substituters "" --option builders "" build --offline --no-substitute \
+  --out-link "$run/baseline" -f "$run/measured/portable/tools.nix"
 mkdir "$run/serial"
 git archive 86569c2 flake.lock portable | tar -x -C "$run/serial"
 nix --extra-experimental-features 'nix-command flakes' --option allow-import-from-derivation false \
@@ -72,15 +77,33 @@ nix --extra-experimental-features 'nix-command flakes' --option allow-import-fro
   --out-link "$run/previous" -f "$run/serial/portable/tools.nix"
 trial portable/test/first.py "$lab/fixture" \
   --serial "$run/previous/clot/bin/clot" "$run/previous/zones/bin/clot-zones" \
-  --combined "$tools/clot/bin/clot" "$tools/zones/bin/clot-zones" \
+  --combined "$run/baseline/clot/bin/clot" "$run/baseline/zones/bin/clot-zones" \
   --rounds 12 > "$run/first.json"
 ```
 
 [First admission](../../portable/test/first.py) runs a warm-up pair per workload, then 12 alternating pairs, each in fresh private state. It compares different executables on identical inputs. It rejects builds, foreign destinations, changed frozen inputs and any difference in the full verified results or observed Node behavior. It includes registration, publication and process exit. Recalculation and native output checks run afterward. There is no claim about download speed or concurrent throughput.
 
+## Replay the unchanged zone inputs
+
+[The replay](../../portable/test/replay_zones.py) requires the measured 48 warm targets still present on the original Mac. Use the same `trial` function inside the first subshell, immediately after building the baseline above. Run it separately from the other timers. This regenerates the npm locks at the *recorded* patch values and expects no builds. Use an otherwise idle experiment directory and let the replay finish before starting other trials.
+
+```sh
+trial portable/test/replay_zones.py "$run/baseline/zones/bin/clot-zones" \
+  "$tools/zones/bin/clot-zones" > "$run/replay.json"
+```
+
+The replay takes targets from both archives, always comparing the combined command at `142baa3` with the peer-aware command at `420e7e6`. Each pair runs the two commands in fresh private directories. Each command installs with `--nix` into one fresh linked checkout, then uses `--tracked` on a second with the network denied. The order balances against the archive, patch and edit phase, with each command first in 24 pairs. Each of the 192 installs must match the recorded plan, derivation, root, closure and live Node behavior. The script checks each full proof for equality within the pair. A separate direct Nix evaluation checks every target outside the timer. The [record](replay.json) carries both executables, the original target digest, a digest of the common proof, elapsed time, child CPU and build counts. The archived replay recorded zero builds. A warm replay cannot establish cold build performance.
+
+| Operation on original non-peer targets | Measured build median | Peer-aware median | Median paired ratio | Range | Peer-aware wins |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| First admission in fresh private state | 376.60 ms | 374.28 ms | 1.003× | 0.72–1.14× | 26/48 |
+| Tracked reuse in a new checkout | 41.84 ms | 41.88 ms | 1.004× | 0.87–1.23× | 27/48 |
+
+The host's one-minute load was 3.3 at the start and 3.0 at the end. The differences were small compared with the spread. The table does not support a speedup or a general guarantee of equal performance.
+
 ## Linux checks
 
-The isolated guest matched all 58 staged inputs, including the Mac target record. Its final executable roots were `/nix/store/r1b0m3zgj6k3f1si2rql60hx37h5nfaw-clot-portable` and `/nix/store/mxy1x3kmrp2dcjq64a8snl5058b1rs3q-clot-zones`. The host supplied local storage, Git and libseccomp. Inside its offline sandbox these commands exercised the packaged Linux entry points after the inputs were staged. `/fixture` held the pinned two JSON files and public archives. `pins/darwin.lock` was the Mac-only experimental result. The tests used the pinned Node and Python on PATH.
+The isolated guest matched all 59 staged inputs at `420e7e6`, including the Mac target record. The later collection control at `6ba6309` ran only on the Mac. Its final executable roots were `/nix/store/r1b0m3zgj6k3f1si2rql60hx37h5nfaw-clot-portable` and `/nix/store/gqjjmm2phswamjgiy9dhjf5man9dfyzi-clot-zones`. The host supplied local storage, Git and libseccomp. The guest used a private Nix store, a dedicated filesystem namespace and [a socket-denial wrapper](../../portable/test/no_network.py) around the process tree. Inside that environment these commands exercised the packaged Linux entry points after staging. `/fixture` held the pinned two JSON files and public archives. `pins/darwin.lock` was the Mac-only experimental result. The tests used the pinned Node and Python on PATH.
 
 ```sh
 nix build --offline --no-substitute --max-jobs 2 --cores 2 --out-link pack -f portable/default.nix clot
@@ -92,7 +115,7 @@ python3 -B portable/test/negatives.py pack/bin/clot /fixture pins/both.lock
 python3 -B portable/test/interruption.py pack/bin/clot /fixture
 python3 -B portable/test/batch.py pack/bin/clot /fixture
 mkdir -p oracles
-python3 -B portable/test/peer_context.py zones-pack/bin/clot-zones
+python3 -B portable/test/peer_context.py zones-pack/bin/clot-zones > peers.json
 python3 -B portable/test/zones_reference.py "$PWD/oracles"
 python3 -B portable/test/zones.py zones-pack/bin/clot-zones
 python3 -B portable/test/matrix.py zones-pack/bin/clot-zones
@@ -132,7 +155,7 @@ python3 -B portable/test/boundary.py
 * Ratios are paired within each round and case. The summary reports the median of the ratios, plus min and max. A ratio of arm medians is usually different. This is one busy Mac, with no CPU pinning or cache flush. For the serial release, one-minute load at cohort start/end was 8.8/15.4, at public start/end 14.5/10.6 and at zones start/end 10.6/13.3. One-minute load at the start/end of each later comparison was 2.7/3.1 for first admission, 3.9/21.6 for the large group, 21.6/22.8 for the public project, 22.8/24.0 for zones and 23.1/14.9 for 16 worktrees. A mid-run one-minute load reading after the eleventh group in the later 100-worktree trial reached 23.94. That group took 2.339 seconds with the companion. The full sample remains in the comparison. For the newer timers child CPU omits daemon work. Separate Python instrumentation adds overhead and records nested spans, so those totals cannot be added to the benchmark.
 * Timers stop on the first failed command or mismatch. Archive creation requires the entire run to succeed. Recorded trials saw zero errors. Earlier development trials were discarded after fixes and repackaging. All measured orderings of each accepted trial are included.
 
-[The offline checker](../../portable/test/results.py) reconciles the six baseline cases against [the historical inventory](../daemon.json), validates recorded reference graphs, verifies the two-target reconstruction, recomputes within-round statistics and demands that seven deliberately altered reports fail, including a first admission for the wrong root, a missing integrity check and an omitted transform. It is a consistency check of local measurements, with no signature or independent attestation.
+[The offline checker](../../portable/test/results.py) reconciles the six baseline cases against [the historical inventory](../daemon.json), validates recorded reference graphs, verifies the two-target reconstruction, recomputes within-round statistics and demands that nine deliberately altered reports fail, including a first admission for the wrong root, a missing integrity check, an omitted transform, a swapped peer and a stale replay target. It is a consistency check of local measurements, with no signature or independent attestation.
 
 ## Sixteen worktrees on the normal daemon
 
@@ -150,4 +173,4 @@ After the comparisons we launched `/usr/bin/true` under the same three wrappers,
 
 ## Recheck the measured objects
 
-`./check --portable-results --live` queries only the archived Apple Silicon targets on this Mac's normal daemon. [The live check](../../portable/test/live_archive.py) walks references from each target, recomputes its physical plan hash and closure digest from Nix metadata, checks the derivation map in reverse and runs Nix content and trust verification on the named paths. It neither builds nor registers roots. If local collection has removed a result, this command will fail. The archived statistics remain readable. `./check --paths` does the independent check for the earlier three-format measurements.
+`./check --portable-results --live` queries only the archived Apple Silicon targets on this Mac's normal daemon. [The live check](../../portable/test/live_archive.py) walks references from each target, recomputes its physical plan hash and closure digest from Nix metadata, checks the derivation map in reverse and runs Nix content and trust verification on the named paths. It also follows the five reader recipes back to the shared verified source and checks each provider. This matched 56 stored plans and their closures, with 235 runtime objects and one build-only reader source verified on the original Mac. It neither builds nor registers roots. If local collection has removed a result, this command will fail. The archived statistics remain readable. `./check --paths` does the independent check for the earlier three-format measurements.

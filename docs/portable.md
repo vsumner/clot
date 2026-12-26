@@ -2,9 +2,11 @@
 
 **Keep the existing manager locks. Store verified Nix results locally.** On the three-zone fixture, a producer changed the running app while the app's own lock stayed identical. Following the locked links to their producers found the change. Adding a second lock to the app would only help if something still did that work.
 
-**On 16 linked checkouts of the same TypeScript fixture, the Clot batch finished in 581 ms median.** Sequential scripts-off npm ci took 12.57 s. The median paired speedup was 22.01×, with all six orderings above 10×. The first checkout alone was 1.04×. npm started with a primed cache and made writable files. Clot started with existing Nix outputs, verified the first install and shared a read-only tree with the other 15. This is the case for reuse. The result does not measure cold installation.
+**On 16 linked checkouts of the same TypeScript fixture, the Clot batch finished in 581 ms median.** Sequential scripts-off npm ci took 12.57 s. The median paired speedup was 22.01×, with all six orderings above 10×. The first checkout alone was 1.04×, with three wins apiece. Batching versus individual Clot calls gave 2.29×. npm started with a primed cache and made writable files. Clot started with existing Nix outputs, verified the first install and shared a read-only tree with the other 15. This is the case for reuse. The result does not measure cold installation.
 
 The two experiments here are separate from [the original three-format CLI](companion.md). The public project uses a bounded flat npm v3 adapter. The zone experiment handles a different npm v3 subset with local links. Neither resolves dependencies. The original npm, pnpm and Bun commands and their optional companion remain available.
+
+The implementation is a feasibility checkpoint. The TypeScript and zone inputs have each passed independently. A single app using both remains untested. [The next test](portable/checks.md#scope) should exercise that boundary before expanding lock support.
 
 See [the Mac measurements](#mac-results), [commands and timing boundaries](portable/protocol.md), or [the guarantees and failure cases](portable/checks.md).
 
@@ -79,7 +81,20 @@ If an edge between projects is absent from the upstream locks, it still needs an
 
 A [second npm fixture](../portable/test/peer_context.py) put the same `reader@1.0.0` archive in two zones. It imports a peer named `provider`. One zone supplied 1.0.0, the other supplied 1.0.1. An edit to the second zone's lock and archive alone moved its provider to 1.0.2. The application lock never changed.
 
-With scripts-off npm, each reader saw its own provider. We made both paths point at one reader directory. Node then reported 1.0.0 twice, with no exception. Hard-linking the same files into two distinct package directories restored the correct results. This agrees with [Node's realpath lookup](https://nodejs.org/docs/latest-v26.x/api/modules.html#package-manager-tips) and [pnpm's separation of peer sets](https://pnpm.io/how-peers-are-resolved). The files can be shared here. The directory Node resolves must preserve the binding. Both Clot modes refused the peer input before touching Nix. This is a regression case for the next adapter, with no claim of peer support in the new zone command.
+With scripts-off npm, each reader saw its own provider. We made both paths point at one reader directory. Node then reported 1.0.0 twice, with no exception. Hard-linking the same files into two distinct package directories restored the correct results. This agrees with [Node's realpath lookup](https://nodejs.org/docs/latest-v26.x/api/modules.html#package-manager-tips) and [pnpm's separation of peer sets](https://pnpm.io/how-peers-are-resolved). The files can be shared here. The directory Node resolves must preserve the binding. Before the extension, at `f7f2d5d`, Clot refused this input in both modes. The current zone command handles this one direct-peer shape.
+
+[Blood binds each reader](../portable/src/zoneplan/plan.blood) to the provider declared in its own zone. A single [verified Nix source](../portable/zones/peer_source.py) supplies the reader files. Each bound instance gets its own real package directory and a direct link to its provider. The producer and reader agree on the provider's exact path. They can share one module cache entry within a zone. The two zones retain distinct entries even when the bytes match.
+
+| Case | Library reads | Binding reads | Compared with the first case |
+| --- | --- | --- | --- |
+| Initial | 1.0.0 | 1.0.1 | Seven runtime paths |
+| Change one provider | 1.0.0 | 1.0.2 | Four paths change |
+| Same version as the library, different payload | 1.0.0 | `alternate` | Four paths change |
+| Same version and payload as the library | 1.0.0 | 1.0.0 | Four paths change, two provider paths with equal NAR hashes |
+
+Both hosts matched scripts-off npm on the four cases and both load orders. Each change preserved the library, its reader and its provider. The binding provider, its reader, the binding and the app changed together. Reverting reused the original admission with Nix unavailable. Across all four cases [the five reader outputs](portable/peers.json) used one verified source derivation per host. The two hosts extracted identical reader files with the same NAR hash. Each used its own store path. That source is a build input. In a disposable Mac store both trees remained loadable after Nix reclaimed it. Removing one checkout's lease and pruning reduced live outputs from eleven to seven. Removing the last released the remaining seven.
+
+A separate control used an actual local package named `path`. Node [gave the built-in module priority](https://nodejs.org/docs/latest-v26.x/api/modules.html#built-in-modules) even though a valid symlink and archive were present. The first implementation accepted that tree. The packaged CLI now rejects such collisions using [the pinned Node runtime's own module list](https://nodejs.org/docs/latest-v26.x/api/module.html#modulebuiltinmodules). A correct store closure by itself cannot establish Node behavior.
 
 ## Real public package check
 
@@ -121,6 +136,8 @@ These are command times in milliseconds on the Mac using its normal Nix 2.36.0 d
 | 100 worktrees including setup, singles → batch | 5679.6 | 831.4 | 5.91× | 4.65–16.46× | 6/6 | 1 |
 | 99 after admission, singles → batch | 5096.9 | 151.6 | 27.27× | 23.28–58.85× | 6/6 | 6 |
 | 100 in a batch, companion → local | 731.8 | 831.4 | 0.90× | 0.59–4.13× | 1/6 | 0 |
+
+The zone timings above use the pre-peer builds at `86569c2` and `142baa3`. The public executable kept the same store path when peer handling was added to the separate zone command. [The warm replay](portable/protocol.md#replay-the-unchanged-zone-inputs) compares `142baa3` with `420e7e6` on the original non-peer targets. All 48 original targets matched across 192 installs, including the plan, derivation, output, references, content hashes and observed Node behavior. No builds ran. Both paired medians rounded to 1.00×. This is a compatibility result. The peer fixture itself was untimed.
 
 **First admission.** The paired comparison uses different CLIs against the same warm objects in new private directories. The serial commands at `86569c2` and the combined commands at `142baa3` produced identical plans, output paths, recipes and NAR hashes. The revised command asks Nix for [all outputs of a derivation](https://nix.dev/manual/nix/2.36/command-ref/new-cli/nix.html) and their closure in one call. It overlaps that read with [recursive content and trust verification](https://nix.dev/manual/nix/2.36/command-ref/new-cli/nix3-store-verify.html), waits for both, checks the root and references and rechecks the inputs before retention. It supports the two single-output recipes tested here. The speedup includes all those changes. It cannot be attributed solely to concurrency. Child CPU medians were 363.7 → 335.6 ms for the public fixture and 254.4 → 231.3 ms for zones. They exclude work inside the daemon.
 

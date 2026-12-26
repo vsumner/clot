@@ -4,7 +4,7 @@ Clot is an experimental JavaScript package manager in [Blood](https://github.com
 
 ## Start with the local study
 
-The [portable install study](docs/portable.md) tests a public TypeScript project on Apple Silicon macOS and x86-64 Linux. It also follows a synthetic app's dependencies across three separate npm locks. The current recommendation is to keep the upstream locks and store verified realizations privately. The study includes a separate Python host, pure Blood planners and its own opt-in commands. All execution of dependency lifecycle scripts is disabled.
+The [portable install study](docs/portable.md) tests a public TypeScript project on Apple Silicon macOS and x86-64 Linux. It follows a synthetic app across three separate npm locks and [tests one reader against two different peer providers](docs/portable.md#what-can-actually-be-shared). The current recommendation is to keep the upstream locks and store verified realizations privately. The study includes a separate Python host, pure Blood planners and its own opt-in commands. All execution of dependency lifecycle scripts is disabled.
 
 For 16 linked checkouts of the same public fixture, the Mac study measured a [22.01× paired median](docs/portable.md#mac-results) against sequential scripts-off npm ci, including Clot's first registration. The first checkout by itself was 1.04×. This comparison uses a primed npm cache and existing Nix outputs. Clot shares one read-only tree.
 
