@@ -22,6 +22,7 @@ const result = {}, readers = {}, providers = {}, peers = {}
 for (const key of process.argv.slice(1)) {
     const name = "@zone/" + key
     const consumer = createRequire(require.resolve(name))
+    assert.throws(() => consumer.resolve("@zone/app"), {code: "MODULE_NOT_FOUND"})
     const value = require(name)
     const reader = createRequire(consumer.resolve("reader"))
     assert.equal(value.own, consumer("provider"))

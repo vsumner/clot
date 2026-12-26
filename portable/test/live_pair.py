@@ -210,6 +210,12 @@ def controls(run):
         refused("wrong injected snapshot")
     assert proof(run, left, "--live") == before
 
+    (left / "reader/node_modules").unlink()
+    proof(run, left, "--live", reject="missing workspace bridge")
+    assert publish(run, left, "--live", fast=True)["changed"]
+    assert proof(run, left, "--live") == before
+    assert os.readlink(pointer) == active and native.observe(left / "app") == native.expected()
+
     moved = run.work / "moved"
     git(source, "worktree", "move", left, moved)
     for op in ("install", "proof"):

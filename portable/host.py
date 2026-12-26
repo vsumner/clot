@@ -368,12 +368,12 @@ def admitted(directory, row):
 def owned(directory, link):
     if not os.path.lexists(link):
         return None
-    require(link.is_symlink(), "refusing to replace foreign node_modules")
+    require(link.is_symlink(), f"refusing to replace foreign {link.name}")
     tree = Path(os.readlink(link))
-    require(tree.parent == STORE and ROOT.fullmatch(tree.name), "foreign node_modules target")
+    require(tree.parent == STORE and ROOT.fullmatch(tree.name), f"foreign {link.name} target")
     anchor = directory / tree.name
     registered(anchor, tree)
-    require(os.path.samestat(link.lstat(), anchor.lstat()), "node_modules is a copy, not an active lease")
+    require(os.path.samestat(link.lstat(), anchor.lstat()), f"{link.name} is a copy, not an active lease")
     return tree
 
 
@@ -668,10 +668,10 @@ class Compilation:
                 folder = project if self.adapter else project.parent / owner
             project_dir(folder, directory)
 
-    def recheck(self, project):
+    def recheck(self, project, *, published=False):
         require(capture(project, self.adapter) == (self.request, self.files)
                 and archives(project if self.adapter in MODES else project.parent, self.product, recheck=True) == self.sources,
-                "changed before publication")
+                "inputs changed at publication, rerun install" if published else "changed before publication")
 
     def admission(self, directory):
         row = find_admission(directory, self.key)
@@ -741,16 +741,16 @@ class Checkout:
     def install(self, row):
         return publish(self.directory, self.link, row, self.old, self.recheck)
 
-    def recheck(self):
+    def recheck(self, *, published=False):
         recheck_dir(self.given, self.project, self.held)
-        self.graph.recheck(self.project)
+        self.graph.recheck(self.project, published=published)
 
     def before_admission(self):
         self.recheck()
         require(self.prior() == self.old, "lease changed before admission")
 
     def confirm(self, row, operation):
-        self.recheck()
+        self.recheck(published=self.graph.adapter in MODES and operation == "group publication")
         admitted(self.directory, row)
         require(self.prior() == STORE / row["root"],
                 f"lease changed during {operation}")

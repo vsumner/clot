@@ -148,6 +148,11 @@ if __name__ == "__main__":
         for step, report in result["checkpoints"].items():
             print(f'{step:>10}   {len(report["live"])} live   {len(report["released"])} reclaimed')
         (LAB / "twins-gc.json").write_text(json.dumps(result, indent=2) + "\n")
+    elif mode == "--live-gc":
+        import live_retention
+
+        report = live_retention.check(CLI)
+        (LAB / "live-gc.json").write_text(json.dumps(report, indent=2) + "\n")
     elif mode == "--live":
         import live_checks
         import live_native

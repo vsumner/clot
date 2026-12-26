@@ -12,7 +12,7 @@ from trials import BLOCK, DAEMON
 
 def call(run, *args, fast=False, reject=None):
     env = dict(run.env, PATH="/no-programs") if fast else run.env
-    prefix = BLOCK if fast or env["NIX_REMOTE"] != "daemon" else DAEMON
+    prefix = BLOCK if fast else DAEMON if env["NIX_REMOTE"] == "daemon" else []
     p = subprocess.run([*prefix, run.cli, *args], capture_output=True, env=env, timeout=240)
     if reject is not None:
         assert p.returncode == 2 and not p.stdout and reject.encode() in p.stderr, (args, p)
@@ -132,6 +132,12 @@ def frozen(run):
     repo = Linked(source, zone_files(source))
     projects = [repo.create(run.work / key) for key in ("left", "right")]
     left, right = projects
+    foreign = right / ".clot-ci"
+    foreign.mkdir()
+    for op in ("install", "proof"):
+        call(run, op, right, "--frozen", fast=True, reject="foreign .clot-ci")
+        assert foreign.is_dir() and not any(foreign.iterdir())
+    foreign.rmdir()
     baseline, repeated = call(run, "install-many", "--frozen", *projects)["installs"]
     assert baseline == repeated and baseline["changed"] and baseline["route"] == "nix"
     expected = baseline["target"]

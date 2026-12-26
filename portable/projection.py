@@ -7,7 +7,7 @@ import re
 import shutil
 import stat
 
-from host import Checkout, STORE, admitted, check_live, encode, owned, unique
+from host import Checkout, STORE, admitted, check_live, encode, owned, unique, write
 from inputs import digest, read, require
 from pnpm_workspace import FILE, MEMBER_FILES, inode
 
@@ -45,9 +45,18 @@ def retire(bay):
             shutil.rmtree(gen.rename(unique(bay, "retired")))
 
 
+def empty_marker(bay):
+    marker = bay / "owner"
+    if not os.path.lexists(marker):
+        return False
+    info = marker.lstat()
+    return stat.S_ISREG(info.st_mode) and info.st_size == 0 and info.st_nlink == 1 and os.listdir(bay) == ["owner"]
+
+
 def prune_views(directory):
     for bay in directory.iterdir():
-        if LIVE.fullmatch(bay.name) and not bay.is_symlink() and (bay / "owner").is_file():
+        if (LIVE.fullmatch(bay.name) and not bay.is_symlink() and (bay / "owner").is_file()
+                and not empty_marker(bay)):
             retire(bay)
             for template in bay.glob("bridge-*"):
                 if template.is_symlink() and template.lstat().st_nlink == 1:
@@ -76,11 +85,9 @@ def routes(project, gen, graph):
         return source / node["origin"]
 
     for key, zone in zones.items():
-        if zone["packages"]["adapter"] == FILE:
+        if zone["packages"]["adapter"] == FILE or key == graph["entry"]:
             continue
-        if key == graph["entry"]:
-            slots = gen / "view"
-        elif key == zone["origin"]:
+        if key == zone["origin"]:
             slots = local / key
         else:
             folder = location(zone)
@@ -133,22 +140,28 @@ class LiveCheckout(Checkout):
                 "foreign workspace selector")
         return gen
 
-    def bridges(self, create=False):
+    def bridges(self, create=False, allow_missing=False):
+        changed = False
         for name in self.graph.files:
             if name == "root":
                 continue
             destination = self.project / name / "node_modules"
             template = self.bay / ("bridge-" + name)
             route = "../node_modules/.clot/" + name
-            if create and not os.path.lexists(template):
-                template.symlink_to(route)
-            if create and not os.path.lexists(destination):
+            if not os.path.lexists(destination):
+                if allow_missing:
+                    continue
+                require(create, "missing workspace bridge, rerun install --live")
+                if not os.path.lexists(template):
+                    template.symlink_to(route)
+                require(template.is_symlink() and os.readlink(template) == route and template.lstat().st_nlink == 1,
+                        "foreign workspace bridge template")
                 os.link(template, destination, follow_symlinks=False)
-            if self.old is None and not create and not os.path.lexists(destination):
-                continue
+                changed = True
             require(destination.is_symlink() and template.is_symlink() and os.readlink(destination) == route
                     and inode(destination) == inode(template) and template.lstat().st_nlink == 2,
                     "foreign or missing workspace bridge")
+        return changed
 
     def inspect_view(self, gen, graph, active):
         links, copies = routes(self.project, gen, graph)
@@ -194,12 +207,14 @@ class LiveCheckout(Checkout):
             self.bay.mkdir(mode=0o700)
         private(self.bay)
         marker = self.bay / "owner"
+        if empty_marker(self.bay):
+            marker.unlink()
         if not os.path.lexists(marker):
             require(not os.listdir(self.bay), "foreign workspace state")
-            marker.write_bytes(self.identity)
+            write(self.directory, marker, self.identity)
         require(read(marker) == self.identity, "wrong workspace state")
         retire(self.bay)
-        self.bridges()
+        self.bridges(allow_missing=True)
         self.aliases(self.inspect_old()[2])
 
     def stage(self, gen, row):
@@ -221,7 +236,7 @@ class LiveCheckout(Checkout):
         tree, stale, current = self.inspect_old()
         if tree == STORE / row["root"] and not stale:
             self.aliases(current)
-            return False
+            return self.bridges(create=True)
         self.bridges(create=True)
         gen = unique(self.bay, "generation")
         gen.mkdir(mode=0o700)
@@ -242,7 +257,7 @@ class LiveCheckout(Checkout):
         return True
 
     def confirm(self, row, operation):
-        self.recheck()
+        self.recheck(published=operation == "group publication")
         admitted(self.directory, row)
         active = self.prior()
         require(active and owned(self.directory, active / "lease") == STORE / row["root"],

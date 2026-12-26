@@ -12,25 +12,26 @@ from reference import observe
 TRACE = r"""
 import runpy, sys
 from pathlib import Path
-op, stop, tool = sys.argv[1:4]
-source = Path(tool).resolve().with_name("host.py")
+op, stop, module, tool = sys.argv[1:5]
+source = Path(tool).resolve().with_name(module)
 lines = source.read_text().splitlines()
-match, = [i for i, s in enumerate(lines, 1) if s.strip() == stop]
+matches = {i for i, s in enumerate(lines, 1) if s.strip() == stop}
+assert matches and (module != "host.py" or len(matches) == 1)
 def trace(frame, kind, value):
     if (kind == "line" and frame.f_code.co_filename == str(source)
-            and frame.f_code.co_name == op and frame.f_lineno == match):
+            and frame.f_code.co_name == op and frame.f_lineno in matches):
         print("ready", flush=True)
         sys.stdin.read(1)
     return trace
-sys.argv = sys.argv[3:]
+sys.argv = sys.argv[4:]
 sys.settrace(trace)
 runpy.run_path(tool, run_name="__main__")
 """
 
 
 @contextmanager
-def paused(run, function, statement, *args):
-    command = [sys.executable, "-ISB", "-c", TRACE, function, statement, run.cli, *args]
+def paused(run, function, statement, *args, module="host.py"):
+    command = [sys.executable, "-ISB", "-c", TRACE, function, statement, module, run.cli, *args]
     with subprocess.Popen(command, env=run.env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE) as p:
         try:
