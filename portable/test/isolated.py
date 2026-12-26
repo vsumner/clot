@@ -119,6 +119,65 @@ def without_derivations(tmp, cli):
                 proofRestored=True, linkUnchanged=True)
 
 
+def peer_retention(tmp, cli):
+    import peer_context as peer
+    from linked import Linked, replace_leaf, zone_files
+
+    scratch = Scratch(tmp, keep=False)
+    run = scratch.driver(cli)
+    base, edit = tmp / "old", tmp / "identical"
+    _, old = peer.graph(base, 1)
+    _, new = peer.graph(edit, 0)
+    repo = Linked(base, zone_files(base))
+    a, b = [repo.create(tmp / name) for name in ("first", "second")]
+    initial = run.install(a, "--nix")
+    before = run.call(a, "proof")
+    assert before["target"] == initial["target"] == run.install(b, fast=True)["target"]
+    link = b / "app/node_modules"
+    held = link.lstat()
+    replace_leaf(b, edit, "binding", "provider")
+
+    # Only the disposable store's prepared expression sees the broken binding.
+    entry = run.cli.parents[1] / "share/clot/tree.nix"
+    original = entry.read_text()
+    definition, = re.findall(r"tree = import (/nix/store/\S+-tree.nix) tools", original)
+    recipe = Path(definition).read_text()
+    assert recipe.count("bindingOwner = zone.id;") == 1
+    mutant = entry.with_name("collapsed.nix")
+    mutant.write_text(recipe.replace("bindingOwner = zone.id;", 'bindingOwner = "collapsed";'))
+    previous = {f.name: f.lstat().st_ino for f in run.roots.iterdir()}
+    try:
+        entry.write_text(original.replace(definition, "./collapsed.nix"))
+        run.install(b, "--nix", reject="peer instance shared across owners")
+        assert os.path.samestat(held, link.lstat())
+        assert {f.name: f.lstat().st_ino for f in run.roots.iterdir()} == previous
+        peer.resolve(b, old)
+    finally:
+        entry.write_text(original)
+
+    changed = run.install(b, "--nix")
+    after = run.call(b, "proof")
+    assert changed["changed"] and after["target"] == changed["target"]
+    first, second = [{row["path"] for row in proof["paths"]} for proof in (before, after)]
+    assert len(first) == len(second) == 7 and len(first & second) == 3
+    source, = (tmp / "store").glob("*-clot-peer-source-reader-1.0.0")
+    scratch.collect(first | second, {str(source)})
+    for tree, expected in ((a, old), (b, new)):
+        assert not run.install(tree, fast=True)["changed"]
+        peer.resolve(tree, expected)
+    assert not source.exists()
+    for project, retained, released, result in ((b, first, second - first, changed), (a, set(), first, initial)):
+        (project / "app/node_modules").unlink()
+        pruned = json.loads(subprocess.check_output([run.cli, "prune"], env=run.env, timeout=30))
+        assert pruned == dict(unregistered=[result["target"]["root"]])
+        scratch.collect(retained, released)
+        if retained:
+            peer.resolve(a, old)
+    assert not list(run.roots.iterdir())
+    return dict(before=old, after=new, shared=len(first & second), live=len(first | second),
+                collapsedRefused=True, sourceReclaimed=True)
+
+
 if __name__ == "__main__":
     if not __debug__ or host() != "aarch64-darwin" or len(sys.argv) != 2:
         raise SystemExit("run isolated.py CLOT_ZONES on Apple Silicon macOS without -O")
@@ -127,4 +186,6 @@ if __name__ == "__main__":
         result = check(local.driver(Path(sys.argv[1])), local.collect)
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-") as name:
         result["dropDerivations"] = without_derivations(Path(name), Path(sys.argv[1]))
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-") as name:
+        result["peerControl"] = peer_retention(Path(name), Path(sys.argv[1]))
     print(json.dumps(result, indent=2))

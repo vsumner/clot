@@ -148,6 +148,10 @@ if __name__ == "__main__":
         for step, report in result["checkpoints"].items():
             print(f'{step:>10}   {len(report["live"])} live   {len(report["released"])} reclaimed')
         print("Dropping derivations kept Node usable. A full install restored proof without replacing the link.")
+        peers = result["peerControl"]
+        assert peers["collapsedRefused"] and peers["sourceReclaimed"] and peers["shared"] == 3
+        print("A collapsed peer binding was refused before publication. The old tree stayed usable.")
+        print(f'Both peer trees survived collection of the source. Live outputs went from {peers["live"]} to 7 to 0.')
     elif mode == "--portable-worktrees":
         demo()
     else:
