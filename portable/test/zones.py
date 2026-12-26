@@ -65,7 +65,7 @@ def independent_eval(run, folder, result):
                                       source=(d / "index.js").read_text() if name != "app" else "")
     cmd = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation", "false",
            "--option", "substituters", "", "--option", "builders", "", "build", "--offline", "--no-substitute",
-           "--no-link", "--json", "--file", HERE / "zones/default.nix", "--arg-from-stdin", "snapshot",
+           "--no-link", "--json", "--file", HERE / "default.nix", "--arg-from-stdin", "snapshot",
            "--argstr", "mirror", folder, "tree"]
     direct, = json.loads(subprocess.check_output(cmd, env=run.env, input=json.dumps(packet).encode(), timeout=90))
     assert direct["outputs"] == dict(out="/nix/store/" + result["target"]["root"])

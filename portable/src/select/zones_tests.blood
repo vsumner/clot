@@ -1,4 +1,4 @@
-namespace zoneplan
+namespace clotselect
 
 priv fn seen(key: str) -> Observation {
     Observation { key: key.clone(), present: true, digest: std.text.repeat("f", 64) }
@@ -123,9 +123,9 @@ test "peer binding follows the actual provider even at the same version" (seed: 
     r.members[1].leaves[0].integrity = "new-$seed"
     if t.pick(2) == 1 { r.members[1].leaves.reverse() }
     let after = evaluate(r)?
-    let a = before.product.zones[1].leaves[1]
-    let b = after.product.zones[1].leaves[1]
-    assert a.integrity == b.integrity
+    let a = before.product.zones[1].packages.instances[1]
+    let b = after.product.zones[1].packages.instances[1]
+    assert a.archive == b.archive
     assert a.peers[0].version == b.peers[0].version
     assert a.peers[0].integrity != b.peers[0].integrity
     assert b.peers[0].integrity == "new-$seed"

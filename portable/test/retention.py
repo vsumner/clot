@@ -58,7 +58,7 @@ def check(run, sweep=None):
     assert run.proof(a, initial) == base
     behavior(a, expected)
     behavior(b, expected)
-    run.call(b, "proof", reject="live output differs")
+    run.call(b, "proof", reject="project does not hold the locked tree")
     retried = run.install(b, fast=True)
     assert retried["changed"] and second.resolve(strict=True) == staged
     edited = run.proof(b, retried)

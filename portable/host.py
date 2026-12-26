@@ -1,4 +1,4 @@
-"""Local effects for Clot's two-target npm experiment."""
+"""Realize a frozen Blood product, retain its verified closure and publish one lease."""
 from contextlib import ExitStack, contextmanager
 import fcntl
 import hashlib
@@ -11,15 +11,18 @@ import subprocess
 import sys
 import tempfile
 
-SHARE = Path(__file__).resolve().parents[1] / "share/clot"
-ENGINE = json.loads((SHARE / "engine.json").read_bytes())
-SYSTEM = ENGINE["system"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from inputs import ENGINE, SHARE, SYSTEM, archives, capture, digest, prior, read, require
+
 STORE = Path(ENGINE.get("store", "/nix/store"))
 STATE = Path(ENGINE.get("state", "/nix/var/nix"))
 ROOT = re.compile(r"[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-(?:portable|zones)-tree")
 NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation",
        "false", "--option", "substituters", "", "--option", "builders", ""]
-USAGE = """usage: clot select SYSTEM MANIFEST LOCK POLICY
+USAGE = """usage: clot plan PROJECT
+       clot install PROJECT (--nix | --tracked) [--mirror DIR]
+       clot proof PROJECT
+       clot select SYSTEM MANIFEST LOCK POLICY
        clot merge LEFT RIGHT
        clot lock PROJECT MIRROR POLICY [--refresh]
        clot install PROJECT MIRROR POLICY (--local | --locked)
@@ -28,15 +31,6 @@ USAGE = """usage: clot select SYSTEM MANIFEST LOCK POLICY
        clot proof PROJECT POLICY [--local]
        clot prune
 Set CLOT_ROOTS to a private absolute directory outside the project for all local operations."""
-
-
-def require(condition, message):
-    if not condition:
-        raise ValueError(message)
-
-
-def digest(data):
-    return hashlib.sha256(data).hexdigest()
 
 
 def encode(obj):
@@ -48,23 +42,6 @@ def command(args, data=None, *, quiet=False):
                             stderr=subprocess.PIPE if quiet else None)
     require(result.returncode == 0, f"{Path(args[0]).name} refused the operation")
     return result.stdout
-
-
-def read(path, limit=4096):
-    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
-    with os.fdopen(fd, "rb") as f:
-        st = os.fstat(fd)
-        require(stat.S_ISREG(st.st_mode) and 0 < st.st_size <= limit, f"expected bounded regular {path.name}")
-        data = f.read(limit + 1)
-        require(len(data) == st.st_size, "input size changed while reading")
-        return data
-
-
-def prior(path):
-    try:
-        return read(path)
-    except FileNotFoundError:
-        return None
 
 
 def frozen(project, policy):
@@ -136,29 +113,76 @@ def inspect_closure(tree, drv):
     return info
 
 
-def closure(tree, drv, plan):
+def closure(tree, drv, graph):
     info = inspect_closure(tree, drv)
-    objects = {}
-    for slot in plan["instances"]:
-        link = tree / slot["id"].removeprefix("node_modules/")
-        objects[slot["id"]] = os.readlink(link)
-    require(len(info) == 1 + len(objects) and set(info) == {str(tree), *objects.values()}, "unexpected closure")
-    require(set(info[str(tree)]["references"]) == set(objects.values()), "incomplete root")
-    for slot in plan["instances"]:
-        owner = objects[slot["id"]]
-        require(set(info[owner]["references"]) == {objects[k] for k in slot["links"]}, "wrong instance references")
-    return [dict(path=path, narHash=info[path]["narHash"], references=sorted(info[path]["references"]))
-            for path in sorted(info)]
+    owners = {z["id"]: z for z in graph["zones"]}
+    paths, bound = {}, {}
+    packages = set()
+
+    def link(directory, name):
+        target = os.readlink(directory / name)
+        require(target in info and Path(target).parent == STORE, "link outside verified closure")
+        return target
+
+    def visit(owner, path):
+        if owner in paths:
+            require(paths[owner] == path, "contradictory producer")
+            return
+        paths[owner] = path
+        zone = owners[owner]
+        directory = tree if owner == graph["entry"] else Path(path) / "node_modules"
+        refs = set()
+        for edge in zone["imports"]:
+            target = link(directory, edge["name"])
+            refs.add(target)
+            visit(edge["target"], target)
+
+        plan = zone["packages"]
+        names = {a["integrity"]: a["name"] for a in plan["archives"]}
+        slots = {i["id"]: i for i in plan["instances"]}
+        objects = {}
+
+        def instance(key, parent):
+            slot = slots[key]
+            name = names[slot["archive"]]
+            target = link(parent, name)
+            if key in objects:
+                require(target == objects[key], "bound peer differs from host provider")
+                return target
+            objects[key] = target
+            packages.add(target)
+            children = Path(target) / "node_modules"
+            deps = {instance(child, children) for child in slot["links"]}
+            require(set(info[target]["references"]) == deps, "wrong instance references")
+            if slot.get("peers"):
+                for item in {target, *deps}:
+                    require(bound.setdefault(item, owner) == owner, "peer instance shared across owners")
+            return target
+
+        for key in plan["layout"]:
+            target = instance(key, directory)
+            refs.add(target)
+            for executable in slots[key]["bins"]:
+                require((directory / ".bin" / executable["name"]).resolve(strict=True)
+                        == Path(target) / executable["path"], "wrong executable")
+        require(objects.keys() == slots.keys(), "unreachable package")
+        require(refs == set(info[path]["references"]), "producer outputs differ")
+
+    visit(graph["entry"], str(tree))
+    require(paths.keys() == owners.keys(), "incomplete zone closure")
+    require(set(info) == packages | set(paths.values()), "unexpected closure")
+    records = [dict(path=p, narHash=info[p]["narHash"], references=sorted(info[p]["references"]))
+               for p in sorted(info)]
+    return records, paths
 
 
 def verify(current, drv, tree, plan):
-    require(tree.parent == STORE and ROOT.fullmatch(tree.name) and drv.parent == STORE
-            and drv.suffix == ".drv" and ROOT.fullmatch(drv.stem), "invalid Nix result")
+    require(tree.parent == STORE and ROOT.fullmatch(tree.name), "invalid Nix result")
     require(read(tree / ".clot-plan.json", 4 << 20) == plan, "installed plan differs from selection")
-    paths = closure(tree, drv, json.loads(plan))
+    paths, owners = closure(tree, drv, json.loads(plan))
     row = dict(system=SYSTEM, inputs_sha256=digest(encode(current)), plan_sha256=digest(plan),
                drv=drv.name, root=tree.name, closure_sha256=digest(encode(paths)))
-    return row, paths
+    return row, paths, owners
 
 
 def registered_at(anchor, tree):
@@ -309,11 +333,13 @@ def admit(directory, candidate, row, recheck):
 
 
 def realize(directory, inputs, mirror, expected, recheck):
-    current = shared(inputs)
-    plan = selected(inputs)
+    packet = {key: value.decode() for key, value in inputs.items()}
+    return build(directory, shared(inputs), selected(inputs), mirror, packet, expected, recheck)
+
+
+def build(directory, current, plan, mirror, packet, expected, recheck):
     if expected:
         require(digest(plan) == expected["plan_sha256"], "wrong selected plan")
-    packet = {key: value.decode() for key, value in inputs.items()}
     packet["plan"] = plan.decode()
     args = ["build", "--no-substitute", "--json", "--file", SHARE / "tree.nix",
             "--argstr", "mirror", mirror.resolve(strict=True), "--arg-from-stdin", "snapshot"]
@@ -325,7 +351,7 @@ def realize(directory, inputs, mirror, expected, recheck):
         require(set(built["outputs"]) == {"out"}, "expected one Nix output")
         tree = Path(built["outputs"]["out"])
         require(os.readlink(candidate) == str(tree), "inconsistent Nix build result")
-        row, _ = verify(current, Path(built["drvPath"]), tree, plan)
+        row, _, _ = verify(current, Path(built["drvPath"]), tree, plan)
         require(expected is None or row == expected, "realized contents differ from lock")
         admit(directory, candidate, row, recheck)
         return row
@@ -333,13 +359,13 @@ def realize(directory, inputs, mirror, expected, recheck):
         candidate.unlink(missing_ok=True)
 
 
-def check_live(directory, project, inputs, row):
+def check_live(directory, project, current, plan, row):
     admitted(directory, row)
     tree = STORE / row["root"]
     require(owned(directory, project / "node_modules") == tree, "project does not hold the locked tree")
-    actual, paths = verify(shared(inputs), STORE / row["drv"], tree, selected(inputs))
+    actual, paths, owners = verify(current, STORE / row["drv"], tree, plan)
     require(actual == row, "live contents differ from lock")
-    return dict(target=actual, closure=paths)
+    return paths, owners
 
 
 def prune(directory):
@@ -458,14 +484,101 @@ def local(args, directory, project, option, held):
         if op == "install":
             realize(directory, inputs, Path(args[2]), row, before_admission)
     if op == "proof":
-        result = check_live(directory, project, inputs, row)
+        paths, _ = check_live(directory, project, current, selected(inputs), row)
         recheck()
-        return result
+        return dict(target=row, closure=paths)
     changed = publish(directory, project, row, live, recheck)
     return dict(action=op, target=row, changed=changed)
 
 
+def evaluate(request):
+    with tempfile.NamedTemporaryFile() as tmp:
+        tmp.write(encode(request))
+        tmp.flush()
+        return json.loads(command([SHARE / "select", "compile", tmp.name]))
+
+
+def pins(answer, paths):
+    """Counterfactual per-zone pins, emitted as evidence only."""
+    inputs = {o["key"]: o["digest"] for o in answer["evidence"]}
+    records = {}
+    for zone in answer["product"]["zones"]:
+        owner = zone["id"]
+        records[owner] = dict(system=SYSTEM, manifest=inputs[owner + "/package.json"],
+                              upstream=inputs[owner + "/package-lock.json"],
+                              source=zone["source"], output=paths[owner],
+                              imports={e["name"]: paths[e["target"]] for e in zone["imports"]})
+    return records
+
+
+def workspace(args):
+    op, given = args[0], Path(args[1])
+    project = given.resolve(strict=True)
+    require(not given.is_symlink() and project.is_dir(), "expected a direct project directory")
+    root = project.parent
+    with guard(project, True) as held:
+        request, files = capture(project)
+        answer = evaluate(request)
+        product = answer["product"]
+        sources = archives(root, product)
+        plan = encode(product)
+        require(product["entry"] == project.name and product["system"] == SYSTEM, "unexpected query result")
+
+        def recheck():
+            recheck_dir(given, project, held)
+            require(capture(project) == (request, files) and archives(root, product) == sources,
+                    "changed before publication")
+
+        if op == "plan":
+            recheck()
+            return encode(dict(**answer, selected=sources))
+
+        directory = state()
+        for owner in files:
+            project_dir(root / owner, directory)
+        key = digest(plan)
+
+        def install(row, route, old):
+            changed = publish(directory, project, row, old, recheck)
+            return encode(dict(target=row, changed=changed, route=route, observations=len(answer["evidence"])))
+
+        if op == "proof" or args[2] == "--tracked":
+            with guard(directory, False):
+                if op == "proof" or os.path.lexists(receipt_path(directory, key)):
+                    row = find_admission(directory, product)
+                    require(row["plan_sha256"] == key, "wrong admitted projection")
+                    if op == "proof":
+                        paths, owners = check_live(directory, project, product, plan, row)
+                        recheck()
+                        return encode(dict(target=row, paths=paths, pins=pins(answer, owners),
+                                           observed=answer["evidence"], selected=sources))
+                    return install(row, "tracked", owned(directory, project / "node_modules"))
+
+        with guard(directory, True):
+            old = owned(directory, project / "node_modules")
+
+            def before_admission():
+                recheck()
+                require(owned(directory, project / "node_modules") == old, "lease changed before admission")
+
+            payload = {}
+            for owner, raw in files.items():
+                source = raw.get("index.js", raw.get("app.js", b""))
+                payload[owner] = dict(manifest=raw["package.json"].decode(), source=source.decode())
+            packet = dict(files=payload)
+            if any("app.js" in raw for raw in files.values()):
+                require(len(args) == 5, "first realization requires --mirror DIR")
+                packet["registry"] = str(Path(args[4]).resolve(strict=True))
+            row = build(directory, product, plan, root, packet, None, before_admission)
+            return install(row, "nix", old)
+
+
 def main(args):
+    if len(args) == 2 and args[0] in ("plan", "proof"):
+        return workspace(args)
+    if len(args) in (3, 5) and args[0] == "install" and args[2] in ("--nix", "--tracked"):
+        require(len(args) == 3 or args[3] == "--mirror", USAGE)
+        return workspace(args)
     if len(args) == 5 and args[0] == "select":
         os.execv(SHARE / "select", ["clot-select", *args])
     if len(args) == 3 and args[0] == "merge":
@@ -495,6 +608,6 @@ def main(args):
 if __name__ == "__main__":
     try:
         sys.stdout.buffer.write(main(sys.argv[1:]))
-    except (ValueError, OSError, KeyError, TypeError, subprocess.SubprocessError) as error:
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, RecursionError, subprocess.SubprocessError) as error:
         print(f"clot: {error}", file=sys.stderr)
         sys.exit(2)

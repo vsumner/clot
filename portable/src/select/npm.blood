@@ -22,6 +22,7 @@ priv struct Instance {
     cpu: Vec<str>
     bins: Vec<Bin>
     links: Vec<str>
+    @std.Json(omit_empty: true) peers: Vec<BoundPeer> = []
 }
 
 priv struct Slot {

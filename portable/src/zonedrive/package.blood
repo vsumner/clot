@@ -1,6 +1,0 @@
-Package {
-    name: "zonedrive"
-    entry: "zonedrive.main"
-    caps: [.Env, .Fs, .Stdio]
-    deps: [Dep { name: "zoneplan", caps: [] }]
-}

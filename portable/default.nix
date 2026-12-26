@@ -74,13 +74,16 @@ let
     node = "${pkgs.nodejs_26}/bin/node";
     core = "${core}/bin/clot";
     builder = "${./build.py}";
+    peerSource = "${./zones/peer_source.py}";
+    publish = "${./zones/emit.py}";
   };
   tree = import ./tree.nix inputs { inherit snapshot mirror expected expectedDrv; };
   capture = value: { inherit value; context = builtins.getContext value; };
   recipe = builtins.hashString "sha256" (builtins.toJSON {
     inherit pins blood compilerSource;
     plan = builtins.baseNameOf (toString selector);
-    files = map (builtins.hashFile "sha256") [ ./workspace.blood ./default.nix ./tree.nix ./build.py ];
+    files = map (builtins.hashFile "sha256") [ ./workspace.blood ./default.nix ./tree.nix ./build.py
+      ./zones/peer_source.py ./zones/emit.py ];
   });
   prepare = definition: parameters:
     let
@@ -100,18 +103,25 @@ let
     echo '#!${inputs.python} -ISB' > "$out/bin/clot"
     cat ${./host.py} >> "$out/bin/clot"
     chmod 0555 "$out/bin/clot"
+    cp ${./inputs.py} "$out/bin/inputs.py"
+    ln -s clot "$out/bin/clot-zones"
     cd "$out/share/clot"
     ln -s ${prepared} tree.nix
     ln -s ${inputs.core} select
     ln -s ${combine}/bin/clot combine
     ln -s ${inputs.node} node
-    ln -s ${./policy.json} policy.json
-    echo '${builtins.toJSON { inherit recipe system; }}' > engine.json
+    cp ${./policy.json} policy.json
+    ${inputs.node} -e '
+      const builtins = require("node:module").builtinModules
+      console.log(JSON.stringify({system: "${system}", recipe: "${recipe}", builtins}))
+    ' > engine.json
     cat > pins <<'EOF'
     ${builtins.unsafeDiscardOutputDependency core.drvPath}
     ${builtins.unsafeDiscardOutputDependency pkgs.python3.drvPath}
     ${builtins.unsafeDiscardOutputDependency pkgs.nodejs_26.drvPath}
     ${inputs.builder}
+    ${inputs.publish}
+    ${inputs.peerSource}
     EOF
   '';
 in

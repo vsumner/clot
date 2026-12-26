@@ -1,11 +1,42 @@
-"""Strict importer for the offline, sibling-file subset of npm v3."""
+"""Bounded input snapshots for the Blood planner. No dependency resolution."""
 import base64
 import hashlib
 import json
+import os
+import stat
 from pathlib import Path
 import re
 
-from effects import ENGINE, SYSTEM, digest, prior, read, require
+SHARE = Path(__file__).resolve().parents[1] / "share/clot"
+ENGINE = json.loads((SHARE / "engine.json").read_bytes())
+SYSTEM = ENGINE["system"]
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def read(path, limit=4096):
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as f:
+        st = os.fstat(fd)
+        require(stat.S_ISREG(st.st_mode) and 0 < st.st_size <= limit, f"expected bounded regular {path.name}")
+        data = f.read(limit + 1)
+        require(len(data) == st.st_size, "input size changed while reading")
+        return data
+
+
+def prior(path):
+    try:
+        return read(path)
+    except FileNotFoundError:
+        return None
+
 
 COMPONENT = re.compile(r"[a-z][a-z0-9-]{0,48}")
 VERSION = re.compile(r"(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}")
@@ -31,9 +62,9 @@ def component(name):
 
 
 def declaration(obj):
-    fields(obj, ("name", "version", "dependencies", "optionalDependencies"))
+    fields(obj, ("name", "version", "dependencies", "devDependencies", "optionalDependencies"))
     require(VERSION.fullmatch(obj["version"]), "unsupported local version")
-    for field in ("dependencies", "optionalDependencies"):
+    for field in ("dependencies", "devDependencies", "optionalDependencies"):
         require(type(obj.get(field, {})) is dict, "expected dependency table")
     return digest(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode())
 
@@ -60,8 +91,16 @@ def unpack(owner, manifest, upstream):
     require(type(lock["lockfileVersion"]) is int and lock["lockfileVersion"] == 3 and lock["requires"] is True,
             "expected npm v3")
     table = lock["packages"]
-    require(package.pop("private", None) is True, "synthetic zones must be private")
     root = table[""]
+    if "private" not in package:
+        name = component(root["name"])
+        require(name not in ENGINE["builtins"] and package.get("main") == "app.js"
+                and package.get("type") == "commonjs", "unsupported registry producer")
+        document = dict(manifest=manifest.decode(), upstream=upstream.decode(),
+                        config=read(SHARE / "policy.json").decode())
+        return dict(id=owner, name=name, declaration=declaration(root), bindings=[], leaves=[],
+                    registry=[document])
+    require(package.pop("private") is True and "devDependencies" not in root, "unsupported vendor manifest")
     require(root == package and root["name"] == lock["name"] == "@zone/" + owner
             and package["version"] == lock["version"], "stale zone manifest " + owner)
     signature = declaration(root)
@@ -74,8 +113,10 @@ def unpack(owner, manifest, upstream):
             loc = "node_modules/" + name
             locations.add(loc)
             item = table[loc]
-            if name.startswith("@zone/"):
-                target = component(name.removeprefix("@zone/"))
+            if name.startswith("@zone/") or item.get("link") is True:
+                target = component(spec.removeprefix("file:../"))
+                require(name == "@zone/" + target or component(name) not in ENGINE["builtins"],
+                        "unsupported workspace name")
                 link = "../" + target
                 require(key == "dependencies" and spec == "file:" + link and
                         item == dict(resolved=link, link=True) and item["link"] is True, "unsupported workspace link")
@@ -107,7 +148,12 @@ def capture(project):
         require(len(members) < 32 and not folder.is_symlink() and folder.is_dir(), "missing or invalid producer")
         raw = {"package.json": read(folder / "package.json", 65536),
                "package-lock.json": read(folder / "package-lock.json", 1048576)}
-        if owner != entry:
+        member = unpack(owner, raw["package.json"], raw["package-lock.json"])
+        if member.get("registry"):
+            config = member["registry"][0]["config"].encode()
+            reads.append(dict(key=owner + "/@policy", present=True, digest=digest(config)))
+            raw["app.js"] = read(folder / "app.js", 65536)
+        elif owner != entry:
             raw["index.js"] = read(folder / "index.js", 65536)
         for name, data in raw.items():
             reads.append(dict(key=owner + "/" + name, present=True, digest=digest(data)))
@@ -115,7 +161,6 @@ def capture(project):
         reads.append(dict(key=owner + "/clot.lock", present=companion is not None,
                           digest=digest(companion) if companion is not None else ""))
         files[owner] = raw
-        member = unpack(owner, raw["package.json"], raw["package-lock.json"])
         members[owner] = member
         pending.extend(b["edge"]["target"] for b in member["bindings"])
     composition = prior(root / "clot.zones.json")
@@ -132,7 +177,8 @@ def capture(project):
             fields(edge, ("owner", "name", "target"))
             require(set(edge) == {"owner", "name", "target"}, "incomplete zone edge")
             key = (component(edge["owner"]), edge["name"])
-            require(key not in observed and edge["name"] == "@zone/" + component(edge["target"]),
+            target = component(edge["target"])
+            require(key not in observed and (edge["name"] == "@zone/" + target or component(edge["name"])),
                     "invalid or conflicting zone edge")
             observed.add(key)
             if edge["owner"] in members:
@@ -146,7 +192,12 @@ def archives(root, product):
     result = {}
     for zone in product["zones"]:
         owner = zone["id"]
-        for item in zone["leaves"]:
+        packages = zone["packages"]
+        for item in packages["archives"]:
+            if packages["adapter"] == "npm-v3-flat":
+                result[owner + "/node_modules/" + item["name"]] = item["integrity"]
+                continue
+            require(packages["adapter"] == "npm-v3-vendor", "unknown archive source")
             path = Path(owner) / "vendor" / (item["name"] + ".tgz")
             require(not (root / path.parent).is_symlink(), "vendor must be local")
             data = read(root / path, 1048576)

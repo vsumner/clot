@@ -26,7 +26,7 @@ def qualify(run, pair=None):
     assert set(oracle["packages"]) == expected(host())
     first = run.checkout("first")
     plan = run.call("select", host(), first / "package.json", first / "package-lock.json", POLICY, raw=True)
-    assert set(json.loads(plan)["layout"]) == {"node_modules/" + k for k in expected(host())}
+    assert set(json.loads(plan)["zones"][0]["packages"]["layout"]) == {"node_modules/" + k for k in expected(host())}
     assert not (first / "node_modules").exists()
     row = run.lock(first)["target"]
     assert row["plan_sha256"] == sha(plan)

@@ -111,5 +111,11 @@ priv fn plan(input: Frozen) -> Plan fails { Invalid } {
 }
 
 pub fn select(input: Frozen) -> str fails { Invalid } {
-    "${std.json.encode_pretty(plan(input)?)}\n"
+    let packages = plan(input)?
+    let name = text_field(parse_json(input.manifest)?, "name")?
+    let zone = Zone {
+        id: "root", name, manifest: "", source: "", imports: [], packages
+    }
+    let product = Product { system: input.system.clone(), entry: "root", zones: [zone] }
+    "${std.json.encode_pretty(product)}\n"
 }

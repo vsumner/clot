@@ -14,8 +14,6 @@ import runpy, sys
 from pathlib import Path
 op, stop, tool = sys.argv[1:4]
 source = Path(tool)
-if source.name == "clot-zones":
-    source = source.with_name("effects.py")
 lines = source.read_text().splitlines()
 match, = [i for i, s in enumerate(lines, 1) if s.strip() == stop]
 def trace(frame, kind, value):

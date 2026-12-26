@@ -106,7 +106,12 @@ def run(cli, fixture, policy, work):
             rejected += 1
         else:
             assert proc.returncode == 0, (label, proc.stderr)
-            result = json.loads(proc.stdout)
+            product = json.loads(proc.stdout)
+            zone, = product["zones"]
+            result = zone["packages"]
+            assert product == dict(version=2, system=system, entry="root", zones=[
+                dict(id="root", name=root["name"], manifest="", source="", imports=[], packages=result, policy="")
+            ])
             want = expected(system, root, data["packages"], layout)
             assert result.keys() == want.keys(), (label, system, result.keys())
             for key, value in want.items():

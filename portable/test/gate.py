@@ -61,14 +61,14 @@ def public(other):
     run_all(CLI, FIXTURE)
     with experiment(CLI, FIXTURE) as run:
         batch.check(run)
-    (LAB / (host() + ".lock")).write_text(verified["local"])
+    (LAB / ("compiled-" + host() + ".lock")).write_text(verified["local"])
     total = sum(p[0] for p in native["packages"].values())
     print(f'{host()} matched scripts-off npm on {len(native["packages"])} packages, {total} files, '
           f'{len(native["edges"])} resolutions, four executables and the TypeScript transform.')
     print(f'Four checkouts held one Nix root, with and without a companion. {target["root"]}')
     if other:
         print(f'Both merge orders and native target addition produced the same {len(verified["lock"])} bytes.')
-    print(f'Experimental single-target record under .lab/portable/{host()}.lock')
+    print(f'Experimental single-target record under .lab/portable/compiled-{host()}.lock')
 
 
 def zones():

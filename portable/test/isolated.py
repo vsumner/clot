@@ -65,31 +65,38 @@ class Scratch:
 
     def driver(self, cli):
         release = cli.resolve(strict=True).parents[1]
-        assert release.parent == Path("/nix/store") and cli.name == "clot-zones"
+        assert release.parent == Path("/nix/store") and cli.resolve().name == "clot"
         original = release / "share/clot"
         driver = self.path / "driver"
         shutil.copytree(release / "bin", driver / "bin")
         share = driver / "share/clot"
         share.mkdir(parents=True)
         (share / "select").symlink_to((original / "select").resolve(strict=True))
+        shutil.copy2(original / "policy.json", share / "policy.json")
         engine = json.loads((original / "engine.json").read_bytes())
         assert engine["system"] == host()
         (share / "engine.json").write_text(json.dumps({**engine, **self.dirs}))
         entry = (original / "tree.nix").read_text()
         pins, = re.findall(r"builtins.readFile (/nix/store/\S+-clot-tools.json)\)", entry)
         tools = {name: field["value"] for name, field in json.loads(Path(pins).read_bytes()).items()}
-        assert Path(tools["unpack"]).read_bytes() == (HERE / "build.py").read_bytes()
+        assert Path(tools["builder"]).read_bytes() == (HERE / "build.py").read_bytes()
         assert Path(tools["peerSource"]).read_bytes() == (HERE / "zones/peer_source.py").read_bytes()
         assert Path(tools["publish"]).read_bytes() == (HERE / "zones/emit.py").read_bytes()
         tree, = re.findall(r"tree = import (/nix/store/\S+-tree.nix) tools", entry)
-        assert Path(tree).read_bytes() == (HERE / "zones/tree.nix").read_bytes()
+        assert Path(tree).read_bytes() == (HERE / "tree.nix").read_bytes()
+        # Only this scratch store lives outside /nix/store.
+        unpack = Path(tools["builder"]).read_text()
+        assert unpack.count('target.parent == Path("/nix/store")') == 1
+        (share / "build.py").write_text(unpack.replace('target.parent == Path("/nix/store")',
+                                                      'target.parent == out.parent'))
+        tools["builder"] = str(share / "build.py")
         # Pinned host tools run by absolute path, outside the test store's dependency closure.
         (share / "pins").write_text(json.dumps(tools))
         entry = entry.replace("builtins.readFile " + pins, "builtins.readFile ./pins")
         entry = entry.replace("builtins.mapAttrs (_: v: builtins.appendContext v.value v.context) pins", "pins")
         assert "appendContext" not in entry
         (share / "tree.nix").write_text(entry)
-        exp = Experiment(driver / "bin/clot-zones", self.path)
+        exp = Experiment(driver / "bin/clot", self.path)
         exp.env = dict(self.env, CLOT_ROOTS=str(exp.roots))
         return exp
 

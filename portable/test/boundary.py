@@ -12,7 +12,6 @@ PORTABLE = Path(__file__).resolve().parents[1]
 PAIRS = (
     ("select", "clotselect", "driver", "clotdriver", "select(input: Frozen)"),
     ("ledger", "ledger", "combine", "combine", "merge(left: str, right: str)"),
-    ("zoneplan", "zoneplan", "zonedrive", "zonedrive", "render(snapshot: str)"),
 )
 FIELDS = {"Invalid": "reason: str", "Frozen": "system: str manifest: str upstream: str config: str"}
 FORBIDDEN = re.compile(r"\b(needs|provide|service|extern|unsafe|ffi|dbg|allow_ffi|allow_callbacks)\b"
@@ -47,6 +46,7 @@ def boundary(root):
         expected = {"pub struct Invalid", f"pub fn {operation} -> str fails {{ Invalid }}"}
         if core == "select":
             expected.add("pub struct Frozen")
+            expected.add("pub fn render(snapshot: str) -> str fails { Invalid }")
         exports = [s for s in data["sigs"] if s["module"] == f"src/{core}" and s["kind"] != "impl"]
         changed.update((core, sig) for sig in expected ^ {s["sig"] for s in exports})
         for item in exports:
@@ -80,7 +80,7 @@ priv fn injected() -> str needs {{ std.sys.Fs }} {{
     blood(root, "check", "src")
     changed = boundary(root)
     require(changed == {(core, "pub fn probe(read: str -> str) -> str") for core, *_ in PAIRS}, changed)
-    print("All three packages rejected direct Fs. Blood accepted host callbacks, the interface check caught all three.")
+    print("Both packages rejected direct Fs. Blood accepted host callbacks, the interface check caught both.")
 
 
 def replay(root):
@@ -120,6 +120,6 @@ if __name__ == "__main__":
         blood(root, "check", "src")
         diff = boundary(root)
         require(not diff, diff)
-        print("Blood 0.0.23 checked the three host-to-planner edges and data-only interfaces.")
+        print("Blood 0.0.23 checked the two host-to-planner edges and data-only interfaces.")
         replay(root)
         controls(root)

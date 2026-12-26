@@ -1,11 +1,4 @@
-namespace zoneplan
-
-@derive(Show)
-pub struct Invalid { reason: str }
-
-priv fn require(ok: bool, reason: str) fails { Invalid } {
-    if !ok { fail Invalid { reason: reason.clone() } }
-}
+namespace clotselect
 
 @derive(std.Json, Eq)
 priv struct Observation {
@@ -54,6 +47,13 @@ priv struct Leaf {
 }
 
 @derive(std.Json, Eq)
+priv struct Registry {
+    manifest: str
+    upstream: str
+    config: str
+}
+
+@derive(std.Json, Eq)
 priv struct Member {
     id: str
     name: str
@@ -61,6 +61,7 @@ priv struct Member {
     bindings: Vec<Binding>
     leaves: Vec<Leaf>
     @std.Json(omit_empty: true) requests: Vec<PeerRequest> = []
+    @std.Json(omit_empty: true) registry: Vec<Registry> = []
 }
 
 @derive(std.Json)
@@ -79,12 +80,13 @@ priv struct Zone {
     manifest: str
     source: str
     imports: Vec<Edge>
-    leaves: Vec<Leaf>
+    packages: Plan
+    policy: str = ""
 }
 
 @derive(std.Json, Eq)
 priv struct Product {
-    version: u64 = 1
+    version: u64 = 2
     system: str
     entry: str
     zones: Vec<Zone>
@@ -97,13 +99,15 @@ priv struct Answer {
 }
 
 @derive(Copy)
-priv enum Facet { Manifest, Lock, Source, Composition, Companion }
+priv enum Facet { Manifest, Lock, Source, Main, Policy, Composition, Companion }
 
 priv fn observation_key(id: str, kind: Facet) -> str {
     match kind {
         .Manifest => "$id/package.json",
         .Lock => "$id/package-lock.json",
         .Source => "$id/index.js",
+        .Main => "$id/app.js",
+        .Policy => "$id/@policy",
         .Composition => "clot.zones.json",
         .Companion => "$id/clot.lock"
     }
@@ -174,10 +178,8 @@ priv fn bind(requests: Vec<PeerRequest>, mut leaves: Vec<Leaf>) fails { Invalid 
     }
 }
 
-priv fn select_for(m: Member, system: str) -> Vec<Leaf> fails { Invalid } {
-    let darwin = system == "aarch64-darwin"
-    let os = if darwin { "darwin" } else { "linux" }
-    let cpu = if darwin { "arm64" } else { "x64" }
+priv fn local_packages(m: Member, system: str) -> Plan fails { Invalid } {
+    let target = platform(system)?
     let chosen: Vec<Leaf> = []
     let alternatives = false
     let matches: u64 = 0
@@ -187,7 +189,7 @@ priv fn select_for(m: Member, system: str) -> Vec<Leaf> fails { Invalid } {
         names.push(leaf.name.clone())
         require(leaf.os.len() <= 1 && leaf.cpu.len() <= 1, "only singleton selectors supported")?
         if leaf.optional { alternatives = true }
-        let valid = (leaf.os.is_empty() || leaf.os[0] == os) && (leaf.cpu.is_empty() || leaf.cpu[0] == cpu)
+        let valid = allows(leaf.os, target.os) && allows(leaf.cpu, target.cpu)
         require(valid || leaf.optional, "incompatible required leaf")?
         if !valid { continue }
         if leaf.optional { matches += 1 }
@@ -196,7 +198,21 @@ priv fn select_for(m: Member, system: str) -> Vec<Leaf> fails { Invalid } {
     require(!alternatives || matches == 1, "expected one compatible optional variant")?
     bind(m.requests, mut chosen)?
     chosen.sort_by { a, b => a.name.cmp(b.name) }
-    chosen
+    let archives: Vec<Archive> = []
+    let instances: Vec<Instance> = []
+    let layout: Vec<str> = []
+    for leaf in chosen {
+        let id = "node_modules/${leaf.name}"
+        let links: Vec<str> = []
+        for peer in leaf.peers { links.push("node_modules/${peer.name}") }
+        archives.push(Archive { name: leaf.name.clone(), version: leaf.version.clone(), integrity: leaf.integrity.clone() })
+        layout.push(id.clone())
+        instances.push(Instance {
+            id, archive: leaf.integrity.clone(), dependencies: [], optionalDependencies: []
+            os: leaf.os.clone(), cpu: leaf.cpu.clone(), bins: [], links, peers: leaf.peers.clone()
+        })
+    }
+    Plan { adapter: "npm-v3-vendor", system: system.clone(), archives, instances, dependencies: [], devDependencies: [], layout }
 }
 
 priv struct Wave {
@@ -206,7 +222,7 @@ priv struct Wave {
     edges: Vec<Edge> = []
 }
 
-priv fn visit(request: Request, id: str, mut wave: Wave) fails { Invalid } {
+priv fn visit_zone(request: Request, id: str, mut wave: Wave) fails { Invalid } {
     for zone in wave.outputs { if zone.id == id { return } }
     require(!wave.active.contains(id), "cyclic zone binding at $id")?
     wave.active.push(id.clone())
@@ -215,7 +231,24 @@ priv fn visit(request: Request, id: str, mut wave: Wave) fails { Invalid } {
     let _ = read(request, id, .Lock, mut wave.reads)?
     let companion = read(request, id, .Companion, mut wave.reads)?
     require(companion.is_empty(), "unsupported zone companion at $id")?
-    let source = if id == request.entry { "" } else { read(request, id, .Source, mut wave.reads)? }
+    let source = ""
+    let config = ""
+    let packages = if provider.registry.is_empty() {
+        if id != request.entry { source = read(request, id, .Source, mut wave.reads)? }
+        local_packages(provider, request.system)?
+    } else {
+        require(provider.registry.len() == 1 && provider.bindings.is_empty() && provider.leaves.is_empty() &&
+                provider.requests.is_empty(), "conflicting registry producer")?
+        require(id != request.entry, "use select for a standalone registry project")?
+        let document = provider.registry[0]
+        require(text_field(parse_json(document.manifest)?, "name")? == provider.name, "registry name mismatch")?
+        source = read(request, id, .Main, mut wave.reads)?
+        config = read(request, id, .Policy, mut wave.reads)?
+        plan(Frozen {
+            system: request.system.clone(), manifest: document.manifest.clone()
+            upstream: document.upstream.clone(), config: document.config.clone()
+        })?
+    }
     let imports: Vec<Edge> = []
     for binding in provider.bindings {
         let edge = binding.edge
@@ -223,7 +256,7 @@ priv fn visit(request: Request, id: str, mut wave: Wave) fails { Invalid } {
         let dependency = member(request, edge.target)?
         require(dependency.name == edge.name && dependency.declaration == binding.declaration,
                 "stale producer binding ${edge.name} in $id")?
-        visit(request, edge.target, mut wave)?
+        visit_zone(request, edge.target, mut wave)?
         wave.edges.push(edge.clone())
         imports.push(edge.clone())
     }
@@ -234,17 +267,18 @@ priv fn visit(request: Request, id: str, mut wave: Wave) fails { Invalid } {
         manifest: if id == request.entry { provider.declaration.clone() } else { manifest }
         source
         imports
-        leaves: select_for(provider, request.system)?
+        packages
+        policy: config
     })
     let _ = wave.active.pop() catch { NotFound {} => fail Invalid { reason: "invalid traversal" } }
 }
 
 priv fn evaluate(request: Request) -> Answer fails { Invalid } {
-    require(request.system == "aarch64-darwin" || request.system == "x86_64-linux", "unsupported target")?
+    let _ = platform(request.system)?
     require(!request.members.is_empty() && request.members.len() <= 32, "unsupported zone count")?
     let wave = Wave {}
     let composition = read(request, "", .Composition, mut wave.reads)?
-    visit(request, request.entry, mut wave)?
+    visit_zone(request, request.entry, mut wave)?
     require(wave.outputs.len() == request.members.len(), "duplicate or unreachable zone")?
     require(wave.reads.len() == request.observations.len(), "duplicate, contradictory or unused observation")?
     wave.reads.sort_by { a, b => a.key.cmp(b.key) }
