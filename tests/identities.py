@@ -68,7 +68,12 @@ def evaluate(folder, binary, revisions):
             if "clot-package " in row:
                 item = json.loads(row.split("clot-package ", 1)[1])
                 key = item.pop("label")
-                data["trees"][key].setdefault("packages", {})[item["root"]] = item["derivation"]
+                mode = item.pop("mode")
+                assert mode in ("packages", "refreshed")
+                data["trees"][key].setdefault(mode, {})[item["root"]] = item["derivation"]
+        for tree in data["trees"].values():
+            if tree.pop("supportsRefresh"):
+                assert tree.pop("refreshed") == tree["packages"], ("refresh path changed", rev)
         assert len(data["trees"]) == 8
         assert all(len(tree["packages"]) == {"npm-twins": 5, "pnpm-peers": 6}.get(key, 4)
                    for key, tree in data["trees"].items())
@@ -82,7 +87,8 @@ def summary(releases):
     packages = {}
     rows = []
     for revision, data in releases.items():
-        for name in ("release", "validator"):
+        assert data["importNpmLock"] == first["importNpmLock"], ("reference changed", revision)
+        for name in ("release", "validator", "importNpmLock"):
             value = data[name]
             rows.append([revision, name, "clot", value["root"], value["derivation"]])
         for label, tree in data["trees"].items():

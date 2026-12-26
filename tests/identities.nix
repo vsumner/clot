@@ -22,19 +22,26 @@ let
         mirror = repo + "/fixtures/archives";
         planFile = directory + "/${adapter}.plan.json";
       };
-      runCommand = name: attrs: script:
+      tracedCommand = mode: name: attrs: script:
         let
           value = pkgs.runCommand name (attrs // { node = packages.node; }) script;
-          record = builtins.toJSON ((inspect value) // { inherit label; });
+          record = builtins.toJSON ((inspect value) // { inherit label mode; });
         in if attrs ? identity then builtins.trace ("clot-package " + record) value else value;
-      traced = import (repo + "/nix/install.nix") { inherit runCommand clot; };
+      makeInstaller = import (repo + "/nix/install.nix");
+      traced = makeInstaller { inherit clot; runCommand = tracedCommand "packages"; };
       result = inspect (traced args);
       plain = inspect (outputs.lib.${system}.install args);
-    in assert plain == result; result;
+      supportsRefresh = (builtins.functionArgs makeInstaller) ? refresh;
+      refreshed = makeInstaller { inherit clot; runCommand = tracedCommand "refreshed"; refresh = true; };
+    in
+    assert plain == result;
+    assert !supportsRefresh || inspect (refreshed args) == plain;
+    result // { inherit supportsRefresh; };
   make = scenario: pkgs.lib.genAttrs [ "npm" "pnpm" "bun" ] (manager:
     fixture "${manager}-${scenario}" manager (repo + "/fixtures/${scenario}"));
 in { report = {
   release = inspect packages.clot;
+  importNpmLock = inspect packages.import-npm-lock;
   validator = inspect clot;
   tools = packages.tools.outPath;
   references = packages.references.outPath;
