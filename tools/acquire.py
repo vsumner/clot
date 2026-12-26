@@ -2,6 +2,7 @@ import base64
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from enum import StrEnum
+import fcntl
 import hashlib
 import http.client
 import json
@@ -34,6 +35,7 @@ class Error(StrEnum):
     TRANSPORT = "transport_failed"
     INTEGRITY = "integrity_mismatch"
     OFFLINE = "offline_miss"
+    BUSY = "mirror_busy"
     IO = "local_io"
     USAGE = "usage"
 
@@ -86,6 +88,18 @@ def settings(profile):
     return routes, sessions
 
 
+def invalid_constant(_):
+    raise Failure(Error.LOCK)
+
+
+def dependencies(pin):
+    deps = pin.get("dependencies", {})
+    require(isinstance(deps, dict), Error.LOCK)
+    for name, version in deps.items():
+        require(re.fullmatch(rf"(?:@{NAME}/)?{NAME}", name)
+                and isinstance(version, str) and VERSION.fullmatch(version), Error.LOCK)
+
+
 def unique(pairs):
     data = dict(pairs)
     require(len(data) == len(pairs), Error.LOCK)
@@ -107,21 +121,29 @@ def requests(lock, routes, mirror):
     info = lock.lstat()
     require(stat.S_ISREG(info.st_mode) and info.st_size <= LIMIT, Error.LOCK)
     try:
-        doc = json.loads(lock.read_bytes(), object_pairs_hook=unique)
+        doc = json.loads(lock.read_bytes(), object_pairs_hook=unique, parse_constant=invalid_constant)
     except (ValueError, RecursionError):
         raise Failure(Error.LOCK) from None
     require(isinstance(doc, dict) and type(doc.get("lockfileVersion")) is int
             and doc["lockfileVersion"] == 3, Error.LOCK)
+    require(set(doc) <= {"lockfileVersion", "packages", "name", "version", "requires"}
+            and doc.get("requires", True) is True, Error.LOCK)
     entries = doc.get("packages")
     require(isinstance(entries, dict) and isinstance(entries.get(""), dict) and 1 < len(entries) <= 129, Error.LOCK)
+    require(set(entries[""]) <= {"name", "version", "dependencies", "license"}, Error.LOCK)
+    for field in ("name", "version"):
+        require(doc.get(field) == entries[""].get(field)
+                and isinstance(doc.get(field, ""), str), Error.LOCK)
+    dependencies(entries[""])
     result = {}
     for location, pin in entries.items():
         if not location:
             continue
         match = LOCATION.fullmatch(location)
         require(match and isinstance(pin, dict) and set(pin) <= {
-            "name", "version", "integrity", "resolved", "dependencies", "peerDependencies", "license"
+            "name", "version", "integrity", "resolved", "dependencies", "license"
         }, Error.LOCK)
+        dependencies(pin)
         name, version, sri = match[1], pin.get("version"), pin.get("integrity")
         require(name == pin.get("name", name) and isinstance(version, str) and VERSION.fullmatch(version), Error.LOCK)
         require(isinstance(sri, str) and re.fullmatch(r"sha512-[A-Za-z0-9+/]{86}==", sri), Error.LOCK)
@@ -233,13 +255,14 @@ def retained(item):
 def acquire(item):
     data = download(item)
     verify(item, data)
-    with tempfile.NamedTemporaryFile(dir=item.file.parent) as temp:
-        temp.write(data)
-        temp.flush()
-        try:
-            os.link(temp.name, item.file)
-        except FileExistsError:
-            require(retained(item), Error.IO)
+    temp = tempfile.NamedTemporaryFile(dir=item.file.parent, prefix=".partial-", delete=False)
+    try:
+        with temp:
+            temp.write(data)
+        if not retained(item):
+            os.replace(temp.name, item.file)
+    finally:
+        Path(temp.name).unlink(missing_ok=True)
 
 
 def main(args):
@@ -258,8 +281,20 @@ def main(args):
     require(not mirror.is_symlink())
     mirror.mkdir(mode=0o700, exist_ok=True)
     private(mirror, directory=True)
+    fd = os.open(mirror, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Failure(Error.BUSY) from None
+        return populate(work, sessions, args[0] == "--loopback")
+    finally:
+        os.close(fd)
+
+
+def populate(work, sessions, online):
     missing = [r for r in work if not retained(r)]
-    require(not missing or args[0] == "--loopback", Error.OFFLINE)
+    require(not missing or online, Error.OFFLINE)
     if missing:
         with ThreadPoolExecutor(max_workers=4) as workers:
             list(workers.map(acquire, missing))

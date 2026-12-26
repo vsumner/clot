@@ -1,21 +1,25 @@
 import base64
 from contextlib import contextmanager
+import fcntl
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
 import secrets
+import signal
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 
 from install import NIX, output, paths
 from recovery import command, prepare, run
 from reference import FIXTURES, PORT, REGISTRY, ROOT, archive, check_tree, environment, registry_data
 
 BINARY = ROOT / ".clot/acquire/bin/clot-acquire"
+ACQUIRE = [BINARY]
 CLOT = ROOT / ".clot/build/bin/clot"
 SANDBOX = ["/usr/bin/sandbox-exec", "-p",
            f'(version 1)(allow default)(deny network-outbound)(allow network-outbound '
@@ -47,12 +51,18 @@ class Registry(BaseHTTPRequestHandler):
             body += b"changed"
         elif self.path not in state.files:
             code = 404
+        if state.mode == "pause" and key == "r-blue":
+            state.waiting.set()
+            state.release.wait(timeout=8)
         self.send_response(code)
         if code == 302:
             self.send_header("Location", f"http://127.0.0.1:{PORT+1}/unexpected")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
 
 @contextmanager
@@ -63,6 +73,8 @@ def registry(port):
         server.nonce = secrets.token_hex(16)
         server.mode = "ok"
         server.barrier = threading.Barrier(4)
+        server.waiting = threading.Event()
+        server.release = threading.Event()
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
@@ -137,7 +149,7 @@ print({{"oversize": "x"*5000, "lines": token+"\\nextra", "invalid": "not-a-test-
         env = dict(HOME=str(self.home), PATH="/usr/bin:/bin", NPM_TOKEN="unused",
                    npm_config_tokenHelper=str(self.project / "helper"))
         before = self.lock.read_bytes()
-        result = subprocess.run([*SANDBOX, BINARY, flag, self.project], env=env, cwd=self.project,
+        result = subprocess.run([*SANDBOX, *ACQUIRE, flag, self.project], env=env, cwd=self.project,
                                 capture_output=True, timeout=15)
         assert self.lock.read_bytes() == before
         nonce = self.server.nonce.encode()
@@ -168,6 +180,46 @@ def native_reference(folder, server):
     assert server.events == [("/clot-leaf", True)] and profile.calls("default") == 1, server.events
     server.events.clear()
     print("pinned pnpm view used the same user-level tokenHelper and Bearer header")
+
+
+def interrupted(folder, server):
+    server.events.clear()
+    case = Profile(folder / "interrupted", server)
+    case.scoped("red", "blue")
+    server.mode = "pause"
+    target = case.archives / "@red+tool-1.0.0.tgz"
+    env = dict(HOME=str(case.home), PATH="/usr/bin:/bin")
+    with subprocess.Popen([*SANDBOX, *ACQUIRE, "--loopback", case.project], cwd=case.project, env=env,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE) as writer:
+        try:
+            assert server.waiting.wait(timeout=5)
+            until = time.monotonic() + 2
+            while not target.exists():
+                time.sleep(0.005)
+                if writer.poll() is not None or time.monotonic() > until:
+                    raise AssertionError("failed to reach publication")
+            writer.kill()
+            assert writer.wait(timeout=5) == -signal.SIGKILL
+        finally:
+            server.release.set()
+            if writer.poll() is None:
+                writer.kill()
+    server.mode = "ok"
+    assert target.stat().st_nlink == 1
+    case.invoke("--offline", error="offline_miss")
+    assert case.calls("r-red") == case.calls("r-blue") == 1
+    restart = case.invoke()
+    assert restart["reused"] == restart["downloaded"] == restart["helper_calls"] == 1
+    assert case.invoke("--offline")["reused"] == 2
+    assert case.invoke()["helper_calls"] == 0 and len(server.events) == 3
+    assert case.calls("r-red") == 1 and case.calls("r-blue") == 2
+    fd = os.open(case.archives, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        case.invoke(error="mirror_busy")
+    finally:
+        os.close(fd)
+    print("killed after first publication, resumed only the missing archive, competing writer refused")
 
 
 def qualify(folder):
@@ -256,20 +308,39 @@ def qualify(folder):
         case.invoke(error="unapproved_registry")
         case.lock.write_text(original.replace('"packages":', '"packages": {}, "packages":'))
         case.invoke(error="unsupported_lock")
+        for invalid in (float("nan"), float("inf"), None, "^1.0.0"):
+            malformed = json.loads(original)
+            malformed["packages"][""]["dependencies"]["@red/tool"] = invalid
+            case.lock.write_text(json.dumps(malformed))
+            case.invoke(error="unsupported_lock")
+        for path, key in (("", "overrides"), ("node_modules/@red/tool", "peerDependencies")):
+            malformed = json.loads(original)
+            malformed["packages"][path][key] = {}
+            case.lock.write_text(json.dumps(malformed))
+            case.invoke(error="unsupported_lock")
         case.lock.write_text(original)
         (case.bin / "r-red").unlink()
         (case.bin / "r-red").symlink_to(executable)
         case.invoke(error="untrusted_configuration")
         assert not server.events and not other.events and not case.calls("r-red")
-        print("rejected unsafe helper sources, permission drift, duplicate keys and wrong path or port")
+        print("rejected unsafe helpers, permissions, duplicate keys, invalid constants and wrong path or port")
+        interrupted(folder, server)
 
     result = session.invoke("--offline")
+    assert result == cached and session.calls("default") == 2
+    if ACQUIRE == [BINARY]:
+        packaged(session, cached)
+    next(session.archives.iterdir()).write_bytes(b"corrupt")
+    session.invoke("--offline", error="integrity_mismatch")
+    assert session.calls("default") == 2
+
+
+def packaged(session, cached):
     env = dict(os.environ, HOME=str(session.home), NIX_USER_CONF_FILES="/dev/null")
     ran = subprocess.run([*NIX, "run", ".#acquire", "--", "--offline", session.project], env=env, cwd=ROOT,
                          capture_output=True, timeout=60)
     assert session.server.nonce.encode() not in ran.stdout + ran.stderr
     assert not ran.returncode and json.loads(ran.stdout) == cached, ran.returncode
-    assert result == cached and session.calls("default") == 2
     run(command(CLOT, session.project, "npm", session.archives))
     print("registries closed, offline install of synthetic bytes", check_tree(session.project, "base", os.environ))
     root = (session.project / "node_modules").resolve(strict=True).parent
@@ -277,12 +348,13 @@ def qualify(folder):
     recipes = output(["nix-store", "--query", "--deriver", *targets]).splitlines()
     assert session.server.nonce not in output([*NIX, "derivation", "show", *recipes])
     print("synthetic token absent from fixture and acquisition derivations")
-    next(session.archives.iterdir()).write_bytes(b"corrupt")
-    session.invoke("--offline", error="integrity_mismatch")
-    assert session.calls("default") == 2
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--fixture-only"]:
+        ACQUIRE = [sys.executable, "-I", "-B", ROOT / "tools/acquire.py"]
+    elif sys.argv[1:]:
+        raise SystemExit("usage: tests/auth.py [--fixture-only]")
     if not __debug__:
         raise RuntimeError("run without -O")
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="acquisition-") as scratch:
