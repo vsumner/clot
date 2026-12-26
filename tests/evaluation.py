@@ -13,14 +13,14 @@ from recovery import command, prepare, run
 from reference import FIXTURES, LOCKS, ROOT, check_tree, twins
 
 
-def expression(project, manager, binary):
+def expression(project, manager, binary, mirror=FIXTURES / "archives"):
     entry = (binary.parent.parent / "share/clot/nix/project.nix").resolve(strict=True)
     return ["--file", entry, "--argstr", "project", project, "--argstr", "adapter", manager,
-            "--argstr", "mirror", FIXTURES / "archives", "--argstr", "policy", POLICY]
+            "--argstr", "mirror", mirror, "--argstr", "policy", POLICY]
 
 
-def evaluate(project, manager, binary):
-    return [*NIX, "eval", "--raw", *expression(project, manager, binary), "drvPath"]
+def evaluate(project, manager, binary, mirror=FIXTURES / "archives"):
+    return [*NIX, "eval", "--raw", *expression(project, manager, binary, mirror), "drvPath"]
 
 
 def printed(args, cwd):
@@ -30,6 +30,15 @@ def printed(args, cwd):
     if p.returncode or "building '/nix/store/" in p.stderr or "evaluating pinned flake" in p.stderr:
         raise AssertionError((args, p.returncode, p.stderr[-800:]))
     return p.stdout.strip(), round(ms, 3)
+
+
+def check_release(binary, project, mirror):
+    root = (project / "node_modules").resolve(strict=True).parent
+    drv = output(["nix-store", "--query", "--deriver", root])
+    other, _ = printed(evaluate(project, "npm", binary, mirror), project)
+    if not drv.endswith(".drv") or other != drv:
+        raise AssertionError((project, root, drv, other))
+    return Path(drv).name
 
 
 def verify(binaries, scratch):

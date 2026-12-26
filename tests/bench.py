@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import time
 
+from evaluation import check_release
 from install import NIX, paths
 from plans import POLICY
 from reference import LOCKS, ROOT, check_tree, command, environment, generate, run, seed
@@ -27,7 +28,7 @@ def measure(args, cwd, env):
     result = subprocess.run(["/usr/bin/time", "-lp", *args], cwd=cwd, env=env, capture_output=True,
                             text=True, timeout=120)
     elapsed = (time.perf_counter_ns() - start) / 1e6
-    if result.returncode:
+    if result.returncode or "evaluating pinned flake" in result.stderr:
         raise RuntimeError((result.returncode, result.stderr[-1000:], result.stdout[-300:]))
     rss = int(re.search(r"(\d+)\s+maximum resident set size", result.stderr).group(1))
     builds = re.findall(r"building '/nix/store/[^']+\.drv'", result.stderr)
@@ -47,7 +48,7 @@ def linked_worktree(original, directory, files, env):
         raise AssertionError("worktree did not preserve frozen inputs")
 
 
-def trial(binary, tmp, stamp, index, tools):
+def trial(binary, tmp, stamp, index, tools, other=None):
     fixtures = tmp / "fixtures"
     with contextlib.redirect_stdout(io.StringIO()):
         generate(tmp, True, fixtures, stamp)
@@ -104,6 +105,8 @@ def trial(binary, tmp, stamp, index, tools):
                 roots[tool] = current
             if is_clot:
                 actual = paths(tree)
+                if other and step in ("fresh", "changed"):
+                    row["recipe"] = check_release(other, directory, mirror)
                 if step == "changed":
                     if {k for k in before if before[k] != actual[k]} != {"clot-b"}:
                         raise AssertionError("unexpected rebuild")
@@ -118,21 +121,35 @@ def main():
     parser.add_argument("binary", type=Path)
     parser.add_argument("--stamp", type=int, required=True, help="first gzip mtime, choose an unused range")
     parser.add_argument("--runs", type=int, default=5)
-    parser.add_argument("--nix-pair", action="store_true", help="compare two Nix builds of the same npm graph")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--baseline", type=Path, help="alternate releases on separate fresh archive stamps")
+    mode.add_argument("--nix-pair", action="store_true", help="compare two Nix builds of the same npm graph")
     args = parser.parse_args()
     if args.runs < 1:
         parser.error("--runs must be positive")
     tools = PAIR if args.nix_pair else TOOLS
-    binary = args.binary.resolve()
+    binary = args.binary.resolve(strict=True)
+    baseline = args.baseline.resolve(strict=True) if args.baseline else None
+    jobs = [(binary, tools, baseline)]
+    if baseline:
+        if baseline == binary or binary.read_bytes() != baseline.read_bytes():
+            parser.error("choose different releases with identical Blood executables")
+        jobs.append((baseline, ["clot"], binary))
+        tools = [*tools, "clot-before"]
     history = []
-    print(json.dumps(dict(binary=binary.name, release=str(binary.parent.parent.name), load_start=os.getloadavg(),
+    print(json.dumps(dict(binary=binary.name, release=binary.parent.parent.name, load_start=os.getloadavg(),
+                          baseline=baseline.parent.parent.name if baseline else None,
                           versions={tool: run([tool, "--version"], ROOT, os.environ) for tool in ["nix", "node", *LOCKS]})))
     try:
         for i in range(args.runs):
-            with tempfile.TemporaryDirectory(dir=ROOT, prefix="benchmark-") as folder:
-                for row in trial(binary, Path(folder), args.stamp + i, i, tools):
-                    history.append(row)
-                    print(json.dumps(row), flush=True)
+            for pos, (release, group, other) in enumerate(jobs[::(-1 if i % 2 else 1)]):
+                stamp = args.stamp + i * len(jobs) + pos
+                with tempfile.TemporaryDirectory(dir=ROOT, prefix="benchmark-") as folder:
+                    for row in trial(release, Path(folder), stamp, i, group, other):
+                        if release == baseline:
+                            row["tool"] = "clot-before"
+                        history.append(row)
+                        print(json.dumps(dict(round=i, **row)), flush=True)
     except Exception:
         print(json.dumps(dict(errors=1, passed=len(history))))
         raise
