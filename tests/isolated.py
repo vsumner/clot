@@ -93,6 +93,7 @@ if __name__ == "__main__":
         cli = pkg / "bin/clot"
         drive(local, "tests/plans.py", pkg / "share/clot/core/bin/clot")
         drive(local, "tests/plans.py", cli)
+        drive(local, "tests/host.py", cli)
         drive(local, "tests/layers.py")
         drive(local, "tests/limits.py")
         drive(local, "tests/install.py", "--rebuild")

@@ -96,7 +96,7 @@ class Trial:
         finally:
             changed.write_bytes(original)
 
-    def install(self, method, i, slot, position):
+    def install(self, method, i, slot, position, *, meter=measure):
         store = self.store
         project = store.root / f"w-{i}-{method}"
         linked(self.source, project, store.env)
@@ -107,7 +107,7 @@ class Trial:
         if method == "activate":
             args = [store.binary, "activate", "npm", project, POLICY]
         env = store.env if method == "locked" else self.env
-        sample = measure(args, project, env)
+        sample = meter(args, project, env)
         assert not sample["builds"] and self.read(project) == self.frozen
         assert live.resolve(strict=True).parent == self.tree
         assert str(live.readlink()) == f".clot/roots/{self.tree.name}/node_modules"
