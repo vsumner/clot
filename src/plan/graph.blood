@@ -51,6 +51,7 @@ priv struct Slot {
     id: str
     source: Archive
     dependencies: Vec<Pin>
+    peer: Option<str> = .None
 }
 
 priv fn require(ok: bool, reason: str) fails { Invalid } {
@@ -93,13 +94,30 @@ priv fn archive(name: str, version: str, integrity: str) -> Archive fails { Inva
     Archive { name: name.clone(), version: version.clone(), integrity: integrity.clone() }
 }
 
-priv fn register(mut sources: Vec<Archive>, source: Archive) fails { Invalid } {
-    for prior in sources {
-        if prior == source { return }
+priv fn same_declarations(left: Slot, right: Slot) -> bool {
+    if left.peer != right.peer || left.dependencies.len() != right.dependencies.len() { return false }
+    for i in 0..left.dependencies.len() {
+        let a = left.dependencies[i]
+        let b = right.dependencies[i]
+        if a.name != b.name { return false }
+        if left.peer == .Some(a.name.clone()) { continue }
+        if a.version.split("(")[0] != b.version.split("(")[0] { return false }
+    }
+    true
+}
+
+priv fn register(mut representatives: Vec<u64>, slots: Vec<Slot>, index: u64) fails { Invalid } {
+    let source = slots[index].source
+    for i in representatives {
+        let prior = slots[i].source
+        if prior == source {
+            require(same_declarations(slots[i], slots[index]), "conflicting dependencies for ${source.name}")?
+            return
+        }
         require(prior.integrity != source.integrity, "one archive has conflicting package metadata")?
         require(prior.name != source.name || prior.version != source.version, "conflicting archives for ${source.name}")?
     }
-    sources.push(source.clone())
+    representatives.push(index)
 }
 
 priv fn slot_at(slots: Vec<Slot>, id: str) -> Option<u64> {
@@ -153,12 +171,12 @@ priv fn visit(nodes: Vec<Instance>, edges: Vec<Link>, mut active: Vec<str>, mut 
 priv fn assemble(adapter: str, policy: Policy, requested: Vec<Pin>, slots: Vec<Slot>) -> Plan fails { Invalid } {
     require(slots.len() <= 128, "more than 128 instances")?
     let snapshots = adapter == "pnpm"
-    let sources: Vec<Archive> = []
+    let representatives: Vec<u64> = []
     let nodes: Vec<Instance> = []
     for i in 0..slots.len() {
         let slot = slots[i]
         require(slot_at(slots, slot.id) == .Some(i), "duplicate instance ${slot.id}")?
-        register(mut sources, slot.source)?
+        register(mut representatives, slots, i)?
         let links = resolve(slots, slot.id, slot.dependencies, snapshots)?
         nodes.push(Instance { id: slot.id.clone(), archive: slot.source.integrity.clone(), links })
     }
@@ -167,6 +185,8 @@ priv fn assemble(adapter: str, policy: Policy, requested: Vec<Pin>, slots: Vec<S
     let done: Vec<str> = []
     visit(nodes, roots, mut active, mut done)?
     require(done.len() == nodes.len(), "unreachable locked instance")?
+    let sources: Vec<Archive> = []
+    for i in representatives { sources.push(slots[i].source.clone()) }
     sources.sort_by { a, b => a.integrity.cmp(b.integrity) }
     nodes.sort_by { a, b => a.id.cmp(b.id) }
     Plan { adapter: adapter.clone(), policy: policy.clone(), archives: sources, instances: nodes, roots }

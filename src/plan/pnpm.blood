@@ -84,7 +84,8 @@ priv fn pnpm_slot(id: str, metadata: std.json.Value, snapshot: std.json.Value) -
         let binding = text_field(deps, peer)?
         require(exact(binding) && id == "$base($peer@$binding)", "peer binding mismatch '$id'")?
     }
-    Slot { id: id.clone(), source, dependencies: snapshot_pins(deps, false)? }
+    let peer: Option<str> = if names.is_empty() { .None } else { .Some(names[0].clone()) }
+    Slot { id: id.clone(), source, dependencies: snapshot_pins(deps, false)?, peer }
 }
 
 priv fn pnpm(project: std.json.Value, text: str, policy: Policy) -> Plan fails { Invalid } {

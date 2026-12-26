@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-from reference import FIXTURES, LOCKS, ROOT
+from reference import FIXTURES, LOCKS, ROOT, twins
 
 POLICY = ROOT / "policy.json"
 JOBS = [(case, manager) for case in ("base", "change") for manager in LOCKS] + [("peers", "pnpm")]
@@ -100,6 +100,7 @@ def cases():
     yield "pnpm", pnpm.replace("clot-leaf: 2.0.0", "clot-leaf: 3.0.0"), "missing clot-leaf"
     yield "pnpm", peers.replace("clot-leaf: 1.0.0", "clot-leaf: 2.0.0", 1), "peer binding mismatch"
     yield "pnpm", peers.replace("clot-adapter: 1.0.0(clot-leaf@2", "clot-adapter: 1.0.0(clot-leaf@1"), "peer context missing"
+    yield "pnpm", peers.replace("      clot-leaf: 1.0.0", "      clot-leaf: 1.0.0\n      clot-blue: 1.0.0", 1), "conflicting dependencies"
     yield "bun", bun.replace('"configVersion": 1', '"configVersion": 2'), "unsupported Bun"
     yield "bun", bun.replace("clot-a@1", "other@1"), "alias"
     yield "bun", bun.replace("clot-b/clot-leaf", "../clot-leaf"), "invalid Bun"
@@ -109,8 +110,35 @@ def cases():
     yield "bun", bun[:-4], "malformed JSON"
 
 
+def conflicting_locations(binary, directory):
+    twins(directory)
+    npm = directory / LOCKS["npm"]
+    doc = json.loads(npm.read_bytes())
+    bun = directory / LOCKS["bun"]
+    source = (FIXTURES / "base" / LOCKS["bun"]).read_text()
+    leaf = next(line for line in source.splitlines() if '"clot-leaf": ["clot-leaf@1.' in line)
+    nested = leaf.replace('"clot-leaf":', '"clot-a/clot-leaf":', 1)
+    source = source.replace(leaf, nested + "\n" + leaf)
+    source = source.replace('"clot-a": "1.0.0",', '"clot-a": "1.0.0", "clot-leaf": "1.0.0",')
+    bun.write_text(source)
+    for manager in ("npm", "bun"):
+        accepted = invoke(binary, manager, directory)
+        accepted.check_returncode()
+        graph = json.loads(accepted.stdout)
+        assert len(graph["instances"]) == 5 and len(graph["archives"]) == 4
+    doc["packages"]["node_modules/clot-a/node_modules/clot-leaf"]["dependencies"] = {"clot-b": "1.0.0"}
+    npm.write_text(json.dumps(doc))
+    bun.write_text(source.replace(nested, nested.replace('{}', '{"dependencies":{"clot-b":"1.0.0"}}')))
+    for manager in ("npm", "bun"):
+        rejected = invoke(binary, manager, directory)
+        if rejected.returncode != 2 or rejected.stdout or b"conflicting dependencies" not in rejected.stderr:
+            raise AssertionError(("contradictory pins", manager, rejected.stderr, rejected.stdout[:120]))
+    print("npm and Bun accepted distinct reachable locations but rejected contradictory archive dependencies")
+
+
 def reject(binary, scratch):
-    total = 0
+    conflicting_locations(binary, scratch / "twins")
+    total = 2
     policy = scratch / "policy.json"
     policy.write_bytes(POLICY.read_bytes())
     for manager, text, message in cases():

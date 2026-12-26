@@ -77,3 +77,20 @@ test "archive reuse never erases a nested location" (seed: u64, mut t: std.Tape)
     slots.reverse()
     assert assemble("npm", policy, requested, slots)? == graph
 }
+
+test "regular pins are invariant across peer bindings" {
+    let first = sample("p@1.0.0(a@1.0.0)", "p", "1.0.0")
+    first.peer = .Some("a")
+    first.dependencies.push(Pin { name: "a", version: "1.0.0" })
+    first.dependencies.push(Pin { name: "b", version: "2.0.0(a@1.0.0)" })
+    let other = first.clone()
+    other.id = "p@1.0.0(a@2.0.0)"
+    other.dependencies[0].version = "2.0.0"
+    other.dependencies[1].version = "2.0.0(a@2.0.0)"
+    assert same_declarations(first, other)
+    other.dependencies[1].version = "3.0.0(a@2.0.0)"
+    assert !same_declarations(first, other)
+    other.dependencies[1].version = "2.0.0(a@2.0.0)"
+    other.dependencies[1].name = "c"
+    assert !same_declarations(first, other)
+}
