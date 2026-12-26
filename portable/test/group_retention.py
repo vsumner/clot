@@ -80,6 +80,26 @@ if action == "compile-many" and fault == "products":
     x["product"], y["product"] = y["product"], x["product"]
 if action == "compile-many" and fault == "manifest":
     payload[0]["product"]["zones"][0]["manifest"] = "wrong"
+if action == "compile-many" and fault in ("transitive", "policy", "alternative", "instance", "layout"):
+    owner = "spare" if fault == "alternative" else "report"
+    graph = next(z["packages"] for z in payload[0]["product"]["zones"] if z["id"] == owner)
+    if fault == "instance":
+        graph["instances"][0]["archive"] = graph["instances"][1]["archive"]
+    elif fault == "layout":
+        graph["layout"][-1] = graph["layout"][0]
+    else:
+        drop = "resolve-pkg-maps"
+        if fault == "policy":
+            drop, = [a["name"] for a in graph["archives"] if a["name"].startswith("@esbuild/")]
+        if fault == "alternative":
+            drop = graph["archives"][0]["name"]
+        location = "node_modules/" + drop
+        graph["layout"].remove(location)
+        graph["archives"] = [a for a in graph["archives"] if a["name"] != drop]
+        graph["instances"] = [i for i in graph["instances"] if i["id"] != location]
+        for node in graph["instances"]:
+            if location in node["links"]:
+                node["links"].remove(location)
 if action == "build":
     a, b = payload
     if fault == "repeated":
@@ -112,6 +132,11 @@ def invalid_results(run, full, links, fixture):
         os.link(tool, selector)
         for fault, reason in (("reorder", "planner observations"), ("missing", "incomplete planner response"),
                               ("products", "planner changed frozen archive"), ("manifest", "planner changed project binding"),
+                              ("transitive", "planner omitted required package"),
+                              ("policy", "planner omitted required package"),
+                              ("alternative", "planner changed local alternative count"),
+                              ("instance", "planner changed package inventory"),
+                              ("layout", "planner changed package inventory"),
                               ("repeated", "duplicate derivation output"), ("drv", "derivation output mismatch"),
                               ("edge", "producer outputs differ"), ("extra", "unexpected paths in Nix batch")):
             env = dict(run.env, FAULT=fault, NIX=shutil.which("nix"), SELECTOR=str(actual),
@@ -132,7 +157,7 @@ def invalid_results(run, full, links, fixture):
     denied = subprocess.run([run.cli, *full[:3], shadow, *full[4:]], capture_output=True, env=run.env, timeout=60)
     assert denied.returncode == 2 and not denied.stdout and b"archive integrity mismatch" in denied.stderr, denied
     assert not list(run.roots.iterdir()) and not any(os.path.lexists(link) for link in links)
-    print("Four planner faults, four Nix faults and a corrupt mirror refused before admission.")
+    print("Nine planner faults, four Nix faults and a corrupt mirror refused before admission.")
 
 
 def check(run, store, repo, fixture, locks, count):

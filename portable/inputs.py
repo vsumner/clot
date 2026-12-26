@@ -240,6 +240,35 @@ def archives(root, product):
     return result
 
 
+def check_selection(member, packages):
+    public = bool(member.get("registry"))
+    if public:
+        require(packages["adapter"] == "npm-v3-flat", "wrong registry adapter")
+        document, = member["registry"]
+        table = parse(document["upstream"].encode())["packages"]
+    else:
+        require(packages["adapter"] == "npm-v3-vendor", "wrong local adapter")
+        table = {"node_modules/" + leaf["name"]: leaf for leaf in member["leaves"]}
+
+    slots = {}
+    for source in packages["archives"]:
+        key = "node_modules/" + source["name"]
+        pin = table[key]
+        require(all(source[k] == pin[k] for k in ("version", "integrity")), "planner changed frozen archive")
+        slots[key] = pin["integrity"]
+
+    required = {key for key, pin in table.items() if key and not pin.get("optional")}
+    if public:
+        policy = parse(document["config"].encode())
+        required.update("node_modules/" + name for name in policy["requiredOptional"][SYSTEM])
+    elif len(required) < len(table):
+        require(len(slots) == len(required) + 1, "planner changed local alternative count")
+    require(required <= slots.keys(), "planner omitted required package")
+    instances = {node["id"]: node["archive"] for node in packages["instances"]}
+    require(len(slots) == len(packages["archives"]) == len(packages["instances"]) == len(packages["layout"])
+            and slots == instances and slots.keys() == set(packages["layout"]), "planner changed package inventory")
+
+
 def check_bindings(request, product):
     by_id = {z["id"]: z for z in product["zones"]}
     require(len(by_id) == len(product["zones"]) == len(request["members"]), "planner changed project count")
@@ -247,7 +276,6 @@ def check_bindings(request, product):
     for member in request["members"]:
         owner = member["id"]
         zone = by_id[owner]
-        packages = zone["packages"]
         entry = owner == request["entry"]
         public = bool(member.get("registry"))
         main = "app.js" if public else "index.js"
@@ -256,12 +284,4 @@ def check_bindings(request, product):
         require(zone["name"] == member["name"] and zone["manifest"] == manifest and zone["imports"] == edges
                 and zone["policy"] == reads.get(owner + "/@policy", "")
                 and zone["source"] == ("" if entry else reads[owner + "/" + main]), "planner changed project binding")
-        if public:
-            require(packages["adapter"] == "npm-v3-flat", "wrong registry adapter")
-            table = parse(member["registry"][0]["upstream"].encode())["packages"]
-        else:
-            require(packages["adapter"] == "npm-v3-vendor", "wrong local adapter")
-            table = {"node_modules/" + leaf["name"]: leaf for leaf in member["leaves"]}
-        for source in packages["archives"]:
-            pin = table["node_modules/" + source["name"]]
-            require(all(source[k] == pin[k] for k in ("version", "integrity")), "planner changed frozen archive")
+        check_selection(member, zone["packages"])
