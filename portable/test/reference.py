@@ -46,12 +46,12 @@ def tarball(fixture, entry):
     return fixture / "mirror" / name
 
 
-def seed_cache(fixture, work):
+def seed_cache(fixture, work, extra=()):
     data = json.loads((fixture / "package-lock.json").read_bytes())["packages"]
     archives = [tarball(fixture, data["node_modules/" + k]) for k in sorted(expected(host()))]
     local = work / "seed"
     local.mkdir()
-    copies = [shutil.copyfile(p, local / p.name) for p in archives]
+    copies = [shutil.copyfile(p, local / p.name) for p in (*archives, *extra)]
     execute(work, work, "npm", "cache", "add", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", *copies)
 
 
@@ -78,9 +78,13 @@ def payloads(fixture, target, runtime=None):
     for name, digest in FILES.items():
         assert sha((target / name).read_bytes()) == digest
     data = json.loads((target / "package-lock.json").read_bytes())["packages"]
-    modules = (runtime or target) / "node_modules"
+    return compare_files(fixture, runtime or target, data, expected(host()))
+
+
+def compare_files(fixture, runtime, data, names):
+    modules = runtime / "node_modules"
     result = {}
-    for name in sorted(expected(host())):
+    for name in sorted(names):
         entry = data[f"node_modules/{name}"]
         path = tarball(fixture, entry)
         assert sri(path.read_bytes(), "sha512") == entry["integrity"]
