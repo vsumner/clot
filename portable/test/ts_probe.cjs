@@ -1,5 +1,3 @@
-// Independent oracle for the inspected HaasStefan workspace. The harness verifies the
-// compiler archive and project files before running any exports, with networking denied.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const { createRequire, registerHooks } = require("node:module");
@@ -46,7 +44,6 @@ function capture(fn) {
 }
 
 async function runtimeProbe() {
-  // Observe the ESM import from the actual compiled bar, including its parent.
   let url;
   const hooks = registerHooks({
     resolve(specifier, context, nextResolve) {
@@ -78,7 +75,6 @@ async function runtimeProbe() {
 }
 
 function declarationProbe(forwarded) {
-  // No project references, paths, ambient @types or source redirects from the solution build.
   const options = {
     module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext,
     target: ts.ScriptTarget.ES2022, lib: ["lib.es2022.d.ts"], types: [],

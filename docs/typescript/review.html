@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Clot · TypeScript workspace proofs</title>
+<style>
+:root{--paper:#f6f5ef;--ink:#211d22;--clot:#941f3b;--soft:#61585c;--hair:#d6d1c9;--good:#146047;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1160px,94%);margin:auto;padding:20px 0 60px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--ink);padding-bottom:14px}
+header b{font:bold 29px Georgia,serif;letter-spacing:-1px;color:var(--clot)}
+small,.caption,summary{color:var(--soft);font-size:13px}
+.eyebrow{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--clot)}
+h1{font:normal clamp(36px,4.8vw,62px)/1.04 Georgia,serif;letter-spacing:-.045em;margin:12px 0}
+h2,p,h3{margin:0} h2{font-size:20px} h3{font-size:15px;margin:14px 0 6px}
+.intro{padding:26px 0 28px}.intro p{max-width:830px;color:var(--soft)}
+button{border:1px solid var(--hair);border-radius:6px;font:inherit;background:#fffefa;color:var(--ink);cursor:pointer;min-height:34px}
+button:hover{border-color:var(--clot)}
+button:focus-visible,summary:focus-visible{outline:3px solid #287495;outline-offset:2px}
+nav{gap:5px}nav button{font-size:14px;font-weight:600;padding:7px 14px}
+[aria-pressed=true]{background:var(--clot);border-color:var(--clot);color:white}
+.study{display:grid;grid-template-columns:minmax(348px, .85fr) minmax(0,1.28fr);gap:20px;align-items:start}
+article,aside{padding:22px;background:#fffefa;border:1px solid var(--hair);border-radius:12px;min-width:0}
+#grid{margin:16px 0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+#grid button{font:12px var(--mono);padding:0;aspect-ratio:1.02;min-height:29px;border-radius:5px}
+#grid button[aria-pressed=false]{background:#f5f1ed}
+#grid button:hover{box-shadow:inset 0 0 0 1px var(--clot)}
+.sample{font:600 18px var(--mono);color:var(--clot)}
+.good{color:var(--good);font-size:13px;font-weight:600}
+.types{margin:14px 0;display:grid;gap:1px;background:#514950;border-radius:8px;overflow:hidden}
+.types div{display:grid;grid-template-columns:84px 1fr;padding:13px;background:#281f27;align-items:center;color:#f4eee9}
+.types span{font-size:13px;color:#ebbbc5}
+code{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:500}td{text-align:right}td,th{border-bottom:1px solid var(--hair);padding:6px 0}
+td{font-family:var(--mono)}
+.changed{color:var(--clot);font-weight:bold}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:15px 0}
+.stats b{font:normal 31px Georgia,serif;display:block;color:var(--clot)}
+.stats span{font-size:13px;color:var(--soft)}
+.divider{border-top:1px solid var(--hair);padding-top:12px;margin-top:14px}
+summary{cursor:pointer;padding:8px 0}
+details code{display:block;white-space:pre-wrap;padding:5px 0}
+footer{margin-top:18px;border-top:1px solid var(--hair);padding-top:15px;color:var(--soft);font-size:13px}
+@media(max-width:875px){.study{grid-template-columns:1fr}#grid button{aspect-ratio:auto;min-height:34px}main{width:min(92%,640px)}}
+@media(max-width:440px){aside,article{padding:12px}#grid{gap:2px}#grid button{font-size:11px}.types div{grid-template-columns:1fr;gap:3px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="row"><b>Clot</b><span class="caption">Local study / TypeScript</span></div>
+  <nav aria-label="Study">
+    <button id="types" type="button">Type-only edits</button>
+    <button id="ts" type="button">Mixed edits</button>
+  </nav>
+</header>
+<section class="intro">
+  <div class="eyebrow">Mac · pnpm 12.9.0 · TypeScript 5.8.3 · Nix 2.36.0</div>
+  <h1 id="title"></h1>
+  <p id="subtitle"></p>
+</section>
+<div class="study">
+  <aside>
+    <div class="row"><h2>Choose a worktree</h2><span class="good">100 / 100 matched</span></div>
+    <div id="grid" role="group" aria-label="Git worktrees"></div>
+    <p class="caption">Select a number or use the arrow keys to inspect a different branch.</p>
+    <div class="stats divider" id="counts"></div>
+    <p id="control" class="caption"></p>
+  </aside>
+  <article aria-live="polite">
+    <div class="row"><span id="branch" class="sample"></span><span id="profile"></span></div>
+    <h3>Return types read from generated declarations</h3>
+    <div class="types">
+      <div><span>package-a</span><code id="foo"></code></div>
+      <div><span>package-b</span><code id="bar"></code></div>
+    </div>
+    <p id="runtime" class="caption"></p>
+    <h3>Files changed from this study’s starting commit</h3>
+    <table>
+      <thead><tr><th>Generated file</th><td>A</td><td>B</td><td>Total</td></tr></thead>
+      <tbody id="matrix"></tbody>
+    </table>
+    <p id="reuse" class="caption divider"></p>
+    <h3 class="good">✓ Equal inventories across pnpm, live Clot and frozen Nix</h3>
+    <details><summary>Compare the three SHA-256 digests</summary><code id="digests"></code></details>
+    <details><summary>See every changed output</summary><code id="paths"></code></details>
+    <details><summary>Inspect the Git and Nix identities</summary><code id="nix"></code></details>
+  </article>
+</div>
+<footer>
+  <p>Recorded runs on Apple Silicon. Both studies use the same upstream pnpm v9 lock at HaasStefan/my-pnpm-workspace <code>ee8b2ed</code>.
+  The reference used offline pnpm with scripts disabled and a fresh solution build. Clot used incremental TypeScript locally and built each frozen package with Nix.</p>
+  <p>Node loaded B’s emitted <code>dist/index.js</code> because its declared <code>index.js</code> is missing upstream. This page reads saved evidence and makes no network requests.</p>
+</footer>
+</main>
+<script type="application/json" id="evidence">__TYPESCRIPT_STUDY__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const data = JSON.parse(el("evidence").textContent);
+const titles = {"literal-return":"New return type",consumer:"Consumer edit",implementation:"Producer edit",
+  "type-export":"New exported type","nested-source":"New nested module",forwarding:"Producer annotation"};
+const suffixes = [["JavaScript", ".js"], ["Declarations", ".d.ts"], ["JS maps", ".js.map"], ["Declaration maps", ".d.ts.map"]];
+const text = (id, value) => el(id).textContent = value;
+let index = 0;
+let mode = "types";
+const buttons = Array.from({length:100}, (_,i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = String(i+1).padStart(3, "0");
+  b.setAttribute("aria-label", "edit-" + b.textContent);
+  b.onclick = () => show(i);
+  el("grid").append(b);
+  return b;
+});
+function show(i) {
+  index = i;
+  buttons.forEach((b,n) => {
+    b.setAttribute("aria-pressed", String(n === i));
+    b.tabIndex = n === i ? 0 : -1;
+  });
+  const key = "edit-" + buttons[i].textContent;
+  const trial = data[mode].trial;
+  const row = trial.records[key];
+  const changed = Object.keys(row.changedOutputs);
+  text("branch",key);
+  text("profile",titles[row.profile]);
+  text("foo","foo() → " + row.probe.fooType + (row.probe.branchType ? "   ·   Branch = " + JSON.stringify(row.probe.branchType) : ""));
+  text("bar","bar() → " + row.probe.barType);
+  text("runtime","Node printed “" + row.probe.logs.join("” and “") + "”. The independent type check caught the wrong assignment (TS2322).");
+  el("matrix").replaceChildren();
+  for (const [kind,suffix] of suffixes) {
+    const count = id => changed.filter(k => k.startsWith("packages/package-" + id + "/") && k.endsWith(suffix)).length;
+    const a = count("a"), b = count("b");
+    const tr = document.createElement("tr");
+    for (const value of [kind,a,b,a+b]) {
+      const td = document.createElement(typeof value === "string" ? "th" : "td");
+      td.textContent = String(value);
+      if (typeof value === "number" && value) td.className = "changed";
+      tr.append(td);
+    }
+    el("matrix").append(tr);
+  }
+  const reused = row.outputs["package-a"] === trial.initial.outputs["package-a"];
+  text("reuse",reused ? "A kept its Nix path. B and the frozen root changed." :
+    "A and B both changed Nix paths. B depends on A’s complete output. The compiler path stayed fixed.");
+  text("paths",changed.join("\n"));
+  text("digests",["pnpm","live","ci"].map(k => k + "\n" + row.hashes[k]).join("\n\n"));
+  text("nix","Git commit\n" + row.head + "\n\n" + Object.entries(row.outputs).map(([k,v])=> k + "\n" + v).join("\n\n"));
+}
+function switchStudy(name) {
+  mode = name;
+  const typed = mode === "types";
+  const counts = data[mode].counts;
+  for (const choice of ["types","ts"]) el(choice).setAttribute("aria-pressed",String(mode === choice));
+  text("title",typed ? "Same JavaScript. 100 different declarations." : "Five kinds of edits across 100 branches.");
+  text("subtitle",typed ? "A returns the same value on every branch. B forwards it. Changing only A’s return annotation changes the type that B exposes to its callers." :
+    "Each branch edits a producer, a consumer or both. Compare the files TypeScript emitted with the package paths Nix retained.");
+  text("control",typed ? "Swapping two equal-length declarations made both Clot and TypeScript reject the result, even though the JavaScript stayed identical." :
+    "Editing the first branch left all 99 siblings and all 100 previous CI images unchanged. Every branch kept the original lock.");
+  el("counts").replaceChildren();
+  for (const [n,label] of [[counts.files,"matched output files"],[counts.jsInventories,"distinct JS inventories"],
+      [counts.downstreamDeclarations,"distinct bar declarations"],[counts.paths,"retained Nix paths"]]) {
+    const box = document.createElement("div"), value = document.createElement("b"), caption = document.createElement("span");
+    value.textContent = n.toLocaleString("en-US");
+    caption.textContent = label;
+    box.append(value,caption);
+    el("counts").append(box);
+  }
+  show(index);
+}
+el("grid").onkeydown = e => {
+  const change = {ArrowLeft:-1,ArrowRight:1,ArrowUp:-10,ArrowDown:10}[e.key];
+  if (!change) return;
+  e.preventDefault();
+  show(Math.max(0, Math.min(99,index + change)));
+  buttons[index].focus();
+};
+el("types").onclick = () => switchStudy("types");
+el("ts").onclick = () => switchStudy("ts");
+switchStudy("types");
+</script>
+</body>
+</html>

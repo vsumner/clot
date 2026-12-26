@@ -126,6 +126,34 @@ def relative_sibling(run, native, files):
     print("Relative sibling import also loaded in pnpm, live and immutable CI.")
 
 
+def report_controls():
+    from ts_results import read, validate
+
+    def refused(data, typed):
+        try:
+            validate(data, 100, typed)
+        except AssertionError:
+            return
+        raise AssertionError("inconsistent trial accepted")
+
+    for typed, prefix, labels in ((True, "types", ("edit-099", "edit-100")),
+                                  (False, "ts", ("edit-093", "edit-098"))):
+        study = read(prefix, 100)
+        validate(study, 100, typed)
+        a, b = (study["records"][key] for key in labels)
+        for field in ("changedOutputs", "hashes"):
+            a[field], b[field] = b[field], a[field]
+        refused(study, typed)
+    for field, value in (("freshNativeMs", None), ("qualificationMs", 0.001)):
+        study = read("types", 100)
+        if value is None:
+            del study["costs"][field]
+        else:
+            study["costs"][field] = value
+        refused(study, True)
+    print("Rejected two crossed branch reports, a missing phase and an impossible elapsed time.")
+
+
 def qualification(cli, work):
     original, archive = prepare()
     run = Experiment(cli, work)
@@ -212,5 +240,6 @@ def qualification(cli, work):
 if __name__ == "__main__":
     if not __debug__ or len(sys.argv) != 2:
         raise SystemExit("use ./check --ts")
+    report_controls()
     with TemporaryDirectory(dir=LAB) as temp:
         qualification(Path(sys.argv[1]), Path(temp).resolve())

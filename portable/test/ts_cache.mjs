@@ -1,4 +1,3 @@
-// Load all qualified live and frozen outputs through one Node ESM cache.
 import assert from "node:assert/strict";
 import { readFileSync, realpathSync as real } from "node:fs";
 import { registerHooks } from "node:module";
