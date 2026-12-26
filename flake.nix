@@ -85,6 +85,12 @@
       ) (trees "change") // {
         pnpm-peers = fixture "peers" "pnpm";
         inherit tools node clot cli;
+        acquire = pkgs.runCommand "clot-acquire" { meta.mainProgram = "clot-acquire"; } ''
+          mkdir -p "$out/bin"
+          echo '#!${pkgs.python3}/bin/python3 -I' > "$out/bin/clot-acquire"
+          cat ${./tools/acquire.py} >> "$out/bin/clot-acquire"
+          chmod 0555 "$out/bin/clot-acquire"
+        '';
         default = clot;
         import-npm-lock = import ./tests/import-npm-lock.nix { inherit pkgs node; };
         references = pkgs.buildEnv {
