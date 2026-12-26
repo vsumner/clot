@@ -18,10 +18,14 @@ def paths(result):
     return {p["path"] for p in result["paths"]}
 
 
-def release(project):
+def release_live(project):
     for member in (*native.CONSUMERS, "reader", "app"):
         (project / member / "node_modules").unlink()
     (project / "node_modules").unlink()
+
+
+def release(project):
+    release_live(project)
     (project / ".clot-ci").unlink()
 
 
