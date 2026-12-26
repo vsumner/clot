@@ -11,7 +11,7 @@ import tempfile
 import time
 
 from bench import linked_worktree
-from companion import invoke
+from companion import invoke, paused
 from plans import POLICY
 from proof import inspect
 from recovery import command, prepare
@@ -490,8 +490,59 @@ fi
     print("post-link pause excluded prune, SIGKILL and GC preserved both trees, final release freed only unshared outputs")
 
 
+def abandoned_admission(store, folder, held=True):
+    binary = store.binary
+    roots, project = folder / "pins", folder / "work"
+    roots.mkdir(mode=0o700)
+    env = dict(store.env, CLOT_ROOTS=str(roots))
+    seed(project, "npm", "base")
+    # Lose the writer just after registration, then before a delayed helper calls Nix.
+    for i in range(2):
+        paused(project, FIXTURES / "archives", f"kill-{i}", kill=True, environment=env, binary=binary, late=i == 1)
+        assert not (project / "clot.lock").exists() and not list(roots.glob("*.record"))
+    unused = [p for p in roots.iterdir() if p.is_symlink()]
+    assert len(unused) == 2 and all(p.lstat().st_nlink == 1 for p in unused)
+    tree, = {p.resolve(strict=True) for p in unused}
+    store.collect()
+    assert tree.exists()
+    invoke(project, lock=True, binary=binary, env=env)
+    denied, trace = deny_nix(folder, env)
+    if not held:
+        prune(binary, folder, denied, 3)
+        prune(binary, folder, denied, 0)
+        assert not trace.exists() and not list(roots.glob("clot-v1-*"))
+        store.collect()
+        assert not tree.exists()
+        print("without a lease, one prune released the retry and both abandoned roots")
+        return
+    activate(binary, project, denied)
+    entry, = roots.glob("*.record")
+    stored = entry.read_bytes()
+    active = lease(project, tree).lstat().st_ino
+    assert all(active != p.lstat().st_ino for p in unused)
+    # Preserve every anchor when a record cannot identify the replacement.
+    entry.write_bytes(b"invalid\n" + str(tree).encode())
+    prune(binary, folder, denied, 0)
+    entry.write_bytes(stored)
+    prune(binary, folder, denied, 2)
+    prune(binary, folder, denied, 0)
+    assert entry.read_bytes() == stored and all(not p.is_symlink() for p in unused)
+    assert pin(roots, tree).lstat().st_ino == active and not trace.exists()
+    store.collect()
+    assert installed(store, project, "base") == tree
+    activate(binary, project, denied)
+    assert not trace.exists()
+    release(project, tree)
+    prune(binary, folder, denied, 1)
+    store.collect()
+    assert not tree.exists()
+    print("two SIGKILLs including delayed Nix, one prune released abandoned roots and kept the live lease")
+    with tempfile.TemporaryDirectory(dir=store.root, prefix="idle-") as other:
+        abandoned_admission(store, Path(other), held=False)
+
+
 def qualify_pins(store):
     store.validate()
-    for test in (retained, interrupted, batch, physical_damage, activation):
+    for test in (retained, interrupted, abandoned_admission, batch, physical_damage, activation):
         with tempfile.TemporaryDirectory(dir=store.root, prefix="pins-") as directory:
             test(store, Path(directory))

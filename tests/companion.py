@@ -132,24 +132,35 @@ def refuse(project):
     print("refused mismatches, modes, a same-size same-time mirror edit and a genuine alternate same-NAR root")
 
 
-def paused(project, mirror, action, *, kill=False):
+def paused(project, mirror, action, *, kill=False, environment=None, binary=CLI, late=False):
     gate = project.parent / action
     gate.mkdir()
     wrapper = gate / "nix"
     wrapper.write_text("""#!/bin/sh
 set -eu
-"$REAL_TOOL" "$@"
+if test "$LATE" = 1; then
+    cat > "$GATE/input"
+else
+    "$REAL_TOOL" "$@"
+fi
 touch "$GATE/ready"
 for i in $(seq 1 1000); do
-    test ! -e "$GATE/done" || exit 0
+    if test -e "$GATE/done"; then
+        if test "$LATE" = 1; then
+            "$REAL_TOOL" "$@" < "$GATE/input" > "$GATE/output"
+            touch "$GATE/finished"
+        fi
+        exit 0
+    fi
     sleep 0.02
 done
 exit 1
 """)
     wrapper.chmod(0o700)
-    env = dict(os.environ, REAL_TOOL=shutil.which("nix"), GATE=str(gate),
-               PATH=str(gate) + os.pathsep + os.environ["PATH"])
-    args = command(CLI, project, "npm", mirror)
+    base = os.environ if environment is None else environment
+    env = dict(base, LATE=str(int(late)), REAL_TOOL=shutil.which("nix", path=base["PATH"]), GATE=str(gate),
+               PATH=str(gate) + os.pathsep + base["PATH"])
+    args = command(binary, project, "npm", mirror)
     if action == "policy":
         for branch in ("old", "new"):
             (project / branch).mkdir()
@@ -171,8 +182,9 @@ exit 1
                 time.sleep(0.02)
             assert not (project / "node_modules").is_symlink()
             if kill:
-                invoke(project, lock=True, error="another install is active")
+                invoke(project, lock=True, error="another install is active", env=base, binary=binary)
                 proc.kill()
+                proc.wait(timeout=5)
             elif action == "policy":
                 (project / "policy.json").unlink()
                 (project / "policy.json").symlink_to("new/policy.json")
@@ -193,6 +205,8 @@ exit 1
         stdout, stderr = proc.communicate(timeout=15)
         if kill:
             assert proc.returncode == -signal.SIGKILL
+            if late:
+                assert (gate / "finished").exists() and (gate / "output").read_text().strip()
         else:
             reason = dict(policy="frozen input location changed", mode="plain frozen inputs", symlink="regular clot.lock", archive="integrity mismatch")
             assert proc.returncode == 2 and reason[action] in stderr and not stdout, stderr

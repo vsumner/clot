@@ -167,8 +167,16 @@ priv fn prune() needs { std.sys.Env, std.sys.Process, std.sys.Fs, std.sys.Stdio 
         if !valid_tree(tree, store) || std.sys.Fs.stat(path)?.nlink != 1 || attach(pins, path, tree, "")?.is_none() { continue }
         let record = "$dir/clot-v1-$key.record"
         if std.sys.Fs.exists(record)? {
-            if admission(record)? != "${item.name}\n$tree" { continue }
-            std.sys.Fs.remove(record)?
+            let current = admission(record)?
+            if current == "${item.name}\n$tree" {
+                std.sys.Fs.remove(record)?
+            } else {
+                // A retry can register the same tree after a writer died before recording its anchor.
+                let parts = current.split("\n")
+                if parts.len() != 2 || anchor_key(parts[0]) != .Some(key.clone())
+                        || current != "${parts[0]}\n$tree"
+                        || attach(pins, "$dir/${parts[0]}", tree, "")?.is_none() { continue }
+            }
         }
         std.sys.Fs.remove(path)?
         count += 1
