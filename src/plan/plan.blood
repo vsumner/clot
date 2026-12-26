@@ -8,7 +8,7 @@ pub struct Frozen {
     config: str
 }
 
-priv fn plan(input: Frozen) -> Plan fails { Invalid } {
+pub fn plan(input: Frozen) -> Plan fails { Invalid } {
     require(input.manifest.len() <= 65536 && input.lock.len() <= 1048576 && input.config.len() <= 4096,
             "input exceeds prototype limit")?
     let policy = policy_from(input.config)?

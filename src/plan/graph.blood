@@ -4,7 +4,7 @@ namespace clotplan
 pub struct Invalid { reason: str }
 
 @derive(std.Json, Eq)
-priv struct Policy {
+pub struct Policy {
     version: u64
     registry: str
     scripts: str
@@ -12,27 +12,27 @@ priv struct Policy {
 }
 
 @derive(std.Json, Eq)
-priv struct Archive {
+pub struct Archive {
     name: str
     version: str
     integrity: str
 }
 
 @derive(std.Json, Eq)
-priv struct Link {
+pub struct Link {
     name: str
     target: str
 }
 
 @derive(std.Json, Eq)
-priv struct Instance {
+pub struct Instance {
     id: str
     archive: str
     links: Vec<Link>
 }
 
 @derive(std.Json, Eq)
-priv struct Plan {
+pub struct Plan {
     schema: u64 = 1
     adapter: str
     policy: Policy

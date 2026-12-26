@@ -33,10 +33,19 @@ def pure(folder):
 
 SURFACE = {
     "clotplan.render": "pub fn render(input: Frozen) -> str fails { Invalid }",
+    "clotplan.plan": "pub fn plan(input: Frozen) -> Plan fails { Invalid }",
     "clotplan.Frozen": "pub struct Frozen",
     "clotplan.Invalid": "pub struct Invalid",
 }
-RECORDS = {"Frozen": "adapter: str manifest: str lock: str config: str", "Invalid": "reason: str"}
+OUTPUTS = {
+    "Link": "name: str target: str",
+    "Archive": "name: str version: str integrity: str",
+    "Instance": "id: str archive: str links: Vec<Link>",
+    "Policy": "version: u64 registry: str scripts: str layout: str",
+    "Plan": "schema: u64 = 1 adapter: str policy: Policy archives: Vec<Archive> instances: Vec<Instance> roots: Vec<Link>",
+}
+SURFACE.update({"clotplan." + key: "pub struct " + key for key in OUTPUTS})
+RECORDS = {"Frozen": "adapter: str manifest: str lock: str config: str", "Invalid": "reason: str", **OUTPUTS}
 
 
 def graph(root=ROOT):
@@ -52,13 +61,13 @@ def graph(root=ROOT):
         file = root / exports["clotplan." + name]["file"]
         decl = re.search(rf"\bpub\s+struct\s+{name}\s*\{{([^{{}}]*)\}}", file.read_text())
         if not decl or " ".join(decl[1].split()) != fields:
-            raise ValueError(f"planner input or error fields changed: {name}")
+            raise ValueError(f"planner record fields changed: {name}")
     plan = root / "src/plan"
     if not re.search(r"(?m)^\s*caps:\s*\[\]\s*$", (plan / "package.blood").read_text()):
         raise AssertionError("planner must explicitly declare caps: []")
     pure(plan)
     pure(root / "pkg/yaml")
-    print(f"compiler map: {len(edges)} directed edges, one planner operation with data-only inputs")
+    print(f"compiler map: {len(edges)} directed edges, typed plan and JSON rendering with data-only interfaces")
 
 
 def callbacks(tmp):

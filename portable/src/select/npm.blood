@@ -26,7 +26,7 @@ priv struct Instance {
 }
 
 priv struct Slot {
-    source: Archive
+    source: clotplan.Archive
     node: Instance
     dev: bool
     optional: bool
@@ -38,7 +38,7 @@ priv struct Plan {
     schema: u64 = 2
     adapter: str = "npm-v3-flat"
     system: str
-    archives: Vec<Archive>
+    archives: Vec<clotplan.Archive>
     instances: Vec<Instance>
     dependencies: Vec<Pin>
     devDependencies: Vec<Pin>

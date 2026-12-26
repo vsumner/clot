@@ -30,16 +30,29 @@ def blood(root, *args, fails=False):
     return json.loads(proc.stdout)
 
 
+def stage(root):
+    binary = Path(shutil.which("blood")).resolve(strict=True)
+    shutil.copytree(PORTABLE / "src", root / "src")
+    shutil.copytree(PORTABLE.parent / "src/plan", root / "src/plan")
+    shutil.copytree(binary.parents[1] / "pkg/yaml", root / "pkg/yaml")
+    shutil.copy2(PORTABLE / "workspace.blood", root)
+
+
 def boundary(root):
     data = blood(root, "map", "src", "--sig", "--deps", "--all", "--limit", "100000")
     edges = {(e["from"], e["to"]) for e in data["deps"]}
     require(not data["cycles"] and not data["skipped"], (data["cycles"], data["skipped"]))
-    require(edges == {(f"src/{host}", f"src/{core}") for core, _, host, _, _ in PAIRS}, edges)
+    expected = {(f"src/{host}", f"src/{core}") for core, _, host, _, _ in PAIRS}
+    expected.update({("src/select", "src/plan"), ("src/plan", "pkg/yaml"), ("src/plan", "pkg/yaml/doc")})
+    require(edges == expected, edges)
+    for source in (root / "src/plan").rglob("*.blood"):
+        require(not FORBIDDEN.search(source.read_text()), f"possible host effect in {source}")
     changed = set()
     for core, name, _, _, operation in PAIRS:
         package = root / "src" / core
         manifest = " ".join((package / "package.blood").read_text().split())
-        require(manifest == f'Package {{ name: "{name}" caps: [] deps: [] }}', manifest)
+        dep = 'Dep { name: "clotplan", caps: [] }' if core == "select" else ""
+        require(manifest == f'Package {{ name: "{name}" caps: [] deps: [{dep}] }}', manifest)
         for path in package.rglob("*.blood"):
             require(not FORBIDDEN.search(path.read_text()), f"possible host effect in {path}")
         # Blood's map omits record fields and includes synthesized trait implementations.
@@ -112,14 +125,13 @@ if __name__ == "__main__":
         raise SystemExit("run boundary.py with Blood 0.0.23 on PATH")
     with tempfile.TemporaryDirectory(prefix="clot-boundary-") as tmp:
         root = Path(tmp)
-        shutil.copytree(PORTABLE / "src", root / "src")
-        shutil.copy2(PORTABLE / "workspace.blood", root)
+        stage(root)
         version = blood(root, "--version")
         require(version["version"] == "0.0.23", version)
         blood(root, "load", "--stage-only", ".")
         blood(root, "check", "src")
         diff = boundary(root)
         require(not diff, diff)
-        print("Blood 0.0.23 checked the two host-to-planner edges and data-only interfaces.")
+        print("Blood 0.0.23 checked five dependency edges and both host-to-planner interfaces.")
         replay(root)
         controls(root)

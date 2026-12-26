@@ -91,7 +91,7 @@ priv fn plan(input: Frozen) -> Plan fails { Invalid } {
         let i = find(slots, name)?
         require(slots[i].optional && slots[i].selected, "required optional package excluded: $name")?
     }
-    let archives: Vec<Archive> = []
+    let archives: Vec<clotplan.Archive> = []
     let instances: Vec<Instance> = []
     let executables: Vec<str> = []
     let layout: Vec<str> = []

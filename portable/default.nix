@@ -30,7 +30,8 @@ let
     };
   } ''
     export HOME="$TMPDIR/home" BLOOD_CACHE_DIR="$TMPDIR/cache" BLOOD_OFFLINE=1
-    mkdir -p "$HOME" "$out/bin"
+    mkdir -p "$HOME" "$out/bin" "$out/pkg"
+    cp -R ${fetch compilerSource}/pkg/yaml "$out/pkg/yaml"
     tar -xzf "$archive" -C "$out/bin" blood ${lib.optionalString (!linux) "std-store"}
     ${lib.optionalString linux ''
       ${pkgs.patchelf}/bin/patchelf --set-interpreter "${pkgs.stdenv.cc.bintools.dynamicLinker}" \
@@ -42,6 +43,7 @@ let
     "$out/bin/blood" --version
   '';
 
+  readers = builtins.path { path = ../src/plan; name = "clotplan"; };
   sources = paths: lib.fileset.toSource { root = ./src; fileset = lib.fileset.unions paths; };
   compile = name: src: entry: pkgs.stdenv.mkDerivation {
     inherit name;
@@ -54,6 +56,12 @@ let
       mkdir -p "$HOME" project
       cd project
       cp -R ${src} src
+      mkdir pkg
+      ${lib.optionalString (entry == "clotdriver.main") ''
+        chmod u+w src
+        cp -R ${readers} src/plan
+        cp -R ${tools}/pkg/yaml pkg/
+      ''}
       cp ${./workspace.blood} workspace.blood
       blood load --stage-only .
       blood check src
@@ -81,7 +89,7 @@ let
   capture = value: { inherit value; context = builtins.getContext value; };
   recipe = builtins.hashString "sha256" (builtins.toJSON {
     inherit pins blood compilerSource;
-    plan = builtins.baseNameOf (toString selector);
+    plan = map (p: builtins.baseNameOf (toString p)) [ selector readers ];
     files = map (builtins.hashFile "sha256") [ ./workspace.blood ./default.nix ./tree.nix ./build.py
       ./zones/peer_source.py ./zones/emit.py ];
   });
@@ -111,6 +119,7 @@ let
     ln -s ${combine}/bin/clot combine
     ln -s ${inputs.node} node
     cp ${./policy.json} policy.json
+    cp ${../policy.json} isolated.json
     ${inputs.node} -e '
       const builtins = require("node:module").builtinModules
       console.log(JSON.stringify({system: "${system}", recipe: "${recipe}", builtins}))

@@ -12,16 +12,16 @@ import sys
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from inputs import ENGINE, SHARE, SYSTEM, archives, capture, digest, prior, read, require
+from inputs import ENGINE, LOCKS, SHARE, SYSTEM, archives, capture, digest, prior, read, require
 
 STORE = Path(ENGINE.get("store", "/nix/store"))
 STATE = Path(ENGINE.get("state", "/nix/var/nix"))
 ROOT = re.compile(r"[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-(?:portable|zones)-tree")
 NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation",
        "false", "--option", "substituters", "", "--option", "builders", ""]
-USAGE = """usage: clot plan PROJECT
-       clot install PROJECT (--nix | --tracked) [--mirror DIR]
-       clot proof PROJECT
+USAGE = """usage: clot plan PROJECT [--from npm|pnpm|bun]
+       clot install PROJECT [--from npm|pnpm|bun] (--nix | --tracked) [--mirror DIR]
+       clot proof PROJECT [--from npm|pnpm|bun]
        clot select SYSTEM MANIFEST LOCK POLICY
        clot merge LEFT RIGHT
        clot lock PROJECT MIRROR POLICY [--refresh]
@@ -514,29 +514,30 @@ def pins(answer, paths):
     records = {}
     for zone in answer["product"]["zones"]:
         owner = zone["id"]
+        lock = LOCKS.get(zone["packages"]["adapter"], "package-lock.json")
         records[owner] = dict(system=SYSTEM, manifest=inputs[owner + "/package.json"],
-                              upstream=inputs[owner + "/package-lock.json"],
+                              upstream=inputs[owner + "/" + lock],
                               source=zone["source"], output=paths[owner],
                               imports={e["name"]: paths[e["target"]] for e in zone["imports"]})
     return records
 
 
-def workspace(args):
+def workspace(args, adapter):
     op, given = args[0], Path(args[1])
     project = given.resolve(strict=True)
     require(not given.is_symlink() and project.is_dir(), "expected a direct project directory")
     root = project.parent
     with guard(project, True) as held:
-        request, files = capture(project)
+        request, files = capture(project, adapter)
         answer = evaluate(request)
         product = answer["product"]
         sources = archives(root, product)
         plan = encode(product)
-        require(product["entry"] == project.name and product["system"] == SYSTEM, "unexpected query result")
+        require(product["entry"] == request["entry"] and product["system"] == SYSTEM, "unexpected query result")
 
         def recheck():
             recheck_dir(given, project, held)
-            require(capture(project) == (request, files) and archives(root, product) == sources,
+            require(capture(project, adapter) == (request, files) and archives(root, product) == sources,
                     "changed before publication")
 
         if op == "plan":
@@ -545,7 +546,7 @@ def workspace(args):
 
         directory = state()
         for owner in files:
-            project_dir(root / owner, directory)
+            project_dir(project if adapter else root / owner, directory)
         key = digest(plan)
 
         def install(row, route, old):
@@ -576,7 +577,7 @@ def workspace(args):
                 source = raw.get("index.js", raw.get("app.js", b""))
                 payload[owner] = dict(manifest=raw["package.json"].decode(), source=source.decode())
             packet = dict(files=payload)
-            if any("app.js" in raw for raw in files.values()):
+            if adapter or any("app.js" in raw for raw in files.values()):
                 require(len(args) == 5, "first realization requires --mirror DIR")
                 packet["registry"] = str(Path(args[4]).resolve(strict=True))
             row = build(directory, product, plan, root, packet, None, before_admission)
@@ -584,11 +585,17 @@ def workspace(args):
 
 
 def main(args):
+    adapter = None
+    if len(args) >= 4 and args[0] in ("plan", "proof", "install") and args[2] == "--from":
+        adapter = args[3]
+        require(adapter in LOCKS, "expected --from npm, pnpm or bun")
+        args = args[:2] + args[4:]
     if len(args) == 2 and args[0] in ("plan", "proof"):
-        return workspace(args)
+        return workspace(args, adapter)
     if len(args) in (3, 5) and args[0] == "install" and args[2] in ("--nix", "--tracked"):
         require(len(args) == 3 or args[3] == "--mirror", USAGE)
-        return workspace(args)
+        return workspace(args, adapter)
+    require(adapter is None, USAGE)
     if len(args) == 5 and args[0] == "select":
         os.execv(SHARE / "select", ["clot-select", *args])
     if len(args) == 3 and args[0] == "merge":

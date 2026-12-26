@@ -48,6 +48,7 @@ priv struct Leaf {
 
 @derive(std.Json, Eq)
 priv struct Registry {
+    adapter: str
     manifest: str
     upstream: str
     config: str
@@ -99,12 +100,14 @@ priv struct Answer {
 }
 
 @derive(Copy)
-priv enum Facet { Manifest, Lock, Source, Main, Policy, Composition, Companion }
+priv enum Facet { Manifest, Lock, Pnpm, Bun, Source, Main, Policy, Composition, Companion }
 
 priv fn observation_key(id: str, kind: Facet) -> str {
     match kind {
         .Manifest => "$id/package.json",
         .Lock => "$id/package-lock.json",
+        .Pnpm => "$id/pnpm-lock.yaml",
+        .Bun => "$id/bun.lock",
         .Source => "$id/index.js",
         .Main => "$id/app.js",
         .Policy => "$id/@policy",
@@ -201,14 +204,14 @@ priv fn local_packages(m: Member, system: str) -> Plan fails { Invalid } {
     require(!alternatives || matches == 1, "expected one compatible optional variant")?
     bind(m.requests, mut chosen)?
     chosen.sort_by { a, b => a.name.cmp(b.name) }
-    let archives: Vec<Archive> = []
+    let archives: Vec<clotplan.Archive> = []
     let instances: Vec<Instance> = []
     let layout: Vec<str> = []
     for leaf in chosen {
         let id = "node_modules/${leaf.name}"
         let links: Vec<str> = []
         for peer in leaf.peers { links.push("node_modules/${peer.name}") }
-        archives.push(Archive { name: leaf.name.clone(), version: leaf.version.clone(), integrity: leaf.integrity.clone() })
+        archives.push(clotplan.Archive { name: leaf.name.clone(), version: leaf.version.clone(), integrity: leaf.integrity.clone() })
         layout.push(id.clone())
         instances.push(Instance {
             id, archive: leaf.integrity.clone(), dependencies: [], optionalDependencies: []
@@ -231,7 +234,14 @@ priv fn visit_zone(request: Request, id: str, mut wave: Wave) fails { Invalid } 
     wave.active.push(id.clone())
     let provider = member(request, id)?
     let manifest = read(request, id, .Manifest, mut wave.reads)?
-    let _ = read(request, id, .Lock, mut wave.reads)?
+    let lock = if provider.registry.is_empty() { Facet.Lock } else {
+        match provider.registry[0].adapter {
+            "pnpm" => Facet.Pnpm,
+            "bun" => Facet.Bun,
+            _ => Facet.Lock
+        }
+    }
+    let _ = read(request, id, lock, mut wave.reads)?
     let companion = read(request, id, .Companion, mut wave.reads)?
     require(companion.is_empty(), "unsupported zone companion at $id")?
     let source = ""
@@ -242,15 +252,20 @@ priv fn visit_zone(request: Request, id: str, mut wave: Wave) fails { Invalid } 
     } else {
         require(provider.registry.len() == 1 && provider.bindings.is_empty() && provider.leaves.is_empty() &&
                 provider.requests.is_empty(), "conflicting registry producer")?
-        require(id != request.entry, "use select for a standalone registry project")?
         let document = provider.registry[0]
         require(text_field(parse_json(document.manifest)?, "name")? == provider.name, "registry name mismatch")?
-        source = read(request, id, .Main, mut wave.reads)?
         config = read(request, id, .Policy, mut wave.reads)?
-        plan(Frozen {
-            system: request.system.clone(), manifest: document.manifest.clone()
-            upstream: document.upstream.clone(), config: document.config.clone()
-        })?
+        if document.adapter == "npm-v3-flat" {
+            require(id != request.entry, "use select for a standalone registry project")?
+            source = read(request, id, .Main, mut wave.reads)?
+            plan(Frozen {
+                system: request.system.clone(), manifest: document.manifest.clone()
+                upstream: document.upstream.clone(), config: document.config.clone()
+            })?
+        } else {
+            require(id == request.entry, "isolated adapter expects a standalone project")?
+            isolated(document, request.system)?
+        }
     }
     let imports: Vec<Edge> = []
     for binding in provider.bindings {

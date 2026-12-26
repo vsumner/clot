@@ -2,7 +2,6 @@
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -37,8 +36,9 @@ def blood():
     with TemporaryDirectory(prefix="clot-blood-", dir="/tmp") as cache, TemporaryDirectory() as temp:
         env = dict(os.environ, BLOOD_CACHE_DIR=cache)
         work = Path(temp)
-        shutil.copytree(HERE / "src", work / "src")
-        shutil.copy2(HERE / "workspace.blood", work)
+        import boundary
+
+        boundary.stage(work)
         for args in (["--version"], ["load", "--stage-only", "."], ["check", "src"], ["lint", "src"],
                      ["test", "--engine", "vm", "src"], ["test", "--engine", "vm", "--seeds", "0:128", "src"]):
             subprocess.run(["blood", *args], cwd=work, env=env, check=True, timeout=180)
@@ -136,6 +136,14 @@ if __name__ == "__main__":
     elif mode == "--portable-fetch":
         packages = prepare(FIXTURE, fetch=True)
         print(f"Verified both upstream JSON files and {len(packages)} target archives.")
+    elif mode == "--unified-formats":
+        import formats
+
+        with TemporaryDirectory() as tmp:
+            result = formats.check(CLI, Path(tmp).resolve(), native=host() == "aarch64-darwin")
+        path = LAB / ("formats-" + host() + ".json")
+        path.write_text(json.dumps(result, indent=2) + "\n")
+        print(f'Node checked eight installs. Native manager comparison ran on this machine: {result["native"]}')
     elif mode == "--unified":
         import identities
         import unified

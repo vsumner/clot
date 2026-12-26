@@ -1,4 +1,4 @@
-"""Verify and copy the two data files of the synthetic npm peer reader."""
+"""Verify and copy the two files of a synthetic direct peer consumer."""
 import base64
 import gzip
 from hashlib import sha512
@@ -40,6 +40,8 @@ def extract(source, declaration, archive):
     manifest = json.loads(files["package.json"].decode(), object_pairs_hook=unique)
     expected = dict(name=source["name"], version=source["version"],
                     peerDependencies={declaration["name"]: declaration["spec"]})
+    if declaration["dependencies"]:
+        expected["dependencies"] = {row["name"]: row["spec"] for row in declaration["dependencies"]}
     require(manifest == expected, "peer reader manifest differs from lock")
     return files
 

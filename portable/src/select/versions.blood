@@ -57,14 +57,7 @@ priv fn accepts(spec: str, version: str) -> bool fails { Invalid } {
     tilde || lower[1] > 0 || pinned[2] == lower[2]
 }
 
-@derive(std.Json, Eq)
-priv struct Archive {
-    name: str
-    version: str
-    integrity: str
-}
-
-priv fn archive(name: str, version: str, integrity: str) -> Archive fails { Invalid } {
+priv fn archive(name: str, version: str, integrity: str) -> clotplan.Archive fails { Invalid } {
     require(valid_name(name), "unsupported package name $name")?
     let _ = numbers(version, false)?
     require(integrity.len() == 95 && integrity.starts_with("sha512-"), "expected SHA-512 for $name")?
@@ -73,5 +66,5 @@ priv fn archive(name: str, version: str, integrity: str) -> Archive fails { Inva
         std.Malformed {} => fail Invalid { reason: "invalid integrity for $name" }
     }
     require(bytes.len() == 64 && std.enc.base64_str(bytes, .Standard) == payload, "invalid integrity for $name")?
-    Archive { name: name.clone(), version: version.clone(), integrity: integrity.clone() }
+    clotplan.Archive { name: name.clone(), version: version.clone(), integrity: integrity.clone() }
 }

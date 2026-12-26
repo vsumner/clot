@@ -38,6 +38,7 @@ def prior(path):
         return None
 
 
+LOCKS = {"npm": "package-lock.json", "bun": "bun.lock", "pnpm": "pnpm-lock.yaml"}
 COMPONENT = re.compile(r"[a-z][a-z0-9-]{0,48}")
 VERSION = re.compile(r"(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}")
 
@@ -96,7 +97,7 @@ def unpack(owner, manifest, upstream):
         name = component(root["name"])
         require(name not in ENGINE["builtins"] and package.get("main") == "app.js"
                 and package.get("type") == "commonjs", "unsupported registry producer")
-        document = dict(manifest=manifest.decode(), upstream=upstream.decode(),
+        document = dict(adapter="npm-v3-flat", manifest=manifest.decode(), upstream=upstream.decode(),
                         config=read(SHARE / "policy.json").decode())
         return dict(id=owner, name=name, declaration=declaration(root), bindings=[], leaves=[],
                     registry=[document])
@@ -135,20 +136,31 @@ def unpack(owner, manifest, upstream):
     return dict(id=owner, name=root["name"], declaration=signature, bindings=bindings, leaves=leaves, requests=requests)
 
 
-def capture(project):
-    root = project.parent
-    entry = component(project.name)
+def isolated(adapter, manifest, upstream):
+    document = dict(adapter=adapter, manifest=manifest.decode(), upstream=upstream.decode(),
+                    config=read(SHARE / "isolated.json").decode())
+    project = parse(manifest)
+    project.pop("private", None)
+    signature = digest(json.dumps(project, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode())
+    return dict(id="root", name=project["name"], declaration=signature, bindings=[], leaves=[], registry=[document])
+
+
+def capture(project, adapter=None):
+    root = project if adapter else project.parent
+    entry = "root" if adapter else component(project.name)
+    lock = LOCKS.get(adapter, "package-lock.json")
     pending = [entry]
     members, files, reads = {}, {}, []
     while pending:
         owner = pending.pop()
         if owner in members:
             continue
-        folder = root / owner
+        folder = project if adapter else root / owner
         require(len(members) < 32 and not folder.is_symlink() and folder.is_dir(), "missing or invalid producer")
         raw = {"package.json": read(folder / "package.json", 65536),
-               "package-lock.json": read(folder / "package-lock.json", 1048576)}
-        member = unpack(owner, raw["package.json"], raw["package-lock.json"])
+               lock: read(folder / lock, 1048576)}
+        member = (isolated(adapter, raw["package.json"], raw[lock]) if adapter
+                  else unpack(owner, raw["package.json"], raw[lock]))
         if owner != entry:
             allowed = {"package.json", "package-lock.json", "clot.lock", "node_modules"}
             allowed.update({"app.js"} if member.get("registry") else {"index.js", "vendor"})
@@ -157,7 +169,8 @@ def capture(project):
         if member.get("registry"):
             config = member["registry"][0]["config"].encode()
             reads.append(dict(key=owner + "/@policy", present=True, digest=digest(config)))
-            raw["app.js"] = read(folder / "app.js", 65536)
+            if not adapter:
+                raw["app.js"] = read(folder / "app.js", 65536)
         elif owner != entry:
             raw["index.js"] = read(folder / "index.js", 65536)
         for name, data in raw.items():
@@ -173,6 +186,7 @@ def capture(project):
                       digest=digest(composition) if composition is not None else ""))
     wiring = []
     if composition is not None:
+        require(not adapter, "zone composition not supported with --from")
         doc = parse(composition)
         fields(doc, ("version", "edges"))
         require(type(doc["version"]) is int and doc["version"] == 1 and type(doc["edges"]) is list,
@@ -199,6 +213,10 @@ def archives(root, product):
         owner = zone["id"]
         packages = zone["packages"]
         for item in packages["archives"]:
+            if packages["adapter"] in LOCKS:
+                require(item["name"] not in ENGINE["builtins"], "dependency shadows a Node builtin")
+                result[owner + "/archive/" + item["name"] + "@" + item["version"]] = item["integrity"]
+                continue
             if packages["adapter"] == "npm-v3-flat":
                 result[owner + "/node_modules/" + item["name"]] = item["integrity"]
                 continue
