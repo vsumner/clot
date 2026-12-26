@@ -1,0 +1,79 @@
+namespace clotselect
+
+@derive(std.Json, Eq)
+priv struct Origin {
+    id: str
+    name: str
+    version: str
+    integrity: str
+    dependencies: Vec<str>
+    via: Vec<str> = []
+}
+
+priv fn location(zone: str, slot: str) -> str fails { Invalid } {
+    require(slot.starts_with("node_modules/"), "expected a linked package slot")?
+    "$zone/${slot[13..slot.len()]}"
+}
+
+priv fn origins(product: Product) -> Vec<Origin> fails { Invalid } {
+    let rows: Vec<Origin> = []
+    for zone in product.zones {
+        let deps: Vec<str> = []
+        for edge in zone.imports { deps.push(edge.target.clone()) }
+        let plan = zone.packages
+        if plan.adapter == "npm-v3-flat" {
+            for pin in plan.dependencies { deps.push("${zone.id}/${pin.name}") }
+            for pin in plan.devDependencies { deps.push("${zone.id}/${pin.name}") }
+        } else {
+            require(plan.adapter == "npm-v3-vendor", "expected a linked project")?
+            for slot in plan.layout { deps.push(location(zone.id, slot)?) }
+        }
+        deps.sort()
+        rows.push(Origin { id: zone.id.clone(), name: zone.name.clone(), version: "", integrity: "", dependencies: deps })
+        let packages: std.Map<str, clotplan.Archive> = std.Map.new()
+        for source in plan.archives { packages.insert(source.integrity.clone(), source.clone()) }
+        require(packages.len() == plan.archives.len(), "duplicate archive")?
+        for node in plan.instances {
+            let links: Vec<str> = []
+            for edge in node.links { links.push(location(zone.id, edge)?) }
+            let id = location(zone.id, node.id)?
+            let .Some(source) = packages.get_cloned_str(node.archive) else {
+                fail Invalid { reason: "missing package archive" }
+            }
+            require(id == "${zone.id}/${source.name}", "unexpected archive identity")?
+            rows.push(Origin {
+                id, name: source.name.clone(), version: source.version.clone()
+                integrity: source.integrity.clone(), dependencies: links
+            })
+        }
+    }
+    let slots: std.Map<str, u64> = std.Map.new()
+    for i in 0..rows.len() { slots.insert(rows[i].id.clone(), i) }
+    require(slots.len() == rows.len(), "duplicate explanation slot")?
+    let .Some(first) = slots.get_cloned_str(product.entry) else { fail Invalid { reason: "missing entry" } }
+    let pending: Vec<u64> = [first]
+    rows[first].via.push(product.entry.clone())
+    let next: u64 = 0
+    while next < pending.len() {
+        let i = pending[next]
+        next += 1
+        let children = rows[i].dependencies.clone()
+        for child in children {
+            let .Some(j) = slots.get_cloned_str(child) else { fail Invalid { reason: "missing dependency" } }
+            if !rows[j].via.is_empty() { continue }
+            let route = rows[i].via.clone()
+            route.push(child.clone())
+            rows[j].via = route
+            pending.push(j)
+        }
+    }
+    require(pending.len() == rows.len(), "disconnected explanation")?
+    rows
+}
+
+pub fn lineage(snapshot: str) -> str fails { Invalid } {
+    let product = std.json.decode<Product>(snapshot) catch {
+        std.json.Bad { .. } => fail Invalid { reason: "malformed product" }
+    }
+    std.json.encode_pretty(origins(product)?)
+}

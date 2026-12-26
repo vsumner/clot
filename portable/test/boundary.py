@@ -60,6 +60,7 @@ def boundary(root):
         if core == "select":
             expected.add("pub struct Frozen")
             expected.add("pub fn render(snapshot: str) -> str fails { Invalid }")
+            expected.add("pub fn lineage(snapshot: str) -> str fails { Invalid }")
         exports = [s for s in data["sigs"] if s["module"] == f"src/{core}" and s["kind"] != "impl"]
         changed.update((core, sig) for sig in expected ^ {s["sig"] for s in exports})
         for item in exports:

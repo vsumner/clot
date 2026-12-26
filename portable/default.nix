@@ -118,6 +118,7 @@ let
     chmod 0555 "$out/bin/clot"
     cp ${./inputs.py} "$out/bin/inputs.py"
     cp ${./host.py} "$out/bin/host.py"
+    cp ${./explain.py} "$out/bin/explain.py"
     ${inputs.python} -ISB -m compileall --invalidation-mode checked-hash -q "$out/bin"
     ln -s clot "$out/bin/clot-zones"
     cd "$out/share/clot"

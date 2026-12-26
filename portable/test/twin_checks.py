@@ -4,7 +4,8 @@ import shutil
 import sys
 
 from fixture import host
-from linked import Linked, zone_files
+import explanations
+from linked import Linked, git, zone_files
 import mixed
 import reference as npm
 import two_apps as apps
@@ -102,6 +103,8 @@ def check(cli, fixture, work):
     locks = apps.variants(source, work)
     native = sources(source, work / "native")
     repo = Linked(source, zone_files(source))
+    if git(source, "branch", "--show-current") != b"main":
+        git(source, "branch", "-m", "main")
     live, retained = (repo.create(work / key) for key in ("current", "original"))
     first, *_, last = apps.PINS
     summary = {}
@@ -123,7 +126,8 @@ def check(cli, fixture, work):
             apps.collapsed_engine(native)
             apps.wrong_layout(native)
             same = run.install(retained, fast=True)
-            assert same["target"] == record["target"]
+            assert same["target"] == record["target"] == run.install(source, fast=True)["target"]
+        explanations.check(run, live, source, paths, initial, pair)
         assert run.call(retained, "proof") == base
         delta = {k for k in paths if paths[k] != initial[k]}
         assert delta == changes(pair)
@@ -132,9 +136,11 @@ def check(cli, fixture, work):
 
     assert proof == base
     unchanged(run, live, base, fixture)
+    explanations.refusals(run, live, source)
     order = live / "app/orders.ts"
     order.write_bytes(order.read_bytes().replace(b"price: 12", b"price: 14"))
     assert not run.install(live, fast=True)["changed"] and run.call(live, "proof") == base
+    assert not explanations.query(run, live, "diff", "main")["changed"]
     edited = apps.observe(fixture, live, locks, edited=True)
     assert edited["result"]["lib"][-1] == 48
     repo.check(retained)
@@ -147,6 +153,7 @@ def check(cli, fixture, work):
         shutil.copyfile(changed / "spare" / name, live / "spare" / name)
     assert not run.install(live, fast=True)["changed"]
     offproof = run.call(live, "proof")
+    assert not explanations.query(run, live, "diff", "main")["changed"]
     assert offproof["target"] == base["target"] and offproof["observed"] != base["observed"]
     for name in ("package-lock.json", "vendor/provider.tgz"):
         shutil.copyfile(changed / "lib" / name, live / "lib" / name)
@@ -157,6 +164,9 @@ def check(cli, fixture, work):
     peer_proof, current = proof_of(run, live, peer)
     delta = {k for k in current if current[k] != initial[k]}
     assert delta == {"app", "lib", "lib/reader", "lib/provider"}
+    difference = explanations.query(run, live, "diff", "main")
+    assert {r["id"] for r in difference["changed"]} == delta
+    assert {r["id"] for r in difference["changed"] if r["archiveChanged"]} == {"lib/provider"}
     assert apps.observe(fixture, live, locks, peer=2) == npm_peer
     assert run.call(retained, "proof") == base
     print("Source and off-platform edits kept the entire tree. A peer edit changed only four paths.")

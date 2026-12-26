@@ -2,6 +2,11 @@ namespace clotdriver
 
 priv fn run(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio }
     fails { clotselect.Invalid, std.sys.IoError, std.Malformed } {
+    if args.len() == 1 && args[0] == "lineage" {
+        let bytes = std.sys.Stdio.read_all_bytes(4194304)?
+        std.sys.Stdio.write_out(clotselect.lineage(bytes.to_str()?)?)?
+        return
+    }
     if args.len() == 1 && args[0] == "compile" {
         let bytes = std.sys.Stdio.read_all_bytes(1048576)?
         std.sys.Stdio.write_out(clotselect.render(bytes.to_str()?)?)?

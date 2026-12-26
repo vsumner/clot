@@ -17,10 +17,12 @@ STATE = Path(ENGINE.get("state", "/nix/var/nix"))
 ROOT = re.compile(r"[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-(?:portable|zones)-tree")
 NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation",
        "false", "--option", "substituters", "", "--option", "builders", ""]
-USAGE = """usage: clot plan PROJECT [--from npm|pnpm|bun]
-       clot install PROJECT [--from npm|pnpm|bun] [--nix | --tracked] [--mirror DIR]
+USAGE = """usage: clot plan [PROJECT] [--from npm|pnpm|bun]
+       clot install [PROJECT] [--from npm|pnpm|bun] [--nix | --tracked] [--mirror DIR]
        clot activate-many --tracked [--from npm|pnpm|bun] PROJECT PROJECT...
-       clot proof PROJECT [--from npm|pnpm|bun]
+       clot proof [PROJECT] [--from npm|pnpm|bun]
+       clot why [NAME] | clot why PROJECT NAME
+       clot diff BRANCH | clot diff PROJECT BASE_PROJECT
        clot select SYSTEM MANIFEST LOCK POLICY
        clot merge LEFT RIGHT
        clot lock PROJECT MIRROR POLICY [--refresh]
@@ -145,7 +147,7 @@ def closure(tree, drv, graph):
     info = inspect_closure(tree, drv)
     owners = {z["id"]: z for z in graph["zones"]}
     independent = sum(z["packages"]["adapter"] == "npm-v3-flat" for z in owners.values()) > 1
-    paths, bound = {}, {}
+    paths, bound, locations = {}, {}, {}
     packages = set()
 
     def link(directory, name):
@@ -214,6 +216,8 @@ def closure(tree, drv, graph):
         require(objects.keys() == slots.keys(), "unreachable package")
         require(len(set(objects.values())) == len(objects) and not packages.intersection(objects.values()),
                 "unexpected module sharing")
+        for key, target in objects.items():
+            locations[owner + "/" + key.removeprefix("node_modules/")] = target
         packages.update(objects.values())
         require(refs == set(info[path]["references"]), "producer outputs differ")
 
@@ -222,7 +226,7 @@ def closure(tree, drv, graph):
     require(set(info) == packages | set(paths.values()), "unexpected closure")
     records = [dict(path=p, narHash=info[p]["narHash"], references=sorted(info[p]["references"]))
                for p in sorted(info)]
-    return records, paths
+    return records, paths | locations
 
 
 def verify(current, drv, tree, plan):
@@ -670,7 +674,63 @@ def workspace(args, adapter):
             return install(row, "nix", old)
 
 
+class Inspection:
+    def __init__(self, project, held, directory):
+        self.project = project
+        self.held = held
+        self.graph = Compilation(project, None)
+        self.graph.check_directories(project, directory)
+        self.row = self.graph.admission(directory)
+
+    def recheck(self):
+        recheck_dir(self.project, self.project, self.held)
+        self.graph.recheck(self.project)
+
+    def inspect(self, directory):
+        import explain
+
+        paths, locations = check_live(directory, self.project, self.graph.current, self.graph.plan,
+                                      self.row, self.recheck)
+        origins = command([SHARE / "select", "lineage"], self.graph.plan)
+        return dict(root=self.row["root"], rows=explain.indexed(origins, locations, paths))
+
+
+def inspect(args):
+    import explain
+
+    directory = state()
+    diff = args[0] == "diff"
+    require((2 if diff else 1) <= len(args) <= 3 and all(args), USAGE)
+    given = args[1] if len(args) == 3 else "."
+    branch = args[1] if diff and len(args) == 2 else None
+    baseline = explain.counterpart(branch, command) if branch else (args[2] if diff else given)
+    current = project_dir(given, directory)
+    previous = project_dir(baseline, directory)
+    with ExitStack() as locks:
+        locks.enter_context(guard(directory, False))
+        checks = {path: Inspection(path, locks.enter_context(guard(path, True)), directory)
+                  for path in sorted({current, previous})}
+        results = {path: check.inspect(directory) for path, check in checks.items()}
+        if diff:
+            result = explain.diff(results[previous], results[current])
+        else:
+            result = explain.why(results[current], args[-1] if len(args) > 1 else "")
+        if branch:
+            require(explain.counterpart(branch, command) == baseline, "baseline worktree changed")
+        require(project_dir(given, directory) == current and project_dir(baseline, directory) == previous,
+                "project path changed")
+        for path, check in checks.items():
+            check.recheck()
+            admitted(directory, check.row)
+            require(owned(directory, path / "node_modules") == STORE / check.row["root"], "lease changed during inspection")
+        return encode(result)
+
+
 def main(args):
+    if args and args[0] in ("why", "diff"):
+        return inspect(args)
+    if args and args[0] in ("plan", "proof", "install") and (len(args) == 1 or args[1].startswith("--")):
+        args.insert(1, ".")
     adapter = None
     group = args[:2] == ["activate-many", "--tracked"]
     if len(args) >= 4 and (group or args[0] in ("plan", "proof", "install")) and args[2] == "--from":

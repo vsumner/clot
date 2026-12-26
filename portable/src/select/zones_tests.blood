@@ -183,3 +183,23 @@ test "a shared archive fixes its intrinsic fields even when the target excludes 
     assert (try record_archive(slot, mut known)).is_err()
     assert known.len() == 1
 }
+
+test "proof chains are rooted, deterministic and independent of observation order" (seed: u64, mut t: std.Tape) {
+    let r = reader_request()
+    r.members[1].leaves[0].integrity = "proof-$seed"
+    let graph = evaluate(r)?.product
+    let rows = origins(graph)?
+    for item in rows {
+        if item.id == "b/reader" {
+            assert item.via == ["app", "b", "b/reader"]
+            assert item.dependencies == ["b/provider"]
+        }
+        if item.id == "b/provider" { assert item.via == ["app", "b", "b/provider"] }
+    }
+    assert rows.len() == 4
+    if t.pick(2) == 0 { r.members.reverse() } else { r.observations.reverse() }
+    assert rows == origins(evaluate(r)?.product)?
+    let absent = graph.clone()
+    absent.zones[0].imports = []
+    assert (try origins(absent)).is_err()
+}
