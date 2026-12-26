@@ -18,7 +18,8 @@ ROOT = re.compile(r"[0-9abcdfghijklmnpqrsvwxyz]{32}-clot-(?:portable|zones)-tree
 NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow-import-from-derivation",
        "false", "--option", "substituters", "", "--option", "builders", ""]
 USAGE = """usage: clot plan PROJECT [--from npm|pnpm|bun]
-       clot install PROJECT [--from npm|pnpm|bun] (--nix | --tracked) [--mirror DIR]
+       clot install PROJECT [--from npm|pnpm|bun] [--nix | --tracked] [--mirror DIR]
+       clot activate-many --tracked [--from npm|pnpm|bun] PROJECT PROJECT...
        clot proof PROJECT [--from npm|pnpm|bun]
        clot select SYSTEM MANIFEST LOCK POLICY
        clot merge LEFT RIGHT
@@ -427,19 +428,27 @@ def lookup(directory, current, before, option):
     return target(validate(before, current))
 
 
-def activate_many(directory, args, option):
-    policy = Path(args[1])
+def activate_many(directory, args, option, adapter):
     projects = [project_dir(arg, directory) for arg in args[2:]]
     paths = set(projects)
     require(len(paths) == len(projects) and all(paths.isdisjoint(p.parents) for p in paths),
             "expected separate worktrees")
-    inputs = frozen(projects[0], policy)
-    before = prior(projects[0] / "clot.lock")
-    row = lookup(directory, shared(inputs), before, option)
+    if args[1] == "--tracked":
+        graph = Compilation(projects[0], adapter)
+        row = graph.admission(directory)
 
-    def check(project):
-        require(frozen(project, policy) == inputs and prior(project / "clot.lock") == before,
-                "expected identical frozen worktrees")
+        def check(project):
+            graph.check_directories(project, directory)
+            graph.recheck(project)
+    else:
+        policy = Path(args[1])
+        inputs = frozen(projects[0], policy)
+        before = prior(projects[0] / "clot.lock")
+        row = lookup(directory, shared(inputs), before, option)
+
+        def check(project):
+            require(frozen(project, policy) == inputs and prior(project / "clot.lock") == before,
+                    "expected identical frozen worktrees")
 
     with ExitStack() as locks:
         previous = []
@@ -520,32 +529,53 @@ def pins(answer, paths):
     return records
 
 
+class Compilation:
+    """A product can serve multiple worktrees only if each frozen input and selected archive agrees."""
+
+    def __init__(self, project, adapter):
+        self.adapter = adapter
+        self.request, self.files = capture(project, adapter)
+        self.answer = evaluate(self.request)
+        self.product = self.answer["product"]
+        require(self.product["entry"] == self.request["entry"] and self.product["system"] == SYSTEM,
+                "unexpected query result")
+        self.sources = archives(project.parent, self.product)
+        self.plan = encode(self.product)
+        self.key = digest(self.plan)
+
+    def check_directories(self, project, directory):
+        for owner in self.files:
+            project_dir(project if self.adapter else project.parent / owner, directory)
+
+    def recheck(self, project):
+        require(capture(project, self.adapter) == (self.request, self.files)
+                and archives(project.parent, self.product) == self.sources, "changed before publication")
+
+    def admission(self, directory):
+        row = find_admission(directory, self.key)
+        require(row["plan_sha256"] == self.key, "wrong admitted projection")
+        return row
+
+
 def workspace(args, adapter):
     op, given = args[0], Path(args[1])
     project = given.resolve(strict=True)
     require(not given.is_symlink() and project.is_dir(), "expected a direct project directory")
     root = project.parent
     with guard(project, True) as held:
-        request, files = capture(project, adapter)
-        answer = evaluate(request)
-        product = answer["product"]
-        sources = archives(root, product)
-        plan = encode(product)
-        require(product["entry"] == request["entry"] and product["system"] == SYSTEM, "unexpected query result")
+        graph = Compilation(project, adapter)
+        answer = graph.answer
 
         def recheck():
             recheck_dir(given, project, held)
-            require(capture(project, adapter) == (request, files) and archives(root, product) == sources,
-                    "changed before publication")
+            graph.recheck(project)
 
         if op == "plan":
             recheck()
-            return encode(dict(**answer, selected=sources))
+            return encode(dict(**answer, selected=graph.sources))
 
         directory = state()
-        for owner in files:
-            project_dir(project if adapter else root / owner, directory)
-        key = digest(plan)
+        graph.check_directories(project, directory)
 
         def install(row, route, old):
             changed = publish(directory, project, row, old, recheck)
@@ -553,14 +583,13 @@ def workspace(args, adapter):
 
         if op == "proof" or args[2] == "--tracked":
             with guard(directory, False):
-                if op == "proof" or os.path.lexists(receipt_path(directory, key)):
-                    row = find_admission(directory, key)
-                    require(row["plan_sha256"] == key, "wrong admitted projection")
+                if op == "proof" or os.path.lexists(receipt_path(directory, graph.key)):
+                    row = graph.admission(directory)
                     if op == "proof":
-                        paths, owners = check_live(directory, project, product, plan, row)
+                        paths, owners = check_live(directory, project, graph.product, graph.plan, row)
                         recheck()
                         return encode(dict(target=row, paths=paths, pins=pins(answer, owners),
-                                           observed=answer["evidence"], selected=sources))
+                                           observed=answer["evidence"], selected=graph.sources))
                     return install(row, "tracked", owned(directory, project / "node_modules"))
 
         with guard(directory, True):
@@ -571,29 +600,32 @@ def workspace(args, adapter):
                 require(owned(directory, project / "node_modules") == old, "lease changed before admission")
 
             payload = {}
-            for owner, raw in files.items():
+            for owner, raw in graph.files.items():
                 source = raw.get("index.js", raw.get("app.js", b""))
                 payload[owner] = dict(manifest=raw["package.json"].decode(), source=source.decode())
             packet = dict(files=payload)
-            if adapter or any("app.js" in raw for raw in files.values()):
+            if adapter or any("app.js" in raw for raw in graph.files.values()):
                 require(len(args) == 5, "first realization requires --mirror DIR")
                 packet["registry"] = str(Path(args[4]).resolve(strict=True))
-            row = build(directory, product, plan, root, packet, None, before_admission)
+            row = build(directory, graph.product, graph.plan, root, packet, None, before_admission)
             return install(row, "nix", old)
 
 
 def main(args):
     adapter = None
-    if len(args) >= 4 and args[0] in ("plan", "proof", "install") and args[2] == "--from":
+    group = args[:2] == ["activate-many", "--tracked"]
+    if len(args) >= 4 and (group or args[0] in ("plan", "proof", "install")) and args[2] == "--from":
         adapter = args[3]
         require(adapter in LOCKS, "expected --from npm, pnpm or bun")
         args = args[:2] + args[4:]
     if len(args) == 2 and args[0] in ("plan", "proof"):
         return workspace(args, adapter)
+    if len(args) in (2, 4) and args[0] == "install" and (len(args) == 2 or args[2] == "--mirror"):
+        args.insert(2, "--tracked")
     if len(args) in (3, 5) and args[0] == "install" and args[2] in ("--nix", "--tracked"):
         require(len(args) == 3 or args[3] == "--mirror", USAGE)
         return workspace(args, adapter)
-    require(adapter is None, USAGE)
+    require(group or adapter is None, USAGE)
     if len(args) == 5 and args[0] == "select":
         os.execv(SHARE / "select", ["clot-select", *args])
     if len(args) == 3 and args[0] == "merge":
@@ -604,10 +636,10 @@ def main(args):
             return encode(prune(directory))
     option = args.pop() if args and args[-1] in ("--local", "--locked", "--refresh") else ""
     if args and args[0] == "activate-many":
-        require(len(args) >= 4 and option in ("", "--local"), USAGE)
+        require(len(args) >= 4 and (not option or (not group and option == "--local")), USAGE)
         directory = state()
         with guard(directory, False):
-            return encode(activate_many(directory, args, option))
+            return encode(activate_many(directory, args, option, adapter))
     modes = {"install": (4, ("--local", "--locked")), "activate": (3, ("", "--local")),
              "proof": (3, ("", "--local")), "lock": (4, ("", "--refresh"))}
     if not args or args[0] not in modes:

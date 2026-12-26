@@ -92,6 +92,17 @@ def check(cli, work, native):
         assert os.path.samestat(root.lstat(), published)
         (project / lock).write_bytes(before[lock])
         assert call("proof") == live
+        if case == "base":
+            twins = [work / "fresh" / manager / name for name in ("first", "second")]
+            for sibling in twins:
+                ORACLE.seed(sibling, manager, case)
+            group = json.loads(subprocess.check_output(
+                [run.cli, "activate-many", "--tracked", "--from", manager, *twins],
+                env=dict(run.env, PATH="/no-programs"), timeout=60))
+            assert group == dict(action="activate-many", total=2, changed=2, target=result["target"])
+            for sibling in twins:
+                assert ORACLE.check_tree(sibling, case, env) == actual
+                assert os.path.samestat(published, (sibling / "node_modules").lstat())
         cases[manager + "/" + case] = dict(result=json.loads(actual), target=result["target"],
                                             archives=len(graph["archives"]), instances=len(packages))
         print(f"{manager:>4} {case:>6}   {len(graph['archives'])} archives   {len(packages)} instances   {actual}")

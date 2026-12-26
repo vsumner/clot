@@ -147,11 +147,14 @@ if __name__ == "__main__":
     elif mode == "--unified":
         import identities
         import unified
+        import workspace_batch
 
         assert CLI.samefile(ZONES)
         with TemporaryDirectory() as tmp:
             result = unified.check(CLI, FIXTURE, Path(tmp).resolve())
         identities.check(CLI, FIXTURE)
+        with TemporaryDirectory() as tmp:
+            workspace_batch.check(CLI, FIXTURE, Path(tmp).resolve())
         output = LAB / ("unified-" + host() + ".json")
         output.write_text(json.dumps(result, indent=2) + "\n")
         print(f'{len(result["cases"])} scripts-off npm graphs matched both routes and direct Nix.')
