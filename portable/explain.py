@@ -6,22 +6,39 @@ from inputs import require
 
 
 def counterpart(branch, command):
-    raw = command(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
-                   "worktree", "list", "--porcelain", "-z"], quiet=True)
+    def git(folder, *args):
+        return command(["git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+                        "-C", folder, *args], quiet=True, env=dict(PATH=os.environ["PATH"],
+                        GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null", GIT_OPTIONAL_LOCKS="0"))
+
+    def root(folder):
+        data = git(folder, "rev-parse", "--path-format=absolute", "--show-toplevel")
+        require(data.endswith(b"\n"), "invalid Git root")
+        return Path(os.fsdecode(data[:-1]))
+
     here = Path.cwd()
-    local, other = [], []
-    for item in raw.split(b"\0\0"):
+    local = root(here)
+    ref = b"refs/heads/" + os.fsencode(branch)
+    other = []
+    for item in git(here, "worktree", "list", "--porcelain", "-z").split(b"\0\0"):
         if not item:
             continue
         path, *fields = item.split(b"\0")
         require(path.startswith(b"worktree "), "invalid Git worktree")
-        root = Path(os.fsdecode(path[9:]))
-        if here.is_relative_to(root):
-            local.append(root)
-        if b"branch refs/heads/" + os.fsencode(branch) in fields:
-            other.append(root)
-    require(len(local) == len(other) == 1, "expected an exact local branch in a linked worktree")
-    return other[0] / here.relative_to(local[0])
+        if b"branch " + ref in fields:
+            require(not any(f.startswith(b"prunable") for f in fields), "stale Git worktree")
+            other.append(Path(os.fsdecode(path[9:])))
+    require(len(other) == 1, "expected an exact local branch in a linked worktree")
+    target = other[0] / here.relative_to(local)
+    common = ("rev-parse", "--path-format=absolute", "--git-common-dir")
+    try:
+        valid = (target.resolve(strict=True) == target and root(target) == other[0]
+                 and git(here, *common) == git(target, *common)
+                 and git(target, "symbolic-ref", "HEAD") == ref + b"\n")
+    except (OSError, ValueError):
+        valid = False
+    require(valid, "stale Git worktree")
+    return target
 
 
 def indexed(lineage, locations, closure):
@@ -42,8 +59,9 @@ def indexed(lineage, locations, closure):
 def why(current, query):
     rows = current["rows"]
     hits = []
+    by_name = any(row["name"] == query for row in rows.values())
     for key, row in rows.items():
-        if not query or query in (key, row["name"]):
+        if not query or query == (row["name"] if by_name else key):
             parents = sorted(n for n, p in rows.items() if key in p["dependencies"])
             hits.append(dict(row, parents=parents))
     require(hits, "unknown installed package or project")

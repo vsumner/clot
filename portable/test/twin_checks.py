@@ -136,7 +136,7 @@ def check(cli, fixture, work):
 
     assert proof == base
     unchanged(run, live, base, fixture)
-    explanations.refusals(run, live, source)
+    explanations.refusals(run, live, source, repo)
     order = live / "app/orders.ts"
     order.write_bytes(order.read_bytes().replace(b"price: 12", b"price: 14"))
     assert not run.install(live, fast=True)["changed"] and run.call(live, "proof") == base

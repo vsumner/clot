@@ -51,10 +51,26 @@ def check(run, live, base, paths, initial, pair):
         assert changed["app"]["changedDependencies"] == sorted(consumers)
 
 
-def refusals(run, live, base):
+def refusals(run, live, base, repo):
+    nested = repo.create(base / "nested", branch="nested")
+    assert run.install(nested, fast=True)["changed"]
+    assert not query(run, nested, "diff", "main")["changed"]
+    assert not query(run, base, "diff", "nested")["changed"]
+    marker = nested / ".git"
+    missing = marker.rename(nested / "absent")
+    try:
+        query(run, base, "diff", "nested", reject="stale Git worktree")
+        marker.write_bytes((live / ".git").read_bytes())
+        query(run, base, "diff", "nested", reject="stale Git worktree")
+    finally:
+        marker.unlink(missing_ok=True)
+        missing.rename(marker)
     query(run, live, "diff", "ma", reject="expected an exact local branch")
     query(run, live, "why", "get-tsconfig-other", reject="unknown installed")
     all_items = query(run, live, "why")["matches"]
+    for name in ("typescript", "esbuild", "get-tsconfig"):
+        pair = query(run, live, "why", name)["matches"]
+        assert {m["id"] for m in pair} == {o + "/" + name for o in apps.SIDES}
     key = "report/get-tsconfig"
     assert query(run, base, "why", live / "app", key)["matches"] == [x for x in all_items if x["id"] == key]
     link = base / "app/node_modules"

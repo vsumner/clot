@@ -38,8 +38,8 @@ def encode(obj):
     return (json.dumps(obj, indent=2) + "\n").encode()
 
 
-def command(args, data=None, *, quiet=False):
-    result = subprocess.run(args, input=data, stdout=subprocess.PIPE, timeout=240,
+def command(args, data=None, *, quiet=False, env=None):
+    result = subprocess.run(args, input=data, stdout=subprocess.PIPE, timeout=240, env=env,
                             stderr=subprocess.PIPE if quiet else None)
     require(result.returncode == 0, f"{Path(args[0]).name} refused the operation")
     return result.stdout
