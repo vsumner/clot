@@ -7,10 +7,11 @@ import sys
 from tempfile import TemporaryDirectory, mkdtemp
 from time import perf_counter_ns
 
+from fixture import ROOT
 from linked import Linked, git, zone_files
 import mixed
 import reference as npm
-from trials import DAEMON, inventory, measure
+from trials import BLOCK, DAEMON, inventory, measure
 from twin_checks import changes, proof_of
 import two_apps as apps
 from zones import Experiment, independent_eval, sources
@@ -94,9 +95,10 @@ def references(fixture, projects, locks, scratch, extras):
         for owner in apps.PROJECTS:
             _, samples[owner] = measure(command, native / owner, env)
         assert frozen(native) == expected
-        oracle = apps.observe(fixture, native, locks, pair)
+        orders = {}
+        oracle = apps.observe(fixture, native, locks, pair, orders=orders)
         assert frozen(native) == expected
-        results[name] = dict(node=oracle["result"], oracle=sha(oracle), ci=samples)
+        results[name] = dict(node=oracle["result"], orders=orders, oracle=sha(oracle), ci=samples)
         if i % 10 == 0 or i == len(projects) - 1:
             print(f"npm {i}/{len(projects)-1}   {name}   {pair}", file=sys.stderr, flush=True)
     return results
@@ -115,9 +117,10 @@ def qualify(run, fixture, projects, locks, controls):
         record, cost = single(run, fixture, project, "--tracked")
         assert record["changed"] and record["route"] == "nix"
         proof, paths = proof_of(run, project, record)
-        independent_eval(run, project, record, fixture / "mirror")
-        observed = apps.observe(fixture, project, locks, pair)
-        assert sha(observed) == controls[name]["oracle"]
+        direct = independent_eval(run, project, record, fixture / "mirror")
+        orders = {}
+        observed = apps.observe(fixture, project, locks, pair, orders=orders)
+        assert sha(observed) == controls[name]["oracle"] and orders == controls[name]["orders"]
         link = (project / "app/node_modules").lstat()
         assert link.st_nlink == 2 and os.path.samestat(link, (run.roots / record["target"]["root"]).lstat())
         if i == 0:
@@ -132,7 +135,8 @@ def qualify(run, fixture, projects, locks, controls):
             assert seen.setdefault((k, version), v) == v
         for node in proof["paths"]:
             assert objects.setdefault(node["path"], node) == node
-        rows[name] = dict(target=proof["target"], outputs=delta, observed=sha(proof["observed"]), install=cost)
+        rows[name] = dict(target=proof["target"], direct=direct, outputs=delta, observed=sha(proof["observed"]),
+                          oracle=sha(observed), orders=orders, install=cost)
         if i % 10 == 0 or i == len(projects) - 1:
             print(f"Clot {i}/{len(projects)-1}   {len(delta)} changed   {len(objects)} distinct objects",
                   file=sys.stderr, flush=True)
@@ -142,9 +146,35 @@ def qualify(run, fixture, projects, locks, controls):
     return dict(base=base, objects=objects, branches=rows)
 
 
+def held_together(run, projects, records):
+    names = list(projects)
+    for offset in range(0, len(names), 64):
+        group = names[offset:offset+64]
+        paths = [projects[k][0] / "app" for k in group]
+        raw, sample = measure([*BLOCK, run.cli, "install-many", *paths], paths[0], dict(run.env, PATH="/no-nix"))
+        items = json.loads(raw)["installs"]
+        assert not sample["builds"] and len(items) == len(group)
+        for name, item in zip(group, items, strict=True):
+            assert item["target"] == records[name]["target"] and not item["changed"] and item["route"] == "tracked"
+    for name in names:
+        tree = records[name]["target"]["root"]
+        link = projects[name][0] / "app/node_modules"
+        anchor = run.roots / tree
+        assert link.lstat().st_nlink == 2 and os.path.samestat(link.lstat(), anchor.lstat())
+        assert link.resolve(strict=True) == Path("/nix/store") / tree
+    assert {entry.name for entry in run.roots.iterdir() if entry.is_symlink()} == {records[k]["target"]["root"] for k in names}
+    return len(names)
+
+
+def revision():
+    return dict(head=git(ROOT, "rev-parse", "HEAD").decode(),
+                dirty=bool(git(ROOT, "status", "--porcelain", "--untracked-files=normal")))
+
+
 def study(cli, fixture, work, scratch, size):
     extras = apps.prepare(fixture)
     start = inventory()
+    source = revision()
     began = perf_counter_ns()
     projects, locks = branch_set(work, fixture, scratch, size)
     setup = ms(began)
@@ -153,8 +183,10 @@ def study(cli, fixture, work, scratch, size):
     controls = references(fixture, projects, locks, scratch, extras)
     run = Experiment(cli, work)
     results = qualify(run, fixture, projects, locks, controls)
+    leases = held_together(run, projects, results["branches"])
     assert verify_git(projects) == git_inputs
-    return dict(schema=1, size=size, cli=str(run.cli), setupMs=setup, start=start, end=inventory(),
+    assert source == revision()
+    return dict(schema=2, source=source, leases=leases, size=size, cli=str(run.cli), setupMs=setup, start=start, end=inventory(),
                 git=git_inputs, npm=controls, clot=results)
 
 

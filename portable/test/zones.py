@@ -74,6 +74,7 @@ def independent_eval(run, folder, result, mirror=None):
     direct, = json.loads(subprocess.check_output(cmd, env=run.env, input=json.dumps(packet).encode(), timeout=90))
     assert direct["outputs"] == dict(out="/nix/store/" + result["target"]["root"])
     assert direct["drvPath"] == "/nix/store/" + result["target"]["drv"]
+    return dict(root=Path(direct["outputs"]["out"]).name, drv=Path(direct["drvPath"]).name)
 
 
 def altered(a, b):

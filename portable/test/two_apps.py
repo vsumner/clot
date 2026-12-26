@@ -161,7 +161,7 @@ def inventory(modules, names):
         assert (folder / name).resolve(strict=True) == target and os.access(target, os.X_OK), "wrong executable " + name
 
 
-def observe(fixture, root, locks, versions=DEFAULT, *, peer=0, edited=False):
+def observe(fixture, root, locks, versions=DEFAULT, *, peer=0, edited=False, orders=None):
     packages = {}
     for owner, version in zip(SIDES, versions, strict=True):
         target = producer(root, owner)
@@ -181,6 +181,8 @@ def observe(fixture, root, locks, versions=DEFAULT, *, peer=0, edited=False):
         assert record["lib"] == [versions[0], f"provider@1.0.{peer}", 48 if edited else 42]
         assert record["binding"] == [versions[1], "provider@1.0.1", "2 invoices"]
         assert record["spare"] == "native-" + sys.platform + "@1.0.0"
+        if orders is not None:
+            orders["/".join(order)] = record
     return dict(payload=packages, result=record)
 
 
