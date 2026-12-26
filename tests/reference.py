@@ -36,25 +36,25 @@ def encode(value):
     return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
 
 
-def archive(manifest, module, stamp, *, entry="index.js"):
+def archive(manifest, module, stamp, *, entry="index.js", extra=(), compression=9):
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w", format=tarfile.USTAR_FORMAT) as tar:
-        for path, data in [("package.json", encode(manifest)), (entry, module.encode())]:
+        for path, data in [("package.json", encode(manifest)), (entry, module.encode()), *extra]:
             info = tarfile.TarInfo("package/" + path)
             info.size = len(data)
             tar.addfile(info, io.BytesIO(data))
     out = io.BytesIO()
-    with gzip.GzipFile(fileobj=out, mode="wb", mtime=stamp) as f:
+    with gzip.GzipFile(fileobj=out, mode="wb", mtime=stamp, compresslevel=compression) as f:
         f.write(buf.getvalue())
     return out.getvalue()
 
 
-def registry_data(stamp, extend=None):
+def registry_data(stamp, extend=None, *, pack=archive):
     files, packages = {}, {}
 
     def add(name, version, body, **fields):
         manifest = dict(name=name, version=version, **fields)
-        data = archive(manifest, f"module.exports = {body};\n", stamp)
+        data = pack(manifest, f"module.exports = {body};\n", stamp)
         path = f"/{name}/-/{name}-{version}.tgz"
         files[path] = data
         integrity = "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode()

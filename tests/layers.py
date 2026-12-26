@@ -10,14 +10,14 @@ from install import DENY
 from plans import invoke
 from proof import CLI, inspect
 from recovery import command as install
-from reference import FIXTURES, ISOLATED, LOCKS, PORT, ROOT, check_tree, command, encode, environment, registry, registry_data, run
+from reference import FIXTURES, ISOLATED, LOCKS, PORT, ROOT, archive, check_tree, command, encode, environment, registry, registry_data, run
 
 FRONT = [f"clot-entry-{i:02d}" for i in range(12)]
 LOCAL = ["/usr/bin/sandbox-exec", "-p",
          f'(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:{PORT}"))']
 
 
-def fixture(folder, changed=False, stamp=0, binary=CLI, *, limit=False):
+def fixture(folder, changed=False, stamp=0, binary=CLI, *, limit=False, pack=archive):
     if changed and limit:
         raise ValueError("no changed fixture at the limit")
     front = [f"clot-entry-{i:02d}" for i in range(123)] if limit else FRONT
@@ -31,7 +31,7 @@ def fixture(folder, changed=False, stamp=0, binary=CLI, *, limit=False):
             add(name, "1.0.0", f"require('clot-common') + '+' + require('{branch}')",
                 dependencies={"clot-common": "1.0.0", branch: "1.0.0"})
 
-    files = registry_data(stamp, extend)
+    files = registry_data(stamp, extend, pack=pack)
     mirror = folder / "archives"
     mirror.mkdir(parents=True)
     for path, data in files.items():
