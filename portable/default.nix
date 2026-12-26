@@ -1,0 +1,59 @@
+{ system ? builtins.currentSystem, snapshot ? "", mirror ? "", expected ? "", expectedDrv ? "" }:
+let
+  pins = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes.nixpkgs.locked;
+  source = builtins.fetchTarball { inherit (pins) url; sha256 = pins.narHash; };
+  pkgs = import source { inherit system; config = {}; overlays = []; };
+  inherit (pkgs) lib;
+  blood = {
+    aarch64-darwin = {
+      filename = "blood-0.0.23-macos-arm64.tar.gz";
+      hash = "sha256-8hGHioWeLCMKlSCSoQsHl5eDr8GNaKsyH06pJ8PjQ1U=";
+    };
+    x86_64-linux = {
+      filename = "blood-0.0.23-linux-x86_64.tar.gz";
+      hash = "sha256-Irx7SJZgffwNadq5HbVEFrlDZ7gWRud9EgVPaChm7Jo=";
+    };
+  };
+  release = blood.${system};
+  tools = pkgs.runCommand "clot-portable-blood-0.0.23" {
+    archive = pkgs.fetchurl {
+      url = "https://github.com/anomalyco/blood/releases/download/v0.0.23/${release.filename}";
+      inherit (release) hash;
+    };
+  } ''
+    mkdir -p "$out/bin"
+    tar -xzf "$archive" -C "$out/bin" blood std-store
+    "$out/bin/blood" --version
+  '';
+
+  sources = paths: lib.fileset.toSource { root = ./src; fileset = lib.fileset.unions paths; };
+  compile = name: src: entry: pkgs.stdenv.mkDerivation {
+    inherit name;
+    dontUnpack = true;
+    dontStrip = true;
+    nativeBuildInputs = [ tools ];
+    buildPhase = ''
+      export HOME="$TMPDIR/home" BLOOD_CACHE_DIR="$TMPDIR/cache" BLOOD_OFFLINE=1 BLOOD_NO_VERDICT_CACHE=1
+      mkdir -p "$HOME" project
+      cd project
+      cp -R ${src} src
+      cp ${./workspace.blood} workspace.blood
+      blood load --stage-only .
+      blood check src
+      blood lint src
+      blood test --engine vm src
+      blood build --release ${entry} -o clot
+    '';
+    installPhase = ''
+      install -Dm755 clot "$out/bin/clot"
+    '';
+  };
+  selector = sources [ ./src/select ./src/driver ];
+  core = compile "clot-portable-selector" selector "clotdriver.main";
+in
+assert system == builtins.currentSystem && builtins.hasAttr system blood;
+{
+  inherit tools core;
+  python = pkgs.python3;
+  node = pkgs.nodejs_26;
+}

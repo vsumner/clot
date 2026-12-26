@@ -1,0 +1,69 @@
+namespace clotselect
+
+@derive(Show)
+pub struct Invalid { reason: str }
+
+priv fn require(ok: bool, reason: str) fails { Invalid } {
+    if !ok { fail Invalid { reason: reason.clone() } }
+}
+
+priv fn parse_json(text: str) -> std.json.Value fails { Invalid } {
+    std.json.Value.parse(text) catch {
+        std.json.Bad { .. } => fail Invalid { reason: "malformed JSON" }
+    }
+}
+
+priv fn keys(value: std.json.Value) -> Vec<str> fails { Invalid } {
+    let .Object { keys: names, .. } = value else { fail Invalid { reason: "expected a mapping" } }
+    require(names.len() <= 129, "mapping exceeds prototype limit")?
+    let result: Vec<str> = []
+    for i in 0..names.len() {
+        let name = names.get(i)
+        require(!result.contains(name), "duplicate key '$name'")?
+        result.push(name.clone())
+    }
+    result.sort()
+    result
+}
+
+priv fn fields(value: std.json.Value, allowed: Vec<str>) fails { Invalid } {
+    for key in keys(value)? {
+        require(allowed.contains(key), "unsupported field '$key'")?
+    }
+}
+
+priv fn field(value: std.json.Value, key: str) -> std.json.Value fails { Invalid } {
+    value.get(key) catch {
+        NotFound {} => fail Invalid { reason: "missing '$key'" }
+    }
+}
+
+priv fn string(value: std.json.Value) -> str fails { Invalid } {
+    let .Some(text) = value.as_str() else { fail Invalid { reason: "expected text" } }
+    text
+}
+
+priv fn text_field(value: std.json.Value, key: str) -> str fails { Invalid } {
+    string(field(value, key)?)?
+}
+
+priv fn optional_map(value: std.json.Value, key: str) -> std.json.Value {
+    value.get(key) ?? std.json.object().finish()
+}
+
+priv fn strings(value: std.json.Value) -> Vec<str> fails { Invalid } {
+    require(value.is_array() && value.len() <= 128, "expected bounded array")?
+    let result: Vec<str> = []
+    for i in 0..value.len() {
+        let item = string(value.at(i) ?? .Null)?
+        require(!result.contains(item), "duplicate entry '$item'")?
+        result.push(item)
+    }
+    result
+}
+
+priv fn flag(value: std.json.Value, key: str) -> bool fails { Invalid } {
+    if !value.get_view(key).is_some() { return false }
+    let .Some(v) = field(value, key)?.as_bool() else { fail Invalid { reason: "expected boolean '$key'" } }
+    v
+}

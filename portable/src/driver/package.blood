@@ -1,0 +1,6 @@
+Package {
+    name: "clotdriver"
+    entry: "clotdriver.main"
+    caps: [.Env, .Fs, .Stdio]
+    deps: [Dep { name: "clotselect", caps: [] }]
+}

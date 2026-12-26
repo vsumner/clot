@@ -1,0 +1,90 @@
+namespace clotselect
+
+priv struct Platform {
+    os: str
+    cpu: str
+}
+
+priv fn platform(system: str) -> Platform fails { Invalid } {
+    match system {
+        "aarch64-darwin" => Platform { os: "darwin", cpu: "arm64" },
+        "x86_64-linux" => Platform { os: "linux", cpu: "x64" },
+        _ => fail Invalid { reason: "unsupported target '$system'" }
+    }
+}
+
+priv fn selectors(entry: std.json.Value, key: str) -> Vec<str> fails { Invalid } {
+    if !entry.get_view(key).is_some() { return [] }
+    let list = strings(field(entry, key)?)?
+    for item in list {
+        let value = if item.starts_with("!") { item[1..item.len()].clone() } else { item.clone() }
+        require(component(value), "invalid $key selector")?
+    }
+    list
+}
+
+priv fn allows(list: Vec<str>, target: str) -> bool {
+    if list.len() == 1 && list[0] == "any" { return true }
+    let positive = false
+    let matched = false
+    for item in list {
+        if item == "!$target" { return false }
+        if !item.starts_with("!") { positive = true }
+        if item == target { matched = true }
+    }
+    !positive || matched
+}
+
+priv fn policy(text: str, system: str) -> Vec<str> fails { Invalid } {
+    let cfg = parse_json(text)?
+    fields(cfg, ["version", "registry", "scripts", "layout", "includeDev", "requiredOptional"])?
+    require(field(cfg, "version")?.as_u64() == .Some(1) && flag(cfg, "includeDev")?, "unsupported policy version or dev flag")?
+    require(text_field(cfg, "registry")? == "https://registry.npmjs.org" && text_field(cfg, "layout")? == "flat" &&
+            text_field(cfg, "scripts")? == "deny", "unsupported registry, layout or lifecycle policy")?
+    let rules = field(cfg, "requiredOptional")?
+    let targets: Vec<str> = ["aarch64-darwin", "x86_64-linux"]
+    require(keys(rules)? == targets, "expected requiredOptional for both targets")?
+    for target in targets {
+        for name in strings(field(rules, target)?)? {
+            require(valid_name(name), "invalid optional requirement")?
+        }
+    }
+    strings(field(rules, system)?)?
+}
+
+test "npm platform allow and deny lists" (seed: u64, mut t: std.Tape) {
+    let target = if seed % 2 == 0 { "linux" } else { "darwin" }
+    let other = if target == "linux" { "darwin" } else { "linux" }
+    let list: Vec<str> = []
+    let excluded = t.pick(2) == 0
+    let included = t.pick(2) == 0
+    let restrict = t.pick(2) == 0
+    if excluded { list.push("!$target") }
+    if included { list.push(target.clone()) }
+    if restrict { list.push(other.clone()) }
+    if t.pick(2) == 0 { list.reverse() }
+    assert allows(list, target) == (!excluded && (included || !restrict))
+    assert allows(["any"], target)
+    assert !allows(["any", other.clone()], target)
+    assert allows(["!$other"], target)
+}
+
+test "frozen versions obey the narrow npm range grammar" {
+    assert accepts("^4.3", "4.3.5")?
+    assert !accepts("^4.3", "5.0.0")?
+    assert accepts("~0.25.0", "0.25.5")?
+    assert !accepts("^0.25.4", "0.26.0")?
+    assert !accepts("^0.0.4", "0.0.5")?
+    assert accepts("^0.0.4", "0.0.4")?
+    assert (try accepts(">=1", "1.0.0")).is_err()
+    assert (try accepts("~1.0.0", "1.0.0-beta")).is_err()
+    assert (try accepts("01.2.3", "1.2.3")).is_err()
+}
+
+test "scoped package names contain exactly two clean components" {
+    assert valid_name("@types/node")
+    assert !valid_name("@types/../other")
+    assert !valid_name("@/bad")
+    assert !valid_name("@types/node_modules")
+    assert !valid_name("node_modules/x")
+}
