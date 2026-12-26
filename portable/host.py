@@ -371,12 +371,15 @@ def build(directory, current, plan, mirror, packet, expected, recheck):
         candidate.unlink(missing_ok=True)
 
 
-def check_live(directory, project, current, plan, row):
+def check_live(directory, project, current, plan, row, recheck):
     admitted(directory, row)
     tree = STORE / row["root"]
     require(owned(directory, project / "node_modules") == tree, "project does not hold the locked tree")
     actual, paths, owners = verify(current, STORE / row["drv"], tree, plan)
     require(actual == row, "live contents differ from lock")
+    recheck()
+    admitted(directory, row)
+    require(owned(directory, project / "node_modules") == tree, "lease changed during proof")
     return paths, owners
 
 
@@ -504,8 +507,7 @@ def local(args, directory, project, option, held):
         if op == "install":
             realize(directory, inputs, Path(args[2]), row, before_admission)
     if op == "proof":
-        paths, _ = check_live(directory, project, current, selected(inputs), row)
-        recheck()
+        paths, _ = check_live(directory, project, current, selected(inputs), row, recheck)
         return dict(target=row, closure=paths)
     changed = publish(directory, project, row, live, recheck)
     return dict(action=op, target=row, changed=changed)
@@ -586,8 +588,7 @@ def workspace(args, adapter):
                 if op == "proof" or os.path.lexists(receipt_path(directory, graph.key)):
                     row = graph.admission(directory)
                     if op == "proof":
-                        paths, owners = check_live(directory, project, graph.product, graph.plan, row)
-                        recheck()
+                        paths, owners = check_live(directory, project, graph.product, graph.plan, row, recheck)
                         return encode(dict(target=row, paths=paths, pins=pins(answer, owners),
                                            observed=answer["evidence"], selected=graph.sources))
                     return install(row, "tracked", owned(directory, project / "node_modules"))

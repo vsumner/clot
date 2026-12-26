@@ -92,6 +92,13 @@ def check(cli, fixture, work):
         assert run.call(project, "proof") == proof
         assert os.path.samestat(anchor.lstat(), (project / "app/node_modules").lstat())
         assert mixed.observe(fixture, project, native["app"]) == native
+    verification = 'actual, paths, owners = verify(current, STORE / row["drv"], tree, plan)'
+    with paused(run, "check_live", verification, "proof", c / "app") as reader:
+        (c / "app/node_modules").unlink()
+        output, error = reader.communicate(b"x", timeout=10)
+        assert reader.returncode == 2 and not output and b"lease changed during proof" in error
+    assert group(a, b, c)["changed"] == 1 and run.call(c, "proof") == proof
+    print("Removing a lease during proof refused the report. A retry restored the same target.")
     print("A changed final provider, altered archive and unexpected companion stopped the group.")
     print("After a killed writer and a late input change, retry published only the remaining checkout.")
 
