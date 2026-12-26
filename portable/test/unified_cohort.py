@@ -69,8 +69,10 @@ def group(cli, fixture, work, source, native, proof, size, mode):
     assert not any(event["builds"] or event["code"] for event in samples)
     links = 0
     if mode != "npm":
-        assert all(event.pop("target") == proof["target"] for event in samples)
         for index, event in enumerate(samples):
+            target = event.pop("target")
+            assert target == proof["target"]
+            event["receipt"] = npm.sha(json.dumps(target, sort_keys=True).encode())
             if mode == "batch" and index:
                 assert event["action"] == "activate-many" and event["changed"] == event["total"] == len(others)
             else:

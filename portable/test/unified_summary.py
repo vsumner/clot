@@ -1,7 +1,9 @@
 """Validate the paired trial receipts and summarize ratios from individual pairs."""
 import argparse
 from collections import Counter
+import hashlib
 import json
+import math
 from pathlib import Path
 from statistics import median
 
@@ -11,6 +13,10 @@ STEPS = ("admit", "fresh", "repeat", "irrelevant", "novel", "crossover", "revert
 
 def triplet(values):
     return [round(v, 3) for v in (min(values), median(values), max(values))]
+
+
+def valid(sample):
+    return sample["code"] == 0 and all(math.isfinite(sample[k]) and sample[k] > 0 for k in ("ms", "cpuMs"))
 
 
 def compare(pairs):
@@ -58,13 +64,13 @@ def benchmark(data):
                 assert sample["route"] == ("tracked" if hit else "nix")
                 assert sample["changed"] == (step not in ("repeat", "irrelevant"))
                 assert sample["builds"] == (4 if step == "novel" else 0)
-                assert sample["ms"] > 0 and sample["cpuMs"] > 0 and sample["code"] == 0
+                assert valid(sample)
     for pair in cold:
         assert pair["equal"] and pair["narCount"] == 22 and pair["plan"] == original["plan_sha256"]
         assert pair["samples"]["nix"]["target"] == pair["samples"]["tracked"]["target"]
         for sample in pair["samples"].values():
             assert sample["target"]["plan_sha256"] == pair["plan"]
-            assert sample["code"] == 0 and sample["builds"] == 23 and sample["route"] == "nix" and sample["changed"]
+            assert valid(sample) and sample["builds"] == 23 and sample["route"] == "nix" and sample["changed"]
     for profile in data["profiles"]:
         for stage in ("admit", "explicit", "retained"):
             calls = [key for key, _ in profile[stage]["spans"] if key.startswith("nix")]
@@ -84,7 +90,8 @@ def benchmark(data):
         results[label] = compare([{arm: {field: sum(row["samples"][arm][s][field] for s in steps)
                                          for field in ("ms", "cpuMs", "builds")} for arm in ARMS} for row in warm])
     fresh = results["fresh"]
-    passed = fresh["wins"] * 5 >= 4 * len(warm) and fresh["ratio"][1] > 2
+    paired = [row["samples"]["nix"]["fresh"]["ms"] / row["samples"]["tracked"]["fresh"]["ms"] for row in warm]
+    passed = fresh["wins"] * 5 >= 4 * len(warm) and median(paired) > 2
     return dict(pairs=len(warm), passed=passed, results=results)
 
 
@@ -94,10 +101,14 @@ def cohort(data):
     assert size >= 3 and len(rows) == 12
     modes = ("nix", "tracked", "batch", "npm")
     orders = [tuple(row["order"]) for row in rows]
+    assert all(len(order) == 4 and set(order) == set(modes) for order in orders)
     assert len(set(orders)) == 12
+    neighbors = Counter(pair for order in orders for pair in zip(order, order[1:]))
+    assert len(neighbors) == 12 and set(neighbors.values()) == {3}
     for column in zip(*orders):
         assert Counter(column) == {key: 3 for key in modes}
     assert set(Counter(tuple(k for k in o if k != "npm") for o in orders).values()) == {2}
+    receipt = hashlib.sha256(json.dumps(data["target"], sort_keys=True).encode()).hexdigest()
     totals = {key: [] for key in modes}
     native = ["lib", "binding", "spare", "typescript", "app"]
     for row in rows:
@@ -106,18 +117,20 @@ def cohort(data):
             trials = group["samples"]
             assert group["links"] == (0 if mode == "npm" else size + 1)
             assert group["checked"] == size
+            assert all(math.isfinite(group[k]) and group[k] > 0 for k in ("ms", "firstMs", "warmMs"))
             assert abs(group["ms"] - group["firstMs"] - group["warmMs"]) < 0.002
             if mode == "npm":
                 assert [event["owner"] for event in trials] == native * size
             else:
                 assert len(trials) == (2 if mode == "batch" else size)
                 for i, event in enumerate(trials):
+                    assert event["receipt"] == receipt
                     if mode == "batch" and i:
                         assert event["action"] == "activate-many" and event["changed"] == event["total"] == size - 1
                     else:
                         assert event["observations"] == 21 and event["changed"] is True
                         assert event["route"] == ("tracked" if i and mode == "tracked" else "nix")
-            assert all(t["code"] == t["builds"] == 0 and t["cpuMs"] > 0 and t["ms"] > 0 for t in trials)
+            assert all(valid(t) and t["builds"] == 0 for t in trials)
             split = len(native) if mode == "npm" else 1
             for phase, events in (("firstMs", trials[:split]), ("warmMs", trials[split:])):
                 assert group[phase] >= sum(t["ms"] - 0.001 for t in events)
@@ -128,13 +141,17 @@ def cohort(data):
     for mode in ("nix", "tracked", "npm"):
         pairs = list(zip(totals[mode], totals["batch"]))
         comparisons = {k: triplet([a[k] / b[k] for a, b in pairs]) for k in ("ms", "warmMs")}
-        ratios[mode] = dict(**comparisons, wins=sum(a["ms"] > b["ms"] for a, b in pairs))
+        halves = [triplet([a["ms"] / b["ms"] for a, b in part]) for part in (pairs[:6], pairs[6:])]
+        ratios[mode] = dict(**comparisons, halves=halves, wins=sum(a["ms"] > b["ms"] for a, b in pairs))
     passed = ratios["tracked"]["wins"] >= 10 and median(a["ms"] / b["ms"] for a, b in
                                                          zip(totals["tracked"], totals["batch"])) >= 1.25
     return dict(costs=costs, versusBatch=ratios, passed=passed, size=size, rounds=len(rows))
 
 
 def summary(data):
+    if "rounds" in data:
+        group_summary(cohort(data))
+        return
     report = benchmark(data)
     print("Median wall times per operation in milliseconds")
     for step, result in report["results"].items():
@@ -143,6 +160,18 @@ def summary(data):
         print(f'{step:>14}    explicit {result["nix"]["ms"][1]:8.2f}    tracked {result["tracked"]["ms"][1]:8.2f}'
               + details)
     print("Fresh reuse threshold", "passed" if report["passed"] else "missed")
+
+
+def group_summary(batch):
+    print(f'{batch["size"]} linked worktrees, first admission included, {batch["rounds"]} balanced rounds')
+    for name, cost in batch["costs"].items():
+        print(f'{name:>14}    total {cost["ms"][1]:9.2f} ms    first {cost["firstMs"][1]:7.2f} ms'
+              f'    remaining {cost["warmMs"][1]:9.2f} ms')
+    for key, row in batch["versusBatch"].items():
+        lo, ratio, hi = row["ms"]
+        print(f'{key:>14} / batch    {ratio:6.2f}x   range {lo:.2f} to {hi:.2f}x'
+              f'   wins {row["wins"]}/{batch["rounds"]}')
+    print("Batch threshold", "passed" if batch["passed"] else "missed")
 
 
 if __name__ == "__main__":
