@@ -26,7 +26,7 @@ def check(run, sweep=None):
     return exercise(run, sweep, repo, change, expected, new, behavior, 5, 3)
 
 
-def exercise(run, sweep, repo, change, expected, new, observe, count, delta, mirror=None):
+def exercise(run, sweep, repo, change, expected, new, observe, count, delta, mirror=None, *, inspect=None):
     source = repo.source
     extra = ("--mirror", mirror) if mirror is not None else ()
 
@@ -59,6 +59,8 @@ def exercise(run, sweep, repo, change, expected, new, observe, count, delta, mir
     assert len(shared) == count - delta and len(pending) == len(old) == count
 
     def checkpoint(live, released):
+        if inspect:
+            inspect(live, released)
         if sweep:
             sweep(live, released)
         assert all(Path(p).is_dir() for p in live)

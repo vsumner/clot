@@ -57,6 +57,33 @@ def leases(result, count, collected):
     return original, shared
 
 
+def named_roots(result, app):
+    count = len(app["labels"])
+    old, shared = leases(result, count, False)
+    checkpoints = result["checkpoints"]
+    assert result["runtimeHold"] and result["namedRoots"].keys() == checkpoints.keys()
+    assert result["old"] == app["npm"]["app"] and result["new"] == app["cases"]["lib"]["app"]
+    current = set(checkpoints["both"]["live"]) - old | shared
+    owners = {}
+    for key, edit, members in (("before", "base", old), ("after", "lib", current)):
+        row = result[key]
+        assert row["system"] == app["system"]
+        assert row["plan_sha256"] == app["cases"][edit]["target"]["plan_sha256"]
+        assert row["root"] in members and len(members) == count
+        owners[row["root"]] = members
+    for key, checkpoint in checkpoints.items():
+        live = set(checkpoint["live"])
+        paths = live | set(checkpoint["released"])
+        mapping = {p: sorted(root for root, members in owners.items() if root in live and p in members)
+                   for p in paths}
+        counts = [len(v) for v in mapping.values()]
+        assert {p for p, links in mapping.items() if links} == live
+        assert result["namedRoots"][key] == dict(
+            two=counts.count(2), one=counts.count(1), none=counts.count(0),
+            sha256=hashlib.sha256(json.dumps(mapping, sort_keys=True).encode()).hexdigest())
+    return len(shared)
+
+
 def graph(data, reference):
     system = data["system"]
     os_name, cpu = TARGETS[system]
@@ -229,11 +256,12 @@ def report(check_live=False):
         app, managers = load("unified-" + system), load("formats-" + system)
         assert app["system"] == system
         roots = graph(app, references[system]["public"])
+        held = named_roots(load("roots-" + system), app)
         roots.update(formats(managers, system))
         targets[system] = roots
         systems[system] = dict(packages=len(app["npm"]["public"]["packages"]), outputs=len(app["labels"]),
                                edits={key: case["changed"] for key, case in app["cases"].items()},
-                               rejected=app["refused"], nativeFormats=managers["native"])
+                               rejected=app["refused"], shared=held, nativeFormats=managers["native"])
     mac = load("unified-" + MAC)
     linux = load("unified-x86_64-linux")
     assert mac["commonLock"] == linux["commonLock"]
@@ -305,7 +333,8 @@ def main():
     for system, row in result["systems"].items():
         print(f'{system:>16}   {row["outputs"]} outputs   {row["packages"]} upstream paths preserved'
               f'   {row["rejected"]} refusals   native format comparisons {row["nativeFormats"]}')
-    print("All six closure digests per platform matched. Mac collection retained 26, 26, 22, then 0 outputs.")
+    print("Six closure digests per platform matched. Nix reported 18 Mac and 17 Linux objects held by both roots.")
+    print("Mac collection retained 26, 26, 22, then 0 outputs. Linux checked the root mapping without collection.")
     summary(load("paired"))
     group_summary(result["cohort"])
     if args.live:

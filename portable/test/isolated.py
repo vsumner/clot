@@ -1,4 +1,5 @@
-"""Run the linked-project interruption test with real collection in a fresh private Mac store."""
+"""Run the linked-project interruption test with real collection in a fresh private store."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,10 +11,20 @@ import tempfile
 import time
 from urllib.parse import parse_qsl, urlsplit
 
-from fixture import HERE, ROOT, host
+from fixture import HERE, ROOT, expected as selected_packages, host
 from retention import check
 from zones import Experiment, behavior
 import zones_reference as npm
+
+
+def output_count():
+    return 10 + len(selected_packages(host()))
+
+
+def runtime_root(pid, fd):
+    if host() == "x86_64-linux":
+        return f"/proc/{pid}/fd/{fd}"
+    return f"{{libproc/{pid}/fd/{fd}}}"
 
 
 class Scratch:
@@ -69,10 +80,11 @@ class Scratch:
                 pending = {p for p in gone if os.path.lexists(p)}
                 if not pending:
                     break
-            # A Mac runtime root can outlive its last named lease briefly.
+            # A runtime root can outlive its last named lease briefly.
             for item in pending - dead:
                 roots = self.command("nix-store", "--query", "--roots", item).splitlines()
-                assert all(r.startswith("{libproc/") for r in roots), "unexpected root after lease release"
+                pattern = r"/proc/[0-9]+/fd/[0-9]+$" if host() == "x86_64-linux" else r"\{libproc/"
+                assert all(re.match(pattern, r.split(" -> ")[0]) for r in roots), "unexpected root after lease release"
             assert time.monotonic() < deadline, "released paths still live in the isolated store"
             print(f"Rechecking {len(pending - dead)} temporarily held paths", file=sys.stderr)
             time.sleep(0.25)
@@ -132,7 +144,7 @@ def without_derivations(tmp, cli, fixture=None):
         options = ()
     initial = run.call(source, "install", "--tracked", *options)
     proof = run.call(source, "proof")
-    assert proof["target"] == initial["target"] and len(proof["paths"]) == (22 if fixture else 5)
+    assert proof["target"] == initial["target"] and len(proof["paths"]) == (output_count() if fixture else 5)
     if not fixture:
         expected = npm.observe(source)
     published = (source / "app/node_modules").lstat()
@@ -177,12 +189,34 @@ def swapped(run, project, fixture):
         entry.write_text(original)
 
 
-def combined(cli, fixture):
+def named_holds(scratch, roots, live, released):
+    """Check each retained output against Nix's own root listing before any collection."""
+    scratch.validate()
+    wanted = {path: set() for path in live | released}
+    for app in live:
+        if not app.endswith("-clot-zones-tree"):
+            continue
+        closure = scratch.command("nix-store", "--query", "--requisites", app).splitlines()
+        assert len(closure) == output_count() and set(closure) <= live
+        for path in closure:
+            wanted[path].add(str(roots / Path(app).name) + " -> " + app)
+    assert {path for path, links in wanted.items() if links} == live
+    mapping = {}
+    for path, expected in wanted.items():
+        observed = scratch.command("nix-store", "--query", "--roots", path).splitlines()
+        named = {line for line in observed if not line.startswith(("{libproc/", "/proc/"))}
+        assert named == expected, (path, named, expected)
+        mapping[Path(path).name] = sorted(Path(line.split(" -> ")[1]).name for line in named)
+    counts = [len(names) for names in mapping.values()]
+    digest = hashlib.sha256(json.dumps(mapping, sort_keys=True).encode()).hexdigest()
+    return dict(two=counts.count(2), one=counts.count(1), none=counts.count(0), sha256=digest)
+
+
+def combined(cli, fixture, *, collect=True):
     import mixed
     from linked import Linked, zone_files
     from retention import exercise
 
-    assert host() == "aarch64-darwin"
     mixed.prepare(fixture)
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
         tmp = Path(name)
@@ -196,19 +230,32 @@ def combined(cli, fixture):
         def observe(project, expected):
             return mixed.observe(fixture, project, expected)
 
-        def sweep(live, gone):
+        observations = []
+
+        def inspect(live, gone):
+            if not collect:
+                observations.append(named_holds(scratch, run.roots, live, gone))
             if not live:
                 scratch.validate()
                 package, = (p for p in gone if "-clot-pkg-zod-" in p)
                 with (Path(package) / "package.json").open("rb") as held:
                     roots = scratch.command("nix-store", "--query", "--roots", package).splitlines()
-                    marker = "{libproc/" + str(os.getpid()) + "/fd/" + str(held.fileno()) + "}"
-                    assert any(r.startswith(marker) for r in roots), "missing test runtime hold"
-                    assert package not in scratch.command("nix-store", "--gc", "--print-dead").splitlines()
-            scratch.collect(live, gone)
+                    marker = runtime_root(os.getpid(), held.fileno())
+                    assert marker in {r.split(" -> ")[0] for r in roots}, "missing test runtime hold"
+                    if collect:
+                        assert package not in scratch.command("nix-store", "--gc", "--print-dead").splitlines()
 
-        report = exercise(run, sweep, repo, change, initial, edited, observe, 22, 4, fixture / "mirror")
+        count = output_count()
+        report = exercise(run, scratch.collect if collect else None, repo, change, initial, edited, observe,
+                          count, 4, fixture / "mirror", inspect=inspect)
         report["runtimeHold"] = True
+        if not collect:
+            both = (count - 4, 8, 0)
+            totals = [(item["two"], item["one"], item["none"]) for item in observations]
+            assert totals == [both, both, (0, count, 4), (0, 0, count)]
+            assert observations[0] == observations[1]
+            report["namedRoots"] = dict(zip(report["checkpoints"], observations, strict=True))
+            return report
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
         report["recovery"] = without_derivations(Path(name), cli, fixture)
     return report

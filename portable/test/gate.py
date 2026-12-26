@@ -162,6 +162,15 @@ if __name__ == "__main__":
         print(f'{result["refused"]} rejected installs preserved the active lease. {output.relative_to(ROOT)}')
     elif mode == "--zones":
         zones()
+    elif mode == "--unified-roots":
+        import isolated
+
+        result = isolated.combined(CLI, FIXTURE, collect=False)
+        assert result["runtimeHold"] and not result["collected"]
+        for step, counts in result["namedRoots"].items():
+            print(f'{step:>10}   {counts["two"]} shared   {counts["one"]} single   {counts["none"]} unrooted')
+        print("Nix reported every expected root and the open descriptor. No collection.")
+        (LAB / "unified-roots.json").write_text(json.dumps(result, indent=2) + "\n")
     elif mode == "--unified-gc":
         import isolated
 

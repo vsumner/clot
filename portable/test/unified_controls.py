@@ -31,6 +31,14 @@ def test():
         count += rejected(validate, source, lambda d: d["base"]["observed"].pop())
         count += rejected(validate, source, lambda d: d["base"]["pins"]["lib"].update(output=d["labels"]["binding"]))
         count += rejected(validate, source, lambda d: d["retention"]["new"].update(lib="provider@1.0.0"))
+        holds = check.load("roots-" + system)
+
+        def names(data):
+            return check.named_roots(data, source)
+
+        names(holds)
+        count += rejected(names, holds, lambda d: d["namedRoots"]["both"].update(sha256="bad"))
+        count += rejected(names, holds, lambda d: d["namedRoots"]["one"].update(none=0))
 
     trials = check.load("paired")
     groups = check.load("worktrees")
