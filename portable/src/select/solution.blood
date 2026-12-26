@@ -1,0 +1,212 @@
+namespace clotselect
+
+@derive(std.Json)
+priv struct SolutionMember {
+    id: str
+    manifest: str
+    sources: Vec<str>
+}
+
+@derive(std.Json)
+priv struct SolutionInput {
+    mode: str
+    manifest: str
+    upstream: str
+    members: Vec<SolutionMember>
+}
+
+@derive(std.Json, Eq)
+priv struct SolutionGraph {
+    mode: str
+    upstream: str
+    config: str
+    files: Vec<Observation>
+}
+
+// Derived JSON decoding checks types but permits extra fields.
+priv fn solution_fields(snapshot: str) fails { Invalid } {
+    let document = parse_json(snapshot)?
+    fields(document, ["system", "entry", "members", "wiring", "observations", "workspace", "solution"])?
+    let input = field(document, "solution")?.at(0) ?? .Null
+    fields(input, ["mode", "manifest", "upstream", "members"])?
+    let members = field(input, "members")?
+    for i in 0..members.len() {
+        fields(members.at(i) ?? .Null, ["id", "manifest", "sources"])?
+    }
+    let observations = field(document, "observations")?
+    for i in 0..observations.len() {
+        fields(observations.at(i) ?? .Null, ["key", "present", "digest"])?
+    }
+}
+
+priv fn compiler_zone(lock: std.json.Value, system: str) -> Zone fails { Invalid } {
+    let key = "typescript@5.8.3"
+    let packages = field(lock, "packages")?
+    let snapshots = field(lock, "snapshots")?
+    fields(packages, [key.clone()])?
+    fields(snapshots, [key.clone()])?
+    fields(field(snapshots, key)?, [])?
+    let metadata = field(packages, key)?
+    fields(metadata, ["resolution", "engines", "hasBin"])?
+    let engines = field(metadata, "engines")?
+    fields(engines, ["node"])?
+    require(text_field(engines, "node")? == ">=14.17" && flag(metadata, "hasBin")?, "unexpected TypeScript metadata")?
+    let resolution = field(metadata, "resolution")?
+    fields(resolution, ["integrity"])?
+    let integrity = text_field(resolution, "integrity")?
+    require(integrity == "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==",
+            "unexpected TypeScript archive")?
+    let source = archive("typescript", "5.8.3", integrity)?
+    let node = Instance {
+        id: "node_modules/typescript", archive: integrity, dependencies: [], optionalDependencies: []
+        os: [], cpu: [], links: []
+        bins: [Bin { name: "tsc", path: "bin/tsc" }, Bin { name: "tsserver", path: "bin/tsserver" }]
+    }
+    let plan = Plan {
+        adapter: "pnpm-v9-compiler", system: system.clone(), archives: [source], layout: [node.id.clone()]
+        instances: [node], dependencies: [], devDependencies: []
+    }
+    Zone { id: "compiler", name: "typescript", origin: "root", manifest: "", source: "", imports: [], packages: plan }
+}
+
+priv fn solution_manifest(text: str) -> std.json.Value fails { Invalid } {
+    let meta = parse_json(text)?
+    fields(meta, ["name", "version", "private", "description", "keywords", "license", "author", "scripts",
+                  "main", "types", "type", "exports", "dependencies", "devDependencies"])?
+    let _ = numbers(text_field(meta, "version")?, false)?
+    let _ = flag(meta, "private")?
+    for key in ["description", "license", "author", "main", "types", "type"] {
+        if meta.get_view(key).is_some() { let _ = text_field(meta, key)? }
+    }
+    if meta.get_view("keywords").is_some() { let _ = strings(field(meta, "keywords")?)? }
+    let scripts = optional_map(meta, "scripts")
+    for key in keys(scripts)? { let _ = text_field(scripts, key)? }
+    if meta.get_view("exports").is_some() {
+        let exports = field(meta, "exports")?
+        fields(exports, ["."])?
+        let paths = field(exports, ".")?
+        fields(paths, ["types", "import"])?
+        require(text_field(paths, "types")? == text_field(meta, "types")? &&
+                text_field(paths, "import")? == text_field(meta, "main")?, "contradictory project exports")?
+    }
+    meta
+}
+
+priv fn solution_imports(id: str, meta: std.json.Value, importer: std.json.Value) -> Vec<Edge> fails { Invalid } {
+    fields(importer, ["dependencies", "devDependencies"])?
+    let imports: Vec<Edge> = []
+    for group in ["dependencies", "devDependencies"] {
+        let names = keys(optional_map(meta, group))?
+        require(names == keys(optional_map(importer, group))?, "stale $group in $id")?
+        if group == "devDependencies" {
+            require(id != "root" || !names.is_empty(), "missing root TypeScript dependency")?
+            if names.is_empty() { continue }
+            require(names == ["typescript"] && selected_version(meta, importer, group, "typescript", "^5.8.3")? == "5.8.3",
+                    "expected pinned TypeScript development dependency")?
+            imports.push(edge_to(id, "typescript", "compiler"))
+        } else {
+            for name in names {
+                require(id != "root" && name != "root" && name != "compiler" &&
+                        selected_version(meta, importer, group, name, "workspace:*")? == "link:../$name",
+                        "expected a sibling link for $name in $id")?
+                imports.push(edge_to(id, name, name))
+            }
+        }
+    }
+    imports.sort_by { a, b => a.name.cmp(b.name) }
+    imports
+}
+
+priv fn project_zone(request: Request, importers: std.json.Value, id: str, text: str,
+                     mut reads: Vec<Observation>) -> Zone fails { Invalid } {
+    let root = id == "root"
+    let origin = if root { "root" } else { "packages/$id" }
+    let prefix = if root { "" } else { "$origin/" }
+    let importer = field(importers, if root { "." } else { origin.clone() })?
+    let meta = solution_manifest(text)?
+    let name = text_field(meta, "name")?
+    require(valid_name(name) && name != "typescript" && (root || name == id), "invalid project name in $origin")?
+    let manifest = observe(request, "${prefix}package.json", false, mut reads)?
+    let _ = observe(request, "${prefix}tsconfig.json", false, mut reads)?
+    let packages = Plan {
+        adapter: "pnpm-v9-project", system: request.system.clone(), archives: [], instances: []
+        dependencies: [], devDependencies: [], layout: []
+    }
+    Zone {
+        id: id.clone(), name, origin, manifest, source: "", imports: solution_imports(id, meta, importer)?, packages
+    }
+}
+
+// Project references can be disconnected from the root importer. Check every member.
+priv fn check_solution(zones: Vec<Zone>) fails { Invalid } {
+    let ready: Vec<str> = []
+    while ready.len() < zones.len() {
+        let before = ready.len()
+        for zone in zones {
+            if ready.contains(zone.id) { continue }
+            let complete = true
+            for edge in zone.imports {
+                if !ready.contains(edge.target) { complete = false }
+            }
+            if complete { ready.push(zone.id.clone()) }
+        }
+        require(ready.len() > before, "missing or cyclic project dependency")?
+    }
+}
+
+priv fn solution_source(path: str) -> bool {
+    if !path.starts_with("src/") || !path.ends_with(".ts") || path.len() > 200 ||
+       path.ends_with(".spec.ts") || path.ends_with(".d.ts") { return false }
+    let parts = path.split("/")
+    if parts.len() > 8 { return false }
+    for part in parts {
+        if !component(part) || part.ends_with(".") { return false }
+    }
+    true
+}
+
+priv fn solution_graph(request: Request) -> Answer fails { Invalid } {
+    require(request.solution.len() == 1 && request.workspace.is_empty() && request.entry == "root" &&
+            request.members.is_empty() && request.wiring.is_empty(), "conflicting solution inputs")?
+    let input = request.solution[0]
+    require(input.mode == "frozen" || input.mode == "live", "unsupported solution mode")?
+    require(!input.members.is_empty() && input.members.len() <= 8, "unsupported solution size")?
+    let lock = clotplan.pnpm_lock(input.upstream, true) catch {
+        clotplan.Invalid { reason } => fail Invalid { reason }
+    }
+    let importers = field(lock, "importers")?
+    require(keys(importers)?.len() == input.members.len() + 1, "unexpected solution importer count")?
+    let reads: Vec<Observation> = []
+    let upstream = observe(request, "pnpm-lock.yaml", false, mut reads)?
+    let config = observe(request, "pnpm-workspace.yaml", false, mut reads)?
+    let _ = observe(request, "tsconfig.base.json", false, mut reads)?
+    let root = project_zone(request, importers, "root", input.manifest, mut reads)?
+    let zones: Vec<Zone> = [compiler_zone(lock, request.system)?, root.clone()]
+    let previous = ""
+    for item in input.members {
+        let id = item.id
+        require(id > previous && workspace_name(id) && id != "compiler" && id != root.name,
+                "invalid, duplicate or unsorted solution member")?
+        previous = id.clone()
+        zones.push(project_zone(request, importers, id, item.manifest, mut reads)?)
+    }
+    check_solution(zones)?
+    zones.sort_by { a, b => a.id.cmp(b.id) }
+    let files = reads.clone()
+    for item in input.members {
+        require(!item.sources.is_empty() && item.sources.len() <= 32, "unsupported source count")?
+        let names: Vec<str> = []
+        for path in item.sources {
+            require(solution_source(path) && !names.contains(path),
+                    "invalid or duplicate project source")?
+            names.push(path.clone())
+            let _ = observe(request, "packages/${item.id}/$path", false, mut reads)?
+        }
+    }
+    require(reads.len() == request.observations.len(), "unexpected solution observation")?
+    reads.sort_by { a, b => a.key.cmp(b.key) }
+    if input.mode == "frozen" { files = reads.clone() } else { files.sort_by { a, b => a.key.cmp(b.key) } }
+    let graph = SolutionGraph { mode: input.mode.clone(), upstream, config, files }
+    let product = Product { system: request.system.clone(), entry: "root", zones, solution: [graph] }
+    Answer { product, evidence: reads }
+}

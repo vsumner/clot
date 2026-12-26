@@ -73,6 +73,7 @@ priv struct Request {
     wiring: Vec<Edge>
     observations: Vec<Observation>
     @std.Json(omit_empty: true) workspace: Vec<WorkspaceInput> = []
+    @std.Json(omit_empty: true) solution: Vec<SolutionInput> = []
 }
 
 @derive(std.Json, Eq)
@@ -94,6 +95,7 @@ priv struct Product {
     entry: str
     zones: Vec<Zone>
     @std.Json(omit_empty: true) workspace: Vec<WorkspaceGraph> = []
+    @std.Json(omit_empty: true) solution: Vec<SolutionGraph> = []
 }
 
 @derive(std.Json)
@@ -300,6 +302,7 @@ priv fn visit_zone(request: Request, id: str, mut wave: Wave) fails { Invalid } 
 
 priv fn evaluate(request: Request) -> Answer fails { Invalid } {
     let _ = platform(request.system)?
+    if !request.solution.is_empty() { return solution_graph(request)? }
     if !request.workspace.is_empty() { return workspace_graph(request)? }
     require(!request.members.is_empty() && request.members.len() <= 32, "unsupported zone count")?
     let registries: u64 = 0
@@ -331,5 +334,6 @@ pub fn render(snapshot: str) -> str fails { Invalid } {
     let request = std.json.decode<Request>(snapshot) catch {
         std.json.Bad { .. } => fail Invalid { reason: "malformed zone observations" }
     }
+    if !request.solution.is_empty() { solution_fields(snapshot)? }
     "${std.json.encode_pretty(evaluate(request)?)}\n"
 }
