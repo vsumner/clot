@@ -68,7 +68,17 @@ pub struct Frozen {
     config: str
 }
 
-priv fn plan(input: Frozen) -> Plan fails { Invalid } {
+priv fn record_archive(slot: Slot, mut known: Vec<Slot>) fails { Invalid } {
+    for prior in known {
+        if prior.source.integrity != slot.source.integrity { continue }
+        require(prior.source == slot.source && prior.node == slot.node,
+                "conflicting declarations for one archive: ${slot.source.name}")?
+        return
+    }
+    known.push(slot.clone())
+}
+
+priv fn plan(input: Frozen, mut known: Vec<Slot>) -> Plan fails { Invalid } {
     require(input.manifest.len() <= 65536 && input.upstream.len() <= 1048576 && input.config.len() <= 4096,
             "input exceeds prototype limit")?
     let target = platform(input.system)?
@@ -84,6 +94,7 @@ priv fn plan(input: Frozen) -> Plan fails { Invalid } {
         for other in slots {
             require(slot.source.integrity != other.source.integrity, "conflicting archive metadata")?
         }
+        record_archive(slot, mut known)?
         slots.push(slot)
     }
     check_graph(slots, dependencies, dev)?
@@ -111,7 +122,8 @@ priv fn plan(input: Frozen) -> Plan fails { Invalid } {
 }
 
 pub fn select(input: Frozen) -> str fails { Invalid } {
-    let packages = plan(input)?
+    let known: Vec<Slot> = []
+    let packages = plan(input, mut known)?
     let name = text_field(parse_json(input.manifest)?, "name")?
     let zone = Zone {
         id: "root", name, manifest: "", source: "", imports: [], packages

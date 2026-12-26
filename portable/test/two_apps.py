@@ -1,5 +1,5 @@
-"""Two npm projects with independently frozen transitive packages. No project scripts."""
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -135,6 +135,32 @@ def producer(root, owner):
     return (root / "app/node_modules/@zone" / shell / "node_modules" / name).resolve(strict=True)
 
 
+def inventory(modules, names):
+    packages = set()
+    for entry in modules.iterdir():
+        if entry.name == ".package-lock.json":
+            assert entry.is_file() and not entry.is_symlink()
+        elif entry.name.startswith("@"):
+            assert entry.is_dir() and not entry.is_symlink()
+            packages.update(entry.name + "/" + item.name for item in entry.iterdir())
+        elif entry.name != ".bin":
+            packages.add(entry.name)
+    assert packages == names, ("unexpected modules", packages ^ names)
+    commands = {}
+    for name in names:
+        package = modules / name
+        bins = json.loads((package / "package.json").read_bytes()).get("bin", {})
+        if isinstance(bins, str):
+            bins = {name.split("/")[-1]: bins}
+        for command, relative in bins.items():
+            assert command not in commands
+            commands[command] = (package / relative).resolve(strict=True)
+    folder = modules / ".bin"
+    assert {f.name for f in folder.iterdir()} == set(commands) == {"esbuild", "tsc", "tsserver", "tsx"}, "unexpected commands"
+    for name, target in commands.items():
+        assert (folder / name).resolve(strict=True) == target and os.access(target, os.X_OK), "wrong executable " + name
+
+
 def observe(fixture, root, locks, versions=DEFAULT, *, peer=0, edited=False):
     packages = {}
     for owner, version in zip(SIDES, versions, strict=True):
@@ -143,6 +169,7 @@ def observe(fixture, root, locks, versions=DEFAULT, *, peer=0, edited=False):
         assert (target / "package.json").read_bytes() == (root / owner / "package.json").read_bytes()
         table = json.loads(locks[owner][version])["packages"]
         packages[owner] = npm.compare_files(fixture, target, table, package_names(owner))
+        inventory(target / "node_modules", package_names(owner))
     for file in ("orders.ts", "report.ts"):
         trusted = (HERE / file).read_bytes()
         if edited and file == "orders.ts":
@@ -155,6 +182,30 @@ def observe(fixture, root, locks, versions=DEFAULT, *, peer=0, edited=False):
         assert record["binding"] == [versions[1], "provider@1.0.1", "2 invoices"]
         assert record["spare"] == "native-" + sys.platform + "@1.0.0"
     return dict(payload=packages, result=record)
+
+
+def wrong_layout(root):
+    modules = root / "report/node_modules"
+    tsc = modules / ".bin/tsc"
+    for name, destination, reason in (
+        ("zod", root / "typescript/node_modules/zod", "unexpected modules"),
+        (".bin/alias", tsc, "unexpected commands"),
+        (".bin/tsc", modules / ".bin/tsserver", "wrong executable"),
+    ):
+        path = modules / name
+        saved = path.rename(root / "saved-command") if path == tsc else None
+        try:
+            path.symlink_to(destination)
+            try:
+                inventory(modules, package_names("report"))
+            except AssertionError as error:
+                assert reason in str(error), error
+            else:
+                raise AssertionError("missed bad layout " + name)
+        finally:
+            path.unlink(missing_ok=True)
+            if saved:
+                saved.rename(path)
 
 
 def collapsed_engine(root):

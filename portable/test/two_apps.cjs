@@ -41,12 +41,6 @@ for (const shell of process.argv.slice(1)) {
   const pkg = path.join(modules, "get-tsconfig")
   assert(config.startsWith(fs.realpathSync(pkg) + path.sep))
   const {version} = JSON.parse(fs.readFileSync(path.join(pkg, "package.json")))
-  for (const bin of ["tsx", "esbuild", "tsc", "tsserver"]) {
-    const target = fs.realpathSync(path.join(modules, ".bin", bin))
-    const owner = bin === "tsc" || bin === "tsserver" ? "typescript" : bin
-    assert(target.startsWith(fs.realpathSync(path.join(modules, owner)) + path.sep))
-    fs.accessSync(target, fs.constants.X_OK)
-  }
   const transformed = engine.transformSync(fs.readFileSync(filename, "utf8"),
     {loader: "ts", target: "es2020", format: "cjs"})
   assert.deepEqual(transformed.warnings, [])

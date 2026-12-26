@@ -1,4 +1,3 @@
-"""Compare a live Nix closure with two independent npm installations."""
 import json
 import os
 import shutil
@@ -78,6 +77,20 @@ def unchanged(run, live, base, fixture):
         refuse(path, json.dumps(stale).encode(), "stale producer binding")
         refuse(path.parent / "clot.lock", b"{}", "unsupported zone companion")
     refuse(live / "binding/vendor/provider.tgz", b"bad", "stale local archive")
+    path = live / "report/package-lock.json"
+    for problem in ("version", "range", "selector"):
+        bad = json.loads(path.read_bytes())
+        table = bad["packages"]
+        config = table[apps.SLOT]
+        if problem == "version":
+            config["version"] = "4.10.1"
+            config["resolved"] = config["resolved"].replace("4.10.0", "4.10.1")
+        elif problem == "range":
+            config["dependencies"]["resolve-pkg-maps"] = "1.0.0"
+        else:
+            other = "linux-x64" if sys.platform == "darwin" else "darwin-arm64"
+            table["node_modules/@esbuild/" + other]["os"] = ["!" + sys.platform]
+        refuse(path, json.dumps(bad).encode(), "conflicting declarations for one archive")
     assert run.call(live, "proof") == base
 
 
@@ -108,6 +121,7 @@ def check(cli, fixture, work):
         if action == "base":
             base, initial = proof, paths
             apps.collapsed_engine(native)
+            apps.wrong_layout(native)
             same = run.install(retained, fast=True)
             assert same["target"] == record["target"]
         assert run.call(retained, "proof") == base
@@ -146,4 +160,4 @@ def check(cli, fixture, work):
     assert apps.observe(fixture, live, locks, peer=2) == npm_peer
     assert run.call(retained, "proof") == base
     print("Source and off-platform edits kept the entire tree. A peer edit changed only four paths.")
-    return dict(system=host(), cases=summary, labels=initial, peer=peer_proof["target"], checks=10)
+    return dict(system=host(), cases=summary, labels=initial, peer=peer_proof["target"], checks=16)

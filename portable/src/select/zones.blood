@@ -222,6 +222,7 @@ priv fn local_packages(m: Member, system: str) -> Plan fails { Invalid } {
 }
 
 priv struct Wave {
+    catalog: Vec<Slot> = []
     active: Vec<str> = []
     outputs: Vec<Zone> = []
     reads: Vec<Observation> = []
@@ -261,7 +262,7 @@ priv fn visit_zone(request: Request, id: str, mut wave: Wave) fails { Invalid } 
             plan(Frozen {
                 system: request.system.clone(), manifest: document.manifest.clone()
                 upstream: document.upstream.clone(), config: document.config.clone()
-            })?
+            }, mut wave.catalog)?
         } else {
             require(id == request.entry, "isolated adapter expects a standalone project")?
             isolated(document, request.system)?

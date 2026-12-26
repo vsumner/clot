@@ -157,3 +157,29 @@ test "one archive cannot name two direct packages" {
     r.members[1].leaves[1].integrity = "provider"
     assert (try evaluate(r)).is_err()
 }
+
+test "a shared archive fixes its intrinsic fields even when the target excludes it" (seed: u64, mut t: std.Tape) {
+    let source = clotplan.Archive { name: "sample", version: "1.0.0", integrity: "same-$seed" }
+    let node = Instance {
+        id: "node_modules/sample", archive: source.integrity.clone(), dependencies: []
+        optionalDependencies: [], os: ["darwin"], cpu: [], bins: [], links: []
+    }
+    let slot = Slot { source, node, dev: false, optional: true, selected: true }
+    let known: Vec<Slot> = []
+    record_archive(slot, mut known)?
+    slot.dev = true
+    slot.optional = false
+    record_archive(slot, mut known)?
+    assert known.len() == 1
+    slot.selected = false
+    let change = t.pick(3)
+    if change == 0 {
+        slot.node.os[0] = "linux"
+    } else if change == 1 {
+        slot.source.version = "1.0.1"
+    } else {
+        slot.node.dependencies.push(Pin { name: "extra", spec: "1.0.0" })
+    }
+    assert (try record_archive(slot, mut known)).is_err()
+    assert known.len() == 1
+}
