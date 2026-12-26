@@ -104,18 +104,37 @@ def compile_checkouts(args, projects, held, directory, mode=None):
     return jobs
 
 
+def compare_ci(job, row):
+    from typescript import inventory
+    graph = Compilation(job.project, "frozen")
+    require(graph.files == job.graph.files, "workspace changed before comparison")
+    ci = Checkout(job.given, job.project, job.held, job.directory, graph)
+    frozen = graph.admission(job.directory)
+    _, owners = ci.proof(frozen)
+    expected = inventory(graph.product, owners)
+    for _ in range(2):
+        actual = inventory(graph.product, owners, local=job.project)
+        for key, fingerprint in expected.items():
+            require(actual[key] == fingerprint, "stale generated output " + key)
+        ci.confirm(frozen, "comparison")
+        job.confirm(row, "comparison")
+    return dict(target=frozen, outputs=owners, artifacts=expected)
+
+
 def workspace_command(args, mode):
     op, given, _, *options = args
     if op == "proof":
-        require(not options, USAGE)
+        require(not options or (mode == "live" and options == ["--compare-ci"]), USAGE)
         directory = state()
         project, = separate(directory, [given])
         with guard(project, True) as held, guard(directory, False):
             graph = Compilation(project, mode)
+            require(not options or "solution" in graph.product, USAGE)
             job = checkout(given, project, held, directory, graph)
             row = graph.admission(directory)
             paths, owners = job.proof(row)
-            return dict(mode=mode, target=row, paths=paths, outputs=owners, observed=graph.answer["evidence"],
+            extra = {"ci": compare_ci(job, row)} if options else {}
+            return dict(mode=mode, target=row, paths=paths, outputs=owners, observed=graph.answer["evidence"], **extra,
                         bindings={z["id"]: {e["name"]: e["target"] for e in z["imports"]}
                                   for z in graph.product["zones"] if z["imports"]})
     expected = None
@@ -125,7 +144,8 @@ def workspace_command(args, mode):
     relink = mode == "live" and options[-1:] == ["--relink"]
     if relink:
         options.pop()
-    require(options in ([], ["--nix"]), USAGE)
+    flags = options[:-2] if options[-2:-1] == ["--mirror"] else options
+    require(flags in ([], ["--nix"]), USAGE)
     return install_many([*options, given], single=mode, expected=expected, relink=relink)["installs"][0]
 
 
@@ -137,8 +157,8 @@ def install_many(args, *, single=None, expected=None, relink=False):
     if force or args[:1] == ["--tracked"]:
         args = args[1:]
     mirror = None
-    if not mode and args[:1] == ["--mirror"]:
-        require(len(args) >= 4 and args[1], USAGE)
+    if args[:1] == ["--mirror"]:
+        require(len(args) >= (3 if single else 4) and args[1] and not args[1].startswith("--"), USAGE)
         mirror = Path(args[1])
         args = args[2:]
     require((len(args) == 1 if single else 2 <= len(args) <= 100) and all(s and not s.startswith("--") for s in args), USAGE)
@@ -148,6 +168,8 @@ def install_many(args, *, single=None, expected=None, relink=False):
     with ExitStack() as locks:
         held = [locks.enter_context(guard(path, True)) for path in projects]
         jobs = compile_checkouts(args, projects, held, directory, mode)
+        if mode and mirror is not None:
+            require(all("solution" in job.graph.product for job in jobs), USAGE)
         missing = {}
         for job in jobs:
             key = job.graph.key
@@ -175,7 +197,9 @@ def install_many(args, *, single=None, expected=None, relink=False):
             results.append(dict(target=row, changed=changed, route=route,
                                 observations=len(job.graph.answer["evidence"])))
             if mode:
-                app = job.project / "app" if mode == "live" else STORE / row["root"] / "@zone/app"
+                app = job.project if mode == "live" else STORE / row["root"]
+                if "solution" not in job.graph.product:
+                    app = app / ("app" if mode == "live" else "@zone/app")
                 results[-1].update(mode=mode, app=str(app))
         for job, row in zip(jobs, rows, strict=True):
             job.confirm(row, "group publication")

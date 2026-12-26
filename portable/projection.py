@@ -70,13 +70,16 @@ def checkout_slot(gen):
 
 
 def routes(project, gen, graph, previous=None):
-    spec, = graph["workspace"]
+    spec, = graph.get("solution") or graph["workspace"]
     require(spec["mode"] == "live", "not a live workspace")
     zones = {z["id"]: z for z in graph["zones"]}
     local = gen / "view/.clot"
     base = previous or project
     source = base / "node_modules" / checkout_slot(gen)
     links = {gen / "view" / checkout_slot(gen): base}
+    if "solution" in graph:
+        from typescript import live_routes
+        return links | live_routes(graph, gen, source), {}
     copies = {}
 
     def location(node):
@@ -149,8 +152,9 @@ class LiveCheckout(Checkout):
             if name == "root":
                 continue
             destination = self.project / name / "node_modules"
-            template = self.bay / ("bridge-" + name)
-            route = "../node_modules/.clot/" + name
+            origin = Path(name)
+            template = self.bay / ("bridge-" + origin.name)
+            route = "../" * len(origin.parts) + "node_modules/.clot/" + origin.name
             if not os.path.lexists(destination):
                 if allow_missing:
                     continue
@@ -201,6 +205,7 @@ class LiveCheckout(Checkout):
         tree = owned(self.directory, self.old / "lease")
         require(tree is not None, "missing workspace lease")
         graph = json.loads(read(tree / ".clot-plan.json", 4 << 20))
+        require(("solution" in graph) == ("solution" in self.graph.product), "workspace kind changed")
         require({z["origin"] for z in graph["zones"]} <= self.graph.files.keys(), "cannot remove live members in place")
         stale, counts = self.inspect_view(self.old, graph, True, self.previous)
         return tree, stale or self.previous is not None, counts

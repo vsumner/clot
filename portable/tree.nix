@@ -1,4 +1,4 @@
-{ system, python, builder, core, node, publish, peerSource }:
+{ system, python, builder, core, node, publish, peerSource, tsBuilder }:
 { snapshot, mirror ? "", expected ? "", expectedDrv ? "", many ? false }:
 let
   parse = { snapshot, mirror, expected ? "", expectedDrv ? "" }:
@@ -23,7 +23,7 @@ let
       vendor = builtins.elem adapter [ "npm-v3-vendor" "pnpm-v9-file" ];
       digest = builtins.convertHash { hash = integrity; toHashFormat = "base16"; };
       path = builtins.toPath (if vendor then mirror + "/${owner}/vendor/${name}.tgz"
-                              else if adapter == "npm-v3-flat" then (data.registry or mirror) + "/${digest}.tgz"
+                              else if builtins.elem adapter [ "npm-v3-flat" "pnpm-v9-compiler" ] then (data.registry or mirror) + "/${digest}.tgz"
                               else data.registry + "/${name}-${version}.tgz");
       stored = builtins.path {
         name = if vendor then "clot-zone-archive.tgz" else "clot-archive.tgz";
@@ -123,11 +123,19 @@ let
           plan = builtins.toFile "clot-plan.json" data.plan;
         in
         assert safe id && graphForZone.schema == 2 && graphForZone.system == system;
-        assert vendor || directory || isolated || adapter == "npm-v3-flat";
+        assert vendor || directory || isolated || builtins.elem adapter [ "npm-v3-flat" "pnpm-v9-compiler" ];
         assert (file || directory) == (graph ? workspace);
         assert isolated || graphForZone.layout == builtins.attrNames instances;
         assert !isolated || (entry && zone.imports == [] && builtins.length graph.zones == 1);
-        if file then
+        if adapter == "pnpm-v9-compiler" then
+          assert graph ? solution && id == "compiler" && zone.imports == [];
+          assert graphForZone.archives == [ {
+            name = "typescript"; version = "5.8.3";
+            integrity = "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==";
+          } ];
+          assert graphForZone.layout == [ "node_modules/typescript" ];
+          packages."node_modules/typescript"
+        else if file then
           assert !entry && zone.imports == [] && builtins.length graphForZone.layout == 1;
           assert id == "pin-${zone.origin}" && graphForZone.layout == [ "node_modules/${zone.name}" ];
           packages."node_modules/${zone.name}"
@@ -150,7 +158,47 @@ let
             source = builtins.toFile "index.js" files.source;
           } // (if vendor || directory then {} else { main = "app.js"; policy = zone.policy; })));
       outputs = builtins.mapAttrs realize recipes;
-      tree = outputs.${graph.entry};
+      solution = let
+        spec = builtins.head graph.solution;
+        liveSolution = spec.mode == "live";
+        files = data.files;
+        pinsByKey = index "key" spec.files;
+        file = k: assert pinsByKey.${k}.present && builtins.hashString "sha256" files.${k} == pinsByKey.${k}.digest;
+          files.${k};
+        subset = keep: builtins.listToAttrs (map (key: { name = key; value = file key; })
+          (builtins.filter keep (builtins.attrNames files)));
+        packet = values: builtins.toFile "clot-ts-files.json" (builtins.toJSON values);
+        compiler = outputs.compiler;
+        members = builtins.removeAttrs recipes [ "root" "compiler" ];
+        projectOf = id: zone:
+          let
+            inputs = subset (k: k == "tsconfig.base.json" || builtins.match "packages/${id}/.+" k != null);
+            edge = e: assert e.owner == id && recipes.${e.target}.name == e.name;
+              { name = e.name; value = toString (if e.target == "compiler" then compiler else projects.${e.target}); };
+          in
+          assert safe id && zone.origin == "packages/${id}" && zone.name == id;
+          assert zone.packages.adapter == "pnpm-v9-project";
+          build "clot-zone-${id}" tsBuilder "member" {
+            inherit id node compiler;
+            packet = packet inputs;
+            links = builtins.toJSON (builtins.listToAttrs (map edge zone.imports));
+          };
+        projects = builtins.mapAttrs projectOf members;
+      in
+      assert graph.entry == "root" && builtins.length graph.solution == 1;
+      assert liveSolution || spec.mode == "frozen";
+      assert builtins.attrNames pinsByKey == builtins.attrNames files;
+      assert builtins.length spec.files == builtins.length (builtins.attrNames files);
+      assert builtins.all (k: builtins.isString (file k)) (builtins.attrNames files);
+      assert pinsByKey."tsconfig.base.json".digest == "6165547b63c0551f8f4b7ef81ac0f02ea10459c1ac736905ea926b11b0b24e60";
+      assert recipes.compiler.packages.adapter == "pnpm-v9-compiler";
+      build "clot-zones-tree" tsBuilder "solution" {
+        inherit compiler;
+        plan = builtins.toFile "clot-plan.json" data.plan;
+        packet = packet (if liveSolution then {} else subset (k: builtins.match "[^/]+" k != null));
+        projects = builtins.toJSON (if liveSolution then {} else builtins.mapAttrs (_: toString) projects);
+      };
+      tree = if graph ? solution then solution else outputs.${graph.entry};
     in
     assert system == builtins.currentSystem && graph.system == system && graph.version == 2;
     assert builtins.length graph.zones == builtins.length (builtins.attrNames recipes);

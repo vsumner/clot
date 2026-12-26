@@ -23,7 +23,7 @@ run_isolated() {
     NIX_USER_CONF_FILES=/dev/null NIX_REMOTE="$remote" NIX_CONFIG="$config" \
     BLOOD_OFFLINE=1 BLOOD_NO_VERDICT_CACHE=1 "$@"
 }
-if [ "$1" = --portable-fetch ] || [ "$1" = --twins-fetch ]; then
+if [ "$1" = --portable-fetch ] || [ "$1" = --twins-fetch ] || [ "$1" = --ts-fetch ]; then
   run_isolated nix --option substituters https://cache.nixos.org build --max-jobs 2 --cores 2 \
     --out-link "$tools" -f portable/tools.nix
 else

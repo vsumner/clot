@@ -85,6 +85,8 @@ function declarationProbe() {
 import { bar } from "./dist/index.js";
 type Foo = ReturnType<typeof foo>;
 type Bar = ReturnType<typeof bar>;
+bar();
+foo();
 const wrong: number = foo();`;
   const host = ts.createCompilerHost(options);
   const read = host.getSourceFile;

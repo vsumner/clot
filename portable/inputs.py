@@ -155,6 +155,9 @@ def isolated(adapter, manifest, upstream):
 
 def capture(project, adapter=None):
     if adapter in ("live", "frozen"):
+        if os.path.lexists(project / "tsconfig.json"):
+            from typescript import capture_solution
+            return capture_solution(project, adapter)
         from pnpm_workspace import capture_workspace
         return capture_workspace(project, adapter)
     root = project if adapter else project.parent
@@ -230,7 +233,7 @@ def archives(root, product, *, recheck=False):
                 require(item["name"] not in ENGINE["builtins"], "dependency shadows a Node builtin")
                 result[owner + "/archive/" + item["name"] + "@" + item["version"]] = item["integrity"]
                 continue
-            if packages["adapter"] == "npm-v3-flat":
+            if packages["adapter"] in ("npm-v3-flat", "pnpm-v9-compiler"):
                 result[owner + "/node_modules/" + item["name"]] = item["integrity"]
                 continue
             require(packages["adapter"] in ("npm-v3-vendor", "pnpm-v9-file"), "unknown archive source")

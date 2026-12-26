@@ -20,10 +20,10 @@ NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow
        "false", "--option", "substituters", "", "--option", "builders", ""]
 USAGE = """usage: clot plan [PROJECT] [--from npm|pnpm|bun]
        clot plan WORKSPACE (--live | --frozen)
-       clot install WORKSPACE --frozen [--nix] [--expect ROOT]
-       clot install WORKSPACE --live [--nix] [--relink]
-       clot proof WORKSPACE (--live | --frozen)
-       clot install-many (--live | --frozen) [--nix] WORKSPACE WORKSPACE...
+       clot install WORKSPACE --frozen [--nix] [--mirror DIR] [--expect ROOT]
+       clot install WORKSPACE --live [--nix] [--mirror DIR] [--relink]
+       clot proof WORKSPACE (--live [--compare-ci] | --frozen)
+       clot install-many (--live | --frozen) [--nix] [--mirror DIR] WORKSPACE WORKSPACE...
        clot install [PROJECT] [--from npm|pnpm|bun] [--nix | --tracked] [--mirror DIR]
        clot install-many [--nix | --tracked] [--mirror DIR] PROJECT PROJECT...
        clot activate-many --tracked [--from npm|pnpm|bun] PROJECT PROJECT...
@@ -154,7 +154,7 @@ def check_layout(directory, packages, bins=(), entry=False):
         require(directory_entries(directory / scope) == names, "unexpected scoped module layout")
 
 
-def closure(tree, graph, info):
+def zone_paths(tree, graph, info):
     owners = {z["id"]: z for z in graph["zones"]}
     independent = sum(z["packages"]["adapter"] == "npm-v3-flat" for z in owners.values()) > 1
     live = "workspace" in graph and graph["workspace"][0]["mode"] == "live"
@@ -251,9 +251,18 @@ def closure(tree, graph, info):
     expected = pins | {graph["entry"]} if live else owners.keys()
     require(paths.keys() == expected, "incomplete zone closure")
     require(set(info) == packages | set(paths.values()), "unexpected closure")
+    return paths | locations
+
+
+def closure(tree, graph, info):
+    if "solution" in graph:
+        from typescript import verified_paths
+        paths = verified_paths(tree, graph, info)
+    else:
+        paths = zone_paths(tree, graph, info)
     records = [dict(path=p, narHash=info[p]["narHash"], references=sorted(info[p]["references"]))
                for p in sorted(info)]
-    return records, paths | locations
+    return records, paths
 
 
 def verify(current, drv, tree, plan, info=None):
@@ -639,7 +648,10 @@ class Compilation:
                 "unexpected query result")
         if adapter is None:
             check_bindings(self.request, self.product)
-        if adapter in MODES:
+        if "solution" in self.request:
+            from typescript import check_solution
+            check_solution(adapter, self.answer, self.files)
+        elif adapter in MODES:
             check_workspace(adapter, self.answer, self.files)
         self.root = project if adapter in MODES else project.parent
         self.sources = archives(self.root, self.product)
@@ -647,6 +659,12 @@ class Compilation:
         self.key = digest(encode(self.current)) if self.public else self.plan_hash
 
     def packet(self, mirror):
+        if "solution" in self.request:
+            from typescript import contents
+            require(mirror is not None, "first realization requires --mirror DIR")
+            spec, = self.product["solution"]
+            raw = contents(self.files)
+            return mirror.resolve(strict=True), dict(files={r["key"]: raw[r["key"]].decode() for r in spec["files"]})
         if self.public:
             require(mirror is not None, "first realization requires --mirror DIR")
             return mirror, {key: value.decode() for key, value in self.public.items()}

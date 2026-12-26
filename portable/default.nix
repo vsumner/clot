@@ -84,6 +84,7 @@ let
     builder = "${./build.py}";
     peerSource = "${./zones/peer_source.py}";
     publish = "${./zones/emit.py}";
+    tsBuilder = "${./zones/ts_build.py}";
   };
   tree = import ./tree.nix inputs { inherit snapshot mirror expected expectedDrv; };
   capture = value: { inherit value; context = builtins.getContext value; };
@@ -91,7 +92,7 @@ let
     inherit pins blood compilerSource;
     plan = map (p: builtins.baseNameOf (toString p)) [ selector readers ];
     files = map (builtins.hashFile "sha256") [ ./workspace.blood ./default.nix ./tree.nix ./build.py
-      ./zones/peer_source.py ./zones/emit.py ];
+      ./zones/peer_source.py ./zones/emit.py ./zones/ts_build.py ];
   });
   prepare = definition: parameters:
     let
@@ -119,6 +120,7 @@ let
     chmod 0555 "$out/bin/clot"
     cp ${./inputs.py} "$out/bin/inputs.py"
     cp ${./pnpm_workspace.py} "$out/bin/pnpm_workspace.py"
+    cp ${./typescript.py} "$out/bin/typescript.py"
     cp ${./projection.py} "$out/bin/projection.py"
     cp ${./host.py} "$out/bin/host.py"
     cp ${./explain.py} "$out/bin/explain.py"
@@ -143,6 +145,7 @@ let
     ${inputs.builder}
     ${inputs.publish}
     ${inputs.peerSource}
+    ${inputs.tsBuilder}
     EOF
   '';
 in
