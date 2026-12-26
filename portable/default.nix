@@ -101,8 +101,9 @@ let
     let
       pins = builtins.fromJSON (builtins.readFile ${pinsFile});
       tools = builtins.mapAttrs (_: v: builtins.appendContext v.value v.context) pins;
-    in { snapshot, mirror, expected ? "", expectedDrv ? "" }: {
+    in { snapshot, mirror ? "", expected ? "", expectedDrv ? "" }: {
       tree = import ${definition} tools { inherit snapshot mirror expected expectedDrv; };
+      trees = map (job: import ${definition} tools job) (builtins.fromJSON snapshot);
     }
   '';
   prepared = prepare ./tree.nix inputs;
@@ -119,6 +120,7 @@ let
     cp ${./inputs.py} "$out/bin/inputs.py"
     cp ${./host.py} "$out/bin/host.py"
     cp ${./explain.py} "$out/bin/explain.py"
+    cp ${./group_install.py} "$out/bin/group_install.py"
     ${inputs.python} -ISB -m compileall --invalidation-mode checked-hash -q "$out/bin"
     ln -s clot "$out/bin/clot-zones"
     cd "$out/share/clot"

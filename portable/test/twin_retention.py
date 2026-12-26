@@ -5,6 +5,7 @@ import re
 from tempfile import TemporaryDirectory
 
 from fixture import ROOT
+import group_retention
 import identities
 from isolated import Scratch, named_holds
 from linked import Linked, zone_files
@@ -81,4 +82,5 @@ def check(cli, fixture):
         assert [(r["two"], r["one"], r["none"]) for r in observations] == [
             both, both, (0, count, 5), (0, 0, count)]
         report["namedRoots"] = dict(zip(report["checkpoints"], observations, strict=True))
+        report["groupSizes"] = group_retention.check(run, store, repo, fixture, locks, count)
         return report

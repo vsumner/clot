@@ -19,6 +19,7 @@ NIX = ["nix", "--extra-experimental-features", "nix-command", "--option", "allow
        "false", "--option", "substituters", "", "--option", "builders", ""]
 USAGE = """usage: clot plan [PROJECT] [--from npm|pnpm|bun]
        clot install [PROJECT] [--from npm|pnpm|bun] [--nix | --tracked] [--mirror DIR]
+       clot install-many [--nix | --tracked] [--mirror DIR] PROJECT PROJECT...
        clot activate-many --tracked [--from npm|pnpm|bun] PROJECT PROJECT...
        clot proof [PROJECT] [--from npm|pnpm|bun]
        clot why [NAME] | clot why PROJECT NAME
@@ -38,9 +39,9 @@ def encode(obj):
     return (json.dumps(obj, indent=2) + "\n").encode()
 
 
-def command(args, data=None, *, quiet=False, env=None):
+def command(args, data=None, *, quiet=False, env=None, pass_fds=()):
     result = subprocess.run(args, input=data, stdout=subprocess.PIPE, timeout=240, env=env,
-                            stderr=subprocess.PIPE if quiet else None)
+                            stderr=subprocess.PIPE if quiet else None, pass_fds=pass_fds)
     require(result.returncode == 0, f"{Path(args[0]).name} refused the operation")
     return result.stdout
 
@@ -99,22 +100,26 @@ def nix(*args, data=None, quiet=False):
     return command([*NIX, args[0], "--offline", *args[1:]], data, quiet=quiet)
 
 
-def inspect_closure(tree, drv):
+def inspect_outputs(outputs):
     from concurrent.futures import ThreadPoolExecutor
 
-    require(drv.parent == STORE and drv.suffix == ".drv" and ROOT.fullmatch(drv.stem), "invalid Nix derivation")
     missing = "Nix derivation was collected, run a full install to restore proof metadata"
-    require(drv.is_file(), missing)
-    # The ^* installable follows every output of the selected derivation.
+    for tree, drv in outputs.items():
+        require(tree.parent == STORE and ROOT.fullmatch(tree.name), "invalid Nix result")
+        require(drv.parent == STORE and drv.suffix == ".drv" and ROOT.fullmatch(drv.stem), "invalid Nix derivation")
+        require(drv.is_file(), missing)
     with ThreadPoolExecutor(max_workers=1) as worker:
-        integrity = worker.submit(nix, "store", "verify", "--recursive", tree, quiet=True)
-        info = json.loads(nix("path-info", "--recursive", "--json", "--json-format", "1", str(drv) + "^*"))
+        integrity = worker.submit(nix, "store", "verify", "--recursive", *outputs, quiet=True)
+        wanted = {str(tree): str(drv) for tree, drv in outputs.items()}
+        drvs = set(wanted.values())
+        info = json.loads(nix("path-info", "--recursive", "--json", "--json-format", "1",
+                              *(drv + "^*" for drv in sorted(drvs))))
         require(isinstance(info, dict) and all(isinstance(item, dict) for item in info.values()),
                 "invalid Nix path information")
-        produced = [path for path, record in info.items() if record.get("deriver") == str(drv)]
-        require(produced == [str(tree)], "derivation output mismatch")
+        produced = {path: item["deriver"] for path, item in info.items() if item.get("deriver") in drvs}
+        require(produced == wanted, "derivation output mismatch")
         integrity.result()
-    require(drv.is_file(), missing)
+    require(all(drv.is_file() for drv in outputs.values()), missing)
     return info
 
 
@@ -143,8 +148,7 @@ def check_layout(directory, packages, bins=(), entry=False):
         require(directory_entries(directory / scope) == names, "unexpected scoped module layout")
 
 
-def closure(tree, drv, graph):
-    info = inspect_closure(tree, drv)
+def closure(tree, graph, info):
     owners = {z["id"]: z for z in graph["zones"]}
     independent = sum(z["packages"]["adapter"] == "npm-v3-flat" for z in owners.values()) > 1
     paths, bound, locations = {}, {}, {}
@@ -229,10 +233,12 @@ def closure(tree, drv, graph):
     return records, paths | locations
 
 
-def verify(current, drv, tree, plan):
+def verify(current, drv, tree, plan, info=None):
     require(tree.parent == STORE and ROOT.fullmatch(tree.name), "invalid Nix result")
     require(read(tree / ".clot-plan.json", 4 << 20) == plan, "installed plan differs from selection")
-    paths, owners = closure(tree, drv, json.loads(plan))
+    if info is None:
+        info = inspect_outputs({tree: drv})
+    paths, owners = closure(tree, json.loads(plan), info)
     row = dict(system=SYSTEM, inputs_sha256=digest(encode(current)), plan_sha256=digest(plan),
                drv=drv.name, root=tree.name, closure_sha256=digest(encode(paths)))
     return row, paths, owners
@@ -252,12 +258,13 @@ def registered(anchor, tree):
     require(registered_at(anchor, tree), "Nix root no longer registered")
 
 
-def retain(anchor, tree):
+def retain(anchor, tree, writer):
     if os.path.lexists(anchor):
         require(anchor.is_symlink() and os.readlink(anchor) == str(tree), "unexpected anchor")
         require(anchor.lstat().st_nlink == 1, "cannot repair a leased anchor")
         anchor.unlink()
-    command(["nix-store", "--option", "substituters", "", "--realise", tree, "--add-root", anchor])
+    command(["nix-store", "--option", "substituters", "", "--realise", tree, "--add-root", anchor],
+            pass_fds=(writer,))
     registered(anchor, tree)
 
 
@@ -269,7 +276,7 @@ def guard(folder, exclusive):
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB if exclusive else fcntl.LOCK_SH)
         except BlockingIOError:
             raise ValueError("another writer is active") from None
-        yield os.fstat(fd)
+        yield fd
     finally:
         os.close(fd)
 
@@ -367,7 +374,7 @@ def publish(directory, project, row, old, recheck):
     return True
 
 
-def admit(directory, candidate, row, recheck):
+def admit(directory, candidate, row, recheck, writer):
     tree = STORE / row["root"]
     registered(candidate, tree)
     recheck()
@@ -375,7 +382,7 @@ def admit(directory, candidate, row, recheck):
     previous = registered_at(anchor, tree)
     try:
         if not previous:
-            retain(anchor, tree)
+            retain(anchor, tree, writer)
         path, data = receipt(directory, row)
         write(directory, path, data, recheck)
     except Exception:
@@ -384,12 +391,12 @@ def admit(directory, candidate, row, recheck):
         raise
 
 
-def realize(directory, inputs, mirror, expected, recheck):
+def realize(directory, inputs, mirror, expected, recheck, writer):
     packet = {key: value.decode() for key, value in inputs.items()}
-    return build(directory, shared(inputs), selected(inputs), mirror, packet, expected, recheck)
+    return build(directory, shared(inputs), selected(inputs), mirror, packet, expected, recheck, writer)
 
 
-def build(directory, current, plan, mirror, packet, expected, recheck):
+def build(directory, current, plan, mirror, packet, expected, recheck, writer):
     if expected:
         require(digest(plan) == expected["plan_sha256"], "wrong selected plan")
     packet["plan"] = plan.decode()
@@ -405,7 +412,7 @@ def build(directory, current, plan, mirror, packet, expected, recheck):
         require(os.readlink(candidate) == str(tree), "inconsistent Nix build result")
         row, _, _ = verify(current, Path(built["drvPath"]), tree, plan)
         require(expected is None or row == expected, "realized contents differ from lock")
-        admit(directory, candidate, row, recheck)
+        admit(directory, candidate, row, recheck, writer)
         return row
     finally:
         candidate.unlink(missing_ok=True)
@@ -426,7 +433,7 @@ def check_live(directory, project, current, plan, row, recheck):
 def prune(directory):
     removed = []
     for entry in sorted(directory.iterdir()):
-        if re.fullmatch(r"\.(stage|candidate)-[0-9a-f]{24}", entry.name) and entry.is_symlink():
+        if re.fullmatch(r"\.(stage-[0-9a-f]{24}|candidate-[0-9a-f]{24}(-[1-9][0-9]?)?)", entry.name) and entry.is_symlink():
             dest = Path(os.readlink(entry))
             if dest.parent == STORE and ROOT.fullmatch(dest.name):
                 entry.unlink()
@@ -460,7 +467,7 @@ def project_dir(given, directory):
 
 def recheck_dir(given, project, held):
     name = Path(given)
-    require(not name.is_symlink() and name.resolve(strict=True) == project and os.path.samestat(held, project.stat()),
+    require(not name.is_symlink() and name.resolve(strict=True) == project and os.path.samestat(os.fstat(held), project.stat()),
             "project changed before publication")
 
 
@@ -471,11 +478,16 @@ def lookup(directory, current, before, option):
     return target(validate(before, current))
 
 
-def activate_many(directory, args, option, adapter):
-    projects = [project_dir(arg, directory) for arg in args[2:]]
+def separate(directory, names):
+    projects = [project_dir(arg, directory) for arg in names]
     paths = set(projects)
     require(len(paths) == len(projects) and all(paths.isdisjoint(p.parents) for p in paths),
             "expected separate worktrees")
+    return projects
+
+
+def activate_many(directory, args, option, adapter):
+    projects = separate(directory, args[2:])
     if args[1] == "--tracked":
         graph = Compilation(projects[0], adapter)
         row = graph.admission(directory)
@@ -509,7 +521,7 @@ def activate_many(directory, args, option, adapter):
     return dict(action="activate-many", target=row, changed=changed, total=len(projects))
 
 
-def local(args, directory, project, option, held):
+def local(args, directory, project, option, held, writer):
     op = args[0]
     policy = Path(args[-1])
     inputs = frozen(project, policy)
@@ -531,7 +543,7 @@ def local(args, directory, project, option, held):
         old = json.loads(merge(before, before)) if before else None
         stale = old and old["shared"] != current
         require(not stale or option == "--refresh", "stale lock, use lock --refresh to drop all old targets")
-        row = realize(directory, inputs, Path(args[-2]), None, before_admission)
+        row = realize(directory, inputs, Path(args[-2]), None, before_admission, writer)
         fresh = encode(dict(schema=2, shared=current, targets=[row]))
         merged = merge(fresh, fresh if stale or old is None else before)
         for other in json.loads(merged)["targets"]:
@@ -541,11 +553,11 @@ def local(args, directory, project, option, held):
         return dict(action="lock", target=row, changed=merged != before, refreshed=bool(stale))
     if option == "--local" and op == "install":
         require(before is None, "--local requires a project without clot.lock")
-        row = realize(directory, inputs, Path(args[2]), None, before_admission)
+        row = realize(directory, inputs, Path(args[2]), None, before_admission, writer)
     else:
         row = lookup(directory, current, before, option)
         if op == "install":
-            realize(directory, inputs, Path(args[2]), row, before_admission)
+            realize(directory, inputs, Path(args[2]), row, before_admission, writer)
     if op == "proof":
         paths, _ = check_live(directory, project, current, selected(inputs), row, recheck)
         return dict(target=row, closure=paths)
@@ -600,18 +612,18 @@ class Compilation:
         self.plan_hash = digest(self.plan)
         self.key = digest(encode(self.current)) if self.public else self.plan_hash
 
-    def packet(self, root, args):
+    def packet(self, root, mirror):
         if self.public:
-            require(len(args) == 5, "first realization requires --mirror DIR")
-            return Path(args[4]), {key: value.decode() for key, value in self.public.items()}
+            require(mirror is not None, "first realization requires --mirror DIR")
+            return mirror, {key: value.decode() for key, value in self.public.items()}
         payload = {}
         for owner, raw in self.files.items():
             source = raw.get("index.js", raw.get("app.js", b""))
             payload[owner] = dict(manifest=raw["package.json"].decode(), source=source.decode())
         packet = dict(files=payload)
         if self.adapter or any("app.js" in raw for raw in self.files.values()):
-            require(len(args) == 5, "first realization requires --mirror DIR")
-            packet["registry"] = str(Path(args[4]).resolve(strict=True))
+            require(mirror is not None, "first realization requires --mirror DIR")
+            packet["registry"] = str(mirror.resolve(strict=True))
         return root, packet
 
     def check_directories(self, project, directory):
@@ -662,33 +674,40 @@ def workspace(args, adapter):
                                            observed=answer["evidence"], selected=graph.sources))
                     return install(row, "tracked", owned(directory, project / "node_modules"))
 
-        with guard(directory, True):
+        with guard(directory, True) as writer:
             old = owned(directory, project / "node_modules")
 
             def before_admission():
                 recheck()
                 require(owned(directory, project / "node_modules") == old, "lease changed before admission")
 
-            mirror, packet = graph.packet(root, args)
-            row = build(directory, graph.current, graph.plan, mirror, packet, None, before_admission)
+            mirror, packet = graph.packet(root, Path(args[4]) if len(args) == 5 else None)
+            row = build(directory, graph.current, graph.plan, mirror, packet, None, before_admission, writer)
             return install(row, "nix", old)
 
 
-class Inspection:
-    def __init__(self, project, held, directory):
+class Checkout:
+    def __init__(self, given, project, held, directory):
+        self.given = given
         self.project = project
         self.held = held
         self.graph = Compilation(project, None)
         self.graph.check_directories(project, directory)
-        self.row = self.graph.admission(directory)
+        self.directory = directory
+        self.old = owned(directory, project / "node_modules")
 
     def recheck(self):
-        recheck_dir(self.project, self.project, self.held)
+        recheck_dir(self.given, self.project, self.held)
         self.graph.recheck(self.project)
+
+    def before_admission(self):
+        self.recheck()
+        require(owned(self.directory, self.project / "node_modules") == self.old, "lease changed before admission")
 
     def inspect(self, directory):
         import explain
 
+        self.row = self.graph.admission(directory)
         paths, locations = check_live(directory, self.project, self.graph.current, self.graph.plan,
                                       self.row, self.recheck)
         origins = command([SHARE / "select", "lineage"], self.graph.plan)
@@ -708,7 +727,7 @@ def inspect(args):
     previous = project_dir(baseline, directory)
     with ExitStack() as locks:
         locks.enter_context(guard(directory, False))
-        checks = {path: Inspection(path, locks.enter_context(guard(path, True)), directory)
+        checks = {path: Checkout(path, path, locks.enter_context(guard(path, True)), directory)
                   for path in sorted({current, previous})}
         results = {path: check.inspect(directory) for path, check in checks.items()}
         if diff:
@@ -727,6 +746,9 @@ def inspect(args):
 
 
 def main(args):
+    if args and args[0] == "install-many":
+        from group_install import install_many
+        return encode(install_many(args[1:]))
     if args and args[0] in ("why", "diff"):
         return inspect(args)
     if args and args[0] in ("plan", "proof", "install") and (len(args) == 1 or args[1].startswith("--")):
@@ -767,8 +789,8 @@ def main(args):
     require(len(args) == length and option in allowed, USAGE)
     directory = state()
     project = project_dir(args[1], directory)
-    with guard(project, True) as held, guard(directory, args[0] in ("install", "lock")):
-        return encode(local(args, directory, project, option, held))
+    with guard(project, True) as held, guard(directory, args[0] in ("install", "lock")) as writer:
+        return encode(local(args, directory, project, option, held, writer))
 
 
 def execute():
