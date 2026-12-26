@@ -67,6 +67,8 @@ def profile(root, cli, zones, fixture):
     run = Run(cli, fixture, root)
     source = run.checkout("base")
     local = run.checkout("other")
+    admitted = run.checkout("seed")
+    result["admit"] = trace(run, "install", admitted, run.mirror, POLICY, "--local")
     result["full"] = trace(run, "install", source, run.mirror, POLICY, "--local")
     result["activate"] = trace(run, "activate", local, POLICY, "--local")
     assert run.proof(source, "--local") == run.proof(local, "--local")
@@ -76,9 +78,17 @@ def profile(root, cli, zones, fixture):
     example = root / "projects"
     npm.generate(example)
     linked = sources(example, root / "sibling")
+    seed = sources(example, root / "admit-zones")
+    result["zoneAdmit"] = trace(zones, "install", seed / "app", "--nix")
     result["nix"] = trace(zones, "install", example / "app", "--nix")
     result["tracked"] = trace(zones, "install", linked / "app", "--tracked")
     assert zones.call(example, "proof") == zones.call(linked, "proof")
+    for key in ("admit", "zoneAdmit", "nix", "full", "activate", "tracked"):
+        commands = [name for name, _ in result[key]["spans"] if name.startswith("nix")]
+        expected = [] if key in ("activate", "tracked") else ["nix build", "nix path-info", "nix-store", "nix store"]
+        if key in ("admit", "zoneAdmit"):
+            expected.append("nix-store")
+        assert commands == expected, (key, commands)
     return result
 
 

@@ -1,0 +1,145 @@
+"""Run public and synthetic checks against the packaged tools under the pinned interpreter."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+
+import batch
+import cohort
+import differential
+from fixture import FILES, HERE, ROOT, host, prepare
+from harness import POLICY, experiment
+from interruption import run_all
+from linked import Linked
+import matrix
+import negatives
+import preflight
+from qualify import qualify
+import reference as npm
+import retention
+from zones import checks, Experiment
+import zones_reference
+
+LAB = ROOT / ".lab/portable"
+TOOLS = LAB / "check-tools"
+CLI = (TOOLS / "clot/bin/clot").resolve(strict=True)
+ZONES = (TOOLS / "zones/bin/clot-zones").resolve(strict=True)
+FIXTURE = LAB / "fixture"
+
+
+def blood():
+    with TemporaryDirectory(prefix="clot-blood-", dir="/tmp") as cache, TemporaryDirectory() as temp:
+        env = dict(os.environ, BLOOD_CACHE_DIR=cache)
+        work = Path(temp)
+        shutil.copytree(HERE / "src", work / "src")
+        shutil.copy2(HERE / "workspace.blood", work)
+        for args in (["--version"], ["load", "--stage-only", "."], ["check", "src"], ["lint", "src"],
+                     ["test", "--engine", "vm", "src"], ["test", "--engine", "vm", "--seeds", "0:128", "src"]):
+            subprocess.run(["blood", *args], cwd=work, env=env, check=True, timeout=180)
+        subprocess.run([sys.executable, "-B", HERE / "test/boundary.py"], env=env, check=True, timeout=180)
+
+
+def public(other):
+    prepare(FIXTURE)
+    blood()
+    with TemporaryDirectory() as temp:
+        differential.run(CLI, FIXTURE, POLICY, Path(temp))
+        preflight.preflight(CLI, ZONES, FIXTURE, Path(temp))
+    with experiment(CLI, FIXTURE) as run:
+        verified = qualify(run, other.read_bytes() if other else None)
+    native = verified["npm"]
+    target = verified["proof"]["target"]
+    with experiment(CLI, FIXTURE) as run:
+        negatives.tests(run, verified["lock"].encode())
+    run_all(CLI, FIXTURE)
+    with experiment(CLI, FIXTURE) as run:
+        batch.check(run)
+    (LAB / (host() + ".lock")).write_text(verified["local"])
+    total = sum(p[0] for p in native["packages"].values())
+    print(f'{host()} matched scripts-off npm on {len(native["packages"])} packages, {total} files, '
+          f'{len(native["edges"])} resolutions, four executables and the TypeScript transform.')
+    print(f'Four checkouts held one Nix root, with and without a companion. {target["root"]}')
+    if other:
+        print(f'Both merge orders and native target addition produced the same {len(verified["lock"])} bytes.')
+    print(f'Experimental single-target record under .lab/portable/{host()}.lock')
+
+
+def zones():
+    with TemporaryDirectory() as tmp:
+        oracle = zones_reference.reference(Path(tmp))
+    assert oracle["appFirst"] == "MODULE_NOT_FOUND"
+    assert oracle["leaf"]["afterAppCi"] == oracle["base"]
+    print("App-only npm ci succeeded but Node could not load a missing producer dependency.")
+    print("After a producer edit, app-only ci still loaded the old leaf. Installing the producer fixed it.")
+    with TemporaryDirectory() as tmp:
+        result = checks(Experiment(ZONES, Path(tmp).resolve()))
+    assert result["app"] == oracle["app"]
+    baseline = result["original"]
+    paths = {item["path"] for item in baseline["paths"]}
+    print(f'One unchanged app lock, {len(baseline["observed"])} observations, {len(paths)} Nix outputs.')
+    for edit, row in result["variants"].items():
+        assert row["actual"] == oracle[edit]["afterOwnerCi"]
+        changed = len({item["path"] for item in row["proof"]["paths"]} - paths)
+        assert changed == (3 if row["changed"] else 0)
+        print(f'{edit:>7} edit   {changed}/5 new outputs   {row["route"]:>7}   '
+              f'{row["actual"]["lib"]}   {row["actual"]["binding"]}')
+    with TemporaryDirectory() as tmp:
+        stats = matrix.matrix(ZONES, Path(tmp).resolve() / "matrix")
+    with TemporaryDirectory() as tmp:
+        retention.check(Experiment(ZONES, Path(tmp).resolve()))
+    print(f'{sum(stats.values())} graph/entry cases agreed, including {stats["cycle"]} reachable cycles.')
+    print("Interrupted install, retry, worktree move and independent release passed. No collection.")
+
+
+def demo():
+    args = SimpleNamespace(cli=CLI, fixture=FIXTURE, size=100)
+    with TemporaryDirectory() as temp:
+        work = Path(temp).resolve()
+        expected = npm.reference(FIXTURE, work)
+        source = work / "reference"
+        npm.project(FIXTURE, source)
+        repo = Linked(source, list(FILES))
+        with experiment(CLI, FIXTURE, work) as run:
+            installed = run.local(source)
+            proof = run.proof(source, "--local")
+            assert npm.observe(FIXTURE, work, source) == expected
+        directory = work / "linked"
+        directory.mkdir()
+        print("Checking one admission and 99 more linked Git worktrees without clot.lock.")
+        sample = cohort.group(args, directory, repo, "batch-local", installed["target"], proof, expected, None)
+        print(f'One warm-store run took {sample["ms"]:.1f} ms including {sample["setup"]["ms"]:.1f} ms for admission.')
+        print(f'{sample["transforms"]} TypeScript transforms matched npm, one shared anchor and two full proofs.')
+        print("Git preparation and later verification are outside the timer.")
+
+
+if __name__ == "__main__":
+    if not __debug__ or len(sys.argv) < 2:
+        raise SystemExit("use ./check and run without -O")
+    mode, *args = sys.argv[1:]
+    if mode == "--portable" and len(args) <= 1:
+        public(Path(args[0]) if args else None)
+    elif args:
+        raise SystemExit("only --portable accepts a second platform's experimental record")
+    elif mode == "--portable-fetch":
+        packages = prepare(FIXTURE, fetch=True)
+        print(f"Verified both upstream JSON files and {len(packages)} target archives.")
+    elif mode == "--zones":
+        zones()
+    elif mode == "--zones-gc":
+        probe = subprocess.run([sys.executable, "-B", HERE / "test/isolated.py", ZONES],
+                               capture_output=True, timeout=240)
+        if probe.returncode:
+            sys.stderr.buffer.write(probe.stderr)
+            probe.check_returncode()
+        result = json.loads(probe.stdout)
+        for step, report in result["checkpoints"].items():
+            print(f'{step:>10}   {len(report["live"])} live   {len(report["released"])} reclaimed')
+        print("Dropping derivations kept Node usable. A full install restored proof without replacing the link.")
+    elif mode == "--portable-worktrees":
+        demo()
+    else:
+        raise SystemExit("unknown experiment")
