@@ -37,7 +37,7 @@ try {
     assert.equal(seen.get(real(join(b, "lib/bar.js"))), real(a));
     const logs = [];
     console.log = (...args) => logs.push(format(...args));
-    assert.equal(consumer.bar(), undefined);
+    assert.equal(consumer.bar(), probe.forwarded);
     assert.deepEqual(logs, probe.logs);
     assert.equal(producer.foo() ?? null, probe.returned);
     assert.deepEqual(logs.slice(2), probe.logs.slice(1));

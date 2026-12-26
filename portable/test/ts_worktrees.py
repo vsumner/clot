@@ -14,10 +14,10 @@ from fixture import ROOT
 from linked import git
 from live_checks import call
 from trials import BLOCK, DAEMON, inventory, measure
-from ts_cases import check_branch, edit, linked, variant
+from ts_cases import BAR_DECLARATION, FORWARD_OUTPUT, check_branch, edit, forwarding, linked, variants
 from ts_checks import compare
-from ts_fixture import (BASE_OUTPUT, LAB, LOCK, MEMBERS, MIRROR, Native, REV, TOOLS, emitted, expected,
-                        identity, prepare, sha, unmodified, write)
+from ts_fixture import (BASE_OUTPUT, LAB, LOCK, MEMBERS, MIRROR, Native, PROBE, REV, TOOLS, emitted, expected,
+                        identity, invoke, prepare, sha, unmodified, write)
 from zones import Experiment
 
 CACHE = Path(__file__).with_name("ts_cache.mjs").resolve()
@@ -83,22 +83,49 @@ def checkout_files(projects, cases, outputs):
     return len(seen)
 
 
-def study(cli, work, scratch, size):
+def crossed_declaration(run, native, projects, outputs, baseline):
+    javascript = {k: v for k, v in baseline.items() if k.endswith(".js")}
+    assert len(javascript) == 4
+    assert all({k: v for k, v in dist.items() if k.endswith(".js")} == javascript for dist in outputs.values())
+    assert len({dist[BAR_DECLARATION] for dist in outputs.values()}) == len(outputs)
+    left, right = list(projects.values())[:2]
+    file = left / BAR_DECLARATION
+    saved = file.read_bytes()
+    other = (right / BAR_DECLARATION).read_bytes()
+    assert saved != other and len(saved) == len(other)
+    try:
+        file.write_bytes(other)
+        compare(run, left, reject="stale generated output " + BAR_DECLARATION)
+        invoke(left, [TOOLS / "node", PROBE, left], native.env, failure="expected TS2322 only")
+    finally:
+        file.write_bytes(saved)
+    assert compare(run, left)["ci"]["artifacts"] == outputs[left.name]
+    assert compare(run, right)["ci"]["artifacts"] == outputs[right.name]
+    print("Identical JS, distinct downstream declarations. The byte and type checks both rejected a swap.")
+
+
+def study(cli, work, scratch, size, type_edits):
     clock = perf_counter_ns()
     start, source = inventory(), revision()
     costs = {}
-    base, archive = prepare()
-    native = Native(scratch, base, archive)
+    upstream, archive = prepare()
+    base, initial_probe = forwarding(upstream) if type_edits else (upstream, expected())
+    native = Native(scratch, upstream, archive)
     reference = write(scratch / "baseline", base)
     native.install(reference, base)
     native.build(reference)
-    native.probe(reference, expected())
+    native.probe(reference, initial_probe)
     original = emitted(reference)
-    assert identity(original) == BASE_OUTPUT
-    cases = {key: (profile, files, probe) for key, profile, files, probe in
-             (variant(base, index) for index in range(1, size + 1))}
+    assert identity(original) == (FORWARD_OUTPUT if type_edits else BASE_OUTPUT)
+    cases = variants(upstream, size, type_edits)
     run = Experiment(cli, work)
     projects = linked(work, cases)
+    parent = REV
+    if type_edits:
+        def seed(folder):
+            return edit(folder, upstream, base, message="Forward the producer return type")["head"]
+
+        parent, = set(parallel(seed, projects.values()))
     for folder in projects.values():
         unmodified(folder, base)
     first = next(iter(projects.values()))
@@ -127,7 +154,7 @@ def study(cli, work, scratch, size):
 
     def edited(name):
         folder = projects[name]
-        record = edit(folder, base, cases[name][1])
+        record = edit(folder, base, cases[name][1], parent=parent)
         native.build(folder, force=False)
         call(run, "proof", folder, "--frozen", reject="admission", fast=True)
         assert emitted(folder / ".clot-ci") == original
@@ -182,7 +209,7 @@ def study(cli, work, scratch, size):
         observations = {item["key"]: item["digest"] for item in proof["observed"] if item["present"]}
         assert observations == {k: sha(v) for k, v in files.items() if k not in ("README.md", ".gitignore")}
         assert observations["pnpm-lock.yaml"] == LOCK
-        assert check_branch(folder, base, files) == rows[name]
+        assert check_branch(folder, base, files, parent=parent) == rows[name]
         artifact_hashes = {"pnpm": identity(dist)}
         for key, path in (("live", folder), ("ci", folder / ".clot-ci")):
             output = emitted(path)
@@ -201,6 +228,8 @@ def study(cli, work, scratch, size):
     assert len({row["hashes"]["ci"] for row in records.values()}) == size
     assert len({row["outputs"]["package-b"] for row in records.values()}) == size
     outputs = {k: v[0] for k, v in controls.items()}
+    if type_edits:
+        crossed_declaration(run, native, projects, outputs, original)
     writable = checkout_files(projects, cases, outputs)
     cache = cache_probe(work, native, cases, projects)
     assert cache["loads"] == 4 * size and cache["consumers"] == 2 * size
@@ -226,6 +255,7 @@ def study(cli, work, scratch, size):
     costs["qualificationMs"] = ms(clock)
     print(f"{size} branches still present. Five alternating replays per mode and route preserved every target.")
     return dict(schema=1, size=size, source=source, cli=str(cli), upstream=REV, lock=LOCK, start=start, end=inventory(),
+                **(dict(forwardingParent=parent, crossedDeclarationRejected=True) if type_edits else {}),
                 pnpm=native.pnpm, node=native.node, workers=4, live=initial_proof["target"],
                 initial=initial_proof["ci"], writable=writable, cache=cache, records=records, costs=costs, replay=replay)
 
@@ -237,11 +267,13 @@ if __name__ == "__main__":
     parser.add_argument("cli", type=Path)
     parser.add_argument("--size", type=int, choices=(2, 16, 100), required=True)
     parser.add_argument("--keep", action="store_true")
+    parser.add_argument("--type-edits", action="store_true", help="hold JS constant and vary downstream declarations")
     args = parser.parse_args()
+    prefix = "types" if args.type_edits else "ts"
     with TemporaryDirectory(dir=LAB, suffix=".noindex") as temp:
         scratch = Path(temp).resolve()
         if args.keep:
-            work = Path(mkdtemp(dir=LAB, prefix=f"ts-{args.size}-", suffix=".noindex")).resolve()
+            work = Path(mkdtemp(dir=LAB, prefix=f"{prefix}-{args.size}-", suffix=".noindex")).resolve()
             print(f"Keeping {work}")
             subprocess.run(["nix", "build", "--offline", "--no-substitute", "--out-link", work / "review-tools",
                             "-f", ROOT / "portable/tools.nix"], check=True, timeout=90)
@@ -249,9 +281,9 @@ if __name__ == "__main__":
         else:
             work = scratch / "work"
             work.mkdir()
-        result = study(args.cli.resolve(strict=True), work, scratch, args.size)
+        result = study(args.cli.resolve(strict=True), work, scratch, args.size, args.type_edits)
         raw = json.dumps(result, indent=2) + "\n"
         if args.keep:
             (work / "result.json").write_text(raw)
-        (LAB / f"ts-{args.size}.json").write_text(raw)
+        (LAB / f"{prefix}-{args.size}.json").write_text(raw)
         print(f"PASS  {args.size} branches  {identity(result)}")

@@ -65,15 +65,19 @@ async function runtimeProbe() {
   finally { hooks.deregister(); }
   assert(url, "bar did not import package-a");
   const { logs, value } = capture(entry.bar);
-  assert.equal(value, undefined);
   const foo = capture((await import(url)).foo);
   assert(foo.value === undefined || typeof foo.value === "string", "unexpected foo() result");
   assert.equal(logs.length, 2);
   assert.deepEqual(foo.logs, logs.slice(1));
-  return { logs, returned: foo.value === undefined ? null : foo.value, runtime: "package-a/dist/index.js" };
+  const observation = { logs, returned: foo.value === undefined ? null : foo.value, runtime: "package-a/dist/index.js" };
+  if (value !== undefined) {
+    assert.equal(value, foo.value);
+    observation.forwarded = value;
+  }
+  return observation;
 }
 
-function declarationProbe() {
+function declarationProbe(forwarded) {
   // No project references, paths, ambient @types or source redirects from the solution build.
   const options = {
     module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext,
@@ -87,6 +91,7 @@ type Foo = ReturnType<typeof foo>;
 type Bar = ReturnType<typeof bar>;
 bar();
 foo();
+${forwarded ? "const fromB: Foo = bar(); const fromA: Bar = foo();" : ""}
 const wrong: number = foo();`;
   const host = ts.createCompilerHost(options);
   const read = host.getSourceFile;
@@ -120,7 +125,7 @@ const wrong: number = foo();`;
   const [foo, bar, fooAlias, barAlias] = consumer.statements;
   const fooType = inspect(a, "dist/lib/hello-world.d.ts", foo, fooAlias);
   const barType = inspect(b, "dist/lib/bar.d.ts", bar, barAlias);
-  assert.equal(barType, "void");
+  assert.equal(barType, forwarded ? fooType : "void");
   const output = { fooType, barType, declarations, negative: error.code };
   const pkg = checker.getSymbolAtLocation(foo.moduleSpecifier);
   const branch = checker.getExportsOfModule(pkg).find(s => s.name === "Branch");
@@ -141,12 +146,13 @@ const wrong: number = foo();`;
 
 async function mainProbe() {
   const runtime = await runtimeProbe();
-  const types = declarationProbe();
+  const types = declarationProbe("forwarded" in runtime);
   const { returned } = runtime;
   if (returned === null) assert.equal(types.fooType, "void");
   else {
     assert.equal(typeof returned, "string");
-    assert(["string", JSON.stringify(returned)].includes(types.fooType),
+    const union = runtime.forwarded === returned && types.fooType.startsWith(JSON.stringify(returned) + " | ");
+    assert(union || ["string", JSON.stringify(returned)].includes(types.fooType),
       "foo returned " + JSON.stringify(returned) + " but declares " + types.fooType);
   }
   console.log(JSON.stringify({ ...runtime, ...types, versions, main, mainResolved }));
