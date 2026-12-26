@@ -7,7 +7,8 @@ import sys
 import tempfile
 
 from harness import POLICY, Run
-from zones import Experiment
+from interruption import paused
+from zones import Experiment, sources
 import zones_reference
 
 
@@ -16,6 +17,12 @@ import json, os, pathlib, subprocess, sys, time
 slot = pathlib.Path(os.environ["PROBE"])
 real = os.environ["REAL_NIX"]
 args = sys.argv[1:]
+if pathlib.Path(sys.argv[0]).name == "nix-store":
+    assert "--add-root" in args and os.environ["FAULT"] in ("register", "orphan")
+    subprocess.run([os.environ["REAL_REGISTER"], *args], check=True)
+    with open(os.environ["INPUT_FILE"], "ab") as file:
+        file.write(b"\n")
+    sys.exit(0)
 action = args[args.index("--offline") - 1]
 if action == "build":
     if os.environ["FAULT"] == "multi":
@@ -54,9 +61,13 @@ if action == os.environ["FAIL_JOB"]:
                 info["/nix/store/unknown"]["deriver"] = "/nix/store/other.drv"
         print(json.dumps(info))
         sys.exit(0)
-    assert fault == "edit"
-    with open(os.environ["INPUT_FILE"],"ab") as file:
-        file.write(b"\n")
+    if fault == "orphan":
+        tree = pathlib.Path(args[-1])
+        (pathlib.Path(os.environ["CLOT_ROOTS"]) / tree.name).symlink_to(tree)
+    else:
+        assert fault == "edit"
+        with open(os.environ["INPUT_FILE"], "ab") as file:
+            file.write(b"\n")
 os.execv(real, [real, *args])
 """
 
@@ -79,15 +90,33 @@ def exercise(work, run, project, call):
     client = fake / "nix"
     client.write_text("#!" + sys.executable + " -ISB\n" + CLIENT)
     client.chmod(0o700)
+    os.link(client, fake / "nix-store")
     upstream = project / "package-lock.json"
     baseline = upstream.read_bytes()
     jobs = (("path-info", "exit"), ("store", "exit"), ("path-info", "timeout"), ("store", "timeout"),
             ("path-info", "wrong"), ("path-info", "extra"), ("path-info", "unrelated"),
-            ("store", "edit"), ("build", "multi"))
-    for job, fault in jobs:
+            ("store", "edit"), ("build", "multi"), ("store", "orphan"), ("register", "register"))
+    expected = {}
+    for job, fault in (*jobs, ("sibling", "register")):
+        if job == "sibling":
+            if isinstance(run, Run):
+                sibling = run.checkout("kept")
+                run.local(sibling)
+                proof = run.proof(sibling, "--local")
+                baseline += b"\n"
+                upstream.write_bytes(baseline)
+            else:
+                sibling = sources(project.parent, work / "kept")
+                record = run.install(sibling, "--nix")
+                proof = run.proof(sibling, record)
+                source = project.parent / "lib/index.js"
+                source.write_bytes(source.read_bytes() + b"\n")
+            expected = {p.name: p.lstat().st_ino for p in run.roots.iterdir()}
+            assert len(expected) == 2
         directory = work / (job + "-" + fault)
         directory.mkdir()
-        env = dict(run.env, REAL_NIX=shutil.which("nix"), PROBE=str(directory), FAIL_JOB=job,
+        env = dict(run.env, REAL_NIX=shutil.which("nix"), REAL_REGISTER=shutil.which("nix-store"),
+                   PROBE=str(directory), FAIL_JOB=job,
                    FAULT=fault, INPUT_FILE=str(upstream), PATH=str(fake) + ":" + run.env["PATH"])
         prefix = [sys.executable, "-ISB", "-c", SHORT_TIMEOUT] if fault == "timeout" else []
         result = subprocess.run([*prefix, run.cli, *call], env=env, capture_output=True, timeout=35)
@@ -110,11 +139,34 @@ def exercise(work, run, project, call):
             assert b"derivation output mismatch" in result.stderr
         if fault == "unrelated":
             assert b"unexpected closure" in result.stderr or b"unexpected zone closure" in result.stderr
-        if fault == "edit":
+        if fault in ("edit", "register", "orphan"):
             assert b"changed" in result.stderr and upstream.read_bytes() == baseline + b"\n"
             upstream.write_bytes(baseline)
         assert not os.path.lexists(project / "node_modules")
-        assert not list(run.roots.iterdir()), list(run.roots.iterdir())
+        assert {p.name: p.lstat().st_ino for p in run.roots.iterdir()} == expected
+    public = isinstance(run, Run)
+    current = sibling if public else sibling / "app"
+    if public:
+        assert run.proof(sibling, "--local") == proof
+    else:
+        assert run.proof(sibling, record) == proof
+    (current / "node_modules").unlink()
+    key = current / "package-lock.json"
+    content = key.read_bytes()
+    again = ["install", current, run.mirror, POLICY, "--local"] if public else ["install", current, "--nix"]
+    with paused(run, "admit", "write(directory, path, data, recheck)", *again) as proc:
+        key.write_bytes(content + b"\n")
+        output, error = proc.communicate(b"x", timeout=10)
+        assert proc.returncode == 2 and not output and b"changed" in error
+    assert not os.path.lexists(current / "node_modules")
+    assert {p.name: p.lstat().st_ino for p in run.roots.iterdir()} == expected
+    key.write_bytes(content)
+    if public:
+        run.activate(sibling, "--local")
+        assert run.proof(sibling, "--local") == proof
+    else:
+        assert run.install(sibling, fast=True)["route"] == "tracked"
+        assert run.proof(sibling, record) == proof
 
 
 def check(cli, zones, fixture):
@@ -129,7 +181,7 @@ def check(cli, zones, fixture):
         zones_reference.generate(work / "groups")
         project = work / "groups/app"
         exercise(work, run, project, ["install", project, "--nix"])
-    print("18 verification failures stopped before admission. Both clients exited and left no lease.")
+    print("26 failures left no new receipt or lease. Both prior admissions survived.")
 
 
 if __name__ == "__main__":

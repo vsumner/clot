@@ -123,7 +123,7 @@ def inspect_closure(tree, drv):
     require(drv.parent == STORE and drv.suffix == ".drv" and ROOT.fullmatch(drv.stem), "invalid Nix derivation")
     missing = "Nix derivation was collected, run a full install to restore proof metadata"
     require(drv.is_file(), missing)
-    # Ask Nix for all outputs of this derivation, not the closure of an assumed output.
+    # The ^* installable follows every output of the selected derivation.
     with ThreadPoolExecutor(max_workers=1) as worker:
         integrity = worker.submit(nix, "store", "verify", "--recursive", tree, quiet=True)
         info = json.loads(nix("path-info", "--recursive", "--json", "--json-format", "1", str(drv) + "^*"))
@@ -175,10 +175,7 @@ def registered(anchor, tree):
     require(registered_at(anchor, tree), "Nix root no longer registered")
 
 
-def retain(directory, tree):
-    anchor = directory / tree.name
-    if registered_at(anchor, tree):
-        return
+def retain(anchor, tree):
     if os.path.lexists(anchor):
         require(anchor.is_symlink() and os.readlink(anchor) == str(tree), "unexpected anchor")
         require(anchor.lstat().st_nlink == 1, "cannot repair a leased anchor")
@@ -298,9 +295,17 @@ def admit(directory, candidate, row, recheck):
     tree = STORE / row["root"]
     registered(candidate, tree)
     recheck()
-    retain(directory, tree)
-    path, data = receipt(directory, row)
-    write(directory, path, data, recheck)
+    anchor = directory / tree.name
+    previous = registered_at(anchor, tree)
+    try:
+        if not previous:
+            retain(anchor, tree)
+        path, data = receipt(directory, row)
+        write(directory, path, data, recheck)
+    except Exception:
+        if not previous and registered_at(anchor, tree) and anchor.lstat().st_nlink == 1:
+            anchor.unlink()
+        raise
 
 
 def realize(directory, inputs, mirror, expected, recheck):
