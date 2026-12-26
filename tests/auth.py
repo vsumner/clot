@@ -14,9 +14,10 @@ import tempfile
 import threading
 import time
 
-from install import NIX, output, paths
+from install import DENY, NIX, output, paths
 from recovery import command, prepare, run
-from reference import FIXTURES, ISOLATED, PACKAGE, PORT, REGISTRY, ROOT, archive, check_tree, environment, registry_data
+from reference import FIXTURES, ISOLATED, PACKAGE, PORT, REGISTRY, ROOT, archive, check_tree, encode, environment, registry_data
+from reference import command as native, registry as public_registry, run as execute
 
 BINARY = (PACKAGE if ISOLATED else ROOT / ".clot/acquire") / "bin/clot-acquire"
 ACQUIRE = [BINARY]
@@ -167,6 +168,85 @@ print({{"oversize": "x"*5000, "lines": token+"\\nextra", "invalid": "not-a-test-
         return json.loads(result.stdout)
 
 
+def native_scopes(folder):
+    case = folder / "scoped-native"
+    home = case / "home"
+    env = environment(home)
+    conf = home / "npmrc"
+    env["npm_config_userconfig"] = str(conf)
+    project = case / "npm"
+    project.mkdir()
+    entries = {"@red/tool": "1.0.0", "@blue/tool": "1.0.0"}
+    routes, files = [], {}
+    manifest = encode(dict(name="clot-scopes", version="1.0.0", private=True, dependencies=entries))
+    (project / "package.json").write_bytes(manifest)
+    for name, version in entries.items():
+        scope = name.split("/")[0]
+        route = "/r-" + scope[1:] + "/"
+        routes.append(f"{scope}:registry={REGISTRY}{route}\n")
+        package = dict(name=name, version=version)
+        blob = archive(package, f"module.exports = '{name}';\n", 0)
+        path = f"{route}{name}/-/tool-{version}.tgz"
+        files[path] = blob
+        integrity = "sha512-" + base64.b64encode(hashlib.sha512(blob).digest()).decode()
+        package["dist"] = dict(tarball=REGISTRY + path, integrity=integrity)
+        metadata = encode({"name": name, "versions": {version: package}, "dist-tags": {"latest": version}})
+        files[route + scope + "%2ftool"] = metadata
+        files[route + scope + "%2Ftool"] = metadata
+    conf.write_text("".join(routes))
+    with public_registry(files):
+        execute([*SANDBOX, *native("npm", False)], project, env)
+    lock = (project / "package-lock.json").read_bytes()
+    execute([*DENY, *native("npm", True)], project, env)
+    assert (project / "package.json").read_bytes() == manifest
+    assert (project / "package-lock.json").read_bytes() == lock
+    probe = "console.log(JSON.stringify([require('@red/tool'), require('@blue/tool')]))"
+    assert json.loads(execute(["node", "-e", probe], project, env)) == list(entries)
+    print("frozen scoped npm v3 lock loads two distinct tools")
+    with registry(PORT) as server:
+        server.files.update(files)
+        pnpm = Profile(case / "pnpm", server)
+        pnpm.configure("".join(pnpm.route("@" + s, "r-" + s, "reference") for s in ("red", "blue")))
+        env = environment(pnpm.home)
+        env["PNPM_CONFIG_HOME"] = str(pnpm.profile)
+        env["npm_config_userconfig"] = str(pnpm.config)
+        for name in entries:
+            result = subprocess.run([*SANDBOX, "pnpm", "view", name, "version"], cwd=pnpm.project, env=env,
+                                    capture_output=True, timeout=15)
+            assert server.nonce.encode() not in result.stdout + result.stderr
+            assert result.returncode == 0 and b"1.0.0" in result.stdout, (result.returncode, server.events)
+        assert [(path.lower(), ok) for path, ok in server.events] == [
+            ("/r-red/@red%2ftool", True), ("/r-blue/@blue%2ftool", True)]
+        assert pnpm.calls("r-red") == pnpm.calls("r-blue") == 1
+        for root in (pnpm.home, pnpm.project):
+            for path in root.rglob("*"):
+                if path.is_file() and not path.is_symlink() and path.parent != pnpm.bin:
+                    assert server.nonce.encode() not in path.read_bytes()
+        print("pnpm selected each scope-specific tokenHelper for its own registry path")
+        server.events.clear()
+        sample = Profile(case / "acquire", server)
+        sample.lock.write_bytes(lock)
+        (sample.project / "package.json").write_bytes(manifest)
+        sample.configure("".join(sample.route(scope, "r-" + scope[1:]) for scope in ("@red", "@blue")))
+        result = sample.invoke()
+        assert result["downloaded"] == result["helper_calls"] == 2
+        assert len(server.events) == 2 and all(ok for _, ok in server.events)
+        for scope in ("red", "blue"):
+            path = f"/r-{scope}/@{scope}/tool/-/tool-1.0.0.tgz"
+            assert (sample.archives / f"@{scope}+tool-1.0.0.tgz").read_bytes() == files[path]
+            assert sample.calls("r-" + scope) == 1 and (path, True) in server.events
+            (sample.bin / ("r-" + scope)).unlink()
+    original = sample.config.read_text()
+    sample.configure(original.replace("/r-blue/", "/r-blue-new/"))
+    sample.invoke("--offline", error="unapproved_registry")
+    sample.configure(original)
+    offline = sample.invoke("--offline")
+    assert offline["verified"] == result["verified"]
+    assert offline["reused"] == 2 and offline["helper_calls"] == 0
+    assert sample.calls("r-blue") == sample.calls("r-red") == 1
+    print("read native npm lock unchanged, rejected changed route and rechecked both downloads offline")
+
+
 def native_reference(folder, server):
     profile = Profile(folder / "pnpm", server)
     profile.configure(profile.route("", "default", "reference"))
@@ -223,6 +303,7 @@ def interrupted(folder, server):
 
 
 def qualify(folder):
+    native_scopes(folder)
     with registry(PORT) as server, registry(PORT+1) as other:
         native_reference(folder, server)
         server.mode = "refresh"
