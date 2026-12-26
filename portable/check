@@ -2,8 +2,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-  --portable|--portable-fetch|--zones|--zones-gc|--branches|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench|--portable-worktrees) ;;
-  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --branches, --twins-fetch, --twins, --twins-gc, --unified, --unified-formats, --unified-roots, --unified-gc, --unified-bench or --portable-worktrees' >&2; exit 2 ;;
+  --portable|--portable-fetch|--zones|--zones-gc|--branches|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench|--portable-worktrees) ;;
+  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --branches, --branches-bench, --twins-fetch, --twins, --twins-gc, --unified, --unified-formats, --unified-roots, --unified-gc, --unified-bench or --portable-worktrees' >&2; exit 2 ;;
 esac
 umask 077
 lab="$PWD/.lab/portable"
@@ -31,9 +31,10 @@ else
     --out-link "$tools" -f portable/tools.nix
 fi
 path="$tools/python/bin:$tools/node/bin:$tools/tools/bin:$path"
-if [ "$1" = --branches ]; then
+if [ "$1" = --branches ] || [ "$1" = --branches-bench ]; then
+  case "$1" in --branches) driver=branches ;; --branches-bench) driver=branch_bench ;; esac
   shift
-  run_isolated python3 -B -u portable/test/branches.py "$tools/clot/bin/clot" "$lab/fixture" "$@"
+  run_isolated python3 -B -u "portable/test/$driver.py" "$tools/clot/bin/clot" "$lab/fixture" "$@"
 elif [ "$1" = --unified-bench ]; then
   case "${2:-}" in
     paired) driver=unified_bench ;;
