@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 from fixture import FILES, ROOT, expected, host, prepare
 from harness import POLICY
 from linked import Linked, zone_files
+from retention import exercise
 import mixed
 import reference as registry
 from zones import Experiment, independent_eval, sources
@@ -118,6 +119,67 @@ def controls(run, project, fixture, base):
     return refused
 
 
+def standalone(run, fixture, selected, expected):
+    origin = run.work / "public"
+    origin.mkdir()
+    project = origin / "app"
+    registry.project(fixture, project)
+    frozen = mixed.inputs(project)
+    entry = ("--from", "npm")
+    plan = run.call(origin, "plan", *entry, fast=True)
+    assert plan["product"] == selected
+    result = run.call(origin, "install", *entry, "--mirror", fixture / "mirror")
+    assert result["changed"] and result["route"] == "nix"
+    proof = run.call(origin, "proof", *entry)
+    legacy = run.call(origin, "proof", POLICY, "--local")
+    assert proof["target"] == result["target"] == legacy["target"]
+    assert proof["observed"] == plan["evidence"] and len(proof["observed"]) == 5
+    assert proof["paths"] == legacy["closure"]
+    assert registry.observe(fixture, run.work, project) == expected
+    assert not run.call(origin, "install", *entry, fast=True)["changed"]
+    target = (project / "node_modules").lstat()
+    lock = project / "package-lock.json"
+    original = lock.read_bytes()
+    lock.write_bytes(original + b"\n")
+    assert run.call(origin, "plan", *entry, fast=True)["product"] == selected
+    run.call(origin, "install", *entry, reject="first realization requires", fast=True)
+    mixed_origin = json.loads(original)
+    row = mixed_origin["packages"]["node_modules/esbuild"]
+    row["resolved"] = row["resolved"].replace("https://registry.npmjs.org", "http://127.0.0.1:48737")
+    lock.write_bytes(json.dumps(mixed_origin).encode())
+    run.call(origin, "install", *entry, reject="invalid archive URL", fast=True)
+    lock.write_bytes(original)
+    companion = project / "clot.lock"
+    companion.write_bytes(b"{}")
+    run.call(origin, "install", *entry, reject="unsupported zone companion", fast=True)
+    companion.unlink()
+    assert mixed.inputs(project) == frozen and os.path.samestat(target, (project / "node_modules").lstat())
+    assert run.call(origin, "proof", *entry) == proof
+    second = run.work / "public-copy"
+    second.mkdir()
+    registry.project(fixture, second / "app")
+    shared = json.loads(subprocess.check_output(
+        [run.cli, "activate-many", "--tracked", *entry, project, second / "app"],
+        env=dict(run.env, PATH="/no-programs"), timeout=30))
+    assert shared == dict(action="activate-many", total=2, changed=1, target=result["target"])
+    assert run.call(second, "proof", *entry) == proof
+    assert registry.observe(fixture, run.work, second / "app") == expected
+    print("The public project matched the standalone plan, first admission, legacy proof and Node results.")
+    return result["target"]
+
+
+def hold_check(cli, fixture, work):
+    """Exercise real leases in the current store. Only the separate scratch test runs collection."""
+    run = Experiment(cli, work)
+    base, change = work / "base", work / "change"
+    original = mixed.generate(fixture, base)
+    edited = mixed.generate(fixture, change, edit="lib")
+    repo = Linked(base, zone_files(base))
+    return exercise(run, None, repo, change, original, edited,
+                    lambda project, app: mixed.observe(fixture, project, app),
+                    10 + len(expected(host())), 4, fixture / "mirror")
+
+
 def check(cli, fixture, work):
     prepare(fixture)
     registry.seed_cache(fixture, work)
@@ -125,7 +187,7 @@ def check(cli, fixture, work):
     selected = json.loads(subprocess.check_output(
         [run.cli, "select", host(), fixture / "package.json", fixture / "package-lock.json", POLICY],
         env=run.env, timeout=30))
-    standalone, = selected["zones"]
+    public, = selected["zones"]
     cases = {}
     for edit in mixed.CASES:
         source, native = mixed.native(fixture, work, edit)
@@ -144,7 +206,7 @@ def check(cli, fixture, work):
                     (project / key).write_bytes(content)
         plan = run.call(active, "plan", fast=True)
         owners = {o["id"]: o for o in plan["product"]["zones"]}
-        assert owners["typescript"]["packages"] == standalone["packages"]
+        assert owners["typescript"]["packages"] == public["packages"]
         assert len(plan["evidence"]) == 21 and len(plan["selected"]) == len(expected(host())) + 5
         for name in ("lib", "binding"):
             reader, = (i for i in owners[name]["packages"]["instances"] if i.get("peers"))
@@ -172,13 +234,22 @@ def check(cli, fixture, work):
         assert (record["target"] == base["target"]) == (not delta)
         assert mixed.observe(fixture, retained, baseline["app"]) == baseline
         repo.check(retained)
+        additions = {key: paths[key] for key in sorted(delta)}
         cases[edit] = dict(changed=sorted(delta), route=record["route"], target=record["target"],
-                           app=native["app"], outputs={key: paths[key] for key in sorted(delta)})
+                           app=native["app"], outputs=additions,
+                           paths=[p for p in proof["paths"] if p["path"] in additions.values()])
         print(f"{edit:>10}   {len(delta)}/{len(paths)} new outputs   {record['route']}", file=sys.stderr)
+    public_target = standalone(run, fixture, selected, baseline["public"])
     refused = controls(run, retained, fixture, base)
     assert mixed.observe(fixture, retained, baseline["app"]) == baseline
-    return dict(system=host(), cli=str(run.cli), commonLock=registry.sha(app_lock), cases=cases,
-                base=base, npm=baseline, labels=initial, refused=refused)
+    with TemporaryDirectory() as tmp:
+        leases = hold_check(cli, fixture, Path(tmp).resolve())
+    assert leases["before"] == base["target"] and leases["after"] == cases["lib"]["target"]
+    assert leases["old"] == baseline["app"] and leases["new"] == cases["lib"]["app"]
+    assert set(leases["shared"]) == {path for name, path in initial.items() if name not in changed("lib")}
+    print("Killed and retried a staged writer, moved the original worktree and released leases independently.")
+    return dict(system=host(), cli=str(run.cli), commonLock=registry.sha(app_lock), cases=cases, retention=leases,
+                base=base, npm=baseline, labels=initial, refused=refused, standalone=public_target)
 
 
 if __name__ == "__main__":

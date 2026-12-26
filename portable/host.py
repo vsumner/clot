@@ -537,13 +537,42 @@ class Compilation:
     def __init__(self, project, adapter):
         self.adapter = adapter
         self.request, self.files = capture(project, adapter)
-        self.answer = evaluate(self.request)
-        self.product = self.answer["product"]
+        self.public = None
+        if adapter == "npm":
+            document, = self.request["members"][0]["registry"]
+            if document["adapter"] == "npm-v3-flat":
+                self.public = dict(manifest=document["manifest"].encode(), upstream=document["upstream"].encode(),
+                                   policy=document["config"].encode())
+        if self.public:
+            # The public tree builder replays select on the original bytes, including the policy.
+            self.plan = selected(self.public)
+            self.product = json.loads(self.plan)
+            self.current = shared(self.public)
+            reads = sorted(self.request["observations"], key=lambda o: o["key"])
+            self.answer = dict(product=self.product, evidence=reads)
+        else:
+            self.answer = evaluate(self.request)
+            self.current = self.product = self.answer["product"]
+            self.plan = encode(self.product)
         require(self.product["entry"] == self.request["entry"] and self.product["system"] == SYSTEM,
                 "unexpected query result")
         self.sources = archives(project.parent, self.product)
-        self.plan = encode(self.product)
-        self.key = digest(self.plan)
+        self.plan_hash = digest(self.plan)
+        self.key = digest(encode(self.current)) if self.public else self.plan_hash
+
+    def packet(self, root, args):
+        if self.public:
+            require(len(args) == 5, "first realization requires --mirror DIR")
+            return Path(args[4]), {key: value.decode() for key, value in self.public.items()}
+        payload = {}
+        for owner, raw in self.files.items():
+            source = raw.get("index.js", raw.get("app.js", b""))
+            payload[owner] = dict(manifest=raw["package.json"].decode(), source=source.decode())
+        packet = dict(files=payload)
+        if self.adapter or any("app.js" in raw for raw in self.files.values()):
+            require(len(args) == 5, "first realization requires --mirror DIR")
+            packet["registry"] = str(Path(args[4]).resolve(strict=True))
+        return root, packet
 
     def check_directories(self, project, directory):
         for owner in self.files:
@@ -555,7 +584,7 @@ class Compilation:
 
     def admission(self, directory):
         row = find_admission(directory, self.key)
-        require(row["plan_sha256"] == self.key, "wrong admitted projection")
+        require(row["plan_sha256"] == self.plan_hash, "wrong admitted projection")
         return row
 
 
@@ -588,7 +617,7 @@ def workspace(args, adapter):
                 if op == "proof" or os.path.lexists(receipt_path(directory, graph.key)):
                     row = graph.admission(directory)
                     if op == "proof":
-                        paths, owners = check_live(directory, project, graph.product, graph.plan, row, recheck)
+                        paths, owners = check_live(directory, project, graph.current, graph.plan, row, recheck)
                         return encode(dict(target=row, paths=paths, pins=pins(answer, owners),
                                            observed=answer["evidence"], selected=graph.sources))
                     return install(row, "tracked", owned(directory, project / "node_modules"))
@@ -600,15 +629,8 @@ def workspace(args, adapter):
                 recheck()
                 require(owned(directory, project / "node_modules") == old, "lease changed before admission")
 
-            payload = {}
-            for owner, raw in graph.files.items():
-                source = raw.get("index.js", raw.get("app.js", b""))
-                payload[owner] = dict(manifest=raw["package.json"].decode(), source=source.decode())
-            packet = dict(files=payload)
-            if adapter or any("app.js" in raw for raw in graph.files.values()):
-                require(len(args) == 5, "first realization requires --mirror DIR")
-                packet["registry"] = str(Path(args[4]).resolve(strict=True))
-            row = build(directory, graph.product, graph.plan, root, packet, None, before_admission)
+            mirror, packet = graph.packet(root, args)
+            row = build(directory, graph.current, graph.plan, mirror, packet, None, before_admission)
             return install(row, "nix", old)
 
 

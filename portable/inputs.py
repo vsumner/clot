@@ -137,8 +137,16 @@ def unpack(owner, manifest, upstream):
 
 
 def isolated(adapter, manifest, upstream):
+    policy = "isolated.json"
+    if adapter == "npm":
+        packages = parse(upstream)["packages"]
+        require(type(packages) is dict, "expected npm locations")
+        # Both readers validate every origin. A public archive can never fall back to the fixture registry.
+        origin = parse(read(SHARE / "policy.json"))["registry"] + "/"
+        if any(str(v.get("resolved", "")).startswith(origin) for v in packages.values()):
+            adapter, policy = "npm-v3-flat", "policy.json"
     document = dict(adapter=adapter, manifest=manifest.decode(), upstream=upstream.decode(),
-                    config=read(SHARE / "isolated.json").decode())
+                    config=read(SHARE / policy).decode())
     project = parse(manifest)
     project.pop("private", None)
     signature = digest(json.dumps(project, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode())
@@ -176,6 +184,8 @@ def capture(project, adapter=None):
         for name, data in raw.items():
             reads.append(dict(key=owner + "/" + name, present=True, digest=digest(data)))
         companion = prior(folder / "clot.lock")
+        if adapter:
+            require(companion is None, "unsupported zone companion at root")
         reads.append(dict(key=owner + "/clot.lock", present=companion is not None,
                           digest=digest(companion) if companion is not None else ""))
         files[owner] = raw
