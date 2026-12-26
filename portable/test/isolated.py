@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.parse import parse_qsl, urlsplit
 
 from fixture import HERE, ROOT, host
@@ -56,11 +57,25 @@ class Scratch:
         self.validate()
         if not live | gone or any(Path(p).parent != self.path / "store" for p in live | gone):
             raise RuntimeError("non-local collection targets")
-        dead = set(self.command("nix-store", "--gc", "--print-dead").splitlines())
-        assert gone <= dead and not live & dead, (gone - dead, live & dead)
-        self.validate()
-        self.command("nix-store", "--gc")
-        assert not any(os.path.lexists(p) for p in gone)
+        deadline = time.monotonic() + 20
+        while True:
+            self.validate()
+            dead = set(self.command("nix-store", "--gc", "--print-dead").splitlines())
+            assert not live & dead, "a leased output became collectible"
+            pending = {p for p in gone if os.path.lexists(p)}
+            if pending <= dead:
+                self.validate()
+                self.command("nix-store", "--gc")
+                pending = {p for p in gone if os.path.lexists(p)}
+                if not pending:
+                    break
+            # A Mac runtime root can outlive its last named lease briefly.
+            for item in pending - dead:
+                roots = self.command("nix-store", "--query", "--roots", item).splitlines()
+                assert all(r.startswith("{") for r in roots), "unexpected named root"
+            assert time.monotonic() < deadline, "released paths still live in the isolated store"
+            print(f"Rechecking {len(pending - dead)} temporarily held paths", file=sys.stderr)
+            time.sleep(0.25)
         assert all(Path(p).is_dir() for p in live)
 
     def driver(self, cli):
@@ -101,29 +116,90 @@ class Scratch:
         return exp
 
 
-def without_derivations(tmp, cli):
+def without_derivations(tmp, cli, fixture=None):
     scratch = Scratch(tmp, keep=False)
     run = scratch.driver(cli)
     source = tmp / "app-fixture"
-    npm.generate(source)
-    initial = run.install(source)
-    proof = run.proof(source, initial)
-    expected = npm.observe(source)
+    if fixture:
+        import mixed
+
+        expected = mixed.generate(fixture, source)
+        options = ("--mirror", fixture / "mirror")
+        swapped(run, source, fixture)
+        assert not list(run.roots.iterdir()) and not os.path.lexists(source / "app/node_modules")
+    else:
+        npm.generate(source)
+        options = ()
+    initial = run.call(source, "install", "--tracked", *options)
+    proof = run.call(source, "proof")
+    assert proof["target"] == initial["target"] and len(proof["paths"]) == (22 if fixture else 5)
+    if not fixture:
+        expected = npm.observe(source)
     published = (source / "app/node_modules").lstat()
     drv = tmp / "store" / initial["target"]["drv"]
     assert drv.is_file()
     scratch.collect({p["path"] for p in proof["paths"]}, set())
     assert not drv.exists()
-    behavior(source, expected)
+    if fixture:
+        mixed.observe(fixture, source, expected)
+    else:
+        behavior(source, expected)
     assert not run.install(source, fast=True)["changed"]
     refused = subprocess.run([run.cli, "proof", source / "app"], env=run.env,
                              capture_output=True, timeout=60)
     assert refused.returncode == 2 and not refused.stdout and b"run a full install" in refused.stderr, refused
-    restored = run.install(source, "--nix")
-    assert not restored["changed"] and drv.is_file() and run.proof(source, restored) == proof
+    restored = run.call(source, "install", "--nix", *options)
+    assert not restored["changed"] and drv.is_file() and run.call(source, "proof") == proof
+    assert restored["target"] == initial["target"]
     assert os.path.samestat(published, (source / "app/node_modules").lstat())
     return dict(node=expected, diagnostic=refused.stderr.decode().splitlines()[-1],
                 proofRestored=True, linkUnchanged=True)
+
+
+def swapped(run, project, fixture):
+    """Change only a disposable expression. Both import names and Nix reference sets survive."""
+    import re
+
+    entry = run.cli.parents[1] / "share/clot/tree.nix"
+    original = entry.read_text()
+    definition, = re.findall(r"tree = import (/nix/store/\S+-tree.nix) tools", original)
+    recipe = Path(definition).read_text()
+    needle = 'path = toString outputs.${edge.target};'
+    assert recipe.count(needle) == 1
+    mutant = entry.with_name("swapped.nix")
+    mutant.write_text(recipe.replace(needle, 'path = toString (if edge.target == "lib" then outputs.binding '
+                                     'else if edge.target == "binding" then outputs.lib else outputs.${edge.target});'))
+    try:
+        entry.write_text(original.replace(definition, "./swapped.nix"))
+        run.call(project, "install", "--nix", "--mirror", fixture / "mirror",
+                 reject="producer manifest differs")
+    finally:
+        entry.write_text(original)
+
+
+def combined(cli, fixture):
+    import mixed
+    from linked import Linked, zone_files
+    from retention import exercise
+
+    assert host() == "aarch64-darwin"
+    mixed.prepare(fixture)
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
+        tmp = Path(name)
+        scratch = Scratch(tmp)
+        run = scratch.driver(cli)
+        base, change = tmp / "base", tmp / "change"
+        initial = mixed.generate(fixture, base)
+        edited = mixed.generate(fixture, change, edit="lib")
+        repo = Linked(base, zone_files(base))
+
+        def observe(project, expected):
+            return mixed.observe(fixture, project, expected)
+
+        report = exercise(run, scratch.collect, repo, change, initial, edited, observe, 22, 4, fixture / "mirror")
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
+        report["recovery"] = without_derivations(Path(name), cli, fixture)
+    return report
 
 
 def peer_retention(tmp, cli):
@@ -188,11 +264,11 @@ def peer_retention(tmp, cli):
 if __name__ == "__main__":
     if not __debug__ or host() != "aarch64-darwin" or len(sys.argv) != 2:
         raise SystemExit("run isolated.py CLOT_ZONES on Apple Silicon macOS without -O")
-    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-") as name:
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
         local = Scratch(Path(name))
         result = check(local.driver(Path(sys.argv[1])), local.collect)
-    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-") as name:
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
         result["dropDerivations"] = without_derivations(Path(name), Path(sys.argv[1]))
-    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-") as name:
+    with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
         result["peerControl"] = peer_retention(Path(name), Path(sys.argv[1]))
     print(json.dumps(result, indent=2))

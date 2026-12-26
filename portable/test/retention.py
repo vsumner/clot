@@ -23,16 +23,31 @@ def check(run, sweep=None):
     npm.npm_ci(change)
     new = npm.observe(change)
     assert new["lib"] != expected["lib"] and new["binding"] == expected["binding"]
+    return exercise(run, sweep, repo, change, expected, new, behavior, 5, 3)
+
+
+def exercise(run, sweep, repo, change, expected, new, observe, count, delta, mirror=None):
+    source = repo.source
+    extra = ("--mirror", mirror) if mirror is not None else ()
+
+    def proof(project, result):
+        data = run.call(project, "proof")
+        assert data["target"] == result["target"] and len(data["paths"]) == count
+        return data
+
     a, b = (repo.create(run.work / x) for x in ("one", "two"))
-    initial = run.install(a, "--nix")
-    base = run.proof(a, initial)
+    initial = run.call(a, "install", "--nix", *extra)
+    base = proof(a, initial)
     old = {item["path"] for item in base["paths"]}
     assert run.install(b, fast=True)["target"] == initial["target"]
-    assert run.proof(b, initial) == base
-    replace_leaf(b, change)
+    assert proof(b, initial) == base
+    replace_leaf(b, change, name="leaf" if mirror is None else "provider")
     first = a / "app/node_modules"
     second = b / "app/node_modules"
-    with paused(run, "publish", "staged.replace(link)", "install", b / "app", "--tracked"):
+    with paused(run, "publish", "staged.replace(link)", "install", b / "app", "--tracked", *extra):
+        run.install(b, reject="another writer")
+        blocked = subprocess.run([run.cli, "prune"], env=run.env, capture_output=True, timeout=10)
+        assert blocked.returncode == 2 and not blocked.stdout and b"another writer" in blocked.stderr
         assert os.path.samestat(first.lstat(), second.lstat())
         stage, = run.roots.glob(".stage-*")
         staged = stage.resolve(strict=True)
@@ -41,7 +56,8 @@ def check(run, sweep=None):
     pending = set(subprocess.check_output(["nix-store", "--query", "--requisites", staged],
                                           env=run.env, text=True, timeout=60).splitlines())
     shared = pending & old
-    assert len(shared) == 2 and len(pending) == 5 and len(old) == 5
+    assert len(shared) == count - delta and len(pending) == len(old) == count
+
     def checkpoint(live, released):
         if sweep:
             sweep(live, released)
@@ -55,13 +71,22 @@ def check(run, sweep=None):
         return dict(live=sorted(live), released=sorted(released))
 
     records = {"afterKill": checkpoint(old | pending, set())}
-    assert run.proof(a, initial) == base
-    behavior(a, expected)
-    behavior(b, expected)
+    assert proof(a, initial) == base
+    observe(a, expected)
+    observe(b, expected)
     run.call(b, "proof", reject="project does not hold the locked tree")
+    if mirror is not None:
+        absent = b / "typescript/clot.lock"
+        fence = 'require(owned(directory, staged) == tree and owned(directory, link) == old, "lease changed")'
+        with paused(run, "publish", fence, "install", b / "app", "--tracked") as writer:
+            absent.write_text("{}")
+            output, error = writer.communicate(b"x", timeout=10)
+            assert writer.returncode == 2 and not output and b"changed" in error
+            assert os.path.samestat(first.lstat(), second.lstat())
+            absent.unlink()
     retried = run.install(b, fast=True)
     assert retried["changed"] and second.resolve(strict=True) == staged
-    edited = run.proof(b, retried)
+    edited = proof(b, retried)
     assert {row["path"] for row in edited["paths"]} == pending
 
     def prune():
@@ -71,14 +96,14 @@ def check(run, sweep=None):
     moved = run.work / "moved"
     git(source, "worktree", "move", a, moved)
     records["both"] = checkpoint(old | pending, set())
-    assert run.proof(moved, initial) == base and run.proof(b, retried) == edited
-    behavior(moved, expected)
-    behavior(b, new)
+    assert proof(moved, initial) == base and proof(b, retried) == edited
+    observe(moved, expected)
+    observe(b, new)
     second.unlink()
     assert prune() == dict(unregistered=[retried["target"]["root"]])
     records["one"] = checkpoint(old, pending - shared)
-    assert run.proof(moved, initial) == base
-    behavior(moved, expected)
+    assert proof(moved, initial) == base
+    observe(moved, expected)
     (moved / "app/node_modules").unlink()
     assert prune() == dict(unregistered=[initial["target"]["root"]])
     records["none"] = checkpoint(set(), old)

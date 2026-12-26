@@ -2,8 +2,8 @@
 set -eu
 cd "$(dirname "$0")/.."
 case "${1:-}" in
-  --portable|--portable-fetch|--zones|--zones-gc|--portable-worktrees) ;;
-  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc or --portable-worktrees' >&2; exit 2 ;;
+  --portable|--portable-fetch|--zones|--zones-gc|--unified|--unified-gc|--portable-worktrees) ;;
+  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --unified, --unified-gc or --portable-worktrees' >&2; exit 2 ;;
 esac
 umask 077
 lab="$PWD/.lab/portable"

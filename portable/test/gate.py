@@ -136,8 +136,30 @@ if __name__ == "__main__":
     elif mode == "--portable-fetch":
         packages = prepare(FIXTURE, fetch=True)
         print(f"Verified both upstream JSON files and {len(packages)} target archives.")
+    elif mode == "--unified":
+        import identities
+        import unified
+
+        assert CLI.samefile(ZONES)
+        with TemporaryDirectory() as tmp:
+            result = unified.check(CLI, FIXTURE, Path(tmp).resolve())
+        identities.check(CLI, FIXTURE)
+        output = LAB / ("unified-" + host() + ".json")
+        output.write_text(json.dumps(result, indent=2) + "\n")
+        print(f'{len(result["cases"])} scripts-off npm graphs matched both routes and direct Nix.')
+        print(f'{len(result["npm"]["public"]["packages"])} registry objects matched the standalone proof.')
+        print(f'{result["refused"]} rejected installs preserved the active lease. {output.relative_to(ROOT)}')
     elif mode == "--zones":
         zones()
+    elif mode == "--unified-gc":
+        import isolated
+
+        result = isolated.combined(CLI, FIXTURE)
+        assert result["recovery"]["proofRestored"]
+        for step, report in result["checkpoints"].items():
+            print(f'{step:>10}   {len(report["live"])} live   {len(report["released"])} reclaimed')
+        print("Wrong producer refused. Restoring proof metadata preserved the published lease.")
+        (LAB / "unified-gc.json").write_text(json.dumps(result, indent=2) + "\n")
     elif mode == "--zones-gc":
         probe = subprocess.run([sys.executable, "-B", HERE / "test/isolated.py", ZONES],
                                capture_output=True, timeout=240)
