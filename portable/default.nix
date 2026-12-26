@@ -50,10 +50,30 @@ let
   };
   selector = sources [ ./src/select ./src/driver ];
   core = compile "clot-portable-selector" selector "clotdriver.main";
+  combine = compile "clot-portable-merge" (sources [ ./src/ledger ./src/combine ]) "combine.main";
+  inputs = {
+    inherit system;
+    python = "${pkgs.python3}/bin/python3";
+    node = "${pkgs.nodejs_26}/bin/node";
+    core = "${core}/bin/clot";
+    builder = "${./build.py}";
+  };
+  tree = import ./tree.nix inputs { inherit snapshot mirror expected expectedDrv; };
+  capture = value: { inherit value; context = builtins.getContext value; };
+  pinsFile = builtins.toFile "clot-tools.json" (builtins.unsafeDiscardStringContext
+    (builtins.toJSON (builtins.mapAttrs (_: capture) inputs)));
+  prepared = builtins.toFile "clot-tree.nix" ''
+    let
+      pins = builtins.fromJSON (builtins.readFile ${pinsFile});
+      tools = builtins.mapAttrs (_: v: builtins.appendContext v.value v.context) pins;
+    in { snapshot, mirror, expected ? "", expectedDrv ? "" }: {
+      tree = import ${./tree.nix} tools { inherit snapshot mirror expected expectedDrv; };
+    }
+  '';
 in
 assert system == builtins.currentSystem && builtins.hasAttr system blood;
 {
-  inherit tools core;
+  inherit tools core combine tree prepared;
   python = pkgs.python3;
   node = pkgs.nodejs_26;
 }
