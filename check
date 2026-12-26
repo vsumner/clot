@@ -29,6 +29,7 @@ export BLOOD_NO_VERDICT_CACHE=1 BLOOD_OFFLINE=1
 python3 -B tests/boundary.py
 ./dev test --engine vm src
 ./dev test --engine vm --seeds 0:128 src
+./dev test --engine native -k publication src
 /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:48737"))' \
     python3 -B tests/reference.py
 python3 -B tests/plans.py .clot/build/bin/clot
@@ -36,3 +37,4 @@ python3 -B tests/install.py
 python3 -B tests/recovery.py .clot/build/bin/clot
 python3 -B tests/store.py
 python3 -B tests/incremental.py
+python3 -B tests/proof.py

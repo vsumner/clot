@@ -1,0 +1,146 @@
+namespace clot
+
+@derive(std.Json, Eq)
+priv struct Edge { name: str, target: str }
+
+@derive(std.Json)
+priv struct Source { name: str, version: str, integrity: str }
+
+@derive(std.Json)
+priv struct Record { id: str, archive: str, links: Vec<Edge> }
+
+@derive(std.Json)
+priv struct Rule { version: u64, registry: str, layout: str, scripts: str }
+
+@derive(std.Json)
+priv struct Recorded {
+    schema: u64
+    adapter: str
+    policy: Rule
+    archives: Vec<Source>
+    instances: Vec<Record>
+    roots: Vec<Edge>
+}
+
+@derive(std.Json)
+priv struct Metadata { name: str, version: str }
+
+@derive(std.Json)
+priv struct Nar { @std.Json(rename: "narHash") hash: str }
+
+@derive(std.Json)
+priv struct Evidence {
+    id: str
+    name: str
+    version: str
+    archive: str
+    links: Vec<Edge>
+    path: str
+    nar_hash: str
+}
+
+@derive(std.Json)
+priv struct Receipt {
+    schema: u64 = 1
+    root: str
+    nar_hash: str
+    adapter: str
+    policy: Rule
+    roots: Vec<Edge>
+    instances: Vec<Evidence>
+}
+
+priv fn decoded<T: std.Json>(text: str) -> T fails { InstallError } {
+    std.json.decode<T>(text) catch {
+        std.json.Bad { .. } => fail InstallError { reason: "invalid generation metadata" }
+    }
+}
+
+priv fn nar_hash(paths: std.Map<str, Nar>, path: str) -> str fails { InstallError } {
+    let .Some(nar) = paths.get_cloned_str(path) else { fail InstallError { reason: "output outside Nix closure" } }
+    nar.hash
+}
+
+@derive(Eq)
+priv struct Location { name: str, path: str }
+
+priv fn observe(parent: str, edges: Vec<Edge>, mut located: std.Map<str, Location>)
+    needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
+    let dir = "$parent/node_modules"
+    require(std.sys.Fs.stat(dir)?.kind is .Dir && std.sys.Fs.list(dir)?.len() == edges.len(),
+            "unexpected installed dependency count")?
+    let seen: Vec<str> = []
+    for edge in edges {
+        let name = edge.name
+        require(!name.is_empty() && name != "." && name != ".." && name.split("/").len() == 1
+                && !seen.contains(name), "invalid installed link name")?
+        seen.push(name.clone())
+        let output = Location { name: name.clone(), path: std.sys.Fs.read_link("$dir/$name")? }
+        if located.get_cloned_str(edge.target) is .Some(other) {
+            require(other == output, "inconsistent instance output")?
+        } else {
+            located.insert(edge.target.clone(), output)
+        }
+    }
+}
+
+priv fn outputs(plan: Recorded, tree: str, paths: std.Map<str, Nar>, store: str) -> Vec<Evidence>
+    needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
+    let located: std.Map<str, Location> = std.Map.new()
+    observe(tree, plan.roots, mut located)?
+    let found: Vec<Evidence> = []
+    let visited: Vec<str> = []
+    let used: Vec<str> = []
+    while found.len() < plan.instances.len() {
+        let prior = found.len()
+        for entry in plan.instances {
+            if visited.contains(entry.id) { continue }
+            let .Some(location) = located.get_cloned_str(entry.id) else { continue }
+            let path = location.path
+            let hash = nar_hash(paths, path)?
+            require(path.starts_with("$store/") && path != tree && !used.contains(path),
+                    "unexpected or shared instance output")?
+            let file = "$path/package.json"
+            let manifest = decoded<Metadata>(std.sys.Fs.read_text(file)?)?
+            let valid = false
+            for archive in plan.archives {
+                if archive.integrity == entry.archive && archive.name == manifest.name && archive.version == manifest.version {
+                    valid = true
+                }
+            }
+            require(valid && location.name == manifest.name, "installed manifest disagrees with plan")?
+            observe(path, entry.links, mut located)?
+            visited.push(entry.id.clone())
+            used.push(path.clone())
+            found.push(Evidence {
+                id: entry.id.clone(), name: manifest.name, version: manifest.version, archive: entry.archive.clone(),
+                links: entry.links.clone(), path: path[store.len()+1..path.len()].clone(), nar_hash: hash
+            })
+        }
+        require(prior != found.len(), "unreachable installed instance")?
+    }
+    require(paths.len() == found.len() + 1 && located.len() == found.len(), "unexpected output closure")?
+    found.sort_by { a, b => a.id.cmp(b.id) }
+    found
+}
+
+priv fn receipt(project: str, root: str, store: str) -> Receipt
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
+    require(generation_name(root), "expected a generation name from clot proof")?
+    let link = "$project/.clot/roots/$root"
+    let tree = "$store/$root"
+    require(std.sys.Fs.read_link(link)? == tree, "invalid generation link")?
+    let info = execute("nix", ["--extra-experimental-features", "nix-command", "--offline", "path-info",
+                              "--json", "--json-format", "1", "--recursive", tree.clone()])?
+    let paths = decoded<std.Map<str, Nar>>(info)?
+    let hash = nar_hash(paths, tree)?
+    let _ = execute("nix", ["--extra-experimental-features", "nix-command", "--offline", "store", "verify",
+                            "--no-trust", "--recursive", tree.clone()])?
+    let plan = decoded<Recorded>(std.sys.Fs.read_text("$tree/clot-plan.json")?)?
+    require(plan.schema == 1 && plan.policy.version == 1 && plan.policy.scripts == "deny"
+            && plan.policy.layout == "isolated" && root.ends_with("-clot-${plan.adapter}-tree")
+            && plan.instances.len() <= 128, "unsupported installed plan")?
+    let instances = outputs(plan, tree, paths, store)?
+    require(std.sys.Fs.read_link(link)? == tree, "generation changed during observation")?
+    Receipt { root: root.clone(), nar_hash: hash, adapter: plan.adapter, policy: plan.policy, roots: plan.roots, instances }
+}

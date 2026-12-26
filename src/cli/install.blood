@@ -43,7 +43,7 @@ priv fn execute(program: str, args: Vec<str>) -> str needs { std.sys.Process } f
     cmd.args = args.clone()
     cmd.stderr = .Inherit
     let result = std.sys.Process.run(cmd) catch {
-        std.sys.Nonzero { .. } => fail InstallError { reason: "$program failed, no tree published" },
+        std.sys.Nonzero { .. } => fail InstallError { reason: "$program failed" },
         _ => ?
     }
     result.stdout.trim()
@@ -222,6 +222,12 @@ priv fn publish(move ready: Staged, job: Install, snapshot: Snapshot, session: S
     Published { target }
 }
 
+priv fn store_dir() -> str needs { std.sys.Env } fails { InstallError } {
+    let store = std.sys.Env.var("NIX_STORE_DIR") ?? "/nix/store"
+    require(store.starts_with("/") && !store.ends_with("/"), "expected an absolute Nix store path")?
+    store
+}
+
 priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, std.sys.Process }
     fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
     let live = "${job.project}/node_modules"
@@ -235,8 +241,7 @@ priv fn install(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Stdio, st
     require(std.sys.Fs.read_text(plan_file)? == planned, "stale plan")?
     let state = "${job.project}/.clot"
     let previous = prior_link(live)?
-    let store = std.sys.Env.var("NIX_STORE_DIR") ?? "/nix/store"
-    require(store.starts_with("/") && !store.ends_with("/"), "expected an absolute Nix store path")?
+    let store = store_dir()?
     managed_dir(state)?
     managed_dir("$state/roots")?
     let session = Session { state, live, previous, store }

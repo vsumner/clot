@@ -1,0 +1,117 @@
+namespace clot
+
+@derive(std.Json)
+priv struct Explanation {
+    schema: u64 = 1
+    root: str
+    instance: Evidence
+    direct: bool
+    parents: Vec<str>
+}
+
+priv fn targets(links: Vec<Edge>, id: str) -> bool {
+    for edge in links {
+        if edge.target == id { return true }
+    }
+    false
+}
+
+priv fn find_output(receipt: Receipt, id: str) -> Option<u64> {
+    for i in 0..receipt.instances.len() {
+        if receipt.instances[i].id == id { return .Some(i) }
+    }
+    .None
+}
+
+priv fn why(current: Receipt, id: str) -> Explanation fails { InstallError } {
+    let .Some(i) = find_output(current, id) else { fail InstallError { reason: "unknown installed instance" } }
+    let parents: Vec<str> = []
+    for output in current.instances {
+        if targets(output.links, id) { parents.push(output.id.clone()) }
+    }
+    Explanation {
+        root: current.root.clone()
+        instance: current.instances[i].clone()
+        direct: targets(current.roots, id)
+        parents
+    }
+}
+
+@derive(std.Json)
+priv struct Change {
+    id: str
+    before: str
+    after: str
+    archive_changed: bool
+    targets_changed: bool
+    bytes_changed: bool
+}
+
+@derive(std.Json)
+priv struct Difference {
+    schema: u64 = 1
+    previous: str
+    current: str
+    reused: Vec<str>
+    replaced: Vec<Change>
+    added: Vec<str>
+    removed: Vec<str>
+}
+
+priv fn destinations(receipt: Receipt, output: Evidence) -> Vec<str> fails { InstallError } {
+    let results: Vec<str> = []
+    for edge in output.links {
+        let .Some(i) = find_output(receipt, edge.target) else { fail InstallError { reason: "missing linked instance" } }
+        results.push(receipt.instances[i].path.clone())
+    }
+    results
+}
+
+priv fn diff(before: Receipt, after: Receipt) -> Difference fails { InstallError } {
+    require(before.adapter == after.adapter, "cannot compare different lock adapters")?
+    let reused: Vec<str> = []
+    let replaced: Vec<Change> = []
+    let added: Vec<str> = []
+    let removed: Vec<str> = []
+    for old in before.instances {
+        if find_output(after, old.id).is_none() { removed.push(old.id.clone()) }
+    }
+    for new in after.instances {
+        let .Some(i) = find_output(before, new.id) else {
+            added.push(new.id.clone())
+            continue
+        }
+        let old = before.instances[i]
+        if old.path == new.path {
+            require(old.nar_hash == new.nar_hash, "inconsistent content for same store path")?
+            reused.push(new.id.clone())
+        } else {
+            replaced.push(Change {
+                id: new.id.clone()
+                before: old.path.clone()
+                after: new.path.clone()
+                archive_changed: old.archive != new.archive
+                targets_changed: old.links != new.links || destinations(before, old)? != destinations(after, new)?
+                bytes_changed: old.nar_hash != new.nar_hash
+            })
+        }
+    }
+    Difference { previous: before.root.clone(), current: after.root.clone(), reused, replaced, added, removed }
+}
+
+priv fn inspect(args: Vec<str>) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio }
+    fails { InstallError, std.sys.IoError, std.Malformed } {
+    let project = std.sys.Fs.resolve(args[1])?
+    let live = "$project/node_modules"
+    let .Some(target) = prior_link(live)? else { fail InstallError { reason: "no published install" } }
+    let store = store_dir()?
+    let current = receipt(project, target.split("/")[2], store)?
+    let response = match args[0] {
+        "proof" => std.json.encode_pretty(current),
+        "why" => std.json.encode_pretty(why(current, args[2])?),
+        "diff" => std.json.encode_pretty(diff(receipt(project, args[2], store)?, current)?),
+        _ => fail InstallError { reason: "unknown inspection command" }
+    }
+    require(prior_link(live)? == .Some(target.clone()), "install changed during observation")?
+    std.sys.Stdio.write_out("$response\n")?
+}

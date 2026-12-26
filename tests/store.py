@@ -11,6 +11,7 @@ from urllib.parse import parse_qsl, urlsplit
 
 from bench import linked_worktree
 from install import paths
+from proof import inspect
 from recovery import command, prepare
 from reference import ROOT, check_tree, run
 
@@ -83,10 +84,13 @@ class LocalStore:
         wrapper.write_text(f"""#!{sys.executable}
 import os, sys
 args = sys.argv[1:]
-pos = args.index('--file') + 1
-if args[pos] != {str(entry)!r}:
-    raise RuntimeError('unexpected Nix entry')
-args[pos] = {str(replacement)!r}
+if '--file' in args:
+    pos = args.index('--file') + 1
+    if args[pos] != {str(entry)!r}:
+        raise RuntimeError('unexpected Nix entry')
+    args[pos] = {str(replacement)!r}
+elif 'path-info' not in args and 'verify' not in args:
+    raise RuntimeError('unexpected Nix query')
 os.execv({str(NIX)!r}, ['nix', '--store', {self.uri!r}, *args])
 """)
         wrapper.chmod(0o700)
@@ -149,6 +153,45 @@ exit 1
             raise AssertionError("interruption missed")
 
 
+def swapped(store, project, tree):
+    modules = paths(tree)
+    expr = f'''builtins.derivation {{
+      name = "clot-npm-tree";
+      system = builtins.currentSystem;
+      builder = "/bin/bash";
+      source = builtins.storePath "{tree}";
+      a = builtins.storePath "{modules['clot-a']}";
+      b = builtins.storePath "{modules['clot-b']}";
+      args = ["-eu" "-c" ''
+        /bin/mkdir -p "$out/node_modules"
+        /bin/cp "$source/package.json" "$source/clot-plan.json" "$out/"
+        /bin/ln -s "$b" "$out/node_modules/clot-a"
+        /bin/ln -s "$a" "$out/node_modules/clot-b"
+      ''];
+    }}'''
+    wrong = Path(store.call(NIX, "--offline", "build", "--no-link", "--print-out-paths", "--impure", "--expr", expr))
+    assert wrong.parent == store.store and store.closure(wrong) - {wrong} == store.closure(tree) - {tree}
+    live = project / "node_modules"
+    previous = os.readlink(live)
+    root = project / ".clot/roots" / wrong.name
+    root.symlink_to(wrong)
+    live.unlink()
+    try:
+        live.symlink_to(f".clot/roots/{wrong.name}/node_modules")
+        inspect(project, env=store.env, error="installed manifest disagrees with plan")
+        try:
+            check_tree(project, "change", store.env)
+        except RuntimeError as error:
+            if "AssertionError" not in str(error):
+                raise
+        else:
+            raise AssertionError("Node accepted crossed links")
+        print("Blood proof and Node independently rejected a valid closure with crossed links")
+    finally:
+        live.unlink()
+        live.symlink_to(previous)
+
+
 def qualify(store):
     first, other = store.root / "first", store.root / "second"
     files = ["package.json", "package-lock.json", "npm.plan.json"]
@@ -195,6 +238,17 @@ def qualify(store):
     store.collect()
     assert installed(store, lost, "change") == changed
     print("move with reinstall stayed live, move alone lost retention, offline reinstall recovered the identical root")
+    assert json.loads(inspect(lost, env=store.env))["root"] == changed.name
+    store.validate()
+    swapped(store, lost, changed)
+    file = paths(changed)["clot-b"] / "index.js"
+    if file.parent.parent != store.store or file.resolve(strict=True) != file or file.stat().st_nlink != 1:
+        raise AssertionError("refusing to modify a shared object")
+    file.chmod(0o600)
+    file.write_text("deliberately changed synthetic module\n")
+    error = inspect(lost, env=store.env, error="nix failed")
+    assert "modified" in error and file.parent.name in error, error
+    print("proof worked after collection and refused a changed physical package in the disposable store")
 
 
 if __name__ == "__main__":
