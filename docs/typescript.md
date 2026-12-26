@@ -37,7 +37,13 @@ export declare const foo: () => "shared" | "edit-001";
 export declare function bar(): "shared" | "edit-001";
 ```
 
-All 100 branches returned the same runtime value. A fresh TypeScript program in B read the generated declarations, assigned the two return types in both directions and checked a deliberately invalid assignment for diagnostic TS2322. Exchanging just B’s declaration with its neighbor’s file broke those assignments. The live-to-CI byte comparison named the stale file. Restoring it brought both checkouts back to agreement.
+All 100 branches returned the same runtime value. Their JavaScript files matched byte for byte. A’s JavaScript map captured its edited type annotation. A fresh TypeScript program in B read the generated declarations, assigned the two return types in both directions and checked a deliberately invalid assignment for diagnostic TS2322. Exchanging just B’s declaration with its neighbor’s file broke those assignments. The live-to-CI byte comparison named the stale file. Restoring it brought both checkouts back to agreement.
+
+### The reverse case
+
+A smaller `./check --ts` test keeps the forwarding consumer and both log messages fixed. It changes A’s returned string from `"shared"` to `"edited"`. Only A’s `hello-world.js` and `hello-world.js.map` change among the 16 generated files. The map embeds the edited source because the project enables `inlineSources`. B still needs to link to the new A, even though B’s own eight files and the entire public type surface are identical.
+
+Replacing just A’s JavaScript with the old bytes restores the old return value. The source map still describes the new code. The strict declaration test still passes. The runtime value disagrees with the fresh pnpm build, and Clot identifies the stale JavaScript file. A third edit returns `"narrow"` with a literal type. Both the return value and B’s generated declaration follow A, while B’s JavaScript stays fixed.
 
 ### Results
 
@@ -52,7 +58,7 @@ Every count below is from one independently run group. Files include JavaScript,
 | [Type only](typescript/types-16.json) | 16 | 256 | 352 | 50 | 16 |
 | [Type only](typescript/types-100.json) | 100 | 1,600 | 2,200 | 302 | 100 |
 
-The two 100-worktree groups matched 3,280 generated files in total, including 420 declarations in the mixed group and 400 in the type-only group. They share exactly two Nix paths, the live backing and the compiler. Together they held **583 distinct outputs**. A fresh verification checked their derivations, recursive store contents, references and plans. A separate pass rechecked all 200 Git heads, their managed links and all 400 live and frozen leases. Across both groups we found 4,500 distinct writable files, with no shared inode among sources, outputs or build metadata. Each worktree has two active leases. No ordinary-store garbage collection ran.
+The two 100-worktree groups matched 3,280 generated files in total, including 420 declarations in the mixed group and 400 in the type-only group. They share exactly two Nix paths, the live backing and the compiler. Together they held **583 distinct outputs**. A fresh verification checked their derivations, recursive store contents, references and plans. A separate pass rechecked all 200 Git heads, their managed links and all 400 live and frozen leases. Across both groups we found 4,500 distinct writable files, with no shared inode among sources, outputs or build metadata. Each worktree has two active leases. No ordinary-store garbage collection ran. The separate collection tests use disposable stores.
 
 In each group the first edit left 99 siblings and all 100 initial CI snapshots unchanged. The harness checked the writable files for shared inodes. It also loaded the 100 live and 100 frozen consumers together in one Node ESM cache and revisited them in reverse order. Those 400 visits used one process per group. The declaration probes ran separately in fresh processes.
 
@@ -65,7 +71,9 @@ In each group the first edit left 99 siblings and all 100 initial CI snapshots u
 | JavaScript | 81 groups, one B inventory per group | One group hid **100** B inventories |
 | Declarations | 81 groups, one B inventory per group | 100 groups, one B inventory per group |
 
-The current Nix recipe depends on the complete imported package. The 81 mixed declaration groups would allow at most 19 fewer B compilations within that batch under this rule. In the mixed trial B’s path changed in all 100 branches, even though its eight emitted files stayed byte-identical in 60. Its runtime link still had to identify the right version of A. A useful next experiment would separate B’s compile result from that link and time reuse across equal declaration inputs. No compilation was skipped on the basis of this grouping. The small fixture says nothing about the safety of this optimization for arbitrary compiler plugins, imports or project layouts.
+The current Nix recipe depends on the complete imported package. In the mixed trial B’s path changed in all 100 branches, even though its eight emitted files stayed byte-identical in 60. Its runtime link still had to identify the right version of A.
+
+Separating B’s compile result from the runtime link is worth testing. With 81 distinct sets of compile inputs, grouping by declarations could eliminate at most 19 of 100 B compilations within the mixed batch. No compilation was skipped on that basis. The experiment leaves the safety of this optimization for other imports, compiler plugins and project layouts open.
 
 ## What each command proves
 
@@ -91,6 +99,19 @@ Each row measures a single `install-many` invocation over 100 already admitted w
 | Type-only frozen | 294 (285–297) | 1,241 (1,233–1,253) |
 
 The complete 100-worktree qualifications took 130.1 s and 137.6 s, respectively, including the reference controls and repeated checks. The largest single measured phase was the first edited frozen batch, at 55.4 s and 60.4 s. Nix logged 235 and 252 builds. Earlier 2- and 16-branch trials had already populated part of the store. These are single, partially warm runs. The pnpm reference compiled a whole solution in a fresh directory while Clot also built, verified and retained immutable Nix outputs. The study establishes behavior and gives no manager speed ranking.
+
+### A clean checkout with a populated Nix store
+
+We repeated all six runs in a local clone at `e476b6d`. It started with the pinned public Git objects, the TypeScript archive, a link to the reference tools and access to the same Mac daemon. The clone created its own worktrees, pnpm store, live outputs, admission records and roots. The earlier trial reports supplied expectations for the harness only.
+
+All six runs matched their original Git commits, file inventories, type and runtime observations, Nix derivations, closure digests and paths. No Nix build was needed. The same public compiler still ran in the new live and reference directories.
+
+| 100-worktree trial | Edited frozen batch on first run | Same batch in new clone | Whole qualification in new clone |
+| --- | ---: | ---: | ---: |
+| Mixed | 55.44 s, 235 builds | 2.41 s, 0 builds | 78.31 s |
+| Type only | 60.42 s, 252 builds | 2.34 s, 0 builds | 82.46 s |
+
+These single observations measure the effect of having the exact Nix objects available in the same store. The comparison leaves empty-store acquisition, remote cache performance and general pnpm speed unmeasured.
 
 ## Reproduce on Apple Silicon
 

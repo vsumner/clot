@@ -1,4 +1,5 @@
 """Differential checks and publication failures on the pinned public workspace."""
+import json
 import os
 from pathlib import Path
 import shutil
@@ -6,7 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 from live_checks import call, change
-from ts_cases import EXTRA, variant
+from ts_cases import BAR_DECLARATION, EXTRA, forwarding, variant
 from ts_fixture import (A, B, BASE_OUTPUT, LAB, MIRROR, Native, PROBE, SRI, TOOLS, emitted, expected,
                         identity, invoke, prepare, sha, unmodified, write)
 from zones import Experiment
@@ -126,6 +127,57 @@ def relative_sibling(run, native, files):
     print("Relative sibling import also loaded in pnpm, live and immutable CI.")
 
 
+def forwarding_edits(run, native, original):
+    base, previous = forwarding(original)
+    live = write(run.work / "forwarding", base)
+    first = install(run, live, "--live")
+    before = None
+    for value in ("shared", "edited", "narrow"):
+        source = base[A].replace(b"return 'shared'", f"return '{value}'".encode())
+        if value == "narrow":
+            source = source.replace(b"(): string", b"(): 'narrow'")
+        files = {**base, A: source}
+        wanted = expected(value, broad=value != "narrow")
+        probe = dict(wanted, forwarded=value, barType=wanted["fooType"])
+        if before:
+            (live / A).write_bytes(source)
+            compare(run, live, reject="admission")
+            native.probe(live / ".clot-ci", previous)
+            retained = call(run, "install", live, "--live", fast=True)
+            assert not retained["changed"] and retained["target"] == first["target"]
+        unmodified(live, files)
+        control = write(run.work / ("native-" + value), files)
+        native.install(control, files)
+        native.build(control)
+        native.build(live, force=before is None)
+        install(run, live, "--frozen")
+        current = compare(run, live)["ci"]
+        assert current["artifacts"] == emitted(control)
+        for folder in (control, live, live / ".clot-ci"):
+            native.probe(folder, probe)
+        if before:
+            for key in ("package-a", "package-b", "root"):
+                assert before["outputs"][key] != current["outputs"][key]
+            assert before["outputs"]["compiler"] == current["outputs"]["compiler"]
+            delta = {k for k, v in current["artifacts"].items() if before["artifacts"][k] != v}
+            if value == "edited":
+                js = "packages/package-a/dist/lib/hello-world.js"
+                assert delta == {js, js + ".map"}, delta
+                source_map = json.loads((live / (js + ".map")).read_bytes())
+                assert source_map["sourcesContent"] == [source.decode()]
+                with change(live / js, b"return 'edited'", b"return 'shared'"):
+                    assert emitted(live) == {**current["artifacts"], js: before["artifacts"][js]}
+                    stale = native.probe(live, previous)
+                    assert stale["barType"] == probe["barType"] and stale["forwarded"] != value
+                    compare(run, live, reject="stale generated output " + js)
+                assert compare(run, live)["ci"] == current
+            else:
+                assert BAR_DECLARATION in delta
+                assert not any(k.startswith("packages/package-b/") and k.endswith(".js") for k in delta)
+        before, previous = current, probe
+    print("B returned shared, edited and narrow. Stale JS passed type checking but failed the value and byte checks.")
+
+
 def report_controls():
     from ts_results import read, validate, validate_pair
 
@@ -243,6 +295,7 @@ def qualification(cli, work):
     assert compare(run, root) == checked
     print("Nested source addition matched. Removing it left four stale outputs that comparison caught.")
     relative_sibling(run, native, original)
+    forwarding_edits(run, native, original)
     print(f"PASS  pnpm {native.pnpm}, Node {native.node}, TypeScript 5.8.3, 16 baseline outputs {BASE_OUTPUT}")
 
 
