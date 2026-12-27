@@ -1,5 +1,6 @@
 """Kill a frozen replacement, then collect only the disposable TypeScript store."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -203,9 +204,50 @@ def exercise(cli, work):
     return results
 
 
+def restore_proofs(cli, work):
+    store = Scratch(work, keep=False)
+    job = store.driver(cli)
+    files, _ = prepare()
+    west, east = linked(work, ("west", "east")).values()
+    _, profile, edited, probe = variant(files, 3)
+    assert profile == "implementation"
+    edit(west, files, edited)
+    batch = ("install-many", "--frozen", "--nix", "--mirror", MIRROR, west, east)
+    initial = call(job, *batch)["installs"]
+    projects = (west, east)
+    proofs = [call(job, "proof", p, "--frozen") for p in projects]
+    assert proofs[0]["outputs"]["compile:package-b"] == proofs[1]["outputs"]["compile:package-b"]
+    held = {value for proof in proofs for value in proof["outputs"].values()}
+    assert len(held) == 6
+    links = [p / ".clot-ci" for p in projects]
+    saved = {p: p.lstat() for p in [*links, *map(Path, held)]}
+    recipes = [work / "store" / row["target"]["drv"] for row in initial]
+    assert all(p.is_file() for p in recipes)
+    store.collect(held, set())
+    assert not any(p.exists() for p in recipes)
+    for project, want in zip(projects, (probe, expected()), strict=True):
+        assert json.loads(invoke(work, [TOOLS / "node", PROBE, project / ".clot-ci"], job.env)) == want
+        assert not call(job, "install", project, "--frozen", fast=True)["changed"]
+        call(job, "proof", project, "--frozen", reject="run a full install")
+    restored = call(job, *batch)["installs"]
+    assert all(p.is_file() for p in recipes)
+    for folder, before, after, proof in zip(projects, initial, restored, proofs, strict=True):
+        assert not after["changed"] and after["target"] == before["target"]
+        assert call(job, "proof", folder, "--frozen") == proof
+    assert all(os.path.samestat(stamp, p.lstat()) for p, stamp in saved.items())
+    for link in links:
+        link.unlink()
+    assert len(call(job, "prune")["unregistered"]) == 2
+    store.collect(set(), held)
+    print("Restored both proofs after collection. Both leases and all six outputs kept their inodes.")
+
+
 def run(cli):
     with TemporaryDirectory(prefix="zone-gc-", dir=ROOT) as temp:
-        return exercise(cli, Path(temp))
+        result = exercise(cli, Path(temp))
+    with TemporaryDirectory(prefix="zone-gc-", dir=ROOT) as temp:
+        restore_proofs(cli, Path(temp))
+    return result
 
 
 if __name__ == "__main__":
