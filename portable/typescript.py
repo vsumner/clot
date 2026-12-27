@@ -231,17 +231,36 @@ def inventory(graph, paths, *, local=None):
     return result
 
 
+def providers(graph):
+    spec, = graph["solution"]
+    consumers = {s["consumer"] for s in spec["compilations"]}
+    return {z["id"] for z in graph["zones"]} - consumers - {"root", "compiler"}
+
+
+def retained_projection(graph, tree):
+    row = {}
+    for name in providers(graph):
+        member = Path("packages") / name
+        target = os.readlink(tree / member)
+        root = Path(target).parent.parent
+        require(target == str(root / member), "wrong retained provider target")
+        row[name] = str(root)
+    return declaration_files(graph, row)
+
+
 def projection(graph, row, info):
+    require(row.keys() == providers(graph) and all(p in info for p in row.values()), "missing or extra provider")
+    return declaration_files(graph, row)
+
+
+def declaration_files(graph, row):
     from host import STORE
 
     spec, = graph["solution"]
-    consumers = {s["consumer"] for s in spec["compilations"]}
-    leaves = {z["id"] for z in graph["zones"]} - consumers - {"root", "compiler"}
-    require(row.keys() == leaves, "missing or extra provider")
     result = {}
     for name, path in row.items():
         root = Path(path)
-        require(path in info and root.parent == STORE and root.name.partition("-")[2] == "clot-zone-" + name,
+        require(root.parent == STORE and root.name.partition("-")[2] == "clot-zone-" + name,
                 "unverified declaration provider")
         prefix = "packages/" + name + "/"
         declarations = {}

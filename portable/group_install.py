@@ -69,6 +69,21 @@ def hold_providers(directory, pending, writer):
         link.unlink(missing_ok=True)
 
 
+def active_interfaces(job):
+    if job.old is None or not os.path.lexists(receipt_path(job.directory, job.graph.key)):
+        return None
+    from typescript import retained_projection
+
+    try:
+        row = job.graph.admission(job.directory)
+        if row["root"] != job.old.name:
+            return None
+        admitted(job.directory, row)
+    except (ValueError, KeyError, TypeError, OSError):
+        return None
+    return retained_projection(job.graph.product, job.old)
+
+
 def realize_many(directory, jobs, mirror, writer, expected=None):
     requests, pending = [], []
     for job in jobs.values():
@@ -77,7 +92,12 @@ def realize_many(directory, jobs, mirror, writer, expected=None):
         requests.append(dict(snapshot=json.dumps(packet), mirror=str(root),
                              expected=str(STORE / expected) if expected else ""))
         if any(s.get("compilations") for s in job.graph.product.get("solution", [])):
-            pending.append((job, requests[-1]))
+            held = active_interfaces(job)
+            if held is None:
+                pending.append((job, requests[-1]))
+            else:
+                requests[-1]["interfaces"] = held
+                requests[-1]["expected"] = requests[-1]["expected"] or str(job.old)
     with hold_providers(directory, pending, writer):
         publish_batch(directory, jobs, requests, writer)
 

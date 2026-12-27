@@ -1,9 +1,11 @@
 """Kill a frozen replacement, then collect only the disposable TypeScript store."""
 import json
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from branch_profile import TRACE
 from fixture import ROOT
 from interruption import paused
 from isolated import Scratch
@@ -37,6 +39,21 @@ def crossed_inputs(job, west, east, install):
     assert not list(job.roots.glob(".candidate-*"))
     call(job, "proof", west, "--frozen", reject="admission")
     print("Rejected mismatched compiler inputs and a racing implementation edit before publication.")
+
+
+def full_replay(job, west, east, mirror, *, phases, verified, changed=False):
+    result = subprocess.run([sys.executable, "-ISB", "-c", TRACE, job.cli, "install-many", "--frozen",
+                             "--nix", "--mirror", mirror, west, east], env=job.env,
+                            capture_output=True, timeout=90)
+    assert result.returncode == 0, result.stderr[-1200:]
+    data = json.loads(result.stdout)
+    rows = data["result"]["installs"]
+    assert [r["changed"] for r in rows] == [changed, False] and all(r["route"] == "nix" for r in rows)
+    for key in ("nix build", "nix path-info", "nix store"):
+        assert data["spans"][key]["calls"] == phases
+    for key in ("verify", "admit"):
+        assert data["spans"][key]["calls"] == verified
+    assert data["spans"]["publish"]["calls"] == 2
 
 
 def exercise(cli, work):
@@ -82,6 +99,25 @@ def exercise(cli, work):
     held = backing | set(original.values())
     assert len(backing) == 2 and len(held) == 5
     collect("shared", held, set())
+    full_replay(job, west, east, mirror, phases=1, verified=1)
+    record, = (p for p in job.roots.glob(".admission-*.json")
+               if json.loads(p.read_bytes())["payload"]["target"]["root"] == Path(original["root"]).name)
+    saved = record.read_bytes()
+    for corrupt in (None, b"invalid receipt", b"[" * 1500 + b"]" * 1500):
+        if corrupt:
+            record.write_bytes(corrupt)
+        else:
+            record.unlink()
+        full_replay(job, west, east, mirror, phases=2, verified=1)
+        assert record.read_bytes() == saved
+    wrong = "x" * 32 + "-clot-zones-tree"
+    call(job, "install", west, "--frozen", "--nix", "--mirror", mirror, "--expect", wrong,
+         reject="selected derivation differs")
+    (mirror / archive.name).write_bytes(b"wrong archive")
+    call(job, "install", west, "--frozen", "--nix", "--mirror", mirror, reject="archive integrity mismatch")
+    (mirror / archive.name).write_bytes(archive.read_bytes())
+    assert verify(west, expected()) == verify(east, expected()) == shared
+    print("An active replay verified the full closure. Missing and invalid admissions required both phases.")
 
     (west / "packages/package-a/dist/index.d.ts").unlink()
     call(job, "proof", west, "--live", "--compare-ci", reject="incomplete TypeScript output")
@@ -145,7 +181,7 @@ def exercise(cli, work):
     probe(west / ".clot-ci", wanted)
     assert call(job, "prune")["unregistered"] == []
     collect("discard-provider", held | pending, interim)
-    call(job, *install)
+    full_replay(job, west, east, mirror, phases=2, verified=2, changed=True)
     rebound = verify(west, third)
     paths = rebound["ci"]["outputs"]
     assert paths["compile:package-b"] == original["compile:package-b"]
@@ -154,7 +190,8 @@ def exercise(cli, work):
     assert len(remaining) == 5 and len(remaining - held) == 2
     assert call(job, "prune")["unregistered"] == [staged.name]
     collect("rebound", held | remaining, pending)
-    assert verify(east, expected()) == shared
+    full_replay(job, west, east, mirror, phases=1, verified=2)
+    assert verify(west, third) == rebound and verify(east, expected()) == shared
     release(east)
     assert call(job, "prune")["unregistered"] == [Path(original["root"]).name]
     collect("release-east", remaining, held - remaining)

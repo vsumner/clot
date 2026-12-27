@@ -10,6 +10,7 @@ from live_checks import call, change
 from ts_cases import BAR_DECLARATION, EXTRA, forwarding, variant
 from ts_fixture import (A, B, BASE_OUTPUT, LAB, MIRROR, Native, PROBE, SRI, TOOLS, emitted, expected,
                         identity, invoke, prepare, sha, unmodified, write)
+from ts_multiple import multiple_consumers
 from ts_surface import missing_input, reference_redirect
 from zones import Experiment
 
@@ -304,6 +305,7 @@ def qualification(cli, work):
     forwarding_edits(run, native, original)
     reference_redirect(run, native, original)
     missing_input(run, native, original)
+    multiple_consumers(run, native, original, checked["ci"]["outputs"])
     print(f"PASS  pnpm {native.pnpm}, Node {native.node}, TypeScript 5.8.3, 16 baseline outputs {BASE_OUTPUT}")
 
 
