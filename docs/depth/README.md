@@ -76,7 +76,7 @@ clot_depth_pair leaf 100 --jobs 8
 ./check --depth-results --fresh --html
 ```
 
-For a repeat with reversed first order, add `--reverse` to a `pairs` command. Repeats have separate receipts and do not replace the original series. `--fresh` skips only the recorded digest catalog. The internal checks on measurements and identities still apply.
+For a repeat with reversed first order, add `--reverse` to a `pairs` command. Repeats have separate receipts and do not replace the original series. `--fresh` skips only the recorded digest catalog. The internal checks on measurements and identities still apply. The summary alone checks recorded relationships. Use `--fresh --kept all` to compare those records with the actual files, Nix paths and per-checkout bindings.
 
 ## Small end-to-end check
 
@@ -84,11 +84,15 @@ After the bootstrap, `fetch` and `check` steps above, this shorter sequence test
 
 ```sh
 set -eu
+./check --depth native types 4
+./check --depth qualify types 4
 ./check --depth native leaf 4 --uneven
 ./check --depth qualify leaf 4 --uneven
 ./check --depth profile leaf 4 --uneven --control cost
 ./check --depth pairs leaf 4 --uneven --control cost
 ```
+
+The `types 4` case checks a deliberately stale native type and temporarily replaces a live declaration with a sibling’s file in newly created checkouts. The retained review keeps the original files intact and compares a branch to its sibling’s expected type instead.
 
 The harness refuses to overwrite scaled or timed receipts. It binds the native, daemon, trace and timing stages to the same Git revision. Start again in a separate checkout when switching revisions.
 

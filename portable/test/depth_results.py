@@ -8,6 +8,7 @@ import sys
 from depth_counts import ARMS
 from depth_evidence import check_daemon, check_native, paired, series
 from depth_fixture import LAB
+from depth_paths import TOOLS, slot
 from fixture import ROOT
 from ts_fixture import identity
 
@@ -73,6 +74,23 @@ def evaluate(native, daemon, tests):
                             linked=native["size"], treeProbes=2 * native["size"], lock=native["focusedLock"]))
 
 
+def check_extension(plain, extended):
+    native, baseline, _ = plain
+    wide, expanded, _ = extended
+    assert native["kind"] == wide["kind"] and wide["edits"].items() <= native["edits"].items()
+    for arm, data in expanded["arms"].items():
+        initial = baseline["arms"][arm]
+        before = {"base": initial["initial"], **initial["outputs"]}
+        after = {"base": data["initial"], **data["outputs"]}
+        keys = [*TOOLS, *(slot(name, arm == "layered") for name in ("utils", "core", "dom"))]
+        for edit, fields in after.items():
+            assert fields["root"] != before[edit]["root"]
+            for key in keys:
+                assert fields[key] == before[edit][key], ("upstream path changed", arm, edit, key)
+        for edit, target in data["targets"].items():
+            assert all(target[k] != initial["targets"][edit][k] for k in ("drv", "plan_sha256"))
+
+
 def check_coverage(records):
     reference = records["mixed-100"][0]
     wide = records["mixed-100-uneven"][0]
@@ -96,6 +114,8 @@ def check_coverage(records):
         mixed, pure = (records[k][1]["branches"] for k in ("mixed-100", name))
         common = {key for key in mixed if mixed[key] == pure[key]}
         assert len(common) == 25
+    check_extension(records["mixed-100"], records["mixed-100-uneven"])
+    check_extension(records["leaf-100"], records[COST])
 
 
 def faults(records):
@@ -146,6 +166,13 @@ def faults(records):
     trace, (run, *_) = tests["cost", 4]
     count += rejected(run, lambda v: series(n, d, trace, v, control="cost", jobs=4), [
         (("samples", 0, "providerKeys"), 0), (("samples", 1, "stats", "new", "heavy"), 20)])
+    extended = records["mixed-100-uneven"]
+    paths = extended[1]["arms"]["layered"]["outputs"]
+    crossed = deepcopy(paths)
+    a, b = crossed["edit-004"], crossed["edit-008"]
+    a["compile:core"], b["compile:core"] = b["compile:core"], a["compile:core"]
+    count += rejected(extended, lambda row: check_extension(records["mixed-100"], row), [
+        ((1, "arms", "layered", "outputs"), crossed)])
     print("Rejected", count, "deliberately altered observations, preflights and timing records.")
 
 
@@ -170,7 +197,6 @@ def display(matrix):
 
 def bindings(native, daemon):
     from depth_evidence import edits
-    from depth_paths import slot
 
     def fields(arm, row):
         place = daemon["arms"][arm]
