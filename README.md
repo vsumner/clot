@@ -2,6 +2,19 @@
 
 Clot is an experimental JavaScript package manager in [Blood](https://github.com/anomalyco/blood). It reads an existing npm, pnpm or Bun lock and uses Nix to build an isolated `node_modules` tree from local archives. The native managers still resolve dependencies.
 
+## Seven consumers across 100 worktrees
+
+In the [consumer study](docs/consumer-fanout.md), seven TypeScript packages depended on one local producer. Across 100 mixed edits, moving from direct builds to declaration-based reuse cut new consumer compilations from **580 to 440**. Median batch time fell from **61.76 s to 47.87 s** at four Nix jobs. A repeat with the opposite starting order saved 23.0% by paired time.
+
+Changing only the producer’s return annotation forced all 700 consumer compilations. Both workloads matched fresh offline pnpm builds across 12,880 generated files per view. The [interactive report](docs/consumer-fanout.md) separates the effect of the compilation key from other installer changes.
+
+```sh
+./check --fan-results --faults
+./check --fan-results --html
+```
+
+Open `.lab/portable/fanout-review.html` to compare one, two, four or seven consumers and inspect individual branches. The study uses controlled variants of one public project on Apple Silicon.
+
 ## One compilation, twenty different runtime results
 
 In a [public TypeScript workspace](docs/declaration-reuse.md), twenty branches changed what a local dependency printed while keeping its declarations intact. All twenty reused one Nix compilation of their consumer. Each frozen tree loaded the right implementation. Across 100 mixed edits, Clot compiled the consumer 80 times after the shared initial build. The original builder compiled it 100 times.

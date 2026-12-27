@@ -2,7 +2,7 @@
 
 After one common install, Clot skipped **20 of 100 consumer compilations** in the mixed trial. Each worktree ran the right producer. When only the producer’s return annotation changed, Clot compiled all 100 consumers even though every JavaScript file was identical. Both trials matched fresh pnpm builds on Apple Silicon.
 
-Keep the split experimental. It cut median install time by 10.7% for mixed edits and cost extra time when every declaration changed. The next test should vary how many consumers depend on each producer and measure when reuse pays for the second Nix evaluation.
+Keep the split experimental. It cut median install time by 10.7% for mixed edits and cost extra time when every declaration changed. The [follow-up study](consumer-fanout.md) varies the number of consumers per producer and measures when reuse pays for the second Nix evaluation.
 
 In the [public workspace](https://github.com/HaasStefan/my-pnpm-workspace/tree/ee8b2ed9e0a24ad0243947f42cefdd423743980c), package B imports package A. These two mixed edits change the greeting in A. The columns show the first seven characters of the Nix store hashes and the second line Node printed.
 
