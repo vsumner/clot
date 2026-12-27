@@ -264,11 +264,16 @@ def inspect_recipes(data, entries, recipes):
 
 
 def store(data):
+    sizes = {}
+
+    def inspect(entries, recipes, info):
+        if data["schema"] == 2:
+            inspect_recipes(data, entries, recipes)
+        for path, row in info.items():
+            sizes[path] = row["narSize"]
+            assert sizes[path] > 0
+
     targets = [data["live"], *(row["ci"] for row in data["records"].values())]
-    inspect = None
-    if data["schema"] == 2:
-        from functools import partial
-        inspect = partial(inspect_recipes, data)
     info, covers = check_store({row["root"]: row for row in targets}, inspect=inspect)
     live = data["live"]["root"]
     samples = []
@@ -287,7 +292,8 @@ def store(data):
         assert inventory == data["initial"]["artifacts"] | row["changedOutputs"]
         relevant = [r for r in spec["files"] if not r["key"].startswith("packages/package-a/src/")]
         samples.append(([graph["system"], paths["compiler"], relevant], inventory))
-    return len(info), compare_keys(samples)
+    return dict(verifiedPaths=len(info), keyComparison=compare_keys(samples),
+                narBytes=sum(sizes.values()), sharedNarBytes=sum(sizes[p] for p in covers[live]))
 
 
 def kept(folder, data):
@@ -371,8 +377,15 @@ def results(args):
                 assert data[key] == full[key]
             assert all(row == full["records"][name] for name, row in data["records"].items())
         counts = group[100]
+        if split and not args.fresh:
+            from ts_measurements import paired, warm
+            runs = json.loads((DATA / "split" / f"pairs-{prefix}-100-5.json").read_bytes())
+            original = read(prefix, 100)
+            counts["paired"] = paired(runs, original, full, counts)
+            replays = json.loads((DATA / "split" / f"replay-{prefix}.json").read_bytes())
+            counts["warm"] = warm(replays, original, full)
         if args.live:
-            counts["verifiedPaths"], counts["keyComparison"] = store(full)
+            counts.update(store(full))
             assert counts["verifiedPaths"] == counts["paths"]
             assert counts["keyComparison"][".d.ts"]["conflicting"] == 0
             assert counts["keyComparison"][".js"]["mostOutputs"] == (100 if prefix == "types" else 1)
@@ -409,6 +422,14 @@ def display(summary):
         print(f"  {last['compilations']} retained B compilations, {last['reused']} branches used the seed.")
         for key, cost in last["replayMs"].items():
             print(f"  {key:<16} {cost['median']:7.1f} ms  ({cost['low']:.1f} to {cost['high']:.1f}, n={cost['n']})")
+        if "paired" in last:
+            for arm, ms in last["paired"]["ms"].items():
+                work = last["paired"]["builds"][arm]
+                print(f"  {arm:<7} {work['consumer']:3} new B compiles, {work['builds']} builds   "
+                      f"{ms['median']:7.1f} ms  ({ms['low']:.1f} to {ms['high']:.1f}, n=5)")
+            for route, arms in last["warm"].items():
+                times = "   ".join(f"{key} {v['median']:.1f} ms" for key, v in arms.items())
+                print(f"  daemon {route:<9} {times}   (n=5 each, zero builds)")
         if "verifiedPaths" in last:
             print(f"  Rechecked {last['verifiedPaths']} Nix paths and their derivations.")
             for suffix, report in last["keyComparison"].items():
@@ -423,6 +444,10 @@ def display(summary):
           f"including {mixed['declarations'] + typed['declarations']} declarations.")
     print(f"Only the live backing and compiler were shared across studies. "
           f"The two groups held {mixed['paths'] + typed['paths'] - 2} distinct Nix paths.")
+    if "narBytes" in mixed:
+        assert mixed["sharedNarBytes"] == typed["sharedNarBytes"]
+        total = mixed["narBytes"] + typed["narBytes"] - mixed["sharedNarBytes"]
+        print(f"Combined uncompressed NAR size, counting each path once, {total:,} bytes.")
 
 
 if __name__ == "__main__":

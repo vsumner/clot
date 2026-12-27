@@ -136,8 +136,11 @@ def forwarding_edits(run, native, original):
     live = write(run.work / "forwarding", base)
     first = install(run, live, "--live")
     before = None
-    for value in ("shared", "edited", "narrow"):
+    for label in ("shared", "edited", "line-shift", "narrow"):
+        value = "edited" if label == "line-shift" else label
         source = base[A].replace(b"return 'shared'", f"return '{value}'".encode())
+        if label == "line-shift":
+            source = b"\n" + source
         if value == "narrow":
             source = source.replace(b"(): string", b"(): 'narrow'")
         files = {**base, A: source}
@@ -150,7 +153,7 @@ def forwarding_edits(run, native, original):
             retained = call(run, "install", live, "--live", fast=True)
             assert not retained["changed"] and retained["target"] == first["target"]
         unmodified(live, files)
-        control = write(run.work / ("native-" + value), files)
+        control = write(run.work / ("native-" + label), files)
         native.install(control, files)
         native.build(control)
         native.build(live, force=before is None)
@@ -167,7 +170,11 @@ def forwarding_edits(run, native, original):
             assert current["outputs"]["package-b"] == current["outputs"]["root"]
             key = "compile:package-b"
             assert (before["outputs"][key] == current["outputs"][key]) == (value == "edited")
-            if value == "edited":
+            if label == "line-shift":
+                stem = "packages/package-a/dist/lib/hello-world"
+                assert delta == {stem + ".js.map", stem + ".d.ts.map"}, delta
+                print("Changing only emitted maps reused B's compilation and bound the new producer.")
+            elif label == "edited":
                 js = "packages/package-a/dist/lib/hello-world.js"
                 assert delta == {js, js + ".map"}, delta
                 source_map = json.loads((live / (js + ".map")).read_bytes())
@@ -186,7 +193,8 @@ def forwarding_edits(run, native, original):
 
 
 def report_controls():
-    from ts_results import read, validate, validate_pair
+    from ts_results import DATA, read, validate, validate_pair
+    from ts_measurements import paired, warm
 
     def refused(data, typed):
         try:
@@ -220,6 +228,31 @@ def report_controls():
     else:
         raise AssertionError("copied consumer path accepted")
     print("Rejected crossed branches, a copied consumer path, a missing phase and an impossible elapsed time.")
+    for prefix, left, right, key in (("ts", "edit-003", "edit-008", "package-b"),
+                                     ("ts", "edit-003", "edit-002", "compile:package-b"),
+                                     ("types", "edit-099", "edit-100", "compile:package-b")):
+        trial = read(prefix, 100, split=True)
+        validate(trial, 100, prefix == "types")
+        rows = trial["records"]
+        assert rows[left]["outputs"][key] != rows[right]["outputs"][key]
+        rows[left]["outputs"][key] = rows[right]["outputs"][key]
+        refused(trial, prefix == "types")
+    print("Rejected a crossed runtime, a missed declaration reuse and a collapsed type-sensitive compile.")
+    direct, split = read("ts", 100), read("ts", 100, split=True)
+    counts = validate(split, 100, False)
+    for check, file, args, key, value in (
+        (paired, "pairs-ts-100-5", [counts], "newB", 79),
+        (warm, "replay-ts", [], "builds", 1),
+    ):
+        run = json.loads((DATA / "split" / (file + ".json")).read_bytes())
+        check(run, direct, split, *args)
+        run["samples"][-1][key] = value
+        try:
+            check(run, direct, split, *args)
+        except AssertionError:
+            continue
+        raise AssertionError("false work count accepted")
+    print("Rejected an extra claimed reuse and a build in a zero-build replay.")
 
 
 def qualification(cli, work):

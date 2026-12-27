@@ -1,0 +1,531 @@
+{
+  "source": {
+    "head": "2cf6e74a7e6d27d288dc377f60b8eba3440d18a9",
+    "dirty": false
+  },
+  "tools": {
+    "direct": "/nix/store/wqx1v6xhgy5wlr4vk1wfh0g736cm0bg7-clot-portable/bin/clot",
+    "split": "/nix/store/snkaxk53lr2jvhd6qk761kzbv98l7vxy-clot-portable/bin/clot"
+  },
+  "oracle": "54bc04f6add16840d3565e6af66d925dd33262b29bab2caee681e4d97c38caba",
+  "size": 100,
+  "typeEdits": true,
+  "jobs": 4,
+  "coresPerJob": 1,
+  "cores": 18,
+  "store": "fresh local",
+  "profiled": false,
+  "samples": [
+    {
+      "pair": 1,
+      "arm": "direct",
+      "seed": {
+        "ms": 1265.015,
+        "cpuMs": 1467.726,
+        "builds": 4,
+        "code": 0,
+        "load": [
+          5.97509765625,
+          6.11669921875,
+          5.37255859375
+        ],
+        "endLoad": [
+          5.73681640625,
+          6.06494140625,
+          5.3583984375
+        ],
+        "checked": 100,
+        "targets": "9a6827f258fea74ea948f198c09b72af5dae8b8f6ff530f226d3d09f8c5b1460",
+        "derivations": "1c4f3ce03f2fe3bbea2b8b254cf88bbb4cd60fd21263771c7fb7a3dd19a1d6be"
+      },
+      "edits": {
+        "ms": 20058.922,
+        "cpuMs": 107022.39,
+        "builds": 300,
+        "code": 0,
+        "load": [
+          5.73681640625,
+          6.06494140625,
+          5.3583984375
+        ],
+        "endLoad": [
+          9.490234375,
+          6.8623046875,
+          5.65771484375
+        ],
+        "checked": 100,
+        "targets": "a2fbaca422055836c226f07753961da39267b91b8d7f697b6b8a838118d419aa",
+        "derivations": "32f356c06b7cb66e9e489017812524ac869ce44f454952b7b5d1c197ba4c2f55"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 0,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    },
+    {
+      "pair": 1,
+      "arm": "split",
+      "seed": {
+        "ms": 1466.949,
+        "cpuMs": 1733.453,
+        "builds": 5,
+        "code": 0,
+        "load": [
+          9.033203125,
+          6.85009765625,
+          5.66748046875
+        ],
+        "endLoad": [
+          9.033203125,
+          6.85009765625,
+          5.66748046875
+        ],
+        "checked": 100,
+        "targets": "892a089d34c771b486281abc0798a5a86bccf84b2e644194f11590f700a38d99",
+        "derivations": "6fe9393a698c365f85f9588e0bc90e1b783aad9c4b5aa088fa2fc7052a3cbf4b"
+      },
+      "edits": {
+        "ms": 20227.621,
+        "cpuMs": 110601.32,
+        "builds": 301,
+        "code": 0,
+        "load": [
+          9.033203125,
+          6.85009765625,
+          5.66748046875
+        ],
+        "endLoad": [
+          8.32275390625,
+          6.8271484375,
+          5.685546875
+        ],
+        "checked": 100,
+        "targets": "c7120d4dfb5d75e8913a755fb0a30cb6c4f0b11f5c5df19b0961b0682d4533e3",
+        "derivations": "ddb1342fc77924f431c4fc2e054022c55306522786685f1a98bd41009bfff059"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 1,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    },
+    {
+      "pair": 2,
+      "arm": "split",
+      "seed": {
+        "ms": 1508.483,
+        "cpuMs": 1738.414,
+        "builds": 5,
+        "code": 0,
+        "load": [
+          8.6123046875,
+          6.93212890625,
+          5.7353515625
+        ],
+        "endLoad": [
+          8.6123046875,
+          6.93212890625,
+          5.7353515625
+        ],
+        "checked": 100,
+        "targets": "892a089d34c771b486281abc0798a5a86bccf84b2e644194f11590f700a38d99",
+        "derivations": "6fe9393a698c365f85f9588e0bc90e1b783aad9c4b5aa088fa2fc7052a3cbf4b"
+      },
+      "edits": {
+        "ms": 19835.623,
+        "cpuMs": 109049.127,
+        "builds": 301,
+        "code": 0,
+        "load": [
+          9.36376953125,
+          7.11572265625,
+          5.80712890625
+        ],
+        "endLoad": [
+          10.12353515625,
+          7.38818359375,
+          5.9267578125
+        ],
+        "checked": 100,
+        "targets": "c7120d4dfb5d75e8913a755fb0a30cb6c4f0b11f5c5df19b0961b0682d4533e3",
+        "derivations": "ddb1342fc77924f431c4fc2e054022c55306522786685f1a98bd41009bfff059"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 1,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    },
+    {
+      "pair": 2,
+      "arm": "direct",
+      "seed": {
+        "ms": 1313.868,
+        "cpuMs": 1473.23,
+        "builds": 4,
+        "code": 0,
+        "load": [
+          9.18798828125,
+          7.2763671875,
+          5.90380859375
+        ],
+        "endLoad": [
+          9.18798828125,
+          7.2763671875,
+          5.90380859375
+        ],
+        "checked": 100,
+        "targets": "9a6827f258fea74ea948f198c09b72af5dae8b8f6ff530f226d3d09f8c5b1460",
+        "derivations": "1c4f3ce03f2fe3bbea2b8b254cf88bbb4cd60fd21263771c7fb7a3dd19a1d6be"
+      },
+      "edits": {
+        "ms": 18451.667,
+        "cpuMs": 102318.232,
+        "builds": 300,
+        "code": 0,
+        "load": [
+          9.18798828125,
+          7.2763671875,
+          5.90380859375
+        ],
+        "endLoad": [
+          8.9306640625,
+          7.3388671875,
+          5.95751953125
+        ],
+        "checked": 100,
+        "targets": "a2fbaca422055836c226f07753961da39267b91b8d7f697b6b8a838118d419aa",
+        "derivations": "32f356c06b7cb66e9e489017812524ac869ce44f454952b7b5d1c197ba4c2f55"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 0,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    },
+    {
+      "pair": 3,
+      "arm": "direct",
+      "seed": {
+        "ms": 1344.177,
+        "cpuMs": 1548.366,
+        "builds": 4,
+        "code": 0,
+        "load": [
+          8.29541015625,
+          7.2333984375,
+          5.92822265625
+        ],
+        "endLoad": [
+          8.111328125,
+          7.212890625,
+          5.92822265625
+        ],
+        "checked": 100,
+        "targets": "9a6827f258fea74ea948f198c09b72af5dae8b8f6ff530f226d3d09f8c5b1460",
+        "derivations": "1c4f3ce03f2fe3bbea2b8b254cf88bbb4cd60fd21263771c7fb7a3dd19a1d6be"
+      },
+      "edits": {
+        "ms": 19058.917,
+        "cpuMs": 103839.427,
+        "builds": 300,
+        "code": 0,
+        "load": [
+          8.111328125,
+          7.212890625,
+          5.92822265625
+        ],
+        "endLoad": [
+          7.89501953125,
+          7.2158203125,
+          5.9580078125
+        ],
+        "checked": 100,
+        "targets": "a2fbaca422055836c226f07753961da39267b91b8d7f697b6b8a838118d419aa",
+        "derivations": "32f356c06b7cb66e9e489017812524ac869ce44f454952b7b5d1c197ba4c2f55"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 0,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    },
+    {
+      "pair": 3,
+      "arm": "split",
+      "seed": {
+        "ms": 1512.271,
+        "cpuMs": 1776.941,
+        "builds": 5,
+        "code": 0,
+        "load": [
+          7.5029296875,
+          7.1455078125,
+          5.9404296875
+        ],
+        "endLoad": [
+          7.14208984375,
+          7.07666015625,
+          5.9228515625
+        ],
+        "checked": 100,
+        "targets": "892a089d34c771b486281abc0798a5a86bccf84b2e644194f11590f700a38d99",
+        "derivations": "6fe9393a698c365f85f9588e0bc90e1b783aad9c4b5aa088fa2fc7052a3cbf4b"
+      },
+      "edits": {
+        "ms": 18922.142,
+        "cpuMs": 105984.973,
+        "builds": 301,
+        "code": 0,
+        "load": [
+          7.14208984375,
+          7.07666015625,
+          5.9228515625
+        ],
+        "endLoad": [
+          7.81298828125,
+          7.23291015625,
+          6.00439453125
+        ],
+        "checked": 100,
+        "targets": "c7120d4dfb5d75e8913a755fb0a30cb6c4f0b11f5c5df19b0961b0682d4533e3",
+        "derivations": "ddb1342fc77924f431c4fc2e054022c55306522786685f1a98bd41009bfff059"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 1,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    },
+    {
+      "pair": 4,
+      "arm": "split",
+      "seed": {
+        "ms": 1406.7,
+        "cpuMs": 1636.144,
+        "builds": 5,
+        "code": 0,
+        "load": [
+          7.26708984375,
+          7.12939453125,
+          5.974609375
+        ],
+        "endLoad": [
+          7.26708984375,
+          7.12939453125,
+          5.974609375
+        ],
+        "checked": 100,
+        "targets": "892a089d34c771b486281abc0798a5a86bccf84b2e644194f11590f700a38d99",
+        "derivations": "6fe9393a698c365f85f9588e0bc90e1b783aad9c4b5aa088fa2fc7052a3cbf4b"
+      },
+      "edits": {
+        "ms": 18202.266,
+        "cpuMs": 103850.037,
+        "builds": 301,
+        "code": 0,
+        "load": [
+          7.40576171875,
+          7.16015625,
+          5.9921875
+        ],
+        "endLoad": [
+          6.80517578125,
+          7.04833984375,
+          5.9794921875
+        ],
+        "checked": 100,
+        "targets": "c7120d4dfb5d75e8913a755fb0a30cb6c4f0b11f5c5df19b0961b0682d4533e3",
+        "derivations": "ddb1342fc77924f431c4fc2e054022c55306522786685f1a98bd41009bfff059"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 1,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    },
+    {
+      "pair": 4,
+      "arm": "direct",
+      "seed": {
+        "ms": 1295.316,
+        "cpuMs": 1467.2,
+        "builds": 4,
+        "code": 0,
+        "load": [
+          6.98046875,
+          7.08056640625,
+          5.9970703125
+        ],
+        "endLoad": [
+          6.98046875,
+          7.08056640625,
+          5.9970703125
+        ],
+        "checked": 100,
+        "targets": "9a6827f258fea74ea948f198c09b72af5dae8b8f6ff530f226d3d09f8c5b1460",
+        "derivations": "1c4f3ce03f2fe3bbea2b8b254cf88bbb4cd60fd21263771c7fb7a3dd19a1d6be"
+      },
+      "edits": {
+        "ms": 18102.523,
+        "cpuMs": 101861.889,
+        "builds": 300,
+        "code": 0,
+        "load": [
+          6.98046875,
+          7.08056640625,
+          5.9970703125
+        ],
+        "endLoad": [
+          7.3583984375,
+          7.16943359375,
+          6.05419921875
+        ],
+        "checked": 100,
+        "targets": "a2fbaca422055836c226f07753961da39267b91b8d7f697b6b8a838118d419aa",
+        "derivations": "32f356c06b7cb66e9e489017812524ac869ce44f454952b7b5d1c197ba4c2f55"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 0,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    },
+    {
+      "pair": 5,
+      "arm": "direct",
+      "seed": {
+        "ms": 1311.332,
+        "cpuMs": 1464.001,
+        "builds": 4,
+        "code": 0,
+        "load": [
+          7.00927734375,
+          7.10009765625,
+          6.0361328125
+        ],
+        "endLoad": [
+          6.68798828125,
+          7.03173828125,
+          6.01806640625
+        ],
+        "checked": 100,
+        "targets": "9a6827f258fea74ea948f198c09b72af5dae8b8f6ff530f226d3d09f8c5b1460",
+        "derivations": "1c4f3ce03f2fe3bbea2b8b254cf88bbb4cd60fd21263771c7fb7a3dd19a1d6be"
+      },
+      "edits": {
+        "ms": 17757.841,
+        "cpuMs": 101712.496,
+        "builds": 300,
+        "code": 0,
+        "load": [
+          6.68798828125,
+          7.03173828125,
+          6.01806640625
+        ],
+        "endLoad": [
+          7.0263671875,
+          7.091796875,
+          6.06298828125
+        ],
+        "checked": 100,
+        "targets": "a2fbaca422055836c226f07753961da39267b91b8d7f697b6b8a838118d419aa",
+        "derivations": "32f356c06b7cb66e9e489017812524ac869ce44f454952b7b5d1c197ba4c2f55"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 0,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    },
+    {
+      "pair": 5,
+      "arm": "split",
+      "seed": {
+        "ms": 1419.939,
+        "cpuMs": 1646.09,
+        "builds": 5,
+        "code": 0,
+        "load": [
+          7.18408203125,
+          7.123046875,
+          6.080078125
+        ],
+        "endLoad": [
+          7.18408203125,
+          7.123046875,
+          6.080078125
+        ],
+        "checked": 100,
+        "targets": "892a089d34c771b486281abc0798a5a86bccf84b2e644194f11590f700a38d99",
+        "derivations": "6fe9393a698c365f85f9588e0bc90e1b783aad9c4b5aa088fa2fc7052a3cbf4b"
+      },
+      "edits": {
+        "ms": 19753.466,
+        "cpuMs": 108321.78,
+        "builds": 301,
+        "code": 0,
+        "load": [
+          7.0087890625,
+          7.08740234375,
+          6.07373046875
+        ],
+        "endLoad": [
+          7.0986328125,
+          7.11279296875,
+          6.1005859375
+        ],
+        "checked": 100,
+        "targets": "c7120d4dfb5d75e8913a755fb0a30cb6c4f0b11f5c5df19b0961b0682d4533e3",
+        "derivations": "ddb1342fc77924f431c4fc2e054022c55306522786685f1a98bd41009bfff059"
+      },
+      "files": 1600,
+      "roots": 100,
+      "newA": 100,
+      "newB": 100,
+      "indexes": 1,
+      "runtimeLoads": 200,
+      "producerPaths": "d64980f35f6510f92354536db2a1ebb00bb6f78915d39a394dc32bfae48088df"
+    }
+  ],
+  "editedMs": {
+    "direct": {
+      "n": 5,
+      "median": 18451.667,
+      "low": 17757.841,
+      "high": 20058.922
+    },
+    "split": {
+      "n": 5,
+      "median": 19753.466,
+      "low": 18202.266,
+      "high": 20227.621
+    }
+  },
+  "splitMinusDirectMs": [
+    168.699,
+    1383.956,
+    -136.775,
+    99.743,
+    1995.625
+  ]
+}
