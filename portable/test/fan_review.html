@@ -202,8 +202,9 @@ const option = (id, value, title) => get(id).add(new Option(title, value));
 let mode = "installers", active = "mixed-7";
 function headline() {
   const mixed = study["mixed-7"][mode].runs[0], types = study["types-7"][mode].runs[0];
-  const timing = "Median time for 100 mixed edits with seven consumers fell from " +
-      seconds(mixed.edits[0])+" to "+seconds(mixed.edits[1])+" seconds.";
+  const baseline = mode==="keys" ? "the source key" : "direct builds";
+  const timing = "For 100 mixed edits with seven consumers, median times were " +
+      seconds(mixed.edits[0])+" seconds with "+baseline+" and "+seconds(mixed.edits[1])+" seconds with declaration reuse.";
   const crossover = k => [0,1,2,3,4,8,20].find(h => {
     const cell = study["h"+h+"-"+k][mode];
     return cell && cell.runs.length===2 && cell.call==="win";
@@ -216,8 +217,10 @@ function headline() {
         "Compare the repeated measurements at each width to find where savings first reach 5%.";
     say("lead", summary+" "+timing);
   } else if (mode==="parallel") {
-    say("lead", "With eight jobs and seven consumers, the first repeatable 5% saving took "+
-        crossover(7)+" edits out of 20 with unchanged declarations. "+timing);
+    const point = crossover(7);
+    const outcome = point===undefined ? "no repeated point cleared the 5% rule." :
+        "the first repeatable 5% saving took "+point+" edits out of 20 with unchanged declarations.";
+    say("lead", "With eight jobs and seven consumers, "+outcome+" "+timing);
   } else {
     say("lead", timing+" With four jobs, Clot skipped "+(mixed.consumers[0]-mixed.consumers[1])+
         " more compilations. On type-only edits, both installers ran all "+types.consumers[1]+" consumer builds.");
@@ -267,7 +270,7 @@ function detail() {
   const other = group.runs[1-index];
   say("context", (other ? "Other series "+pct(other.pct)+" ("+other.wins+"/6 faster). " : "One series. ")+
       (skipped ? skipped+" fewer consumer compilations." : "No consumer compilations skipped."));
-  say("why", (name==="types" ? "Every producer declaration changed. All consumers had to infer a new return type, even with identical JavaScript." :
+  say("why", (name==="types" ? "Each edit changed A’s return type. All consumers inferred a new return type, even with identical JavaScript." :
       name==="mixed" ? "Only the 20 implementation edits saved additional compilations. Changes confined to B already left the other consumers alone." :
       "All consumers forward A’s result. The same 20 JavaScript variants run at each stability level.")+
       " "+(skipped ? "Each skipped compilation still needs the correct runtime binding." : "Timing differences here include scheduling and measurement noise."));

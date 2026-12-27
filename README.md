@@ -4,9 +4,9 @@ Clot is an experimental JavaScript package manager in [Blood](https://github.com
 
 ## Seven consumers across 100 worktrees
 
-In the [consumer study](docs/consumer-fanout.md), seven TypeScript packages depended on one local producer. Across 100 mixed edits, moving from direct builds to declaration-based reuse cut new consumer compilations from **580 to 440**. Median batch time fell from **61.76 s to 47.87 s** at four Nix jobs. A repeat with the opposite starting order saved 23.0% by paired time.
+In the [consumer study](docs/consumer-fanout.md), seven TypeScript packages depended on one local producer. Across 100 mixed edits, moving from direct builds to declaration-based reuse cut new consumer compilations from **580 to 440**. Median batch time fell from **61.76 s to 47.87 s** at four Nix jobs. The median saving within matched pairs was 21.7%. Reversing the starting order yielded 23.0%.
 
-Changing only the producer’s return annotation forced all 700 consumer compilations. Both workloads matched fresh offline pnpm builds across 12,880 generated files per view. The [interactive report](docs/consumer-fanout.md) separates the effect of the compilation key from other installer changes.
+Changing only the producer’s return annotation forced all 700 consumer compilations. Both workloads matched fresh offline pnpm builds across 12,880 generated files per view. The [controlled comparison](docs/consumer-fanout.md#where-the-savings-start) isolates the effect of the compilation key.
 
 ```sh
 ./check --fan-results --faults
