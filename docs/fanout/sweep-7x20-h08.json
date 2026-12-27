@@ -1,0 +1,1523 @@
+{
+  "native": {
+    "inputs": "a6ffe7e3ae527d17e2d284a6a421e373802876b42f5cf6ed0e4282b5c3cb5e9b",
+    "lock": "d1d8277ff3925d7f195e8dd66f5ff73673d4ce0bbe353be5fe727eda1fbde09c",
+    "original": {
+      "packages/package-a/dist/index.d.ts": "3c84a82dec284219be41ebd3120f883bbd204d8f5f5a144186f8b7e4572e9be1",
+      "packages/package-a/dist/index.d.ts.map": "4c4e2dd99e0dd74e86cc4453bffe7e22dd14fcfa529ed01cee4c6b4693dce57d",
+      "packages/package-a/dist/index.js": "289fe193e21548a8a12ed86e9f7f7661d57a7a8eb57e3388a879153c48e9b731",
+      "packages/package-a/dist/index.js.map": "f4d8bebee5c8540164801f789495d1cefe8ef098bbc2506e790d633f032b35a5",
+      "packages/package-a/dist/lib/hello-world.d.ts": "379dfec3eab6dfee61fa89b8765c23189a41b6aa37255912ff7cbcb8ff5d1b26",
+      "packages/package-a/dist/lib/hello-world.d.ts.map": "f7092150c45c1104528131e8b6f54b57f8d0deb5322e9301462aa31a06bdfd30",
+      "packages/package-a/dist/lib/hello-world.js": "668654e74d196c49f5d25a471ba52fd9d945f2480540d9f5875eefb07c691001",
+      "packages/package-a/dist/lib/hello-world.js.map": "0b7a76bc3a46d1073881cf9c5bfa9a8ce41a6d1e1e1856951b9760796d5a4e6e",
+      "packages/package-b/dist/index.d.ts": "ed0c0871e5511ee217002ee6d91c80acf3ea26ce0be10d459a2bbcaa3ad14f56",
+      "packages/package-b/dist/index.d.ts.map": "96db407fefac14bbb50ccdcb8d3d693611d2c144b62268de8029bd4bdbbe9687",
+      "packages/package-b/dist/index.js": "88dc52d6593b10850e7b83a83f74e5d7c07d972223f813af99486b30b1d8859e",
+      "packages/package-b/dist/index.js.map": "f7872bb7d3ee0ab32d00a00353449606ec639960a0b480640a884de13b40ab0c",
+      "packages/package-b/dist/lib/bar.d.ts": "798d3a6d4a28bbc4f686fe434b4b004164432776fa1bdd40725643a54b766606",
+      "packages/package-b/dist/lib/bar.d.ts.map": "8e1394aef0710ed9f1ea6ec6adfdcb089621f56d3083b0c25b969b469472d77a",
+      "packages/package-b/dist/lib/bar.js": "e412a1a6d0b5bdf953e4bc65d1408e30cac3f2e21e84060d59d79e79de5618e1",
+      "packages/package-b/dist/lib/bar.js.map": "1189dddb8ced47033c80db9d72f6cafc318f50924310d8e2d3f28a47ff6e1dbb",
+      "packages/package-c/dist/index.d.ts": "ed0c0871e5511ee217002ee6d91c80acf3ea26ce0be10d459a2bbcaa3ad14f56",
+      "packages/package-c/dist/index.d.ts.map": "96db407fefac14bbb50ccdcb8d3d693611d2c144b62268de8029bd4bdbbe9687",
+      "packages/package-c/dist/index.js": "88dc52d6593b10850e7b83a83f74e5d7c07d972223f813af99486b30b1d8859e",
+      "packages/package-c/dist/index.js.map": "f7872bb7d3ee0ab32d00a00353449606ec639960a0b480640a884de13b40ab0c",
+      "packages/package-c/dist/lib/bar.d.ts": "798d3a6d4a28bbc4f686fe434b4b004164432776fa1bdd40725643a54b766606",
+      "packages/package-c/dist/lib/bar.d.ts.map": "8e1394aef0710ed9f1ea6ec6adfdcb089621f56d3083b0c25b969b469472d77a",
+      "packages/package-c/dist/lib/bar.js": "3a07c07b520b7ba952014648470e804e0b6b6c6418097b4da7707c93b475fc75",
+      "packages/package-c/dist/lib/bar.js.map": "f8c2fad85a1d4f2ee8a2ddd8fcb1bd79cca3b13d9a5835143b56e8e295c1a3ee",
+      "packages/package-d/dist/index.d.ts": "ed0c0871e5511ee217002ee6d91c80acf3ea26ce0be10d459a2bbcaa3ad14f56",
+      "packages/package-d/dist/index.d.ts.map": "96db407fefac14bbb50ccdcb8d3d693611d2c144b62268de8029bd4bdbbe9687",
+      "packages/package-d/dist/index.js": "88dc52d6593b10850e7b83a83f74e5d7c07d972223f813af99486b30b1d8859e",
+      "packages/package-d/dist/index.js.map": "f7872bb7d3ee0ab32d00a00353449606ec639960a0b480640a884de13b40ab0c",
+      "packages/package-d/dist/lib/bar.d.ts": "798d3a6d4a28bbc4f686fe434b4b004164432776fa1bdd40725643a54b766606",
+      "packages/package-d/dist/lib/bar.d.ts.map": "8e1394aef0710ed9f1ea6ec6adfdcb089621f56d3083b0c25b969b469472d77a",
+      "packages/package-d/dist/lib/bar.js": "e8e0a8af86b14299facb52e276d3db14e860392ff2231ddd5cf4c8e4256a0605",
+      "packages/package-d/dist/lib/bar.js.map": "e238d8536657c0c0c0fe67810369acddd61959bd25f777d9ecef6be6e40888a1",
+      "packages/package-e/dist/index.d.ts": "ed0c0871e5511ee217002ee6d91c80acf3ea26ce0be10d459a2bbcaa3ad14f56",
+      "packages/package-e/dist/index.d.ts.map": "96db407fefac14bbb50ccdcb8d3d693611d2c144b62268de8029bd4bdbbe9687",
+      "packages/package-e/dist/index.js": "88dc52d6593b10850e7b83a83f74e5d7c07d972223f813af99486b30b1d8859e",
+      "packages/package-e/dist/index.js.map": "f7872bb7d3ee0ab32d00a00353449606ec639960a0b480640a884de13b40ab0c",
+      "packages/package-e/dist/lib/bar.d.ts": "798d3a6d4a28bbc4f686fe434b4b004164432776fa1bdd40725643a54b766606",
+      "packages/package-e/dist/lib/bar.d.ts.map": "8e1394aef0710ed9f1ea6ec6adfdcb089621f56d3083b0c25b969b469472d77a",
+      "packages/package-e/dist/lib/bar.js": "5cb154034a4aba93d355a5c6848c32fcc826390d7ead35c67fdc9d0c05582b9b",
+      "packages/package-e/dist/lib/bar.js.map": "f90de4081c9bbb842ed5c179b5194fee49f7f1166b96da4edf30c21a5aa6e47d",
+      "packages/package-f/dist/index.d.ts": "ed0c0871e5511ee217002ee6d91c80acf3ea26ce0be10d459a2bbcaa3ad14f56",
+      "packages/package-f/dist/index.d.ts.map": "96db407fefac14bbb50ccdcb8d3d693611d2c144b62268de8029bd4bdbbe9687",
+      "packages/package-f/dist/index.js": "88dc52d6593b10850e7b83a83f74e5d7c07d972223f813af99486b30b1d8859e",
+      "packages/package-f/dist/index.js.map": "f7872bb7d3ee0ab32d00a00353449606ec639960a0b480640a884de13b40ab0c",
+      "packages/package-f/dist/lib/bar.d.ts": "798d3a6d4a28bbc4f686fe434b4b004164432776fa1bdd40725643a54b766606",
+      "packages/package-f/dist/lib/bar.d.ts.map": "8e1394aef0710ed9f1ea6ec6adfdcb089621f56d3083b0c25b969b469472d77a",
+      "packages/package-f/dist/lib/bar.js": "fc55734786ebfc0a8a7aaacd341e58c4a44ede8902a7ad55dcee31081f8fc80e",
+      "packages/package-f/dist/lib/bar.js.map": "8cc9bc430a558a0023c4a88d1c5044bd865587c397bbcb3c6d513513f3b8e446",
+      "packages/package-g/dist/index.d.ts": "ed0c0871e5511ee217002ee6d91c80acf3ea26ce0be10d459a2bbcaa3ad14f56",
+      "packages/package-g/dist/index.d.ts.map": "96db407fefac14bbb50ccdcb8d3d693611d2c144b62268de8029bd4bdbbe9687",
+      "packages/package-g/dist/index.js": "88dc52d6593b10850e7b83a83f74e5d7c07d972223f813af99486b30b1d8859e",
+      "packages/package-g/dist/index.js.map": "f7872bb7d3ee0ab32d00a00353449606ec639960a0b480640a884de13b40ab0c",
+      "packages/package-g/dist/lib/bar.d.ts": "798d3a6d4a28bbc4f686fe434b4b004164432776fa1bdd40725643a54b766606",
+      "packages/package-g/dist/lib/bar.d.ts.map": "8e1394aef0710ed9f1ea6ec6adfdcb089621f56d3083b0c25b969b469472d77a",
+      "packages/package-g/dist/lib/bar.js": "baafd16de1ce337c898f76a2bcd0975a9fe67c56190ab8be91a66615fee0fd83",
+      "packages/package-g/dist/lib/bar.js.map": "4eb1e8a4db56374449061b658f5ac6cbf7465fc798786079962be771c1ed566e",
+      "packages/package-h/dist/index.d.ts": "ed0c0871e5511ee217002ee6d91c80acf3ea26ce0be10d459a2bbcaa3ad14f56",
+      "packages/package-h/dist/index.d.ts.map": "96db407fefac14bbb50ccdcb8d3d693611d2c144b62268de8029bd4bdbbe9687",
+      "packages/package-h/dist/index.js": "88dc52d6593b10850e7b83a83f74e5d7c07d972223f813af99486b30b1d8859e",
+      "packages/package-h/dist/index.js.map": "f7872bb7d3ee0ab32d00a00353449606ec639960a0b480640a884de13b40ab0c",
+      "packages/package-h/dist/lib/bar.d.ts": "798d3a6d4a28bbc4f686fe434b4b004164432776fa1bdd40725643a54b766606",
+      "packages/package-h/dist/lib/bar.d.ts.map": "8e1394aef0710ed9f1ea6ec6adfdcb089621f56d3083b0c25b969b469472d77a",
+      "packages/package-h/dist/lib/bar.js": "ac41b8702bb6a43e88f3b830f119f64a82bbc01e88c993c3c29128f5c6ec0cf2",
+      "packages/package-h/dist/lib/bar.js.map": "2a0f0633d1b2250df31b86661cff51c924462bca290fb513c892877ce8359974"
+    },
+    "edits": {
+      "edit-001": {
+        "packages/package-a/dist/lib/hello-world.js": "f466fb5dd41486ed97b9f4d8827ab9d47ca621ad6f24da91bc6274aed830f252",
+        "packages/package-a/dist/lib/hello-world.js.map": "b04952a70250d5d3c909ece4c5700427060edcd89acb150c2347e601cfe3446e"
+      },
+      "edit-002": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "036c378949783a15cab9aa211c96d1750ed30a911e098e912fdfe29a9e276a0d",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "9c5c46ffba951053c1fc2d51be7f21a11b8056e319331d5e89cf0b8f16c7c299",
+        "packages/package-a/dist/lib/hello-world.js.map": "b6a944f849bc54bfea70d99d165995836392cf074e4ed757a1caf2f2791c357e",
+        "packages/package-b/dist/lib/bar.d.ts": "822669f68a06c154584613d0ef5b1d929be5e080090c1c5f63e64be373d08eea",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "822669f68a06c154584613d0ef5b1d929be5e080090c1c5f63e64be373d08eea",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "822669f68a06c154584613d0ef5b1d929be5e080090c1c5f63e64be373d08eea",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "822669f68a06c154584613d0ef5b1d929be5e080090c1c5f63e64be373d08eea",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "822669f68a06c154584613d0ef5b1d929be5e080090c1c5f63e64be373d08eea",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "822669f68a06c154584613d0ef5b1d929be5e080090c1c5f63e64be373d08eea",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "822669f68a06c154584613d0ef5b1d929be5e080090c1c5f63e64be373d08eea",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-003": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "1902583d48cafe3e77c2713e464da625d86e2f7a2deb78f5192a73cfd95ee4db",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "fcc3bcf47e3c3def6f477a756f087b9ba59e052290caa9a797e29d89a5197c72",
+        "packages/package-a/dist/lib/hello-world.js.map": "d98accffb36db798a00c7e98f57b2a41db87fb615513f690c712268e57087099",
+        "packages/package-b/dist/lib/bar.d.ts": "0294937fe547bb99d871d0000c13178e9183ca01ffbd198e6918b1a9967fe681",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "0294937fe547bb99d871d0000c13178e9183ca01ffbd198e6918b1a9967fe681",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "0294937fe547bb99d871d0000c13178e9183ca01ffbd198e6918b1a9967fe681",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "0294937fe547bb99d871d0000c13178e9183ca01ffbd198e6918b1a9967fe681",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "0294937fe547bb99d871d0000c13178e9183ca01ffbd198e6918b1a9967fe681",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "0294937fe547bb99d871d0000c13178e9183ca01ffbd198e6918b1a9967fe681",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "0294937fe547bb99d871d0000c13178e9183ca01ffbd198e6918b1a9967fe681",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-004": {
+        "packages/package-a/dist/lib/hello-world.js": "32d07dab7819286494bc4d7bb38f39c41791320f7302786120b9dd72426f4dc4",
+        "packages/package-a/dist/lib/hello-world.js.map": "0268aff062cf1ab0d8a47cd536348de9de8e4b264120dfcc3369fb5d4e125c58"
+      },
+      "edit-005": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "2694ff34586ef9efb089efb1ea259ff7084d8594cd58cb4f9ed237738ef464f0",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "8b2aa9689ac1f820e5954ef9684ab2089f339a7a7668cc9c562917515afcdd76",
+        "packages/package-a/dist/lib/hello-world.js.map": "8b5ff74d37732e11ab292f66fde27d72ce075fc04e4e7cd018ff76d685ce06bc",
+        "packages/package-b/dist/lib/bar.d.ts": "ccba108003fe963bc24ac7501a4fc78b588fe080514b5e3c16f33a684331cd53",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "ccba108003fe963bc24ac7501a4fc78b588fe080514b5e3c16f33a684331cd53",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "ccba108003fe963bc24ac7501a4fc78b588fe080514b5e3c16f33a684331cd53",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "ccba108003fe963bc24ac7501a4fc78b588fe080514b5e3c16f33a684331cd53",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "ccba108003fe963bc24ac7501a4fc78b588fe080514b5e3c16f33a684331cd53",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "ccba108003fe963bc24ac7501a4fc78b588fe080514b5e3c16f33a684331cd53",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "ccba108003fe963bc24ac7501a4fc78b588fe080514b5e3c16f33a684331cd53",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-006": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "b12f070165506d7dd36f97be1cabb85242fd95ed589f98482c1455b10a739bf1",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "7b8a128175d8a2d94c41e3945af2bb723de0ccd180e8f7487e90b722e9d8e972",
+        "packages/package-a/dist/lib/hello-world.js.map": "293df231e69fffdb049d4a4ba0b75b37b40dece156f6f82b253ba24049dbb007",
+        "packages/package-b/dist/lib/bar.d.ts": "cc57f596b74c4f4bc16bcb089111e31ea90e5fef104c195649e3f71462830d46",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "cc57f596b74c4f4bc16bcb089111e31ea90e5fef104c195649e3f71462830d46",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "cc57f596b74c4f4bc16bcb089111e31ea90e5fef104c195649e3f71462830d46",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "cc57f596b74c4f4bc16bcb089111e31ea90e5fef104c195649e3f71462830d46",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "cc57f596b74c4f4bc16bcb089111e31ea90e5fef104c195649e3f71462830d46",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "cc57f596b74c4f4bc16bcb089111e31ea90e5fef104c195649e3f71462830d46",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "cc57f596b74c4f4bc16bcb089111e31ea90e5fef104c195649e3f71462830d46",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-007": {
+        "packages/package-a/dist/lib/hello-world.js": "7927ba0e0cb96d4dba151848757d538de455f31bc7dec5f1bb69e024b104a3dd",
+        "packages/package-a/dist/lib/hello-world.js.map": "9a8dbc8458102668a6a6b0ad7bd0c5806cc6b473457a0334a0d22e0faf97dcf5"
+      },
+      "edit-008": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "a3a13e34ed8e1e42fdb904ef5f82f6cbbc106801d400e1768d6a02e388459b4a",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "185d8214724712bb0d6862eacc82fdbf0ed8749d435e36894a3286688c470afa",
+        "packages/package-a/dist/lib/hello-world.js.map": "029eb2ad11de624a34b6d04afe6fcdbc105894dd738441c4070507d8d01bb1cd",
+        "packages/package-b/dist/lib/bar.d.ts": "307b3bd4993655798026542eb1d87fff6f73a883ad8e6b1b297d60f58ae5c64d",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "307b3bd4993655798026542eb1d87fff6f73a883ad8e6b1b297d60f58ae5c64d",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "307b3bd4993655798026542eb1d87fff6f73a883ad8e6b1b297d60f58ae5c64d",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "307b3bd4993655798026542eb1d87fff6f73a883ad8e6b1b297d60f58ae5c64d",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "307b3bd4993655798026542eb1d87fff6f73a883ad8e6b1b297d60f58ae5c64d",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "307b3bd4993655798026542eb1d87fff6f73a883ad8e6b1b297d60f58ae5c64d",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "307b3bd4993655798026542eb1d87fff6f73a883ad8e6b1b297d60f58ae5c64d",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-009": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "5a461b3ccc9214219e82f9db1315481ed460328054009cf89b4040f700e97a63",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "0943a33232cc11246fe670148bda47430dcb4a0a40835e05958648dc3874d690",
+        "packages/package-a/dist/lib/hello-world.js.map": "58c2e25d9a475940cff5b3792056f2420edeca7cd78ec97cc0c9696b16d68867",
+        "packages/package-b/dist/lib/bar.d.ts": "68cd3641c694b5418804beaab9493e4dff3bf3126dd1b4a3e542ea1bf126e515",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "68cd3641c694b5418804beaab9493e4dff3bf3126dd1b4a3e542ea1bf126e515",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "68cd3641c694b5418804beaab9493e4dff3bf3126dd1b4a3e542ea1bf126e515",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "68cd3641c694b5418804beaab9493e4dff3bf3126dd1b4a3e542ea1bf126e515",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "68cd3641c694b5418804beaab9493e4dff3bf3126dd1b4a3e542ea1bf126e515",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "68cd3641c694b5418804beaab9493e4dff3bf3126dd1b4a3e542ea1bf126e515",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "68cd3641c694b5418804beaab9493e4dff3bf3126dd1b4a3e542ea1bf126e515",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-010": {
+        "packages/package-a/dist/lib/hello-world.js": "b5c13dd5881cd07a8f1bc385d8122d787e08b08631c0dd4c1c7c3854eadd31ec",
+        "packages/package-a/dist/lib/hello-world.js.map": "c230279151dfbac70166779f23745396e571343e4ac233597ffbc8ca0fabf7fd"
+      },
+      "edit-011": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "2df6f70823e40302ae9871de3f31b05c0b44530ac1522236706bdd8e4f2e27e3",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "387dda95298774a9121ce47b30275392cb5f6630209e84c1b4abf7cc72d37d71",
+        "packages/package-a/dist/lib/hello-world.js.map": "8239c5334b0a73e0deff1ee0d9bee985896d5bfc40f1ca3786e680e492f542f4",
+        "packages/package-b/dist/lib/bar.d.ts": "96231cb4c1e5086c73f1cb083a5d836522a7235f9d7943015eed979140dd9c38",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "96231cb4c1e5086c73f1cb083a5d836522a7235f9d7943015eed979140dd9c38",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "96231cb4c1e5086c73f1cb083a5d836522a7235f9d7943015eed979140dd9c38",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "96231cb4c1e5086c73f1cb083a5d836522a7235f9d7943015eed979140dd9c38",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "96231cb4c1e5086c73f1cb083a5d836522a7235f9d7943015eed979140dd9c38",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "96231cb4c1e5086c73f1cb083a5d836522a7235f9d7943015eed979140dd9c38",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "96231cb4c1e5086c73f1cb083a5d836522a7235f9d7943015eed979140dd9c38",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-012": {
+        "packages/package-a/dist/lib/hello-world.js": "d31545b276cca6174547a979db85a15354bf7ae56e48f8444e53b4cbaa711357",
+        "packages/package-a/dist/lib/hello-world.js.map": "d21f4a721d0dcd8a377d213662d2343d687bb35c672aa73695f2df018bf00686"
+      },
+      "edit-013": {
+        "packages/package-a/dist/lib/hello-world.js": "8d1118a5280c051a7528e30bd8ddfbc69b5555d4c3824e68c59bca11d663fcef",
+        "packages/package-a/dist/lib/hello-world.js.map": "30f106537884fe926daae8134bae7a316c8af6cfb4c12fb42641e401a0c8cc32"
+      },
+      "edit-014": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "a1bc6f127a315bcd58d1d61dd3f8450b4b6069326d23a23cd036d3c48c499715",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "2f30dac80dfbc6f8eccaf3832c6b60a3cb6e2c7a4648a59229fce40bcc68e9c8",
+        "packages/package-a/dist/lib/hello-world.js.map": "9d29720167cd1078e4bbabf30b88e4c0a9b504be3c440429a5891088bdea37fe",
+        "packages/package-b/dist/lib/bar.d.ts": "685e0a44b51a5631f5380094c4ed488697fd42dc25ff3c4904cae52bd09fa78e",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "685e0a44b51a5631f5380094c4ed488697fd42dc25ff3c4904cae52bd09fa78e",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "685e0a44b51a5631f5380094c4ed488697fd42dc25ff3c4904cae52bd09fa78e",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "685e0a44b51a5631f5380094c4ed488697fd42dc25ff3c4904cae52bd09fa78e",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "685e0a44b51a5631f5380094c4ed488697fd42dc25ff3c4904cae52bd09fa78e",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "685e0a44b51a5631f5380094c4ed488697fd42dc25ff3c4904cae52bd09fa78e",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "685e0a44b51a5631f5380094c4ed488697fd42dc25ff3c4904cae52bd09fa78e",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-015": {
+        "packages/package-a/dist/lib/hello-world.js": "74e5a09cfd28a54a80f8afcdef87ee76d53396c32d5f6f763a2fc680382b7e1d",
+        "packages/package-a/dist/lib/hello-world.js.map": "04ce03598aa555d268b42ac8a235bd2d8d0a00e613e5ba44677c2e12c9b5e818"
+      },
+      "edit-016": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "b0174e4b3e107757ba92edf99f5bfd9ba900043a51f6eef25eb87b3c66fe1577",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "86d44feacb28a2567a259370692a4fd5b4a617fa9d9b2ee70c062248fd29ca8b",
+        "packages/package-a/dist/lib/hello-world.js.map": "98e64d96ed9ab287cd966b985635584effbe5d082e47b09fe2bfc402172bb4cb",
+        "packages/package-b/dist/lib/bar.d.ts": "52cf67345c9e17d8b2b85d6d5a5992668a51d5eb9a4af596fa548e72d3ab7525",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "52cf67345c9e17d8b2b85d6d5a5992668a51d5eb9a4af596fa548e72d3ab7525",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "52cf67345c9e17d8b2b85d6d5a5992668a51d5eb9a4af596fa548e72d3ab7525",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "52cf67345c9e17d8b2b85d6d5a5992668a51d5eb9a4af596fa548e72d3ab7525",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "52cf67345c9e17d8b2b85d6d5a5992668a51d5eb9a4af596fa548e72d3ab7525",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "52cf67345c9e17d8b2b85d6d5a5992668a51d5eb9a4af596fa548e72d3ab7525",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "52cf67345c9e17d8b2b85d6d5a5992668a51d5eb9a4af596fa548e72d3ab7525",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-017": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "abe748cbdeb171cf8ea2a1a82334820ed40b5f21066b7f9d4f925923dbf6146d",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "f870c9241b62858bc9764e5a237ecaa20d264d6d3f8e1d1bf42adce5316cbb66",
+        "packages/package-a/dist/lib/hello-world.js.map": "58c340926f0ab3b2298f1638b1a25c3b1ed6bac0f58d6e6c14e56b3b2fabe032",
+        "packages/package-b/dist/lib/bar.d.ts": "f21cb73bf5f2a4856a6915c60c6254de586021d8da86ceda9f34b57c8d2cafbc",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "f21cb73bf5f2a4856a6915c60c6254de586021d8da86ceda9f34b57c8d2cafbc",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "f21cb73bf5f2a4856a6915c60c6254de586021d8da86ceda9f34b57c8d2cafbc",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "f21cb73bf5f2a4856a6915c60c6254de586021d8da86ceda9f34b57c8d2cafbc",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "f21cb73bf5f2a4856a6915c60c6254de586021d8da86ceda9f34b57c8d2cafbc",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "f21cb73bf5f2a4856a6915c60c6254de586021d8da86ceda9f34b57c8d2cafbc",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "f21cb73bf5f2a4856a6915c60c6254de586021d8da86ceda9f34b57c8d2cafbc",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-018": {
+        "packages/package-a/dist/lib/hello-world.js": "62f13ffe6e4942ac6fbb8e50d6c872c7a99cb9bc0ce53a712f8eb37a75c4821d",
+        "packages/package-a/dist/lib/hello-world.js.map": "7ea5dff6539e8a00f34a7e4a7339f0740ef57cfb2e918d9507f6284c86c33837"
+      },
+      "edit-019": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "770d13da9bee11bf292f8db0b4225e99cdd4fafbb9ef2985b76aaef0bf400a62",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "f12aa748ce09027d7ce51d7cf8d1384ca0c7997cafcd5959df86d809ce446c07",
+        "packages/package-a/dist/lib/hello-world.js.map": "e0ce4cdcab4254c7bf234edc9b64955f43043365721716bf135b239e01b75845",
+        "packages/package-b/dist/lib/bar.d.ts": "e4470917be759b098a88c975f22cedb6851f85e490ae3ec472b68efe61753b0e",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "e4470917be759b098a88c975f22cedb6851f85e490ae3ec472b68efe61753b0e",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "e4470917be759b098a88c975f22cedb6851f85e490ae3ec472b68efe61753b0e",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "e4470917be759b098a88c975f22cedb6851f85e490ae3ec472b68efe61753b0e",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "e4470917be759b098a88c975f22cedb6851f85e490ae3ec472b68efe61753b0e",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "e4470917be759b098a88c975f22cedb6851f85e490ae3ec472b68efe61753b0e",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "e4470917be759b098a88c975f22cedb6851f85e490ae3ec472b68efe61753b0e",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      },
+      "edit-020": {
+        "packages/package-a/dist/lib/hello-world.d.ts": "ce20f17255f768b0372af5eee9c343aaa9b87a6a91bf7d55f6299abb63312a36",
+        "packages/package-a/dist/lib/hello-world.d.ts.map": "86cdff6cfad8085d7383d63211e38efdf65125c68568074992cf1138246a7691",
+        "packages/package-a/dist/lib/hello-world.js": "6ac812d08b6a11b99b9d6fb9fa8dae092aa7b1733faed5167f01a842723b0cdd",
+        "packages/package-a/dist/lib/hello-world.js.map": "973bfbab9c5e43c5e587bedb5015b762fc32fe8f78dc8cd3cbbc1546c63036bc",
+        "packages/package-b/dist/lib/bar.d.ts": "f4ba1df286ffa2dd61aeeb3f8eb3b8b702ed0933db556005aba3808d0ab22867",
+        "packages/package-b/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-c/dist/lib/bar.d.ts": "f4ba1df286ffa2dd61aeeb3f8eb3b8b702ed0933db556005aba3808d0ab22867",
+        "packages/package-c/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-d/dist/lib/bar.d.ts": "f4ba1df286ffa2dd61aeeb3f8eb3b8b702ed0933db556005aba3808d0ab22867",
+        "packages/package-d/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-e/dist/lib/bar.d.ts": "f4ba1df286ffa2dd61aeeb3f8eb3b8b702ed0933db556005aba3808d0ab22867",
+        "packages/package-e/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-f/dist/lib/bar.d.ts": "f4ba1df286ffa2dd61aeeb3f8eb3b8b702ed0933db556005aba3808d0ab22867",
+        "packages/package-f/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-g/dist/lib/bar.d.ts": "f4ba1df286ffa2dd61aeeb3f8eb3b8b702ed0933db556005aba3808d0ab22867",
+        "packages/package-g/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440",
+        "packages/package-h/dist/lib/bar.d.ts": "f4ba1df286ffa2dd61aeeb3f8eb3b8b702ed0933db556005aba3808d0ab22867",
+        "packages/package-h/dist/lib/bar.d.ts.map": "f34081f07bcc483f2e0aceeced1e184b881552461eae62d0534128100e01e440"
+      }
+    },
+    "native": {
+      "loads": 280,
+      "producers": 20,
+      "consumers": 140,
+      "typed": 140
+    },
+    "pnpm": "12.9.0",
+    "node": "v26.15.1",
+    "nativeBuildMs": 2086.075,
+    "emitted": "2feeae90ffe63c47f222b8ee032bf68bd566198f46f3fadef5d3d4456daf0fb1",
+    "crossedLinkAndTypeRejected": false,
+    "source": {
+      "head": "331095128444f1642c3901a1eabb92bfdbd75968",
+      "dirty": false
+    },
+    "upstream": "ee8b2ed9e0a24ad0243947f42cefdd423743980c",
+    "width": 7,
+    "size": 20,
+    "kind": "sweep",
+    "stable": 8,
+    "start": {
+      "daemon": {
+        "trusted": false,
+        "url": "daemon",
+        "version": "2.36.0"
+      },
+      "load": [
+        5.27880859375,
+        5.72998046875,
+        6.85205078125
+      ],
+      "cores": 18,
+      "node": "v26.15.1",
+      "npm": "11.21.3"
+    },
+    "end": {
+      "daemon": {
+        "trusted": false,
+        "url": "daemon",
+        "version": "2.36.0"
+      },
+      "load": [
+        5.57666015625,
+        5.7841796875,
+        6.8642578125
+      ],
+      "cores": 18,
+      "node": "v26.15.1",
+      "npm": "11.21.3"
+    },
+    "references": {
+      "node": "/nix/store/56n0rwdaf0g81pvzrjz45d7j5hfrx5y8-nodejs-slim-26.15.1/bin/node",
+      "pnpm": "/nix/store/dmqy1d5f7134blpj1gssbw4lya2f1aaf-pnpm-12.9.0/bin/pnpm"
+    }
+  },
+  "profile": {
+    "jobs": 4,
+    "cores": 1,
+    "store": "fresh local",
+    "samples": [
+      {
+        "pair": 1,
+        "arm": "direct",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "d65cb90e9b94f20194b19405be515b8012bfd5480e329a4289dd7b6aaa774f97",
+          "compiler": "wqkwf5gsjad9j7mr6jfd4ckd9izhi46n-clot-pkg-typescript-5.8.3",
+          "slots": 140,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 140,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1423.545,
+          "cpuMs": 3854.327,
+          "builds": 10,
+          "code": 0,
+          "load": [
+            5.6103515625,
+            5.78759765625,
+            6.85888671875
+          ],
+          "endLoad": [
+            5.6103515625,
+            5.78759765625,
+            6.85888671875
+          ],
+          "checked": 20,
+          "targets": "8cb765b2ee12b5745e45cbe73aa2036b570fe104234c1ca272773ef082ad7475",
+          "derivations": "8ee28cdf524750adb244900ee49ec01a0a2ab04ca59c02e3bf91dc9d69471582"
+        },
+        "edits": {
+          "ms": 13416.897,
+          "cpuMs": 72130.992,
+          "builds": 180,
+          "code": 0,
+          "load": [
+            5.6103515625,
+            5.78759765625,
+            6.85888671875
+          ],
+          "endLoad": [
+            5.54833984375,
+            5.76513671875,
+            6.8310546875
+          ],
+          "spans": {
+            "capture": {
+              "calls": 120,
+              "sumMs": 979.645,
+              "spanMs": 13378.59
+            },
+            "select compile-many": {
+              "calls": 1,
+              "sumMs": 5.942,
+              "spanMs": 5.942
+            },
+            "archives": {
+              "calls": 120,
+              "sumMs": 0.38,
+              "spanMs": 13338.187
+            },
+            "compile_checkouts": {
+              "calls": 1,
+              "sumMs": 50.931,
+              "spanMs": 50.931
+            },
+            "nix build": {
+              "calls": 1,
+              "sumMs": 12757.621,
+              "spanMs": 12757.621
+            },
+            "nix path-info": {
+              "calls": 1,
+              "sumMs": 44.747,
+              "spanMs": 44.747
+            },
+            "nix store": {
+              "calls": 1,
+              "sumMs": 84.05,
+              "spanMs": 84.05
+            },
+            "verify": {
+              "calls": 20,
+              "sumMs": 124.793,
+              "spanMs": 125.585
+            },
+            "verify_all": {
+              "calls": 1,
+              "sumMs": 210.975,
+              "spanMs": 210.975
+            },
+            "nix-store": {
+              "calls": 20,
+              "sumMs": 768.662,
+              "spanMs": 211.281
+            },
+            "admit": {
+              "calls": 20,
+              "sumMs": 1683.56,
+              "spanMs": 240.964
+            },
+            "realize_many": {
+              "calls": 1,
+              "sumMs": 13212.474,
+              "spanMs": 13212.474
+            },
+            "admitted": {
+              "calls": 60,
+              "sumMs": 4.886,
+              "spanMs": 114.467
+            },
+            "publish": {
+              "calls": 20,
+              "sumMs": 47.67,
+              "spanMs": 47.752
+            },
+            "confirm": {
+              "calls": 20,
+              "sumMs": 31.91,
+              "spanMs": 31.916
+            }
+          },
+          "checked": 20,
+          "targets": "2e1571715d2a2c7e618b3f3a22a10ec83c308e8b745fbf34213a9d0fe6904b95",
+          "derivations": "0e2cc415aa3e29b09d994c7afd87dd857be2a7172d8af566ea62263350ea7140"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 140
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 1,
+        "arm": "split",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "d65cb90e9b94f20194b19405be515b8012bfd5480e329a4289dd7b6aaa774f97",
+          "compiler": "wqkwf5gsjad9j7mr6jfd4ckd9izhi46n-clot-pkg-typescript-5.8.3",
+          "slots": 91,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 84,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1541.211,
+          "cpuMs": 4170.919,
+          "builds": 11,
+          "code": 0,
+          "load": [
+            5.54833984375,
+            5.76513671875,
+            6.8310546875
+          ],
+          "endLoad": [
+            5.54833984375,
+            5.76513671875,
+            6.8310546875
+          ],
+          "checked": 20,
+          "targets": "9129908188dd33917cb6f1e1413d5ade31b2159a2b23b9d79d9fa4a600100d6b",
+          "derivations": "49c19722c85ee48e792846ec72deccd453bf9977c0670c6f4babfe3397c6311f"
+        },
+        "edits": {
+          "ms": 8963.035,
+          "cpuMs": 50188.744,
+          "builds": 125,
+          "code": 0,
+          "load": [
+            5.42431640625,
+            5.7353515625,
+            6.814453125
+          ],
+          "endLoad": [
+            5.47021484375,
+            5.7392578125,
+            6.8095703125
+          ],
+          "spans": {
+            "capture": {
+              "calls": 120,
+              "sumMs": 1044.087,
+              "spanMs": 8923.995
+            },
+            "select compile-many": {
+              "calls": 1,
+              "sumMs": 6.242,
+              "spanMs": 6.242
+            },
+            "archives": {
+              "calls": 120,
+              "sumMs": 0.403,
+              "spanMs": 8882.182
+            },
+            "compile_checkouts": {
+              "calls": 1,
+              "sumMs": 52.77,
+              "spanMs": 52.77
+            },
+            "nix build": {
+              "calls": 2,
+              "sumMs": 8203.257,
+              "spanMs": 8258.82
+            },
+            "nix path-info": {
+              "calls": 2,
+              "sumMs": 84.975,
+              "spanMs": 6603.577
+            },
+            "nix store": {
+              "calls": 2,
+              "sumMs": 132.798,
+              "spanMs": 6639.295
+            },
+            "verify": {
+              "calls": 20,
+              "sumMs": 153.203,
+              "spanMs": 153.988
+            },
+            "verify_all": {
+              "calls": 1,
+              "sumMs": 237.594,
+              "spanMs": 237.594
+            },
+            "nix-store": {
+              "calls": 20,
+              "sumMs": 801.049,
+              "spanMs": 219.697
+            },
+            "admit": {
+              "calls": 20,
+              "sumMs": 1789.864,
+              "spanMs": 251.44
+            },
+            "realize_many": {
+              "calls": 1,
+              "sumMs": 8751.001,
+              "spanMs": 8751.001
+            },
+            "admitted": {
+              "calls": 60,
+              "sumMs": 5.238,
+              "spanMs": 119.51
+            },
+            "publish": {
+              "calls": 20,
+              "sumMs": 47.262,
+              "spanMs": 47.354
+            },
+            "confirm": {
+              "calls": 20,
+              "sumMs": 37.124,
+              "spanMs": 37.132
+            }
+          },
+          "checked": 20,
+          "targets": "bab69460520e006abfacca20e2a4fca567418393c95fd4473a2587c9bca14b1f",
+          "derivations": "1626d0d13a2095d4fea1a812666d5525ebfa12f4ed5922539a24ea764d9acc0b"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 140
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      }
+    ],
+    "reverse": false,
+    "profiled": true,
+    "oracle": "5f4157be825e70115227b18bf9d374539a5e7d3a75658af7dcac6e50802e4dcc",
+    "tools": {
+      "direct": "/nix/store/wqx1v6xhgy5wlr4vk1wfh0g736cm0bg7-clot-portable/bin/clot",
+      "split": "/nix/store/snkaxk53lr2jvhd6qk761kzbv98l7vxy-clot-portable/bin/clot"
+    },
+    "source": {
+      "head": "331095128444f1642c3901a1eabb92bfdbd75968",
+      "dirty": false
+    },
+    "upstream": "ee8b2ed9e0a24ad0243947f42cefdd423743980c",
+    "width": 7,
+    "size": 20,
+    "kind": "sweep",
+    "stable": 8,
+    "start": {
+      "daemon": {
+        "trusted": false,
+        "url": "daemon",
+        "version": "2.36.0"
+      },
+      "load": [
+        5.57666015625,
+        5.7841796875,
+        6.8642578125
+      ],
+      "cores": 18,
+      "node": "v26.15.1",
+      "npm": "11.21.3"
+    },
+    "end": {
+      "daemon": {
+        "trusted": false,
+        "url": "daemon",
+        "version": "2.36.0"
+      },
+      "load": [
+        5.51220703125,
+        5.7431640625,
+        6.8046875
+      ],
+      "cores": 18,
+      "node": "v26.15.1",
+      "npm": "11.21.3"
+    },
+    "references": {
+      "node": "/nix/store/56n0rwdaf0g81pvzrjz45d7j5hfrx5y8-nodejs-slim-26.15.1/bin/node",
+      "pnpm": "/nix/store/dmqy1d5f7134blpj1gssbw4lya2f1aaf-pnpm-12.9.0/bin/pnpm"
+    }
+  },
+  "pairs": {
+    "jobs": 4,
+    "cores": 1,
+    "store": "fresh local",
+    "samples": [
+      {
+        "pair": 1,
+        "arm": "direct",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 140,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 140,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1442.988,
+          "cpuMs": 3978.617,
+          "builds": 10,
+          "code": 0,
+          "load": [
+            5.51220703125,
+            5.7431640625,
+            6.8046875
+          ],
+          "endLoad": [
+            5.51220703125,
+            5.7431640625,
+            6.8046875
+          ],
+          "checked": 20,
+          "targets": "6ab0a29819d620442768a45af1a9743bd94ee5157d6384e721217805145cb955",
+          "derivations": "49ff14d322458f55a89698c8642fd5dbc03f705e0724cc44e92cedc43e3f02e6"
+        },
+        "edits": {
+          "ms": 13480.186,
+          "cpuMs": 72014.162,
+          "builds": 180,
+          "code": 0,
+          "load": [
+            5.470703125,
+            5.73046875,
+            6.7939453125
+          ],
+          "endLoad": [
+            5.71142578125,
+            5.7724609375,
+            6.7958984375
+          ],
+          "checked": 20,
+          "targets": "1e72795cb5f5933c6531c12f6973c43fa098c2142194f5c3e702b13ea47df203",
+          "derivations": "efd73d6bb3aabed85af3028e87959b8020426166bc43a857d35c466208173701"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 1,
+        "arm": "split",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 91,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 84,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1517.531,
+          "cpuMs": 4147.655,
+          "builds": 11,
+          "code": 0,
+          "load": [
+            5.333984375,
+            5.69287109375,
+            6.76171875
+          ],
+          "endLoad": [
+            5.333984375,
+            5.69287109375,
+            6.76171875
+          ],
+          "checked": 20,
+          "targets": "2045c4f1af2e43e7edcc73762c599a12ed8e62dcd0eddac0cbaf0346a4e34db0",
+          "derivations": "ec0ecdb58904b0fd07e21c948beae7dfa112b48d4e41a92dbe701ccea70282b0"
+        },
+        "edits": {
+          "ms": 8981.255,
+          "cpuMs": 50343.351,
+          "builds": 125,
+          "code": 0,
+          "load": [
+            5.333984375,
+            5.69287109375,
+            6.76171875
+          ],
+          "endLoad": [
+            5.8173828125,
+            5.78466796875,
+            6.78125
+          ],
+          "checked": 20,
+          "targets": "7d624302ea0ebe72cfa2b4327ac8d599cad3f5fef4873cf36a5a7d763ab54ac9",
+          "derivations": "844d997dd2bc719b221417836a9086e01d17e5d03c90a61edab7052e4d409f42"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 2,
+        "arm": "split",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 91,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 84,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1503.703,
+          "cpuMs": 4145.914,
+          "builds": 11,
+          "code": 0,
+          "load": [
+            5.8173828125,
+            5.78466796875,
+            6.78125
+          ],
+          "endLoad": [
+            5.8173828125,
+            5.78466796875,
+            6.78125
+          ],
+          "checked": 20,
+          "targets": "2045c4f1af2e43e7edcc73762c599a12ed8e62dcd0eddac0cbaf0346a4e34db0",
+          "derivations": "ec0ecdb58904b0fd07e21c948beae7dfa112b48d4e41a92dbe701ccea70282b0"
+        },
+        "edits": {
+          "ms": 9031.937,
+          "cpuMs": 50730.793,
+          "builds": 125,
+          "code": 0,
+          "load": [
+            5.43115234375,
+            5.705078125,
+            6.7470703125
+          ],
+          "endLoad": [
+            5.63671875,
+            5.7431640625,
+            6.75439453125
+          ],
+          "checked": 20,
+          "targets": "7d624302ea0ebe72cfa2b4327ac8d599cad3f5fef4873cf36a5a7d763ab54ac9",
+          "derivations": "844d997dd2bc719b221417836a9086e01d17e5d03c90a61edab7052e4d409f42"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 2,
+        "arm": "direct",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 140,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 140,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1481.595,
+          "cpuMs": 3925.128,
+          "builds": 10,
+          "code": 0,
+          "load": [
+            5.98583984375,
+            5.8134765625,
+            6.77294921875
+          ],
+          "endLoad": [
+            5.98583984375,
+            5.8134765625,
+            6.77294921875
+          ],
+          "checked": 20,
+          "targets": "6ab0a29819d620442768a45af1a9743bd94ee5157d6384e721217805145cb955",
+          "derivations": "49ff14d322458f55a89698c8642fd5dbc03f705e0724cc44e92cedc43e3f02e6"
+        },
+        "edits": {
+          "ms": 13443.68,
+          "cpuMs": 73127.246,
+          "builds": 180,
+          "code": 0,
+          "load": [
+            5.98583984375,
+            5.8134765625,
+            6.77294921875
+          ],
+          "endLoad": [
+            6.28369140625,
+            5.8876953125,
+            6.78173828125
+          ],
+          "checked": 20,
+          "targets": "1e72795cb5f5933c6531c12f6973c43fa098c2142194f5c3e702b13ea47df203",
+          "derivations": "efd73d6bb3aabed85af3028e87959b8020426166bc43a857d35c466208173701"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 3,
+        "arm": "direct",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 140,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 140,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1451.792,
+          "cpuMs": 3896.426,
+          "builds": 10,
+          "code": 0,
+          "load": [
+            6.28369140625,
+            5.8876953125,
+            6.78173828125
+          ],
+          "endLoad": [
+            5.8603515625,
+            5.80615234375,
+            6.74755859375
+          ],
+          "checked": 20,
+          "targets": "6ab0a29819d620442768a45af1a9743bd94ee5157d6384e721217805145cb955",
+          "derivations": "49ff14d322458f55a89698c8642fd5dbc03f705e0724cc44e92cedc43e3f02e6"
+        },
+        "edits": {
+          "ms": 13534.784,
+          "cpuMs": 72918.589,
+          "builds": 180,
+          "code": 0,
+          "load": [
+            5.8603515625,
+            5.80615234375,
+            6.74755859375
+          ],
+          "endLoad": [
+            5.9482421875,
+            5.828125,
+            6.744140625
+          ],
+          "checked": 20,
+          "targets": "1e72795cb5f5933c6531c12f6973c43fa098c2142194f5c3e702b13ea47df203",
+          "derivations": "efd73d6bb3aabed85af3028e87959b8020426166bc43a857d35c466208173701"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 3,
+        "arm": "split",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 91,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 84,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1554.831,
+          "cpuMs": 4269.163,
+          "builds": 11,
+          "code": 0,
+          "load": [
+            5.6318359375,
+            5.76416015625,
+            6.71630859375
+          ],
+          "endLoad": [
+            5.6318359375,
+            5.76416015625,
+            6.71630859375
+          ],
+          "checked": 20,
+          "targets": "2045c4f1af2e43e7edcc73762c599a12ed8e62dcd0eddac0cbaf0346a4e34db0",
+          "derivations": "ec0ecdb58904b0fd07e21c948beae7dfa112b48d4e41a92dbe701ccea70282b0"
+        },
+        "edits": {
+          "ms": 9001.042,
+          "cpuMs": 50645.553,
+          "builds": 125,
+          "code": 0,
+          "load": [
+            5.6318359375,
+            5.76416015625,
+            6.71630859375
+          ],
+          "endLoad": [
+            6.08203125,
+            5.8544921875,
+            6.73681640625
+          ],
+          "checked": 20,
+          "targets": "7d624302ea0ebe72cfa2b4327ac8d599cad3f5fef4873cf36a5a7d763ab54ac9",
+          "derivations": "844d997dd2bc719b221417836a9086e01d17e5d03c90a61edab7052e4d409f42"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 4,
+        "arm": "split",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 91,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 84,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1512.602,
+          "cpuMs": 4141.616,
+          "builds": 11,
+          "code": 0,
+          "load": [
+            6.08203125,
+            5.8544921875,
+            6.73681640625
+          ],
+          "endLoad": [
+            5.9150390625,
+            5.8232421875,
+            6.720703125
+          ],
+          "checked": 20,
+          "targets": "2045c4f1af2e43e7edcc73762c599a12ed8e62dcd0eddac0cbaf0346a4e34db0",
+          "derivations": "ec0ecdb58904b0fd07e21c948beae7dfa112b48d4e41a92dbe701ccea70282b0"
+        },
+        "edits": {
+          "ms": 8926.751,
+          "cpuMs": 50539.014,
+          "builds": 125,
+          "code": 0,
+          "load": [
+            5.9150390625,
+            5.8232421875,
+            6.720703125
+          ],
+          "endLoad": [
+            6.16162109375,
+            5.8759765625,
+            6.73388671875
+          ],
+          "checked": 20,
+          "targets": "7d624302ea0ebe72cfa2b4327ac8d599cad3f5fef4873cf36a5a7d763ab54ac9",
+          "derivations": "844d997dd2bc719b221417836a9086e01d17e5d03c90a61edab7052e4d409f42"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 4,
+        "arm": "direct",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 140,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 140,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1447.275,
+          "cpuMs": 3933.267,
+          "builds": 10,
+          "code": 0,
+          "load": [
+            5.748046875,
+            5.794921875,
+            6.7001953125
+          ],
+          "endLoad": [
+            5.748046875,
+            5.794921875,
+            6.7001953125
+          ],
+          "checked": 20,
+          "targets": "6ab0a29819d620442768a45af1a9743bd94ee5157d6384e721217805145cb955",
+          "derivations": "49ff14d322458f55a89698c8642fd5dbc03f705e0724cc44e92cedc43e3f02e6"
+        },
+        "edits": {
+          "ms": 13457.058,
+          "cpuMs": 73437.688,
+          "builds": 180,
+          "code": 0,
+          "load": [
+            5.748046875,
+            5.794921875,
+            6.7001953125
+          ],
+          "endLoad": [
+            6.45361328125,
+            5.95068359375,
+            6.73974609375
+          ],
+          "checked": 20,
+          "targets": "1e72795cb5f5933c6531c12f6973c43fa098c2142194f5c3e702b13ea47df203",
+          "derivations": "efd73d6bb3aabed85af3028e87959b8020426166bc43a857d35c466208173701"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 5,
+        "arm": "direct",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 140,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 140,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1454.692,
+          "cpuMs": 3885.229,
+          "builds": 10,
+          "code": 0,
+          "load": [
+            6.45361328125,
+            5.95068359375,
+            6.73974609375
+          ],
+          "endLoad": [
+            6.1767578125,
+            5.9013671875,
+            6.7177734375
+          ],
+          "checked": 20,
+          "targets": "6ab0a29819d620442768a45af1a9743bd94ee5157d6384e721217805145cb955",
+          "derivations": "49ff14d322458f55a89698c8642fd5dbc03f705e0724cc44e92cedc43e3f02e6"
+        },
+        "edits": {
+          "ms": 13493.857,
+          "cpuMs": 73088.603,
+          "builds": 180,
+          "code": 0,
+          "load": [
+            6.1767578125,
+            5.9013671875,
+            6.7177734375
+          ],
+          "endLoad": [
+            6.6904296875,
+            6.01953125,
+            6.75
+          ],
+          "checked": 20,
+          "targets": "1e72795cb5f5933c6531c12f6973c43fa098c2142194f5c3e702b13ea47df203",
+          "derivations": "efd73d6bb3aabed85af3028e87959b8020426166bc43a857d35c466208173701"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 5,
+        "arm": "split",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 91,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 84,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1559.303,
+          "cpuMs": 4104.106,
+          "builds": 11,
+          "code": 0,
+          "load": [
+            6.71484375,
+            6.03564453125,
+            6.75146484375
+          ],
+          "endLoad": [
+            6.71484375,
+            6.03564453125,
+            6.75146484375
+          ],
+          "checked": 20,
+          "targets": "2045c4f1af2e43e7edcc73762c599a12ed8e62dcd0eddac0cbaf0346a4e34db0",
+          "derivations": "ec0ecdb58904b0fd07e21c948beae7dfa112b48d4e41a92dbe701ccea70282b0"
+        },
+        "edits": {
+          "ms": 8904.387,
+          "cpuMs": 50606.033,
+          "builds": 125,
+          "code": 0,
+          "load": [
+            6.71484375,
+            6.03564453125,
+            6.75146484375
+          ],
+          "endLoad": [
+            6.45068359375,
+            6.0009765625,
+            6.73046875
+          ],
+          "checked": 20,
+          "targets": "7d624302ea0ebe72cfa2b4327ac8d599cad3f5fef4873cf36a5a7d763ab54ac9",
+          "derivations": "844d997dd2bc719b221417836a9086e01d17e5d03c90a61edab7052e4d409f42"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 6,
+        "arm": "split",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 91,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 84,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1533.63,
+          "cpuMs": 4173.296,
+          "builds": 11,
+          "code": 0,
+          "load": [
+            6.45068359375,
+            6.0009765625,
+            6.73046875
+          ],
+          "endLoad": [
+            6.17431640625,
+            5.95068359375,
+            6.70849609375
+          ],
+          "checked": 20,
+          "targets": "2045c4f1af2e43e7edcc73762c599a12ed8e62dcd0eddac0cbaf0346a4e34db0",
+          "derivations": "ec0ecdb58904b0fd07e21c948beae7dfa112b48d4e41a92dbe701ccea70282b0"
+        },
+        "edits": {
+          "ms": 9024.169,
+          "cpuMs": 50593.0,
+          "builds": 125,
+          "code": 0,
+          "load": [
+            6.17431640625,
+            5.95068359375,
+            6.70849609375
+          ],
+          "endLoad": [
+            6.060546875,
+            5.93505859375,
+            6.69384765625
+          ],
+          "checked": 20,
+          "targets": "7d624302ea0ebe72cfa2b4327ac8d599cad3f5fef4873cf36a5a7d763ab54ac9",
+          "derivations": "844d997dd2bc719b221417836a9086e01d17e5d03c90a61edab7052e4d409f42"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      },
+      {
+        "pair": 6,
+        "arm": "direct",
+        "stats": {
+          "roots": 20,
+          "producerPaths": "73da866f73c6454ca2a3c9f2e4e8072680a5002961a5b3ced9c72ee8651cdcb6",
+          "compiler": "c6nd3qf6zxxj283fc1m60fnksj23jn0w-clot-pkg-typescript-5.8.3",
+          "slots": 140,
+          "producers": 20,
+          "newA": 20,
+          "newConsumers": 140,
+          "files": 1280,
+          "declarations": 320
+        },
+        "seed": {
+          "ms": 1447.742,
+          "cpuMs": 3920.253,
+          "builds": 10,
+          "code": 0,
+          "load": [
+            6.060546875,
+            5.93505859375,
+            6.69384765625
+          ],
+          "endLoad": [
+            6.060546875,
+            5.93505859375,
+            6.69384765625
+          ],
+          "checked": 20,
+          "targets": "6ab0a29819d620442768a45af1a9743bd94ee5157d6384e721217805145cb955",
+          "derivations": "49ff14d322458f55a89698c8642fd5dbc03f705e0724cc44e92cedc43e3f02e6"
+        },
+        "edits": {
+          "ms": 13575.09,
+          "cpuMs": 72720.898,
+          "builds": 180,
+          "code": 0,
+          "load": [
+            6.060546875,
+            5.93505859375,
+            6.69384765625
+          ],
+          "endLoad": [
+            5.9111328125,
+            5.90576171875,
+            6.6689453125
+          ],
+          "checked": 20,
+          "targets": "1e72795cb5f5933c6531c12f6973c43fa098c2142194f5c3e702b13ea47df203",
+          "derivations": "efd73d6bb3aabed85af3028e87959b8020426166bc43a857d35c466208173701"
+        },
+        "probe": {
+          "loads": 280,
+          "producers": 20,
+          "consumers": 140,
+          "typed": 0
+        },
+        "git": "4fe80f7b6bba66464be574d4fee6001caed2eea758c9aedc6935caca44d96280",
+        "parent": "96add8d8ef89fcd114b183626087724b2732b85e"
+      }
+    ],
+    "reverse": false,
+    "profiled": false,
+    "preflight": "6beef2331836ae20a8bed2ced827fdb948a233e250ad1ae44b1a270684068fdb",
+    "oracle": "5f4157be825e70115227b18bf9d374539a5e7d3a75658af7dcac6e50802e4dcc",
+    "tools": {
+      "direct": "/nix/store/wqx1v6xhgy5wlr4vk1wfh0g736cm0bg7-clot-portable/bin/clot",
+      "split": "/nix/store/snkaxk53lr2jvhd6qk761kzbv98l7vxy-clot-portable/bin/clot"
+    },
+    "source": {
+      "head": "331095128444f1642c3901a1eabb92bfdbd75968",
+      "dirty": false
+    },
+    "upstream": "ee8b2ed9e0a24ad0243947f42cefdd423743980c",
+    "width": 7,
+    "size": 20,
+    "kind": "sweep",
+    "stable": 8,
+    "start": {
+      "daemon": {
+        "trusted": false,
+        "url": "daemon",
+        "version": "2.36.0"
+      },
+      "load": [
+        5.51220703125,
+        5.7431640625,
+        6.8046875
+      ],
+      "cores": 18,
+      "node": "v26.15.1",
+      "npm": "11.21.3"
+    },
+    "end": {
+      "daemon": {
+        "trusted": false,
+        "url": "daemon",
+        "version": "2.36.0"
+      },
+      "load": [
+        5.9111328125,
+        5.90576171875,
+        6.6689453125
+      ],
+      "cores": 18,
+      "node": "v26.15.1",
+      "npm": "11.21.3"
+    },
+    "references": {
+      "node": "/nix/store/56n0rwdaf0g81pvzrjz45d7j5hfrx5y8-nodejs-slim-26.15.1/bin/node",
+      "pnpm": "/nix/store/dmqy1d5f7134blpj1gssbw4lya2f1aaf-pnpm-12.9.0/bin/pnpm"
+    }
+  }
+}
