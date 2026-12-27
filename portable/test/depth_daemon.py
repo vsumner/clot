@@ -5,6 +5,7 @@ from pathlib import Path
 from time import perf_counter_ns
 
 from branches import ms
+from depth_counts import check_counts
 from depth_native import build
 from depth_oracle import execute, inspect, observation
 from depth_paths import TOOLS, paths, plan, store_audit, verify
@@ -56,6 +57,7 @@ def crossed(job, projects, batch, oracle):
     finally:
         edge.unlink(missing_ok=True)
         edge.symlink_to(target)
+    rejected = ["runtime"]
     if batch.kind == "types":
         last = "packages/utils/dist/index.d.ts"
         saved = (west / last).read_bytes()
@@ -65,9 +67,11 @@ def crossed(job, projects, batch, oracle):
             (west / last).write_bytes(other)
             compare(job, west, reject="stale generated output " + last)
             execute(job.work, job.env, [observation(west, batch.cases[west.name][2])], reject="TS2322")
+            rejected.append("declaration")
         finally:
             (west / last).write_bytes(saved)
     assert compare(job, west)["ci"]["artifacts"] == oracle["original"] | oracle["edits"][west.name]
+    return rejected
 
 
 def cohort(batch, cli, home, layered, oracle):
@@ -128,6 +132,7 @@ def cohort(batch, cli, home, layered, oracle):
     print(home.name, len(others), "siblings isolated. Stale admissions rejected", batch.size)
     frozen, costs["edits"] = activate("frozen", "nix", True)
     outputs, stats, _ = verify(batch, layered, projects, initial, oracle)
+    check_counts(batch, "layered" if layered else "direct", stats["new"])
     print(home.name, stats["files"], "outputs matched, new compilations", stats["new"])
     checked, writable = attest(batch, job, projects, oracle, live, frozen, outputs, parent)
     assert records == checked
@@ -135,14 +140,15 @@ def cohort(batch, cli, home, layered, oracle):
             for k, folder in projects.items() for p in (folder, folder / ".clot-ci")]
     probes = inspect(home, job.env, rows)
     assert probes["typed"] == probes["count"] == 2 * len(projects)
-    crossed(job, projects, batch, oracle)
+    refused = crossed(job, projects, batch, oracle)
     assert call(job, "prune", fast=True)["unregistered"] == [pinned[first]["root"]]
     assert {p.name for p in job.roots.iterdir() if p.is_symlink()} == {
         row["root"] for row in [*live.values(), *frozen.values()]}
     held = store_audit(batch, layered, live[first], frozen, outputs)
     print(home.name, probes["typed"], "checks across live and CI.", held["paths"], "verified Nix paths.")
     data = dict(parent=parent, git=identity(records), live=live[first], initial=initial, targets=frozen,
-                outputs=outputs, costs=costs, stats=stats, held=held, probes=probes, writable=writable)
+                outputs=outputs, costs=costs, stats=stats, held=held, probes=probes, writable=writable,
+                rejected=dict(stale=len(records), crossed=refused))
     return data, (job, projects, selectors), records
 
 

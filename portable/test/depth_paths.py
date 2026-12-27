@@ -84,8 +84,9 @@ def verify(batch, layered, projects, initial, oracle, *, force=None):
             inputs = reads(member, files, output, layered)
             if member in compiled:
                 assert json.loads((Path(target) / "inputs.json").read_bytes()) == inputs
-            if member == force:
-                inputs["forced"] = sha(files["packages/utils/src/index.ts"])
+            if member in compiled and force in (member, "all"):
+                from depth_control import source_key
+                inputs["forced"] = source_key(files, member)
             stamp = identity([member, [keys[k] for k in TOOLS], inputs])
             assert seen.setdefault(stamp, target) == target and reverse.setdefault(target, stamp) == stamp
 

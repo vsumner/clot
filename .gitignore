@@ -4,3 +4,4 @@
 __pycache__/
 /pkg
 /.lab/portable/
+/.lab/depth/
