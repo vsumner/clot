@@ -24,11 +24,25 @@ button:focus-visible,summary:focus-visible{outline:3px solid #287495;outline-off
 nav{gap:5px}nav button{font-size:14px;font-weight:600;padding:7px 14px}
 [aria-pressed=true]{background:var(--clot);border-color:var(--clot);color:white}
 .study{display:grid;grid-template-columns:minmax(348px, .85fr) minmax(0,1.28fr);gap:20px;align-items:start}
-article,aside{padding:22px;background:#fffefa;border:1px solid var(--hair);border-radius:12px;min-width:0}
+@media(min-width:876px){article{grid-row:1/3;grid-column:2}}
+article,aside,#comparison{padding:22px;background:#fffefa;border:1px solid var(--hair);border-radius:12px;min-width:0}
 #grid{margin:16px 0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
 #grid button{font:12px var(--mono);padding:0;aspect-ratio:1.02;min-height:29px;border-radius:5px}
 #grid button[aria-pressed=false]{background:#f5f1ed}
 #grid button:hover{box-shadow:inset 0 0 0 1px var(--clot)}
+#grid button[aria-pressed=false][data-reuse=yes]{background:#e2f1e9;color:#164c38;border-color:#98c7b3;font-weight:700}
+#grid button[data-reuse=yes]{box-shadow:inset 0 -3px 0 var(--good);text-decoration:underline;text-underline-offset:3px}
+#grid button[aria-pressed=true][data-reuse=yes]{box-shadow:inset 0 -3px 0 #73e6bf}
+#binding{padding:12px 0 4px;font-size:14px;font-weight:600}
+#binding[hidden],#comparison[hidden],#twins[hidden]{display:none}
+#twins{margin:6px 0 10px;font-size:13px}
+#twins td{width:25%;font-size:12px}
+#twins tr:last-child td,#twins tr:last-child th{border-bottom:none}
+@media(max-width:440px){#twins th,#twins td{font-size:11px}}
+#comparison h3{margin-top:2px}
+#comparison p{margin-top:8px}
+#comparison td{font-size:12px;white-space:nowrap;width:27%;padding-left:14px}
+#twins td{padding-left:3px}
 .sample{font:600 18px var(--mono);color:var(--clot)}
 .good{color:var(--good);font-size:13px;font-weight:600}
 .types{margin:14px 0;display:grid;gap:1px;background:#514950;border-radius:8px;overflow:hidden}
@@ -37,7 +51,7 @@ article,aside{padding:22px;background:#fffefa;border:1px solid var(--hair);borde
 code{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{text-align:left;font-weight:500}td{text-align:right}td,th{border-bottom:1px solid var(--hair);padding:6px 0}
-td{font-family:var(--mono);width:15%}
+td{font-family:var(--mono);width:15%}td+td{padding-left:12px}
 .changed{color:var(--clot);font-weight:bold}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:15px 0}
 .stats b{font:normal 31px Georgia,serif;display:block;color:var(--clot)}
@@ -47,7 +61,7 @@ summary{cursor:pointer;padding:8px 0}
 details code{display:block;white-space:pre-wrap;padding:5px 0}
 footer{margin-top:18px;border-top:1px solid var(--hair);padding-top:15px;color:var(--soft);font-size:13px}
 @media(max-width:875px){.study{grid-template-columns:1fr}#grid button{aspect-ratio:auto;min-height:34px}main{width:min(92%,640px)}}
-@media(max-width:440px){aside,article{padding:12px}#grid{gap:2px}#grid button{font-size:11px}.types div{grid-template-columns:1fr;gap:3px}}
+@media(max-width:440px){aside,article,#comparison{padding:12px}#grid{gap:2px}#grid button{font-size:11px}.types div{grid-template-columns:1fr;gap:3px}}
 </style>
 </head>
 <body>
@@ -68,7 +82,7 @@ footer{margin-top:18px;border-top:1px solid var(--hair);padding-top:15px;color:v
   <aside>
     <div class="row"><h2>Choose a worktree</h2><span class="good">100 / 100 matched</span></div>
     <div id="grid" role="group" aria-label="Git worktrees"></div>
-    <p class="caption">Select a number or use the arrow keys to inspect a different branch.</p>
+    <p class="caption" id="hint">Select a number or use the arrow keys to inspect a different branch.</p>
     <div class="stats divider" id="counts"></div>
     <p id="control" class="caption"></p>
   </aside>
@@ -85,12 +99,31 @@ footer{margin-top:18px;border-top:1px solid var(--hair);padding-top:15px;color:v
       <thead><tr><th>Generated file</th><td>A</td><td>B</td><td>Total</td></tr></thead>
       <tbody id="matrix"></tbody>
     </table>
-    <p id="reuse" class="caption divider"></p>
+    <div class="divider">
+      <p id="binding" hidden></p>
+      <table id="twins" hidden aria-label="Nix path prefixes for two branches">
+        <thead><tr><th>Branch</th><td>B compile</td><td>CI tree</td><td>A path</td></tr></thead>
+        <tbody id="pair"></tbody>
+      </table>
+      <p id="reuse" class="caption"></p>
+    </div>
     <h3 class="good">✓ Equal inventories across pnpm, live Clot and frozen Nix</h3>
     <details><summary>Compare the three SHA-256 digests</summary><code id="digests"></code></details>
     <details><summary>See every changed output</summary><code id="paths"></code></details>
     <details><summary>Inspect the Git and Nix identities</summary><code id="nix"></code></details>
   </article>
+  <section id="comparison" hidden>
+    <h3>After one common install</h3>
+    <table>
+      <thead><tr><th>Builder</th><td>B compiles</td><td>Median</td></tr></thead>
+      <tbody>
+        <tr><th>Original</th><td id="direct-b"></td><td id="direct-ms"></td></tr>
+        <tr><th>Split</th><td id="split-b"></td><td id="split-ms"></td></tr>
+      </tbody>
+    </table>
+    <p id="interval" class="caption"></p>
+    <p id="replays" class="caption"></p>
+  </section>
 </div>
 <footer>
   <p>Recorded runs on Apple Silicon. Both studies use the same upstream pnpm v9 lock at HaasStefan/my-pnpm-workspace <code>ee8b2ed</code>.
@@ -107,8 +140,10 @@ const titles = {"literal-return":"New return type",consumer:"Consumer edit",impl
   "type-export":"New exported type","nested-source":"New nested module",forwarding:"Producer annotation"};
 const suffixes = [["JavaScript", ".js"], ["Declarations", ".d.ts"], ["JS maps", ".js.map"], ["Declaration maps", ".d.ts.map"]];
 const text = (id, value) => el(id).textContent = value;
-let index = 0;
-let mode = "types";
+const split = data.ts.trial.schema === 2;
+const slot = "compile:package-b";
+let index = split ? 2 : 0;
+let mode = split ? "ts" : "types";
 const buttons = Array.from({length:100}, (_,i) => {
   const b = document.createElement("button");
   b.type = "button";
@@ -147,8 +182,38 @@ function show(i) {
     el("matrix").append(tr);
   }
   const reused = row.outputs["package-a"] === trial.initial.outputs["package-a"];
-  text("reuse",reused ? "A kept its Nix path. B and the frozen root changed." :
-    "A and B both changed Nix paths. B depends on A’s complete output. The compiler path stayed fixed.");
+  if (split) {
+    const hit = row.outputs[slot] === trial.initial.outputs[slot];
+    el("binding").hidden = false;
+    text("binding", hit ? "B reused its starting compilation. The runtime changed." :
+      "B has a distinct compilation and runtime.");
+    const names = Object.keys(trial.records).filter(k => !hit || trial.records[k].outputs[slot] === row.outputs[slot]);
+    const other = names[(names.indexOf(key) + 1) % names.length];
+    const next = hit || mode === "types" ? other : "Start";
+    const neighbor = trial.records[next] || trial.initial;
+    el("twins").hidden = false;
+    el("pair").replaceChildren();
+    for (const [name, outputs] of [[key,row.outputs],[next,neighbor.outputs]]) {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      th.textContent = name;
+      tr.append(th);
+      for (const field of [slot,"root","package-a"]) {
+        const td = document.createElement("td");
+        td.textContent = outputs[field].split("/").pop().slice(0,7);
+        td.setAttribute("title",outputs[field]);
+        if (outputs[field] === row.outputs[field] && outputs[field] === neighbor.outputs[field]) td.className = "good";
+        tr.append(td);
+      }
+      el("pair").append(tr);
+    }
+    text("reuse",hit ? "Node printed “" + row.probe.logs[1] + "” here and “" + neighbor.probe.logs[1] + "” on " + next + "." :
+      mode === "types" ? "The JavaScript matches. On " + next + ", bar() has type " + neighbor.probe.barType + "." :
+      (reused ? "A kept its starting path." : "A changed on this branch."));
+  } else {
+    text("reuse",reused ? "A kept its Nix path. B and the frozen root changed." :
+      "A and B both changed Nix paths. B depends on A’s complete output. The compiler path stayed fixed.");
+  }
   text("paths",changed.join("\n"));
   text("digests",["pnpm","live","ci"].map(k => k + "\n" + row.hashes[k]).join("\n\n"));
   text("nix","Git commit\n" + row.head + "\n\n" + Object.entries(row.outputs).map(([k,v])=> k + "\n" + v).join("\n\n"));
@@ -163,9 +228,45 @@ function switchStudy(name) {
     "Each branch edits a producer, a consumer or both. Compare the files TypeScript emitted with the package paths Nix retained.");
   text("control",typed ? "Swapping two equal-length declarations made both Clot and TypeScript reject the result, even though the JavaScript stayed identical." :
     "Editing the first branch left all 99 siblings and all 100 previous CI images unchanged. Every branch kept the original lock.");
+  if (split) {
+    const trial = data[mode].trial;
+    if (!typed) {
+      text("title",counts.reused + " branches share one compilation.");
+      text("subtitle","The highlighted branches change A’s greeting and keep its declarations. They reuse B’s starting compilation. The other 80 each need a different compilation. Select a green number to compare two runtimes.");
+    }
+    text("hint", typed ? "Each branch has its own compilation. Use the arrow keys to step through them." :
+      "Green marks a branch that reused B’s starting compilation. Use the arrow keys to move.");
+    buttons.forEach(b => {
+      const key = "edit-" + b.textContent;
+      const hit = trial.records[key].outputs[slot] === trial.initial.outputs[slot];
+      b.setAttribute("data-reuse", hit ? "yes" : "no");
+      const title = key + (hit ? " · Reused B" : " · Distinct B");
+      b.setAttribute("title",title);
+      b.setAttribute("aria-label",title);
+    });
+    if (counts.paired) {
+      const seconds = ms => (ms / 1000).toFixed(2) + "\u00a0s";
+      el("comparison").hidden = false;
+      const intervals = [];
+      for (const builder of ["direct","split"]) {
+        const sample = counts.paired.ms[builder];
+        text(builder + "-b", counts.paired.builds[builder].consumer);
+        text(builder + "-ms", seconds(sample.median));
+        intervals.push(seconds(sample.low) + " to " + seconds(sample.high));
+      }
+      text("interval","Five paired installs of all 100 edits with four Nix jobs in fresh local stores. Original range " +
+        intervals[0] + ". Split range " + intervals[1] + ".");
+      const replay = counts.warm.nix;
+      text("replays","With all outputs present, full Nix verification took " + seconds(replay.direct.median) +
+        " originally and " + seconds(replay.split.median) + " after the split. Both did zero builds.");
+    }
+  }
   el("counts").replaceChildren();
-  for (const [n,label] of [[counts.files,"matched output files"],[counts.jsInventories,"distinct JS inventories"],
-      [counts.downstreamDeclarations,"distinct bar declarations"],[counts.paths,"retained Nix paths"]]) {
+  const metrics = split ? [[counts.compilations,"distinct B compilations"],[counts.worktrees,"runtime trees"],
+    [counts.files,"matched output files"],[counts.paths,"retained Nix paths"]] :
+    [[counts.files,"matched output files"],[counts.jsInventories,"distinct JS inventories"],
+    [counts.downstreamDeclarations,"distinct bar declarations"],[counts.paths,"retained Nix paths"]];
+  for (const [n,label] of metrics) {
     const box = document.createElement("div"), value = document.createElement("b"), caption = document.createElement("span");
     value.textContent = n.toLocaleString("en-US");
     caption.textContent = label;
@@ -183,7 +284,7 @@ el("grid").onkeydown = e => {
 };
 el("types").onclick = () => switchStudy("types");
 el("ts").onclick = () => switchStudy("ts");
-switchStudy("types");
+switchStudy(mode);
 </script>
 </body>
 </html>

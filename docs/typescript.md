@@ -1,5 +1,7 @@
 # One JavaScript output can hide 100 different declarations
 
+This is the original whole-project comparison. The [follow-up](declaration-reuse.md) uses separate compilation and runtime paths and reruns both workloads. Use `./check --ts-results --split` for those results.
+
 We made package B forward the return value of package A in a real pnpm workspace. Across 100 linked Git worktrees on Apple Silicon, changing only A’s type annotation gave B **100 different return types with byte-identical JavaScript**. Clot’s live builds and frozen Nix builds matched a fresh, scripts-off pnpm build on every branch. Swapping two equal-length declarations caused both Clot and the independent TypeScript consumer to reject the result.
 
 The [upstream project](https://github.com/HaasStefan/my-pnpm-workspace/tree/ee8b2ed9e0a24ad0243947f42cefdd423743980c) has two packages, four TypeScript sources, project references and a pnpm v9 lock. All six scale trials used its exact manifests, lock and compiler configuration. Only TypeScript sources changed. No project or dependency lifecycle scripts ran.
@@ -71,11 +73,11 @@ In each group the first edit left 99 siblings and all 100 initial CI snapshots u
 | JavaScript | 81 groups, one B inventory per group | One group hid **100** B inventories |
 | Declarations | 81 groups, one B inventory per group | 100 groups, one B inventory per group |
 
-The current Nix recipe depends on the complete imported package. In the mixed trial B’s path changed in all 100 branches, even though its eight emitted files stayed byte-identical in 60. Its runtime link still had to identify the right version of A.
+The original Nix recipe depended on the complete imported package. In the mixed trial B’s path changed in all 100 branches, even though its eight emitted files stayed byte-identical in 60. Its runtime link still had to identify the right version of A.
 
-Separating B’s compile result from the runtime link is worth testing. With 81 distinct sets of compile inputs, grouping by declarations could eliminate at most 19 of 100 B compilations within the mixed batch. No compilation was skipped on that basis. The experiment leaves the safety of this optimization for other imports, compiler plugins and project layouts open.
+With 81 distinct sets of compile inputs, grouping by declarations could eliminate 19 of 100 B compilations within the mixed batch. The original builder did no such grouping. The [follow-up](declaration-reuse.md) measured 20 avoided compilations when the starting compilation was already available.
 
-## What each command proves
+## What the original commands proved
 
 - Blood 0.0.23 validates the frozen pnpm importers, exact TypeScript pin, sibling edges and project inventory. The host checks file identity, configuration and project references. Each source is observed in both modes. Only frozen output identity includes its bytes.
 - `clot install PROJECT --live` publishes checkout-specific links to the workspace packages and the Nix-owned compiler. Run TypeScript explicitly to regenerate live files. A live install does no project compilation.
@@ -135,7 +137,7 @@ Start from a checkout with Git, Nix and macOS `sandbox-exec`. The first two comm
 
 Run these one at a time from a clean Clot checkout. Each `--keep` prints a separate directory and preserves its review tools, linked worktrees and roots. Other runs use temporary directories. The harness verifies the 15 upstream files and the 130-member compiler archive. A temporary loopback registry primes an isolated pnpm store from those verified bytes. The per-branch references run with networking denied, using `pnpm install --offline --frozen-lockfile --ignore-scripts --ignore-pnpmfile` and `node node_modules/typescript/bin/tsc --build --force`. Native resolution is never rewritten.
 
-Set `mixed` and `types` to the respective absolute paths from the two `--keep` runs. The following commands check both groups and inspect one type-only branch. Use `--fresh` to select the latest six local trial reports. Omit it to check the archived runs on the original Mac.
+Set `mixed` and `types` to the respective absolute paths from the two `--keep` runs. The following commands check both groups and inspect one type-only branch. Use `--fresh` to select the latest six local split trials, `--split` for their archive or neither for the original archive.
 
 ```sh
 ./check --ts-results --fresh --live --kept "$mixed" --kept "$types"

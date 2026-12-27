@@ -2,18 +2,20 @@
 
 Clot is an experimental JavaScript package manager in [Blood](https://github.com/anomalyco/blood). It reads an existing npm, pnpm or Bun lock and uses Nix to build an isolated `node_modules` tree from local archives. The native managers still resolve dependencies.
 
-## 100 different types with identical JavaScript
+## One compilation, twenty different runtime results
 
-We adapted the consumer in a [public TypeScript workspace](docs/typescript.md) to return its producer’s result. Changing only the producer’s return annotation then gave the consumer **100 different declarations across 100 Git worktrees**. All four JavaScript files stayed byte-identical. Swapping two equal-length declarations failed both Clot’s frozen comparison and an independent TypeScript check.
+In a [public TypeScript workspace](docs/declaration-reuse.md), twenty branches changed what a local dependency printed while keeping its declarations intact. All twenty reused one Nix compilation of their consumer. Each frozen tree loaded the right implementation. Across 100 mixed edits, Clot compiled the consumer 80 times after the shared initial build. The original builder compiled it 100 times.
 
-A separate group started directly from the upstream commit and exercised five kinds of source edits. Across both groups, live and frozen Clot builds matched fresh offline pnpm builds for **3,280 generated files**, including 820 declarations. Each group kept the upstream pnpm v9 lock. The study covers one pinned public project and controlled edits on Apple Silicon.
+We also [changed the consumer](docs/typescript.md) to return its producer’s result. Changing only the producer’s return annotation then gave the consumer **100 different declarations across 100 Git worktrees**. All four JavaScript files stayed byte-identical. Swapping two equal-length declarations failed both Clot’s frozen comparison and an independent TypeScript check.
+
+Across both groups, live and frozen Clot builds matched fresh offline pnpm builds for **3,280 generated files**, including 820 declarations. Each group kept the upstream pnpm v9 lock. The study covers one pinned public project and controlled edits on Apple Silicon.
 
 ```sh
-./check --ts-results
-./check --ts-results --html
+./check --ts-results --split
+./check --ts-results --split --html
 ```
 
-Use Python 3.10 or newer and open `.lab/portable/ts-review.html` to inspect any branch. The [reproduction guide](docs/typescript.md#reproduce-on-apple-silicon) includes the actual CLI, compiler and isolated collection checks.
+Use Python 3.10 or newer and open `.lab/portable/ts-split-review.html` to inspect any branch. The [reproduction guide](docs/typescript.md#reproduce-on-apple-silicon) includes the actual CLI, compiler and isolated collection checks.
 
 ## Live workspaces and frozen CI
 
