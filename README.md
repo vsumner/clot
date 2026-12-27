@@ -2,6 +2,19 @@
 
 Clot is an experimental JavaScript package manager in [Blood](https://github.com/anomalyco/blood). It reads an existing npm, pnpm or Bun lock and uses Nix to build an isolated `node_modules` tree from local archives. The native managers still resolve dependencies.
 
+## How a type change travels through a workspace
+
+Clot built [three linked Floating UI packages](docs/depth/study.md) in 100 Git worktrees on Apple silicon. With a mix of implementation and type edits, compiling against declarations reduced new project compilations from **225 to 150**. At four Nix jobs, median edit time fell from **34.95 s to 27.72 s**. The median paired saving was 20.1%, or 20.5% with the starting order reversed.
+
+When every branch changed a public type, both strategies ran all 300 compilations. Layered builds took 6.5% and 6.3% longer in those two series. Clot keeps the direct build as the default for this profile. The two strategies matched fresh offline pnpm builds on all 17,600 generated files per 100-worktree public cohort, including declarations and both kinds of source map.
+
+```sh
+./check --depth-results --html
+./check --depth-results --branch mixed-100 edit-004
+```
+
+Open `.lab/depth/review.html` in the checkout that holds the measurements. The [reproduction guide](docs/depth/README.md) covers the pins, the focused pnpm v9 inputs and the two synthetic consumers used to vary compile cost. [The reader experiment](docs/depth/hex.md) checks what happens when a process imports a dependency after its frozen checkout changes.
+
 ## Seven consumers across 100 worktrees
 
 In the [consumer study](docs/consumer-fanout.md), seven TypeScript packages depended on one local producer. Across 100 mixed edits, moving from direct builds to declaration-based reuse cut new consumer compilations from **580 to 440**. Median batch time fell from **61.76 s to 47.87 s** at four Nix jobs. The median saving within matched pairs was 21.7%. Reversing the starting order yielded 23.0%.

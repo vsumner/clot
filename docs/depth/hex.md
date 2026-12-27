@@ -1,0 +1,29 @@
+# What Clot can learn from Hex
+
+Keep the pure Blood planner and let Nix share immutable work. Give each consumer its own runtime binding. The important lifetime question is how long an old result must remain readable once a new one is ready.
+
+I read [Hex at ceb8aba](https://github.com/anomalyco/hex/tree/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588) on the public `blood` branch. It pins [Blood 0.0.25](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/workspace.blood). Clot still uses 0.0.23. This comparison is based on source inspection. Hex was never built or run here.
+
+## Keep a result alive for the reader
+
+[Hex stages a replacement](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/src/model/swap.blood#L59-L138), leaves a ready model waiting while dictation is active and returns the old handle on promotion. A [linear retirement handle](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/libs/hex_asr/retire.blood#L98-L130) owns shutdown. A [gated test](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/libs/hex_asr/worker_lifecycle_tests.blood#L214-L313) holds an operation open to make the timing observable.
+
+Clot already [stages one link at a time](../../portable/host.py) and checks the previous lease before switching. A replacement that fails before the switch leaves the old target usable. A batch can expose a valid prefix and finish on retry. A different lifetime begins when a running Node process captures a frozen path and delays its first import.
+
+The [reader test](../../portable/test/depth_readers.py) started two Node processes on the same frozen tree. Both captured the resolved path. One also opened its `.clot-plan.json`. After the checkout switched to a different target, Clot removed the last named root for the previous tree. Nix 2.36 on macOS reported the exact process and file descriptor as a runtime root. Private collection kept the old closure. The first process then loaded DOM and read the old branch’s type. The replacement loaded too, with the original type restored.
+
+After the process closed its handle and exited, another private collection reclaimed the six exclusive paths. The second process still had the old pathname. Its first import failed with `MODULE_NOT_FOUND`. The new tree still loaded. Run `./check --depth check` to reproduce it. This tests a descriptor acquired before the switch in a disposable local store. The CLI does not yet acquire that hold for running applications. We did not collect the normal store.
+
+A future CI launcher could acquire a verified root for the lifetime of the command, pass the resolved tree to the reader and release the hold on exit. First test replacement while starting a command, parent termination, child processes and independent readers. A running editor using live sources needs a different contract. An installation alone cannot promise either lifetime.
+
+## Give the host a small job
+
+[Hex’s executable](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/cmd/hex/main.blood#L14-L38) supplies the concrete services. Its [speech worker](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/libs/hex_asr/package.blood) declares no ambient capabilities and accepts an [engine service](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/libs/hex_asr/engine.blood#L255-L277). The [application core](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/src/package.blood) has filesystem and process access but omits ambient network access. Its [architecture tests](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/src/core_purity_tests.blood#L181-L256) check the allowed source edges too.
+
+For Clot, keep [planning](../../portable/src/select/solution.blood) a function of data. Our [boundary test](../../portable/test/boundary.py) demonstrates that 0.0.23 rejects ambient filesystem access yet accepts a caller-supplied callback. Passing host services into planning would weaken this guarantee. Put effectful operations at the outer command boundary. The next piece worth moving from Python into Blood is the decision about which checked provider results are ready to feed the next layer. The host would still verify the real paths and hold the roots. Require the same refusal cases and exact plans before accepting that change.
+
+## Budget the work that matters
+
+[Hex bounds queued bytes](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/libs/hex_asr/queue.blood#L350-L365) and [merges adjacent feeds](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/libs/hex_asr/queue.blood#L395-L433) for the same job. In Clot the equivalent unit depends on the operation. Two compilations can share all their inputs while the resulting programs need different runtime dependencies. [The group installer](../../portable/group_install.py) already combines identical full requests and lets Nix deduplicate derivations. Keep the current batch limit until measuring peak bytes and time per layer under larger input sizes. Counting worktrees alone cannot predict either.
+
+Hex’s [benchmark ledger](https://github.com/anomalyco/hex/blob/ceb8abab1a2a471bcc1afc2589458c5f5d0a1588/tools/bench_ledger/report.blood#L82-L133) can gate a regression against a named anchor as well as a previous result. Clot needs that distinction between speed and cost. Compare the direct baseline, the version with source hashes in its compile keys and the last validated result. Reject a byte or runtime mismatch outright. Show elapsed time, compiler work and retained closure bytes side by side. The [measured workloads](study.md) move those quantities in different directions.
