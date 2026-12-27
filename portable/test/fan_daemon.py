@@ -100,7 +100,18 @@ def cohort(batch, cli, home, split, native, oracle):
     assert probes["producers"] == batch.size + stats["producers"]
     assert probes["consumers"] == batch.size * batch.width + (batch.size * batch.width if split else stats["slots"])
     if batch.kind == "types":
-        last = "packages/" + batch.readers[-1] + "/dist/lib/bar.d.ts"
+        reader = "packages/" + batch.readers[-1]
+        edge = anchor / reader / "node_modules/package-a"
+        assert edge.is_symlink() and edge.parent.resolve(strict=True).is_relative_to(job.roots)
+        target = os.readlink(edge)
+        edge.unlink()
+        try:
+            edge.symlink_to(projects[others[0]] / "packages/package-a")
+            compare(job, anchor, reject="wrong workspace route")
+        finally:
+            edge.unlink(missing_ok=True)
+            edge.symlink_to(target)
+        last = reader + "/dist/lib/bar.d.ts"
         saved_file = anchor / last
         saved = saved_file.read_bytes()
         try:
@@ -116,12 +127,14 @@ def cohort(batch, cli, home, split, native, oracle):
     assert held["paths"] == 2 + stats["producers"] + stats["slots"] + batch.size
     print(home.name, probes["typed"], "type checks across live and CI.", held["paths"], "verified Nix paths.")
     data = dict(parent=parent, git=identity(records), live=live[first], initial=initial, targets=frozen,
+                crossedLinkAndTypeRejected=batch.kind == "types",
                 outputs=outputs, costs=costs, stats=stats, held=held, probes=probes, writable=writable)
     return data, (job, projects, selectors), records
 
 
 def qualify(batch, tools, oracle, scratch, work):
     native = Native(scratch, batch.original, batch.archive)
+    assert (native.node, native.pnpm) == (oracle["node"], oracle["pnpm"])
     if batch.width == 7:
         folder = write(scratch / "unsupported", batch.base)
         (folder / "packages/package-i").mkdir()

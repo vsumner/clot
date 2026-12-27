@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, realpathSync as real } from "node:fs";
+import { existsSync, readFileSync, realpathSync as real } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
 import { isAbsolute, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -10,6 +10,7 @@ assert(Array.isArray(rows) && rows.length);
 const types = process.argv[2] === "--types";
 assert.equal(process.argv.length, types ? 3 : 2);
 const request = dir => createRequire(join(dir, "package.json"));
+const manifest = dir => JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
 const ts = types && request(real(rows[0].root))("typescript");
 if (types) assert.equal(ts.version, "5.8.3");
 
@@ -37,6 +38,10 @@ const badBar: number = bar();`;
   const program = ts.createProgram([...inputs.keys()], options, host);
   const expected = new Set([...inputs.values()]);
   for (const file of program.getSourceFiles()) assert(expected.has(file) || file.isDeclarationFile, file.fileName);
+  const helper = join(a, "dist/lib/generated-message.d.ts");
+  const nested = probe.declarations.includes("package-a/dist/lib/generated-message.d.ts");
+  assert.equal(existsSync(helper), nested);
+  if (nested) assert(program.getSourceFiles().some(f => f.isDeclarationFile && real(f.fileName) === helper));
   const failures = ts.getPreEmitDiagnostics(program);
   assert.equal(failures.length, 2 * readers.length, "unexpected declaration diagnostics");
   const checker = program.getTypeChecker();
@@ -62,7 +67,9 @@ const badBar: number = bar();`;
     const branch = checker.getExportsOfModule(mod).find(s => s.name === "Branch");
     assert.equal(Boolean(branch), "branchType" in probe);
     if (branch) {
-      const type = checker.getDeclaredTypeOfSymbol(checker.getAliasedSymbol(branch));
+      const symbol = checker.getAliasedSymbol(branch);
+      assert.equal(real(symbol.declarations[0].getSourceFile().fileName), join(a, "dist/lib/hello-world.d.ts"));
+      const type = checker.getDeclaredTypeOfSymbol(symbol);
       assert(type.isStringLiteral());
       assert.equal(type.value, probe.branchType);
     }
@@ -112,9 +119,21 @@ try {
           forward: letter !== "b" || "forwarded" in probe };
       });
       if (!reverse) {
-        const b = readers[0].dir;
-        assert.equal(JSON.parse(readFileSync(join(b, "package.json"), "utf8")).main, "index.js");
-        assert.throws(() => request(b).resolve("./"), {code: "MODULE_NOT_FOUND"});
+        assert.equal(manifest(a).name, "package-a");
+        assert.equal(manifest(a).version, "1.0.0");
+        const compiler = real(join(root, "node_modules/typescript"));
+        assert.equal(manifest(compiler).version, "5.8.3");
+        for (const dir of [real(root), a]) {
+          assert.equal(real(request(dir).resolve("typescript")), join(compiler, "lib/typescript.js"));
+        }
+        for (const {name, dir} of readers) {
+          const pkg = manifest(dir);
+          assert.equal(pkg.name, name);
+          assert.equal(pkg.version, "1.0.0");
+          assert.equal(pkg.main, "index.js");
+          assert(!existsSync(join(dir, pkg.main)));
+          assert.throws(() => request(dir).resolve("./"), {code: "MODULE_NOT_FOUND"});
+        }
         if (types) {
           declarations(a, readers, probe);
           typed += width;

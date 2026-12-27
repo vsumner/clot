@@ -8,7 +8,7 @@ from branches import revision
 from fan_cases import Batch
 from fan_oracle import control
 from trials import inventory
-from ts_fixture import LAB, REV, identity
+from ts_fixture import LAB, REV, TOOLS, identity
 from ts_results import DIRECT
 
 DATA = LAB / "fanout"
@@ -20,13 +20,14 @@ def path(label, batch, jobs=4):
     return DATA / f"{label}-{batch.name}{suffix}.json"
 
 
-def run(args, batch, scratch, source, work):
+def run(args, batch, scratch, source, work, references):
     if args.action == "native":
         return control(batch, scratch)[1]
     tools = {"direct": Path(DIRECT).resolve(strict=True), "split": args.cli.resolve(strict=True)}
     assert str(tools["split"]) == SPLIT
     oracle = json.loads(path("native", batch).read_bytes())
     assert oracle["inputs"] == batch.inputs() and oracle["source"] == source
+    assert oracle["references"] == references
     pins = dict(oracle=identity(oracle), tools={k: str(p) for k, p in tools.items()})
     if args.action == "qualify":
         from fan_daemon import qualify
@@ -68,6 +69,8 @@ def main():
         parser.error("--reverse is only for pairs")
     if (args.kind == "sweep") != (args.stable is not None) or (args.kind == "sweep" and args.size != 20):
         parser.error("sweep requires 20 branches and --stable, other groups take no --stable")
+    references = {name: str((TOOLS / name).resolve(strict=True)) for name in ("node", "pnpm")}
+    assert (LAB / "check-tools/node/bin/node").samefile(references["node"])
     batch = Batch(args.width, args.size, args.kind, args.stable)
     source, start = revision(), inventory()
     DATA.mkdir(exist_ok=True)
@@ -78,10 +81,10 @@ def main():
             print("Keeping", work)
         else:
             work = scratch
-        result = run(args, batch, scratch, source, work)
+        result = run(args, batch, scratch, source, work, references)
     assert revision() == source
     result.update(source=source, upstream=REV, width=batch.width, size=batch.size, kind=batch.kind, stable=batch.stable)
-    result.update(start=start, end=inventory())
+    result.update(start=start, end=inventory(), references=references)
     label = "confirm" if args.reverse else args.action
     dest = path(label, batch, args.jobs)
     raw = json.dumps(result, indent=2) + "\n"

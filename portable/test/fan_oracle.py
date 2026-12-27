@@ -109,4 +109,5 @@ def control(batch, scratch):
         probe(scratch, native.env, [row], types=True)
     print(f"{batch.name} pnpm {native.pnpm}, Node {native.node}, {evidence['typed']} typed consumer checks.")
     return native, dict(inputs=batch.inputs(), lock=batch.lock, original=original, edits=delta, native=evidence,
-                        pnpm=native.pnpm, node=native.node, nativeBuildMs=cost, emitted=identity(dist))
+                        pnpm=native.pnpm, node=native.node, nativeBuildMs=cost, emitted=identity(dist),
+                        crossedLinkAndTypeRejected=batch.kind == "types")
