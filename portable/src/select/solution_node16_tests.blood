@@ -1,0 +1,199 @@
+namespace clotselect
+
+priv fn node16_member(name: str, dependencies: str) -> SolutionMember {
+    let id = name.split("/")[1].clone()
+    let sources: Vec<str> = ["src/index.ts"]
+    let entry = "\".\":{\"types\":\"./dist/index.d.ts\",\"default\":\"./dist/index.js\"}"
+    if id == "utils" {
+        sources.push("src/dom.ts")
+        sources.push("src/lib/getIDs.ts")
+        entry = "$entry,\"./dom\":{\"types\":\"./dist/dom.d.ts\",\"default\":\"./dist/dom.js\"}"
+    }
+    let deps = if dependencies.is_empty() { "" } else { ",\"dependencies\":{$dependencies}" }
+    let manifest = std.text.join([
+        "{\"name\":\"$name\",\"version\":\"1.2.3\",\"private\":true,\"type\":\"commonjs\","
+        "\"main\":\"./dist/index.js\",\"types\":\"./dist/index.d.ts\",\"exports\":{$entry}$deps}"
+    ], "")
+    SolutionMember { id, manifest, sources }
+}
+
+priv fn node16_sample() -> Request {
+    let upstream = std.text.join([
+        "lockfileVersion: '9.0'"
+        "settings:"
+        "  autoInstallPeers: true"
+        "  excludeLinksFromLockfile: false"
+        "importers:"
+        "  .:"
+        "    devDependencies:"
+        "      '@types/node':"
+        "        specifier: ^20.10.6"
+        "        version: 20.10.6"
+        "      typescript:"
+        "        specifier: ~5.6.3"
+        "        version: 5.6.3"
+        "  packages/app:"
+        "    dependencies:"
+        "      '@ui/dom': {specifier: 'workspace:^', version: 'link:../dom'}"
+        "  packages/core:"
+        "    dependencies:"
+        "      '@lib/utils': {specifier: 'workspace:^', version: 'link:../utils'}"
+        "  packages/dom:"
+        "    dependencies:"
+        "      '@b/core': {specifier: 'workspace:^', version: 'link:../core'}"
+        "      '@a/extra': {specifier: 'workspace:^', version: 'link:../extra'}"
+        "  packages/extra:"
+        "    dependencies:"
+        "      '@lib/utils': {specifier: 'workspace:^', version: 'link:../utils'}"
+        "  packages/utils: {}"
+        "packages:"
+        "  '@types/node@20.10.6':"
+        "    resolution: {integrity: sha512-Vac8H+NlRNNlAmDfGUP7b5h/KA+AtWIzuXy0E6OyP8f1tCLYAtPvKRRDJjAPqhpCb0t6U2j7/xqAuLEebW2kiw==}"
+        "  typescript@5.6.3:"
+        "    resolution: {integrity: sha512-hjcS1mhfuyi4WW8IWtjP7brDrG2cuDZukyrYrSauoXGNgx0S7zceP07adYkJycEr56BOUTNPzbInooiN3fn1qw==}"
+        "    engines: {node: '>=14.17'}"
+        "    hasBin: true"
+        "  undici-types@5.26.5:"
+        "    resolution: {integrity: sha512-JlCMO+ehdEIKqlFxk6IfVoAUVmgz7cU7zD/h9XZ0qzeosSHmUJVOzSQvvYSYWXkFXC+IfLKSIffhv0sVZup6pA==}"
+        "snapshots:"
+        "  '@types/node@20.10.6':"
+        "    dependencies:"
+        "      undici-types: 5.26.5"
+        "  typescript@5.6.3: {}"
+        "  undici-types@5.26.5: {}"
+    ], "\n")
+    let manifest = std.text.join([
+        "{\"name\":\"@lib/root\",\"version\":\"0.0.0\",\"private\":true,"
+        "\"devDependencies\":{\"@types/node\":\"^20.10.6\",\"typescript\":\"~5.6.3\"}}"
+    ], "")
+    let members: Vec<SolutionMember> = [
+        node16_member("@app/app", "\"@ui/dom\":\"workspace:^\"")
+        node16_member("@b/core", "\"@lib/utils\":\"workspace:^\"")
+        node16_member("@ui/dom", "\"@b/core\":\"workspace:^\",\"@a/extra\":\"workspace:^\"")
+        node16_member("@a/extra", "\"@lib/utils\":\"workspace:^\"")
+        node16_member("@lib/utils", "")
+    ]
+    let observations: Vec<Observation> = [
+        seen("package.json"), seen("tsconfig.json"), seen("pnpm-lock.yaml"), seen("pnpm-workspace.yaml")
+        Observation { key: "tsconfig.base.json", present: true
+                      digest: "e9dbe90900134be2f8b3840785eb562784178296c0a26dc4fbafe2e4c7f4221d" }
+    ]
+    for member in members {
+        let prefix = "packages/${member.id}"
+        observations.push(seen("$prefix/package.json"))
+        observations.push(seen("$prefix/tsconfig.json"))
+        for source in member.sources { observations.push(seen("$prefix/$source")) }
+    }
+    Request {
+        system: "aarch64-darwin", entry: "root", members: [], wiring: [], observations
+        solution: [SolutionInput { mode: "frozen", layered: true, manifest, upstream, members }]
+    }
+}
+
+test "Node16 compile surfaces cross a diamond without expanding runtime links" {
+    let r = node16_sample()
+    let answer = evaluate(r)?
+    let zones = answer.product.zones
+    assert answer.product.solution[0].compilations == [
+        SolutionCompilation { consumer: "app", providers: ["core", "dom", "extra", "utils"] }
+        SolutionCompilation { consumer: "core", providers: ["utils"] }
+        SolutionCompilation { consumer: "dom", providers: ["core", "extra", "utils"] }
+        SolutionCompilation { consumer: "extra", providers: ["utils"] }
+    ]
+    assert zones[0].imports == [edge_to("app", "@ui/dom", "dom")]
+    assert zones[3].imports == [edge_to("dom", "@a/extra", "extra"), edge_to("dom", "@b/core", "core")]
+    assert zones[5].imports == [edge_to("root", "typescript", "compiler")]
+    assert zones[6].imports.is_empty()
+    let tool = zones[1].packages
+    assert tool.layout == ["node_modules/@types/node", "node_modules/typescript", "node_modules/undici-types"]
+    assert tool.archives[0].version == "20.10.6" && tool.archives[1].version == "5.6.3"
+    assert tool.archives[2].version == "5.26.5" && tool.instances[1].bins.len() == 2
+    assert tool.instances[0].dependencies == [Pin { name: "undici-types", spec: "~5.26.4" }]
+    assert tool.instances[0].links == ["node_modules/undici-types"]
+}
+
+test "Node16 live and direct plans preserve the same scoped runtime imports" {
+    let r = node16_sample()
+    let answer = evaluate(r)?
+    let zones = answer.product.zones
+    r.solution[0].layered = false
+    let direct = evaluate(r)?
+    assert direct.product.solution[0].compilations.is_empty()
+    assert direct.product.zones == zones && direct.evidence == answer.evidence
+    r.solution[0].mode = "live"
+    let live = evaluate(r)?
+    r.solution[0].layered = true
+    assert evaluate(r)?.product == live.product
+    assert live.product.zones == zones && live.product.solution[0].compilations.is_empty()
+}
+
+test "Node16 compiler pins and importer links must match the exact lock inventory" {
+    let r = node16_sample()
+    let lock = r.solution[0].upstream.clone()
+    for wrong in [
+        lock.replace("sha512-Vac8", "sha512-Wac8")
+        lock.replace("sha512-hjcS", "sha512-ijcS")
+        lock.replace("sha512-JlCM", "sha512-KlCM")
+        lock.replace("undici-types: 5.26.5", "undici-types: 5.26.4")
+        lock.replace("20.10.6", "20.10.7")
+        lock.replace("~5.6.3", "^5.6.3")
+        lock.replace("link:../core", "link:../utils")
+        lock.replace("workspace:^", "workspace:*")
+        lock.replace("typescript@5.6.3: {}", "typescript@5.6.3: {dependencies: {}}")
+        lock.replace("packages/utils: {}", "packages/alien: {}")
+        lock.replace("snapshots:", "snapshots:\n  other@1.0.0: {}")
+    ] {
+        assert wrong != lock
+        r.solution[0].upstream = wrong.clone()
+        assert (try evaluate(r)).is_err()
+    }
+}
+
+test "Node16 refuses a missing project, a substituted scope and a cycle" {
+    let r = node16_sample()
+    let lock = r.solution[0].upstream.clone()
+    let member = r.solution[0].members[0].manifest.clone()
+    for name in ["@ui/missing", "@wrong/dom"] {
+        r.solution[0].members[0].manifest = member.replace("@ui/dom", name)
+        let id = name.split("/")[1].clone()
+        r.solution[0].upstream = lock.replace("@ui/dom", name).replace("link:../dom", "link:../$id")
+        assert (try evaluate(r)).is_err()
+    }
+    r = node16_sample()
+    r.solution[0].members[4] = node16_member("@lib/utils", "\"@app/app\":\"workspace:^\"")
+    r.solution[0].upstream = lock.replace("packages/utils: {}",
+        "packages/utils:\n    dependencies:\n      '@app/app': {specifier: 'workspace:^', version: 'link:../app'}")
+    assert (try evaluate(r)).is_err()
+}
+
+test "Node16 source and manifest rules stay confined to a single profile" {
+    let prior = solution_sample()
+    prior.solution[0].layered = true
+    assert (try evaluate(prior)).is_err()
+    prior.solution[0].layered = false
+    prior.solution[0].members[0].sources[0] = "src/Index.ts"
+    prior.observations[7].key = "packages/a/src/Index.ts"
+    assert (try evaluate(prior)).is_err()
+    let r = node16_sample()
+    r.observations[4].digest = std.text.repeat("a", 64)
+    assert (try evaluate(r)).is_err()
+    r = node16_sample()
+    let manifest = r.solution[0].members[4].manifest.clone()
+    for wrong in [
+        manifest.replace("@lib/utils", "utils")
+        manifest.replace("true", "false")
+        manifest.replace("1.2.3", "01.2.3")
+        manifest.replace("commonjs", "module")
+        manifest.replace("./dist/dom.js", "./dist/index.js")
+        manifest.replace("./dist/index.d.ts", "./dist/dom.d.ts")
+    ] {
+        r.solution[0].members[4].manifest = wrong.clone()
+        assert (try evaluate(r)).is_err()
+    }
+    for path in ["src/DOM.ts", "src/Node_Modules/file.ts", "src/lib/getIDs.d.ts", "src/other.spec.ts"] {
+        r = node16_sample()
+        r.solution[0].members[4].sources.push(path.clone())
+        r.observations.push(seen("packages/utils/$path"))
+        assert (try evaluate(r)).is_err()
+    }
+}

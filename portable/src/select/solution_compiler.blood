@@ -1,0 +1,65 @@
+namespace clotselect
+
+priv fn compiler_archives(node16: bool) -> Vec<clotplan.Archive> fails { Invalid } {
+    if node16 {
+        return [
+            archive("@types/node", "20.10.6", "sha512-Vac8H+NlRNNlAmDfGUP7b5h/KA+AtWIzuXy0E6OyP8f1tCLYAtPvKRRDJjAPqhpCb0t6U2j7/xqAuLEebW2kiw==")?
+            archive("typescript", "5.6.3", "sha512-hjcS1mhfuyi4WW8IWtjP7brDrG2cuDZukyrYrSauoXGNgx0S7zceP07adYkJycEr56BOUTNPzbInooiN3fn1qw==")?
+            archive("undici-types", "5.26.5", "sha512-JlCMO+ehdEIKqlFxk6IfVoAUVmgz7cU7zD/h9XZ0qzeosSHmUJVOzSQvvYSYWXkFXC+IfLKSIffhv0sVZup6pA==")?
+        ]
+    }
+    [archive("typescript", "5.8.3", "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==")?]
+}
+
+priv fn compiler_instance(source: clotplan.Archive, metadata: std.json.Value,
+                          snapshot: std.json.Value) -> Instance fails { Invalid } {
+    let name = source.name
+    let resolution = field(metadata, "resolution")?
+    fields(resolution, ["integrity"])?
+    require(text_field(resolution, "integrity")? == source.integrity, "unexpected compiler archive for $name")?
+    let node = Instance {
+        id: "node_modules/$name", archive: source.integrity.clone(), dependencies: [], optionalDependencies: []
+        os: [], cpu: [], links: [], bins: []
+    }
+    if name == "typescript" {
+        fields(metadata, ["resolution", "engines", "hasBin"])?
+        let engines = field(metadata, "engines")?
+        fields(engines, ["node"])?
+        require(text_field(engines, "node")? == ">=14.17" && flag(metadata, "hasBin")?, "unexpected TypeScript metadata")?
+        node.bins = [Bin { name: "tsc", path: "bin/tsc" }, Bin { name: "tsserver", path: "bin/tsserver" }]
+    } else {
+        fields(metadata, ["resolution"])?
+    }
+    if name == "@types/node" {
+        fields(snapshot, ["dependencies"])?
+        let deps = field(snapshot, "dependencies")?
+        fields(deps, ["undici-types"])?
+        require(text_field(deps, "undici-types")? == "5.26.5", "wrong Node declaration dependency")?
+        node.dependencies = [Pin { name: "undici-types", spec: "~5.26.4" }]
+        node.links = ["node_modules/undici-types"]
+    } else {
+        fields(snapshot, [])?
+    }
+    node
+}
+
+priv fn compiler_zone(lock: std.json.Value, system: str, node16: bool) -> Zone fails { Invalid } {
+    let archives = compiler_archives(node16)?
+    let packages = field(lock, "packages")?
+    let snapshots = field(lock, "snapshots")?
+    require(keys(packages)?.len() == archives.len() && keys(snapshots)?.len() == archives.len(),
+            "unexpected compiler inventory")?
+    let instances: Vec<Instance> = []
+    let layout: Vec<str> = []
+    for source in archives {
+        let key = "${source.name}@${source.version}"
+        let node = compiler_instance(source, field(packages, key)?, field(snapshots, key)?)?
+        layout.push(node.id.clone())
+        instances.push(node)
+    }
+    let plan = Plan {
+        adapter: "pnpm-v9-compiler", system: system.clone(), archives, layout, instances
+        dependencies: [], devDependencies: []
+    }
+    Zone { id: "compiler", name: "typescript", origin: "root", manifest: "", source: "", imports: [], packages: plan }
+}
