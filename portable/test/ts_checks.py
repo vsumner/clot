@@ -10,6 +10,7 @@ from live_checks import call, change
 from ts_cases import BAR_DECLARATION, EXTRA, forwarding, variant
 from ts_fixture import (A, B, BASE_OUTPUT, LAB, MIRROR, Native, PROBE, SRI, TOOLS, emitted, expected,
                         identity, invoke, prepare, sha, unmodified, write)
+from ts_surface import reference_redirect
 from zones import Experiment
 
 
@@ -162,6 +163,9 @@ def forwarding_edits(run, native, original):
                 assert before["outputs"][key] != current["outputs"][key]
             assert before["outputs"]["compiler"] == current["outputs"]["compiler"]
             delta = {k for k, v in current["artifacts"].items() if before["artifacts"][k] != v}
+            assert current["outputs"]["package-b"] == current["outputs"]["root"]
+            key = "compile:package-b"
+            assert (before["outputs"][key] == current["outputs"][key]) == (value == "edited")
             if value == "edited":
                 js = "packages/package-a/dist/lib/hello-world.js"
                 assert delta == {js, js + ".map"}, delta
@@ -298,6 +302,7 @@ def qualification(cli, work):
     print("Nested source addition matched. Removing it left four stale outputs that comparison caught.")
     relative_sibling(run, native, original)
     forwarding_edits(run, native, original)
+    reference_redirect(run, native, original)
     print(f"PASS  pnpm {native.pnpm}, Node {native.node}, TypeScript 5.8.3, 16 baseline outputs {BASE_OUTPUT}")
 
 

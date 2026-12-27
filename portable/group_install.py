@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 import json
 import os
 from pathlib import Path
@@ -42,13 +42,47 @@ def verify_all(jobs, candidates, built):
     return checked
 
 
+@contextmanager
+def hold_providers(directory, pending, writer):
+    if not pending:
+        yield
+        return
+    from typescript import projection
+
+    link = unique(directory, "candidate")
+    require(not os.path.lexists(link), "provider hold already exists")
+    try:
+        built, = json.loads(nix("build", "--no-substitute", "--json", "--file", SHARE / "tree.nix",
+                                "--arg-from-stdin", "snapshot", "--out-link", link, "providers",
+                                data=encode([r for _, r in pending]), pass_fds=(writer,)))
+        tree = Path(built["outputs"]["out"])
+        registered(link, tree)
+        info = inspect_outputs({tree: Path(built["drvPath"])})
+        index = json.loads(read(tree / "index.json", 1 << 20))
+        require(isinstance(index, list) and len(index) == len(pending), "wrong provider index")
+        require(set(info[str(tree)]["references"]) == {p for row in index for p in row.values()},
+                "provider holds differ from the index")
+        for (job, request), row in zip(pending, index, strict=True):
+            request["interfaces"] = projection(job.graph.product, row, info)
+        yield
+    finally:
+        link.unlink(missing_ok=True)
+
+
 def realize_many(directory, jobs, mirror, writer, expected=None):
-    requests = []
+    requests, pending = [], []
     for job in jobs.values():
         root, packet = job.graph.packet(mirror)
         packet["plan"] = job.graph.plan.decode()
         requests.append(dict(snapshot=json.dumps(packet), mirror=str(root),
                              expected=str(STORE / expected) if expected else ""))
+        if any(s.get("compilations") for s in job.graph.product.get("solution", [])):
+            pending.append((job, requests[-1]))
+    with hold_providers(directory, pending, writer):
+        publish_batch(directory, jobs, requests, writer)
+
+
+def publish_batch(directory, jobs, requests, writer):
     first = unique(directory, "candidate")
     links = [first, *(directory / f"{first.name}-{i}" for i in range(1, len(jobs)))]
     require(not any(os.path.lexists(link) for link in links), "candidate already exists")

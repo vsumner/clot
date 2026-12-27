@@ -227,6 +227,49 @@ def inventory(graph, paths, *, local=None):
     return result
 
 
+def projection(graph, row, info):
+    from host import STORE
+
+    spec, = graph["solution"]
+    consumers = {s["consumer"] for s in spec["compilations"]}
+    leaves = {z["id"] for z in graph["zones"]} - consumers - {"root", "compiler"}
+    require(row.keys() == leaves, "missing or extra provider")
+    result = {}
+    for name, path in row.items():
+        root = Path(path)
+        require(path in info and root.parent == STORE and root.name.partition("-")[2] == "clot-zone-" + name,
+                "unverified declaration provider")
+        prefix = "packages/" + name + "/"
+        declarations = {}
+        for item in spec["files"]:
+            key = item["key"]
+            if key.startswith(prefix):
+                require(digest(read(root / key, 65536)) == item["digest"], "wrong declaration provider inputs")
+                if key.startswith(prefix + "src/"):
+                    decl = prefix + "dist/" + key[len(prefix) + 4:-3] + ".d.ts"
+                    declarations[decl] = read(root / decl, 1 << 20).decode()
+        result[name] = declarations
+    return result
+
+
+def check_compilation(tree, name, providers, spec, emitted, artifact):
+    from host import directory_entries
+
+    prefix = "packages/" + name + "/"
+    inputs = {r["key"]: r["digest"] for r in spec["files"]
+              if r["key"] == "tsconfig.base.json" or r["key"].startswith(prefix)}
+    for provider in providers:
+        owner = "packages/" + provider + "/"
+        for key in PACKAGE_FILES:
+            inputs[owner + key] = digest(read(tree / owner / key, 65536))
+        inputs.update((k, v) for k, v in emitted.items() if k.startswith(owner) and k.endswith(".d.ts"))
+    require(directory_entries(artifact) == {"inputs.json", "dist"} and
+            parse(read(artifact / "inputs.json", 1 << 20)) == inputs, "wrong retained compiler inputs")
+    files = [key[len(prefix):] for key in inputs if key.startswith(prefix)]
+    compiled = artifacts(artifact, files, local=False)
+    require(all(emitted[prefix + key] == v for key, v in compiled.items()), "wrong bound compiler output")
+
+
 def verified_paths(tree, graph, info):
     from host import STORE, check_layout, directory_entries
 
@@ -249,14 +292,27 @@ def verified_paths(tree, graph, info):
     require(tool["name"] == "typescript" and tool["version"] == "5.8.3"
             and not info[str(compiler)]["references"], "wrong compiler package")
     top = {"node_modules", ".clot-plan.json"}
+    stages = {s["consumer"]: s["providers"] for s in spec.get("compilations", [])}
     if frozen:
         top.update((*ROOT_FILES, "packages"))
         require(directory_entries(tree / "packages") == names, "wrong project inventory")
+        if stages:
+            top.add(".clot-compile")
+            require(directory_entries(tree / ".clot-compile") == stages.keys(), "wrong retained compilations")
         for name in names:
-            paths[name] = link(tree / "packages" / name, "clot-zone-" + name, name)
+            if name in stages:
+                require(not (tree / "packages" / name).is_symlink(), "foreign terminal project")
+                paths[name] = str(tree)
+                paths["compile:" + name] = link(tree / ".clot-compile" / name, "clot-ts-compile-" + name)
+            else:
+                paths[name] = link(tree / "packages" / name, "clot-zone-" + name, name)
         for item in spec["files"]:
             require(digest(read(tree / item["key"], 65536)) == item["digest"], "wrong frozen project bytes")
-        inventory(graph, paths)
+        emitted = inventory(graph, paths)
+        for name, providers in stages.items():
+            path = paths["compile:" + name]
+            require(not info[path]["references"], "runtime binding inside compilation")
+            check_compilation(tree, name, providers, spec, emitted, Path(path))
     require(directory_entries(tree) == top and info.keys() == set(paths.values()), "unexpected solution closure")
     for zone in graph["zones"]:
         key = zone["id"]
@@ -268,7 +324,7 @@ def verified_paths(tree, graph, info):
         edges = {e["name"]: e["target"] for e in zone["imports"]}
         bins = BINS if "typescript" in edges else ()
         check_layout(modules, edges, bins)
-        if key != "root":
+        if key != "root" and key not in stages:
             require(directory_entries(output) == {"tsconfig.base.json", "node_modules", "packages"} and
                     digest(read(output / "tsconfig.base.json")) == BASE, "unexpected project root")
             siblings = set(edges) - {"typescript"}
@@ -278,6 +334,7 @@ def verified_paths(tree, graph, info):
             for name in BINS:
                 require((output / "node_modules/.bin" / name).resolve(strict=True) == compiler / "bin" / name,
                         "wrong root executable")
+        if key != "root":
             require(directory_entries(base) == {"node_modules", *PACKAGE_FILES, "src", "dist"},
                     "wrong frozen project layout")
             require(set(sources(base)) == {r["key"].removeprefix(zone["origin"] + "/") for r in spec["files"]
@@ -291,8 +348,10 @@ def verified_paths(tree, graph, info):
         for name in bins:
             require((modules / ".bin" / name).resolve(strict=True) == compiler / "bin" / name,
                     "wrong compiler executable")
+        if key in stages:
+            continue
         expected = {paths["compiler"], *(paths[target] for target in edges.values())}
         if key == "root":
-            expected.update(paths[name] for name in names)
+            expected = set(paths.values()) - {str(tree)}
         require(expected == set(info[str(output)]["references"]), "wrong project references")
     return paths

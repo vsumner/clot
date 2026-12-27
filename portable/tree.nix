@@ -1,9 +1,9 @@
-{ system, python, builder, core, node, publish, peerSource, tsBuilder }:
-{ snapshot, mirror ? "", expected ? "", expectedDrv ? "", many ? false }:
+{ system, python, builder, core, node, publish, peerSource, tsBuilder, tsSplit }:
+{ snapshot, mirror ? "", expected ? "", expectedDrv ? "", many ? false, providersOnly ? false }:
 let
-  parse = { snapshot, mirror, expected ? "", expectedDrv ? "" }:
+  parse = { snapshot, mirror, expected ? "", expectedDrv ? "", interfaces ? {} }:
     let data = builtins.fromJSON snapshot;
-    in { inherit data mirror expected expectedDrv; graph = builtins.fromJSON data.plan; };
+    in { inherit data mirror expected expectedDrv interfaces; graph = builtins.fromJSON data.plan; };
   requests = if many then builtins.fromJSON snapshot else [{ inherit snapshot mirror expected expectedDrv; }];
   jobs = map parse requests;
   build = name: script: stage: inputs: builtins.derivation (inputs // {
@@ -183,7 +183,30 @@ let
             packet = packet inputs;
             links = builtins.toJSON (builtins.listToAttrs (map edge zone.imports));
           };
-        projects = builtins.mapAttrs projectOf members;
+        stages = index "consumer" (spec.compilations or []);
+        leaves = builtins.removeAttrs members (builtins.attrNames stages);
+        projects = builtins.mapAttrs projectOf leaves;
+        paths = builtins.mapAttrs (_: toString) projects;
+        compile = id: stage:
+          let
+            providerFiles = name:
+              let prefix = "packages/${name}/";
+              in assert leaves ? ${name};
+                { "${prefix}package.json" = file (prefix + "package.json");
+                  "${prefix}tsconfig.json" = file (prefix + "tsconfig.json");
+                } // job.interfaces.${name};
+            own = subset (k: k == "tsconfig.base.json" || builtins.match "packages/${id}/.+" k != null);
+            projected = builtins.foldl' (acc: name: acc // providerFiles name) own stage.providers;
+            imports = map (e: e.target) members.${id}.imports;
+          in
+          assert safe id && members.${id}.origin == "packages/${id}" && members.${id}.name == id;
+          assert stage.providers == builtins.filter (n: n != "compiler") imports;
+          build "clot-ts-compile-${id}" tsSplit "compile" {
+            inherit id node compiler;
+            links = builtins.toJSON imports;
+            packet = packet projected;
+          };
+        emit = builtins.mapAttrs compile stages;
       in
       assert graph.entry == "root" && builtins.length graph.solution == 1;
       assert liveSolution || spec.mode == "frozen";
@@ -192,18 +215,31 @@ let
       assert builtins.all (k: builtins.isString (file k)) (builtins.attrNames files);
       assert pinsByKey."tsconfig.base.json".digest == "6165547b63c0551f8f4b7ef81ac0f02ea10459c1ac736905ea926b11b0b24e60";
       assert recipes.compiler.packages.adapter == "pnpm-v9-compiler";
-      build "clot-zones-tree" tsBuilder "solution" {
+      if providersOnly then assert stages != {} && !liveSolution; paths
+      else if stages != {} then
+        assert !liveSolution && builtins.attrNames projects == builtins.attrNames job.interfaces;
+        build "clot-zones-tree" tsSplit "bind" {
+          inherit compiler;
+          plan = builtins.toFile "clot-plan.json" data.plan;
+          packet = packet files;
+          projects = builtins.toJSON paths;
+          compiled = builtins.toJSON (builtins.mapAttrs (_: toString) emit);
+        }
+      else build "clot-zones-tree" tsBuilder "solution" {
         inherit compiler;
         plan = builtins.toFile "clot-plan.json" data.plan;
         packet = packet (if liveSolution then {} else subset (k: builtins.match "[^/]+" k != null));
-        projects = builtins.toJSON (if liveSolution then {} else builtins.mapAttrs (_: toString) projects);
+        projects = builtins.toJSON (if liveSolution then {} else paths);
       };
       tree = if graph ? solution then solution else outputs.${graph.entry};
     in
     assert system == builtins.currentSystem && graph.system == system && graph.version == 2;
     assert builtins.length graph.zones == builtins.length (builtins.attrNames recipes);
-    if (expected != "" && expected != tree.outPath) || (expectedDrv != "" && expectedDrv != tree.drvPath)
+    if providersOnly then assert graph ? solution; tree
+    else if (expected != "" && expected != tree.outPath) || (expectedDrv != "" && expectedDrv != tree.drvPath)
     then throw "clot: selected derivation differs from lock" else tree;
 in
 assert !many || (expected == "" && expectedDrv == "");
-if many then map project jobs else project (builtins.head jobs)
+if providersOnly then build "clot-zones-tree" tsSplit "index" {
+  projects = builtins.toJSON (map project jobs);
+} else if many then map project jobs else project (builtins.head jobs)
