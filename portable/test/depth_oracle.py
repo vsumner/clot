@@ -51,10 +51,14 @@ def changes(kind):
     return {"packages/" + name + ext for ext in extensions}
 
 
+def redirects(work, env, first, second):
+    invoke(work, [TOOLS / "node", PROBE.with_name("depth_redirect.cjs"), first, second], env)
+
+
 def controls(work, native, batch):
     root = work / "base"
     execute(work, native.env, [observation(root, {"leaf": 1})], reject="ERR_ASSERTION")
-    execute(work, native.env, [observation(root, {"strategy": "stale"})], reject="TS2322")
+    execute(work, native.env, [observation(root, {"strategy": "stale"})], reject="Assignment diagnostics [positive=TS2322,negative=TS2322]")
     files = dict(batch.base)
     key = "packages/core/package.json"
     files[key] = files[key].replace(b"workspace:^", b"workspace:*")

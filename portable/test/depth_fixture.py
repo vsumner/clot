@@ -113,7 +113,6 @@ def stanza(section, key):
 
 def selected_lock(raw):
     assert sha(raw) == LOCK
-    # Only cut exact records out of this already pinned document. Never parse arbitrary YAML here.
     imports, tail = raw.decode().split("\npackages:\n")
     packages, snapshots = tail.split("\nsnapshots:\n")
     head, root = imports.split("\n  .:\n", 1)

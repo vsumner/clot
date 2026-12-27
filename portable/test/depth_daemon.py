@@ -66,7 +66,8 @@ def crossed(job, projects, batch, oracle):
         try:
             (west / last).write_bytes(other)
             compare(job, west, reject="stale generated output " + last)
-            execute(job.work, job.env, [observation(west, batch.cases[west.name][2])], reject="TS2322")
+            execute(job.work, job.env, [observation(west, batch.cases[west.name][2])],
+                    reject="Assignment diagnostics [positive=TS2322,exact=TS2322,negative=TS2322]")
             rejected.append("declaration")
         finally:
             (west / last).write_bytes(saved)

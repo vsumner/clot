@@ -108,9 +108,13 @@ function checkTypes(paths, compiler, strategy, consumer = 'dom') {
   });
   const program = ts.createProgram([file], options, host);
   const errors = ts.getPreEmitDiagnostics(program);
-  if (errors.length !== 1 || errors[0].code !== 2322 || errors[0].file?.fileName !== file ||
-      errors[0].start !== source.lastIndexOf('\nconst negative:') + '\nconst '.length) {
-    throw new Error('Expected only TS2322 at negative assignment\n' + ts.formatDiagnostics(errors, host));
+  const diagnostics = errors.map(e => {
+    const location = ['positive', 'exact', 'negative'].find(k =>
+      e.file?.fileName === file && e.start === source.indexOf('const ' + k + ':') + 'const '.length);
+    return location ? location + '=TS' + e.code : 'unexpected';
+  }).join(',');
+  if (diagnostics !== 'negative=TS2322') {
+    throw new Error('Assignment diagnostics [' + diagnostics + ']\n' + ts.formatDiagnostics(errors, host));
   }
   for (const name of entries) {
     const target = entry({...paths, raw: false}, name, true);

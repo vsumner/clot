@@ -14,7 +14,6 @@ def expected(kinds, arm, uneven):
     if arm in ("direct", "source"):
         counts = dict(utils=u, core=c, dom=d)
     else:
-        # Only the type edit changes any .d.ts. A member always sees its own edit.
         t = edits["types"]
         counts = dict(utils=u, core=t + edits["middle"], dom=t + edits["outer"])
     if uneven:

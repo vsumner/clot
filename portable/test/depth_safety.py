@@ -7,8 +7,9 @@ from tempfile import TemporaryDirectory
 
 from depth_cases import Batch, D, U, edit
 from depth_native import Native, build
-from depth_oracle import execute, observation
+from depth_oracle import execute, observation, redirects
 from depth_paths import paths
+from depth_readers import check_dist_link, replace_during_read
 from fixture import ROOT
 from interruption import paused
 from isolated import Scratch
@@ -36,6 +37,15 @@ def install(job, root, mode="--frozen", **kwargs):
 def manifest_cases(tools, work):
     batch = Batch("mixed", 4)
     native = Native(work, batch.base, batch.archives)
+    pair = []
+    for i in (4, 8):
+        _, changed, _ = edit(batch.base, "types", i)
+        folder = write(work / f"edit-{i:03}", changed)
+        native.install(folder, changed)
+        build(folder, native.env)
+        pair.append(folder)
+    redirects(work, native.env, *pair)
+    print("TypeScript 5.6.3 saw distinct Strategy literals separately and the first one twice together.")
     files = dict(batch.base)
     for key in (U, "packages/core/src/index.ts", D):
         files[key] += b'\nexport function workspaceName(): string { return require("../../../package.json").name; }\n'
@@ -122,6 +132,7 @@ def collection(cli, work):
     call(job, "install-many", "--frozen", "--mirror", MIRROR, west, east)
     lease, other = west / ".clot-ci", east / ".clot-ci"
     old = call(job, "proof", east, "--frozen")
+    check_dist_link(work, lease.resolve(strict=True), job.env)
     held = set(old["outputs"].values())
     assert len(held) == 9 and lease.samefile(other)
     _, changed, probe = edit(batch.base, "types", 19)
@@ -161,9 +172,16 @@ def collection(cli, work):
     assert set(call(job, "proof", west, "--frozen")["outputs"].values()) == new
     store.collect(held | new, set())
     execute(work, job.env, [observation(lease, probe, uneven=True), observation(other, {}, uneven=True)])
+
+    def restore_base():
+        (west / U).write_bytes(batch.base[U])
+        result = call(job, "install", west, "--frozen", "--expect", old["target"]["root"], fast=True)
+        assert result["route"] == "tracked"
+        assert result["changed"] and result["target"] == old["target"] and lease.samefile(other)
+        assert call(job, "proof", west, "--frozen") == old
+
+    replace_during_read(store, job, lease, held, new, restore_base)
     lease.unlink()
-    assert call(job, "prune")["unregistered"] == [candidate.name]
-    store.collect(held, new - held)
     assert call(job, "proof", east, "--frozen") == old
     execute(work, job.env, [observation(other, {}, uneven=True)])
     other.unlink()
