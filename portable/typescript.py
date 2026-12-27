@@ -329,10 +329,13 @@ def declaration_files(graph, row, known):
 
     spec, = graph["solution"]
     stages, result = compilations(graph), {}
+    root_pin = next(r["digest"] for r in spec["files"] if r["key"] == "package.json")
     for name, path in row.items():
         root = Path(path)
         label = "clot-ts-compile-" if name in stages else "clot-zone-"
         require(root.parent == STORE and root.name.partition("-")[2] == label + name, "unverified declaration provider")
+        if name not in stages and scoped_solution(graph):
+            require(digest(read(root / "package.json", 65536)) == root_pin, "wrong provider root manifest")
         prefix = "packages/" + name + "/"
         declarations = {}
         for item in spec["files"]:
@@ -434,8 +437,14 @@ def verified_paths(tree, graph, info):
         bins = BINS if "typescript" in edges else ()
         check_layout(modules, [*edges, *(ambient if key == "root" else {})], bins)
         if key != "root" and key not in stages:
-            require(directory_entries(output) == {"tsconfig.base.json", "node_modules", "packages"} and
-                    digest(read(output / "tsconfig.base.json")) == (NODE["base"] if scoped else BASE), "unexpected project root")
+            wanted = {"tsconfig.base.json", "node_modules", "packages"}
+            if scoped:
+                wanted.add("package.json")
+                require(read(output / "package.json", 65536) == read(tree / "package.json", 65536),
+                        "wrong project root manifest")
+            require(directory_entries(output) == wanted and
+                    digest(read(output / "tsconfig.base.json")) == (NODE["base"] if scoped else BASE),
+                    "unexpected project root")
             siblings = {target for target in edges.values() if target != "compiler"}
             if scoped:
                 imports = {z["id"]: [e["target"] for e in z["imports"]] for z in graph["zones"]}

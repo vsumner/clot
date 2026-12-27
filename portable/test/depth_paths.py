@@ -42,6 +42,8 @@ def paths(tree, batch, layered):
 
 def reads(name, files, artifacts, layered):
     keys = {k: sha(v) for k, v in files.items() if k.startswith(f"packages/{name}/") or k == "tsconfig.base.json"}
+    if not layered or not CLOSURE[name]:
+        keys["package.json"] = sha(files["package.json"])
     for dep in CLOSURE[name]:
         prefix = f"packages/{dep}/"
         keys.update({k: sha(v) for k, v in files.items() if k.startswith(prefix)

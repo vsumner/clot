@@ -78,8 +78,9 @@ def tsc(work, owner, inputs, surface=None):
             "--listFiles", "--pretty", "false"]
     built = subprocess.run(args, cwd=work, stdout=subprocess.PIPE, text=True, timeout=90)
     if built.returncode:
-        sys.stderr.write(built.stdout)
-        raise ValueError("project compilation failed")
+        errors = [s for s in built.stdout.splitlines() if "error TS" in s or not s.startswith("/")]
+        sys.stderr.write("\n".join(errors) + "\n")
+        raise ValueError(f"project compilation failed for {owner}")
     units = {Path(line).resolve(strict=True) for line in built.stdout.splitlines()}
     expected = {work / key for key in files if key.startswith("packages/" + owner + "/src/")}
     require(expected <= units and all(str(p).endswith(".d.ts") for p in units - expected),
@@ -94,7 +95,8 @@ def member():
     work = Path.cwd() / "solution"
     owner = env["id"]
     for key, text in files.items():
-        require(key == "tsconfig.base.json" or key.startswith("packages/" + owner + "/"), "foreign source")
+        require(key in ("tsconfig.base.json", "package.json") or key.startswith("packages/" + owner + "/"),
+                "foreign source")
         put(work, key, text)
     tools(work)
     references = json.loads(env["references"])

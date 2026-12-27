@@ -191,7 +191,8 @@ let
           builtins.match "@[a-z0-9][a-z0-9._-]*/${id}" members.${id}.name != null);
         projectOf = id: zone:
           let
-            inputs = subset (k: k == "tsconfig.base.json" || builtins.match "packages/${id}/.+" k != null);
+            inputs = subset (k: (node16 && k == "package.json") || k == "tsconfig.base.json" ||
+              builtins.match "packages/${id}/.+" k != null);
             edge = e: assert e.owner == id && recipes.${e.target}.name == e.name;
               { name = e.name; value = toString (if e.target == "compiler" then compiler else projects.${e.target}); };
           in

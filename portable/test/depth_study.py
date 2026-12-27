@@ -17,7 +17,7 @@ DATA = LAB / "results"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cli", type=Path)
-    parser.add_argument("action", choices=("fetch", "native", "qualify"))
+    parser.add_argument("action", choices=("fetch", "native", "qualify", "check"))
     parser.add_argument("kind", choices=(*KINDS, "mixed"), nargs="?", default="mixed")
     parser.add_argument("size", choices=(2, 4, 12, 20, 100), type=int, nargs="?", default=4)
     parser.add_argument("--uneven", action="store_true", help="add the two synthetic fourth-level consumers")
@@ -39,6 +39,10 @@ def main():
         else:
             tools = {k: (args.cli.parents[2] / d / "bin/clot").resolve(strict=True)
                      for k, d in (("direct", "clot"), ("layered", "layered"))}
+            if args.action == "check":
+                from depth_safety import check
+                check(tools, work)
+                return
             oracle = json.loads((DATA / f"native-{batch.name}.json").read_bytes())
             assert oracle["inputs"] == batch.inputs() and oracle["source"] == source
             if batch.size == 100:
