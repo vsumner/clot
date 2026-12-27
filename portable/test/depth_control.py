@@ -1,5 +1,6 @@
 """Optional diagnostics applied only to the verified disposable Nix driver."""
 import json
+import math
 from pathlib import Path
 import re
 
@@ -45,8 +46,10 @@ def timings(store, expected):
                 out = str(store.path / "store" / row["output"])
                 assert out in expected and out not in records
                 assert path.parent.name + path.name == Path(expected[out]).name
-                assert row["exit"] == 0 and min(row["ms"], row["cpuMs"]) > 0
-                assert row["output"].endswith("-" + row["project"])
+                assert row["exit"] == 0 and type(row["start"]) is int and row["start"] > 0
+                assert all(math.isfinite(row[k]) and row[k] > 0 for k in ("ms", "cpuMs"))
+                label = row["output"].partition("-")[2]
+                assert label in {"clot-zone-" + row["project"], "clot-ts-compile-" + row["project"]}
                 records[out] = row
     assert records.keys() == expected.keys()
     return list(records.values())

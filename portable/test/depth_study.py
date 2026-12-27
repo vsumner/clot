@@ -85,8 +85,11 @@ def main():
                 daemon = load("qualify", batch.name, common | pins)
                 pins["qualification"] = identity(daemon)
                 if args.action == "pairs":
-                    match = dict(profiled=True, control=args.control, jobs=args.jobs)
-                    profile = load("profile", label, common | pins | match)
+                    from depth_evidence import check_daemon, check_native, paired as verify_samples
+                    check_native(oracle)
+                    check_daemon(oracle, daemon)
+                    profile = load("profile", label, common | pins)
+                    verify_samples(oracle, daemon, profile, args.control, args.jobs, True)
                     pins["trace"] = identity(profile)
                 result = paired(batch, tools, oracle, daemon, profile=args.action == "profile",
                                 control=args.control, reverse=args.reverse, jobs=args.jobs)
