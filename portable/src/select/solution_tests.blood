@@ -51,10 +51,49 @@ test "solution imports are scoped to their declared project" {
     assert zones[2].packages.layout == ["node_modules/typescript"]
     assert zones[3].imports == [edge_to("root", "typescript", "compiler")]
     assert answer.product.solution[0].files.len() == 9 && answer.evidence.len() == 11
+    let live = parse_json(std.json.encode_pretty(answer.product.solution[0]))?
+    assert live.get_view("compilations").is_none()
     r.solution[0].mode = "frozen"
     let frozen = evaluate(r)?
+    assert frozen.product.solution[0].compilations == [SolutionCompilation { consumer: "b", providers: ["a"] }]
     assert frozen.product.solution[0].files == frozen.evidence
     assert frozen.evidence == answer.evidence && frozen.product.zones == zones
+}
+
+test "solution compilation requires direct leaves throughout" {
+    let r = solution_sample()
+    r.solution[0].mode = "frozen"
+    let lock = r.solution[0].upstream.clone()
+    let members = std.text.join([
+        "  packages/c:"
+        "    dependencies:"
+        "      z: {specifier: 'workspace:*', version: 'link:../z'}"
+        "      a: {specifier: 'workspace:*', version: 'link:../a'}"
+        "  packages/z:"
+        "    devDependencies:"
+        "      typescript: {specifier: ^5.8.3, version: 5.8.3}"
+        "packages:"
+    ], "\n")
+    r.solution[0].upstream = lock.replace("packages:", members)
+    let c = "{\"name\":\"c\",\"version\":\"1.0.0\",\"dependencies\":{\"z\":\"workspace:*\",\"a\":\"workspace:*\"}}"
+    let z = r.solution[0].members[0].manifest.replace("\"a\"", "\"z\"")
+    r.solution[0].members.push(SolutionMember { id: "c", manifest: c.clone(), sources: ["src/index.ts"] })
+    r.solution[0].members.push(SolutionMember { id: "z", manifest: z, sources: ["src/index.ts"] })
+    for id in ["z", "c"] {
+        for file in ["package.json", "tsconfig.json", "src/index.ts"] {
+            r.observations.push(seen("packages/$id/$file"))
+        }
+    }
+    let flat = evaluate(r)?
+    assert flat.product.solution[0].compilations == [
+        SolutionCompilation { consumer: "b", providers: ["a"] }
+        SolutionCompilation { consumer: "c", providers: ["a", "z"] }
+    ]
+    r.solution[0].upstream = lock.replace("packages:", members.replace("z: {", "b: {").replace("../z", "../b"))
+    r.solution[0].members[2].manifest = c.replace("\"z\"", "\"b\"")
+    let deep = evaluate(r)?
+    assert deep.product.solution[0].compilations.is_empty()
+    assert deep.product.zones[2].imports == [edge_to("c", "a", "a"), edge_to("c", "b", "b")]
 }
 
 test "only live sources can change without replacing the solution" (seed: u64, mut t: std.Tape) {
@@ -68,6 +107,7 @@ test "only live sources can change without replacing the solution" (seed: u64, m
     r.observations.reverse()
     let after = evaluate(r)?
     assert before.evidence != after.evidence
+    assert before.product.solution[0].compilations == after.product.solution[0].compilations
     assert (before.product == after.product) == (live && source)
 }
 

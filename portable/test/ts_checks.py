@@ -21,6 +21,8 @@ def validate_plan(run, project, files):
         assert result["evidence"] == reads
         graph = result["product"]
         spec, = graph["solution"]
+        assert spec.get("compilations", []) == ([] if mode == "live" else [
+            {"consumer": "package-b", "providers": ["package-a"]}])
         assert spec["mode"] == mode and spec["files"] == [
             r for r in reads if mode == "frozen" or not r["key"].endswith(".ts")]
         assert {z["id"]: [(e["name"], e["target"]) for e in z["imports"]] for z in graph["zones"]} == {

@@ -16,11 +16,18 @@ priv struct SolutionInput {
 }
 
 @derive(std.Json, Eq)
+priv struct SolutionCompilation {
+    consumer: str
+    providers: Vec<str>
+}
+
+@derive(std.Json, Eq)
 priv struct SolutionGraph {
     mode: str
     upstream: str
     config: str
     files: Vec<Observation>
+    @std.Json(omit_empty: true) compilations: Vec<SolutionCompilation> = []
 }
 
 // Derived JSON decoding checks types but permits extra fields.
@@ -154,6 +161,27 @@ priv fn check_solution(zones: Vec<Zone>) fails { Invalid } {
     }
 }
 
+priv fn solution_compilations(zones: Vec<Zone>) -> Vec<SolutionCompilation> {
+    let result: Vec<SolutionCompilation> = []
+    let consumers: Vec<str> = []
+    for zone in zones {
+        let providers: Vec<str> = []
+        for edge in zone.imports {
+            if edge.target != "compiler" { providers.push(edge.target.clone()) }
+        }
+        if !providers.is_empty() {
+            consumers.push(zone.id.clone())
+            result.push(SolutionCompilation { consumer: zone.id.clone(), providers })
+        }
+    }
+    for item in result {
+        for provider in item.providers {
+            if consumers.contains(provider) { return [] }
+        }
+    }
+    result
+}
+
 priv fn solution_source(path: str) -> bool {
     if !path.starts_with("src/") || !path.ends_with(".ts") || path.len() > 200 ||
        path.ends_with(".spec.ts") || path.ends_with(".d.ts") { return false }
@@ -205,8 +233,13 @@ priv fn solution_graph(request: Request) -> Answer fails { Invalid } {
     }
     require(reads.len() == request.observations.len(), "unexpected solution observation")?
     reads.sort_by { a, b => a.key.cmp(b.key) }
-    if input.mode == "frozen" { files = reads.clone() } else { files.sort_by { a, b => a.key.cmp(b.key) } }
     let graph = SolutionGraph { mode: input.mode.clone(), upstream, config, files }
+    if input.mode == "frozen" {
+        graph.files = reads.clone()
+        graph.compilations = solution_compilations(zones)
+    } else {
+        graph.files.sort_by { a, b => a.key.cmp(b.key) }
+    }
     let product = Product { system: request.system.clone(), entry: "root", zones, solution: [graph] }
     Answer { product, evidence: reads }
 }

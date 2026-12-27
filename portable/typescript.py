@@ -142,8 +142,8 @@ def check_solution(mode, answer, files):
     product = answer["product"]
     spec, = product["solution"]
     reads = [r for r in answer["evidence"] if mode == "frozen" or not r["key"].endswith(".ts")]
-    require(spec == dict(mode=mode, files=reads, upstream=digest(files["root"]["pnpm-lock.yaml"]),
-                         config=digest(files["root"]["pnpm-workspace.yaml"])), "solution input mismatch")
+    expected_spec = dict(mode=mode, files=reads, upstream=digest(files["root"]["pnpm-lock.yaml"]),
+                         config=digest(files["root"]["pnpm-workspace.yaml"]))
     zones = {z["id"]: z for z in product["zones"]}
     require(len(zones) == len(product["zones"]) == len(files) + 1 and
             set(zones) == {"compiler", *(Path(owner).name for owner in files)}, "solution inventory mismatch")
@@ -156,11 +156,14 @@ def check_solution(mode, answer, files):
             and pin == dict(name="typescript", version="5.8.3", integrity=SRI) and slot["archive"] == SRI
             and not slot["links"] and slot["bins"] == [dict(name=x, path="bin/" + x) for x in BINS],
             "compiler selection mismatch")
+    consumers = {}
     for owner, raw in files.items():
         key = Path(owner).name
         zone = zones[key]
         meta = parse(raw["package.json"])
         expected = {name: name for name in meta.get("dependencies", {})}
+        if expected:
+            consumers[key] = sorted(expected)
         for name in expected:
             require("exports" in parse(files["packages/" + name]["package.json"]), "link to unexported member")
         if meta.get("devDependencies"):
@@ -170,6 +173,9 @@ def check_solution(mode, answer, files):
                 and zone["manifest"] == digest(raw["package.json"]) and not zone["source"]
                 and zone["packages"]["adapter"] == "pnpm-v9-project" and not zone["packages"]["archives"],
                 "solution binding mismatch")
+    if mode == "frozen" and consumers and all(consumers.keys().isdisjoint(v) for v in consumers.values()):
+        expected_spec["compilations"] = [dict(consumer=k, providers=v) for k, v in sorted(consumers.items())]
+    require(spec == expected_spec, "solution input mismatch")
 
 
 def live_routes(graph, gen, source):
