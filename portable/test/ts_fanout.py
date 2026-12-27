@@ -15,17 +15,21 @@ DATA = LAB / "fanout"
 SPLIT = "/nix/store/snkaxk53lr2jvhd6qk761kzbv98l7vxy-clot-portable/bin/clot"
 
 
-def path(label, batch, jobs=4):
+def path(label, batch, args):
+    directory = DATA / ("source" if args.source_key else "repeat" if args.repeat_set else ".")
+    jobs = 4 if label == "native" else args.jobs
     suffix = "" if jobs == 4 else f"-j{jobs}"
-    return DATA / f"{label}-{batch.name}{suffix}.json"
+    return directory / f"{label}-{batch.name}{suffix}.json"
 
 
 def run(args, batch, scratch, source, work, references):
     if args.action == "native":
         return control(batch, scratch)[1]
-    tools = {"direct": Path(DIRECT).resolve(strict=True), "split": args.cli.resolve(strict=True)}
-    assert str(tools["split"]) == SPLIT
-    oracle = json.loads(path("native", batch).read_bytes())
+    split = args.cli.resolve(strict=True)
+    assert str(split) == SPLIT
+    comparison = {"source": split} if args.source_key else {"direct": Path(DIRECT).resolve(strict=True)}
+    tools = {**comparison, "split": split}
+    oracle = json.loads(path("native", batch, args).read_bytes())
     assert oracle["inputs"] == batch.inputs() and oracle["source"] == source
     assert oracle["references"] == references
     pins = dict(oracle=identity(oracle), tools={k: str(p) for k, p in tools.items()})
@@ -36,10 +40,10 @@ def run(args, batch, scratch, source, work, references):
     profile = args.action == "profile"
     if not profile:
         assert not source["dirty"]
-        preflight = json.loads(path("profile", batch, args.jobs).read_bytes())
+        preflight = json.loads(path("profile", batch, args).read_bytes())
         assert preflight["source"] == source and preflight["oracle"] == identity(oracle)
         assert preflight["tools"] == pins["tools"] and preflight["jobs"] == args.jobs and preflight["profiled"]
-        assert [r["arm"] for r in preflight["samples"]] == ["direct", "split"]
+        assert [r["arm"] for r in preflight["samples"]] == list(tools)
         assert all(r["probe"]["typed"] == batch.size * batch.width for r in preflight["samples"])
     result = paired(batch, tools, oracle, profile=profile, trials=1 if profile else 6,
                     reverse=args.reverse, jobs=args.jobs)
@@ -60,7 +64,15 @@ def main():
     parser.add_argument("--reverse", action="store_true", help="start a confirmatory series with split")
     parser.add_argument("--keep", action="store_true", help="keep both cohorts for local review")
     parser.add_argument("--jobs", type=int, choices=(4, 8), default=4, help="private Nix jobs per arm")
+    dataset = parser.add_mutually_exclusive_group()
+    dataset.add_argument("--repeat-set", action="store_true", help="record an independent validation series")
+    dataset.add_argument("--source-key", action="store_true",
+                         help="compare split against itself with provider source in its consumer build key")
     args = parser.parse_args()
+    if (args.repeat_set or args.source_key) and args.action == "qualify":
+        parser.error("supplementary series only use private stores")
+    if args.source_key and args.jobs != 4:
+        parser.error("source key controls require four jobs")
     if args.jobs != 4 and args.action not in ("profile", "pairs"):
         parser.error("--jobs applies only to private stores")
     if args.keep and args.action != "qualify":
@@ -74,6 +86,7 @@ def main():
     batch = Batch(args.width, args.size, args.kind, args.stable)
     source, start = revision(), inventory()
     DATA.mkdir(exist_ok=True)
+    path("native", batch, args).parent.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=DATA, suffix=".noindex") as temp:
         scratch = Path(temp).resolve()
         if args.keep:
@@ -86,7 +99,7 @@ def main():
     result.update(source=source, upstream=REV, width=batch.width, size=batch.size, kind=batch.kind, stable=batch.stable)
     result.update(start=start, end=inventory(), references=references)
     label = "confirm" if args.reverse else args.action
-    dest = path(label, batch, args.jobs)
+    dest = path(label, batch, args)
     raw = json.dumps(result, indent=2) + "\n"
     if args.keep:
         (work / "result.json").write_text(raw)

@@ -36,7 +36,8 @@ def inputs(name, files, outputs):
     return relevant
 
 
-def verify(batch, split, projects, initial, oracle):
+def verify(batch, split, projects, initial, oracle, *, source_key=False):
+    reuse = split and not source_key
     prefix = "compile:" if split else ""
     previous = {name: initial[prefix + name] for name in batch.readers}
     locations, keys, slots, dist = {}, {}, {}, {}
@@ -47,7 +48,7 @@ def verify(batch, split, projects, initial, oracle):
             reads = inputs(member, files, outputs)
             if split:
                 assert json.loads((Path(compiled) / "inputs.json").read_bytes()) == reads
-            key = identity([places["compiler"], reads, None if split else places["package-a"]])
+            key = identity([places["compiler"], reads, None if reuse else places["package-a"]])
             assert keys.setdefault(key, compiled) == compiled and slots.setdefault(compiled, key) == key
 
     observe(oracle["original"], batch.base, initial)
@@ -60,7 +61,7 @@ def verify(batch, split, projects, initial, oracle):
         assert current["compiler"] == initial["compiler"] and current["root"] != initial["root"]
         assert (current["package-a"] == initial["package-a"]) == (profile == "consumer")
         for member, old in previous.items():
-            reused = (split and profile == "implementation") or (profile == "consumer" and member != "package-b")
+            reused = (reuse and profile == "implementation") or (profile == "consumer" and member != "package-b")
             assert (current[prefix + member] == old) == reused
         observe(output, files, current)
     assert identity(dist) == oracle["emitted"]
