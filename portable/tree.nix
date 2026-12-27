@@ -216,6 +216,7 @@ let
       assert pinsByKey."tsconfig.base.json".digest == "6165547b63c0551f8f4b7ef81ac0f02ea10459c1ac736905ea926b11b0b24e60";
       assert recipes.compiler.packages.adapter == "pnpm-v9-compiler";
       if providersOnly then assert stages != {} && !liveSolution; paths
+      else if stages != {} && !many then throw "clot: frozen compilation requires providers then trees"
       else if stages != {} then
         assert !liveSolution && builtins.attrNames projects == builtins.attrNames job.interfaces;
         build "clot-zones-tree" tsSplit "bind" {

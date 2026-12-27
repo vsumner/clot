@@ -7,9 +7,9 @@ from tempfile import TemporaryDirectory
 from fixture import ROOT
 from interruption import paused
 from isolated import Scratch
-from live_checks import call
+from live_checks import call, change
 from ts_cases import edit, linked, variant
-from ts_fixture import (BASE_OUTPUT, MEMBERS, MIRROR, PROBE, TOOLS, emitted, expected, identity,
+from ts_fixture import (A, BASE_OUTPUT, MEMBERS, MIRROR, PROBE, TOOLS, emitted, expected, identity,
                         invoke, prepare, unmodified, write)
 
 
@@ -18,6 +18,25 @@ def release(project):
         (project / "packages" / name / "node_modules").unlink()
     (project / "node_modules").unlink()
     (project / ".clot-ci").unlink()
+
+
+def crossed_inputs(job, west, east, install):
+    driver = job.cli.with_name("group_install.py")
+    assert driver.resolve(strict=True) == job.work / "driver/bin/group_install.py" and driver.stat().st_nlink == 1
+    driver.chmod(0o600)
+    line = b'request["interfaces"] = projection(job.graph.product, row, info)'
+    decl = b'request["interfaces"]["package-a"]["packages/package-a/dist/lib/hello-world.d.ts"]'
+    with change(driver, line, line + b'\n            ' + decl + b' += " "'):
+        call(job, *install, reject="compiler inputs differ from bound declarations")
+    assert (west / ".clot-ci").samefile(east / ".clot-ci")
+    with paused(job, "hold_providers", "yield", *install, module="group_install.py") as proc:
+        with change(west / A, b"Hello, World!", b"racing edit!"):
+            output, error = proc.communicate(b"x", timeout=60)
+            assert proc.returncode == 2 and not output and b"changed before publication" in error, error
+    assert (west / ".clot-ci").samefile(east / ".clot-ci")
+    assert not list(job.roots.glob(".candidate-*"))
+    call(job, "proof", west, "--frozen", reject="admission")
+    print("Rejected mismatched compiler inputs and a racing implementation edit before publication.")
 
 
 def exercise(cli, work):
@@ -69,16 +88,26 @@ def exercise(cli, work):
     assert verify(east, expected()) == shared
     _, profile, revised, wanted = variant(files, 2)
     assert profile == "consumer"
-    edit(west, files, revised)
+    first_edit = edit(west, files, revised)
     compile_live(west)
     call(job, "proof", west, "--frozen", reject="admission")
     assert not call(job, "install", west, "--live", fast=True)["changed"]
     install = ["install", west, "--frozen", "--mirror", mirror]
+    with paused(job, "hold_providers", "yield", *install, module="group_install.py"):
+        candidate, = job.roots.glob(".candidate-*")
+        index = candidate.resolve(strict=True)
+        assert json.loads((index / "index.json").read_bytes()) == [{"package-a": original["package-a"]}]
+        assert (west / ".clot-ci").samefile(east / ".clot-ci")
+        call(job, "prune", reject="another writer")
+    collect("killed-provider", held | {str(index)}, set())
+    assert call(job, "prune")["unregistered"] == []
+    collect("discard-index", held, {str(index)})
+    crossed_inputs(job, west, east, install)
     with paused(job, "publish", "staged.replace(link)", *install):
         stage, = job.roots.glob(".stage-*")
         staged = stage.resolve(strict=True)
         assert (staged / "packages/package-a").resolve() == (east / ".clot-ci/packages/package-a").resolve()
-        pending = {str(staged), str((staged / "packages/package-b").resolve(strict=True).parents[1])}
+        pending = {str(staged), str((staged / ".clot-compile/package-b").resolve(strict=True))}
         assert not pending & held and len(pending) == 2
         assert (west / ".clot-ci").samefile(east / ".clot-ci")
         call(job, *install, reject="another writer")
@@ -100,13 +129,39 @@ def exercise(cli, work):
     assert set(newest["ci"]["outputs"].values()) == pending | {original["compiler"], original["package-a"]}
     assert verify(east, expected()) == shared
 
-    release(west)
+    (mirror / archive.name).write_bytes(archive.read_bytes())
+    _, profile, changed, third = variant(files, 3)
+    assert profile == "implementation"
+    edit(west, revised, changed, parent=first_edit["head"])
+    compile_live(west)
+    with paused(job, "hold_providers", "yield", *install, module="group_install.py"):
+        link, = job.roots.glob(".candidate-*")
+        index = link.resolve(strict=True)
+        provider, = json.loads((index / "index.json").read_bytes())
+        interim = {str(index), provider["package-a"]}
+        assert not interim & (held | pending) and len(interim) == 2
+        assert (west / ".clot-ci").resolve(strict=True) == staged
+    collect("new-provider", held | pending | interim, set())
+    probe(west / ".clot-ci", wanted)
+    assert call(job, "prune")["unregistered"] == []
+    collect("discard-provider", held | pending, interim)
+    call(job, *install)
+    rebound = verify(west, third)
+    paths = rebound["ci"]["outputs"]
+    assert paths["compile:package-b"] == original["compile:package-b"]
+    assert paths["package-a"] == provider["package-a"] and paths["root"] != original["root"]
+    remaining = backing | set(paths.values())
+    assert len(remaining) == 5 and len(remaining - held) == 2
     assert call(job, "prune")["unregistered"] == [staged.name]
-    collect("release-west", held, pending)
+    collect("rebound", held | remaining, pending)
     assert verify(east, expected()) == shared
     release(east)
+    assert call(job, "prune")["unregistered"] == [Path(original["root"]).name]
+    collect("release-east", remaining, held - remaining)
+    assert verify(west, third) == rebound
+    release(west)
     assert len(call(job, "prune")["unregistered"]) == 2
-    collect("release-east", set(), held)
+    collect("release-west", set(), remaining)
     assert not list(job.roots.iterdir())
     return results
 

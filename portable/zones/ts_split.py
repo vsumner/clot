@@ -49,6 +49,10 @@ def fingerprints(files):
     return {key: hashlib.sha256(text.encode()).hexdigest() for key, text in files.items()}
 
 
+def declarations(provider):
+    return (p for p in (provider / "dist").rglob("*.d.ts") if p.is_file() and not p.is_symlink())
+
+
 def compile_project(files, compiler):
     work = Path.cwd() / "solution"
     consumer = project(env["id"])
@@ -57,10 +61,12 @@ def compile_project(files, compiler):
     providers = {name: work / project(name) for name in links if name != "compiler"}
     for key, text in files.items():
         write(work, key, text)
+    allowed = set()
     for name, provider in providers.items():
         modules(provider, {"typescript": compiler})
         # tsc uses source paths to redirect project references to emitted declarations.
-        for declaration in (provider / "dist").rglob("*.d.ts"):
+        for declaration in declarations(provider):
+            allowed.add(declaration)
             source = declaration.relative_to(provider / "dist").as_posix()[:-5] + ".ts"
             write(work, str(project(name) / "src" / source), "")
     modules(work, {"typescript": compiler})
@@ -76,7 +82,7 @@ def compile_project(files, compiler):
         raise ValueError("consumer compilation failed")
     sources = [Path(line).resolve(strict=True) for line in built.stdout.splitlines()]
     require(package / "src/index.ts" in sources and all(p.is_relative_to(package / "src") or
-            p.is_relative_to(compiler) or p.name.endswith(".d.ts") for p in sources),
+            p.is_relative_to(compiler) or p in allowed for p in sources),
             "consumer read a provider source")
     (out / "inputs.json").write_text(json.dumps(fingerprints(files), sort_keys=True))
     shutil.copytree(package / "dist", out / "dist")
@@ -101,7 +107,7 @@ def bind(files, compiler):
         provider = Path(path) / location
         require(Path(path).parent == out.parent and provider.is_dir(), "provider outside target store")
         (out / location).symlink_to(provider)
-        selected = [provider / "package.json", provider / "tsconfig.json", *(provider / "dist").rglob("*.d.ts")]
+        selected = [provider / "package.json", provider / "tsconfig.json", *declarations(provider)]
         surfaces[name] = {str(location / p.relative_to(provider)): p.read_bytes().decode() for p in selected}
     imports = {z["id"]: z["imports"] for z in graph["zones"]}
     for stage in spec["compilations"]:

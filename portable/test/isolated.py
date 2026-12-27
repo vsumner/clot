@@ -90,7 +90,7 @@ class Scratch:
             time.sleep(0.25)
         assert all(Path(p).is_dir() for p in live)
 
-    def driver(self, cli):
+    def driver(self, cli, *, baseline=False):
         release = cli.resolve(strict=True).parents[1]
         assert release.parent == Path("/nix/store") and cli.resolve().name == "clot"
         original = release / "share/clot"
@@ -111,7 +111,13 @@ class Scratch:
         assert Path(tools["publish"]).read_bytes() == (HERE / "zones/emit.py").read_bytes()
         assert Path(tools["tsBuilder"]).read_bytes() == (HERE / "zones/ts_build.py").read_bytes()
         tree, = re.findall(r"tree = import (/nix/store/\S+-tree.nix) tools", entry)
-        assert Path(tree).read_bytes() == (HERE / "tree.nix").read_bytes()
+        if baseline:
+            assert cli.resolve() == Path("/nix/store/wqx1v6xhgy5wlr4vk1wfh0g736cm0bg7-clot-portable/bin/clot")
+            original_tree = "78db85a8f85b929ed3e9dcfad30a4afdc498193aa0631ead66cb3bfbbb4271f9"
+            assert hashlib.sha256(Path(tree).read_bytes()).hexdigest() == original_tree
+        else:
+            assert Path(tree).read_bytes() == (HERE / "tree.nix").read_bytes()
+            assert Path(tools["tsSplit"]).read_bytes() == (HERE / "zones/ts_split.py").read_bytes()
         # Only this scratch store lives outside /nix/store.
         unpack = Path(tools["builder"]).read_text()
         assert unpack.count('target.parent == Path("/nix/store")') == 1

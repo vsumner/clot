@@ -123,6 +123,10 @@ def capture_solution(root, mode):
             writable_outputs(folder)
         paths = sources(folder)
         raw = files[origin] = snapshot(folder, [*PACKAGE_FILES, *paths])
+        if mode == "frozen":
+            for path in paths:
+                require(not re.search(rb"@ts-(ignore|nocheck|expect-error)", raw[path], re.I),
+                        "unsupported TypeScript diagnostic suppression in " + origin + "/" + path)
         size += sum(len(raw[k]) for k in raw["ids"])
         require(size <= 524288, "solution inputs too large")
         project_config(raw)
