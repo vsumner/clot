@@ -339,6 +339,8 @@ def qualification(cli, work):
     reference_redirect(run, native, original)
     missing_input(run, native, original)
     multiple_consumers(run, native, original, checked["ci"]["outputs"])
+    from fan_failure import incompatible_input
+    incompatible_input(cli, native, work, original)
     print(f"PASS  pnpm {native.pnpm}, Node {native.node}, TypeScript 5.8.3, 16 baseline outputs {BASE_OUTPUT}")
 
 
