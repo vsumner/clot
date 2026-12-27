@@ -178,6 +178,9 @@ class LiveCheckout(Checkout):
             expected.append(gen / "switch")
         check_contents(gen, expected)
         for path, target in links.items():
+            if target is None:
+                require(path.is_dir() and not path.is_symlink(), "missing empty workspace directory")
+                continue
             require(path.is_symlink() and os.readlink(path) == str(target), "wrong workspace route")
             if active and previous is None:
                 require(path.is_dir(), "broken workspace route")
@@ -241,7 +244,10 @@ class LiveCheckout(Checkout):
         links, copies = routes(self.project, gen, graph)
         for path, target in links.items():
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.symlink_to(target)
+            if target is None:
+                path.mkdir()
+            else:
+                path.symlink_to(target)
         identities = {}
         for path, source in copies.items():
             os.link(source, path, follow_symlinks=False)

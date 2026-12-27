@@ -1,4 +1,4 @@
-{ system, python, builder, core, node, publish, peerSource, tsBuilder, tsSplit }:
+{ system, python, builder, core, node, publish, peerSource, tsBuilder, tsSplit, tsNode, tsProfile }:
 { snapshot, mirror ? "", expected ? "", expectedDrv ? "", many ? false, providersOnly ? false }:
 let
   parse = { snapshot, mirror, expected ? "", expectedDrv ? "", interfaces ? {} }:
@@ -47,6 +47,9 @@ let
     let
       inherit (job) data graph expected expectedDrv;
       recipes = index "id" graph.zones;
+      profile = builtins.fromJSON tsProfile;
+      node16 = graph ? solution && builtins.any (r: r.key == "tsconfig.base.json" && r.digest == profile.base)
+        (builtins.head graph.solution).files;
       live = graph ? workspace && (builtins.head graph.workspace).mode == "live";
       pins = builtins.filter (zone: zone.packages.adapter == "pnpm-v9-file") graph.zones;
       independent = builtins.length (builtins.filter (z: z.packages.adapter == "npm-v3-flat") graph.zones) > 1;
@@ -129,6 +132,14 @@ let
         assert !isolated || (entry && zone.imports == [] && builtins.length graph.zones == 1);
         if adapter == "pnpm-v9-compiler" then
           assert graph ? solution && id == "compiler" && zone.imports == [];
+          if node16 then
+            assert graphForZone.archives == profile.archives;
+            assert graphForZone.layout == map (p: "node_modules/${p.name}") profile.archives;
+            packages."node_modules/typescript" // {
+              ambient = packages."node_modules/@types/node";
+              undici = packages."node_modules/undici-types";
+            }
+          else
           assert graphForZone.archives == [ {
             name = "typescript"; version = "5.8.3";
             integrity = "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==";
@@ -170,19 +181,30 @@ let
         packet = values: builtins.toFile "clot-ts-files.json" (builtins.toJSON values);
         compiler = outputs.compiler;
         members = builtins.removeAttrs recipes [ "root" "compiler" ];
+        toolInputs = if node16 then { inherit (compiler) ambient undici; } else {};
+        projectScript = if node16 then tsNode else tsBuilder;
+        depsOf = id: map (e: assert e.owner == id && members.${e.target}.name == e.name;
+            { key = e.target; }) members.${id}.imports;
+        reach = id: builtins.sort builtins.lessThan (map (v: v.key)
+          (builtins.genericClosure { startSet = depsOf id; operator = v: depsOf v.key; }));
+        scopedProject = id: (members.${id}.origin == "packages/${id}" && safe id &&
+          builtins.match "@[a-z0-9][a-z0-9._-]*/${id}" members.${id}.name != null);
         projectOf = id: zone:
           let
             inputs = subset (k: k == "tsconfig.base.json" || builtins.match "packages/${id}/.+" k != null);
             edge = e: assert e.owner == id && recipes.${e.target}.name == e.name;
               { name = e.name; value = toString (if e.target == "compiler" then compiler else projects.${e.target}); };
           in
-          assert safe id && zone.origin == "packages/${id}" && zone.name == id;
+          assert (if node16 then scopedProject id else safe id && zone.origin == "packages/${id}" && zone.name == id);
           assert zone.packages.adapter == "pnpm-v9-project";
-          build "clot-zone-${id}" tsBuilder "member" {
+          build "clot-zone-${id}" projectScript "member" (toolInputs // (if node16 then {
+            references = builtins.toJSON (builtins.listToAttrs
+              (map (name: { inherit name; value = toString projects.${name}; }) (reach id)));
+          } else {}) // {
             inherit id node compiler;
             packet = packet inputs;
             links = builtins.toJSON (builtins.listToAttrs (map edge zone.imports));
-          };
+          });
         stages = index "consumer" (spec.compilations or []);
         leaves = builtins.removeAttrs members (builtins.attrNames stages);
         projects = builtins.mapAttrs projectOf leaves;
@@ -191,7 +213,7 @@ let
           let
             providerFiles = name:
               let prefix = "packages/${name}/";
-              in assert leaves ? ${name};
+              in assert (if node16 then scopedProject name else leaves ? ${name});
                 { "${prefix}package.json" = file (prefix + "package.json");
                   "${prefix}tsconfig.json" = file (prefix + "tsconfig.json");
                 } // job.interfaces.${name};
@@ -199,39 +221,47 @@ let
             projected = builtins.foldl' (acc: name: acc // providerFiles name) own stage.providers;
             imports = map (e: e.target) members.${id}.imports;
           in
-          assert safe id && members.${id}.origin == "packages/${id}" && members.${id}.name == id;
-          assert stage.providers == builtins.filter (n: n != "compiler") imports;
-          build "clot-ts-compile-${id}" tsSplit "compile" {
+          assert (if node16 then scopedProject id else
+            safe id && members.${id}.origin == "packages/${id}" && members.${id}.name == id);
+          assert stage.providers == (if node16 then reach id else builtins.filter (n: n != "compiler") imports);
+          build "clot-ts-compile-${id}" splitScript "compile" (toolInputs // {
             inherit id node compiler;
             links = builtins.toJSON imports;
             packet = packet projected;
-          };
+          });
+        splitScript = if node16 then tsNode else tsSplit;
         emit = builtins.mapAttrs compile stages;
+        required = builtins.attrNames (leaves // builtins.listToAttrs (builtins.concatMap
+          (s: map (name: { inherit name; value = true; }) s.providers) (builtins.attrValues stages)));
+        ready = builtins.filter (name: !(builtins.hasAttr name job.interfaces) &&
+          builtins.all (p: builtins.hasAttr p job.interfaces) (stages.${name}.providers or [])) required;
+        next = builtins.listToAttrs (map (name: { inherit name;
+          value = paths.${name} or (toString emit.${name}); }) ready);
       in
       assert graph.entry == "root" && builtins.length graph.solution == 1;
       assert liveSolution || spec.mode == "frozen";
       assert builtins.attrNames pinsByKey == builtins.attrNames files;
       assert builtins.length spec.files == builtins.length (builtins.attrNames files);
       assert builtins.all (k: builtins.isString (file k)) (builtins.attrNames files);
-      assert pinsByKey."tsconfig.base.json".digest == "6165547b63c0551f8f4b7ef81ac0f02ea10459c1ac736905ea926b11b0b24e60";
+      assert node16 || pinsByKey."tsconfig.base.json".digest == "6165547b63c0551f8f4b7ef81ac0f02ea10459c1ac736905ea926b11b0b24e60";
       assert recipes.compiler.packages.adapter == "pnpm-v9-compiler";
-      if providersOnly then assert stages != {} && !liveSolution; paths
+      if providersOnly then assert stages != {} && !liveSolution && ready != []; next
       else if stages != {} && !many then throw "clot: frozen compilation requires providers then trees"
       else if stages != {} then
-        assert !liveSolution && builtins.attrNames projects == builtins.attrNames job.interfaces;
-        build "clot-zones-tree" tsSplit "bind" {
+        assert !liveSolution && required == builtins.attrNames job.interfaces;
+        build "clot-zones-tree" splitScript "bind" (toolInputs // {
           inherit compiler;
           plan = builtins.toFile "clot-plan.json" data.plan;
           packet = packet files;
           projects = builtins.toJSON paths;
           compiled = builtins.toJSON (builtins.mapAttrs (_: toString) emit);
-        }
-      else build "clot-zones-tree" tsBuilder "solution" {
+        })
+      else build "clot-zones-tree" projectScript "solution" (toolInputs // {
         inherit compiler;
         plan = builtins.toFile "clot-plan.json" data.plan;
         packet = packet (if liveSolution then {} else subset (k: builtins.match "[^/]+" k != null));
         projects = builtins.toJSON (if liveSolution then {} else paths);
-      };
+      });
       tree = if graph ? solution then solution else outputs.${graph.entry};
     in
     assert system == builtins.currentSystem && graph.system == system && graph.version == 2;

@@ -1,0 +1,20 @@
+{
+  "base": "e9dbe90900134be2f8b3840785eb562784178296c0a26dc4fbafe2e4c7f4221d",
+  "archives": [
+    {
+      "name": "@types/node",
+      "version": "20.10.6",
+      "integrity": "sha512-Vac8H+NlRNNlAmDfGUP7b5h/KA+AtWIzuXy0E6OyP8f1tCLYAtPvKRRDJjAPqhpCb0t6U2j7/xqAuLEebW2kiw=="
+    },
+    {
+      "name": "typescript",
+      "version": "5.6.3",
+      "integrity": "sha512-hjcS1mhfuyi4WW8IWtjP7brDrG2cuDZukyrYrSauoXGNgx0S7zceP07adYkJycEr56BOUTNPzbInooiN3fn1qw=="
+    },
+    {
+      "name": "undici-types",
+      "version": "5.26.5",
+      "integrity": "sha512-JlCMO+ehdEIKqlFxk6IfVoAUVmgz7cU7zD/h9XZ0qzeosSHmUJVOzSQvvYSYWXkFXC+IfLKSIffhv0sVZup6pA=="
+    }
+  ]
+}

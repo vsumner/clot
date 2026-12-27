@@ -9,6 +9,7 @@ from pnpm_workspace import inode
 
 SRI = "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ=="
 BASE = "6165547b63c0551f8f4b7ef81ac0f02ea10459c1ac736905ea926b11b0b24e60"
+NODE = parse(Path(__file__).with_name("node16.json").read_bytes())
 ROOT_FILES = ("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.base.json", "tsconfig.json")
 PACKAGE_FILES = ("package.json", "tsconfig.json")
 BINS = ("tsc", "tsserver")
@@ -25,7 +26,7 @@ def children(folder, limit):
     return sorted(names)
 
 
-def sources(folder):
+def sources(folder, scoped=False):
     pending, found = ["src"], []
     while pending:
         parent = pending.pop()
@@ -33,16 +34,18 @@ def sources(folder):
         require(names and len(pending) + len(found) + len(names) <= 32, "unsupported project size")
         for name in names:
             path = parent + "/" + name
-            require(re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name) and not name.endswith(".")
-                    and name != "node_modules" and path.count("/") < 8 and len(path) <= 200,
+            key = name.lower() if scoped else name
+            require(name.isascii() and re.fullmatch(r"[a-z0-9][a-z0-9._-]*", key) and not key.endswith(".")
+                    and key != "node_modules" and path.count("/") < 8 and len(path) <= 200,
                     "unsupported TypeScript source path")
             mode = (folder / path).lstat().st_mode
             if stat.S_ISDIR(mode):
                 pending.append(path)
             else:
-                require(stat.S_ISREG(mode) and name.endswith(".ts") and not name.endswith((".spec.ts", ".d.ts")),
+                require(stat.S_ISREG(mode) and name.endswith(".ts") and not key.endswith((".spec.ts", ".d.ts")),
                         "unsupported TypeScript input")
                 found.append(path)
+    require(len(set(k.lower() for k in found)) == len(found), "ambiguous project paths")
     require("src/index.ts" in found, "missing project entry source")
     return sorted(found)
 
@@ -79,16 +82,20 @@ def writable_outputs(folder):
                     "foreign or aliased compiler output " + key)
 
 
-def project_config(raw):
+def project_config(raw, scoped):
     manifest = parse(raw["package.json"])
     peers = sorted(manifest.get("dependencies", {}))
-    require(manifest.get("type") == "module" and (peers or manifest.get("devDependencies")),
-            "expected an ESM project with dependencies")
-    exports = {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}}
-    if "exports" in manifest:
-        require(manifest["exports"] == exports, "unsupported project exports")
+    if scoped:
+        peers = sorted(component(key.rsplit("/", 1)[-1]) for key in peers)
+        require(manifest.get("type") == "commonjs" and manifest.get("private") is True, "expected a private project")
     else:
-        require(manifest.get("main") == "index.js" and "types" not in manifest, "unsupported project entry")
+        require(manifest.get("type") == "module" and (peers or manifest.get("devDependencies")),
+                "expected an ESM project with dependencies")
+        exports = {".": {"types": "./dist/index.d.ts", "import": "./dist/index.js"}}
+        if "exports" in manifest:
+            require(manifest["exports"] == exports, "unsupported project exports")
+        else:
+            require(manifest.get("main") == "index.js" and "types" not in manifest, "unsupported project entry")
     require(parse(raw["tsconfig.json"]) == {
         "extends": "../../tsconfig.base.json",
         "compilerOptions": {"outDir": "./dist", "rootDir": "./src"},
@@ -103,7 +110,9 @@ def capture_solution(root, mode):
     root_files = snapshot(root, ROOT_FILES)
     parse(root_files["package.json"])
     require(root_files["pnpm-workspace.yaml"] == b"packages:\n  - 'packages/*'\n", "unsupported package selection")
-    require(digest(root_files["tsconfig.base.json"]) == BASE, "unsupported base compiler options")
+    base = digest(root_files["tsconfig.base.json"])
+    scoped = base == NODE["base"]
+    require(scoped or base == BASE, "unsupported base compiler options")
     names = children(root / "packages", 8)
     require(parse(root_files["tsconfig.json"]) == {
         "extends": "./tsconfig.base.json", "files": [],
@@ -121,7 +130,7 @@ def capture_solution(root, mode):
         require(set(children(folder, len(allowed))) <= allowed, "unexpected TypeScript project inputs")
         if mode == "live":
             writable_outputs(folder)
-        paths = sources(folder)
+        paths = sources(folder, scoped)
         raw = files[origin] = snapshot(folder, [*PACKAGE_FILES, *paths])
         if mode == "frozen":
             for path in paths:
@@ -129,10 +138,12 @@ def capture_solution(root, mode):
                         "unsupported TypeScript diagnostic suppression in " + origin + "/" + path)
         size += sum(len(raw[k]) for k in raw["ids"])
         require(size <= 524288, "solution inputs too large")
-        project_config(raw)
+        project_config(raw, scoped)
         members.append(dict(id=name, manifest=raw["package.json"].decode(), sources=paths))
     document = dict(mode=mode, manifest=root_files["package.json"].decode(),
                     upstream=root_files["pnpm-lock.yaml"].decode(), members=members)
+    if scoped and ENGINE["layered"]:
+        document["layered"] = True
     observations = [dict(key=k, present=True, digest=digest(v)) for k, v in contents(files).items()]
     return dict(system=SYSTEM, entry="root", members=[], wiring=[], observations=observations, solution=[document]), files
 
@@ -140,6 +151,35 @@ def capture_solution(root, mode):
 def contents(files):
     return {key if owner == "root" else owner + "/" + key: raw[key]
             for owner, raw in files.items() for key in raw["ids"]}
+
+
+def scoped_solution(graph):
+    spec, = graph["solution"]
+    return any(r["key"] == "tsconfig.base.json" and r["digest"] == NODE["base"] for r in spec["files"])
+
+
+def toolchain(plan, scoped):
+    pins = NODE["archives"] if scoped else [dict(name="typescript", version="5.8.3", integrity=SRI)]
+    layout = ["node_modules/" + p["name"] for p in pins]
+    require(plan["archives"] == pins and plan["layout"] == layout, "compiler selection mismatch")
+    for pin, slot, key in zip(pins, plan["instances"], layout, strict=True):
+        bins = [dict(name=x, path="bin/" + x) for x in BINS] if pin["name"] == "typescript" else []
+        links = ["node_modules/undici-types"] if pin["name"] == "@types/node" else []
+        deps = [dict(name="undici-types", spec="~5.26.4")] if links else []
+        require(slot["archive"] == pin["integrity"] and slot["id"] == key and slot["bins"] == bins
+                and slot["links"] == links and slot["dependencies"] == deps and not slot["optionalDependencies"],
+                "wrong compiler dependency")
+
+
+def transitive(edges, key):
+    seen, pending = set(), list(edges[key])
+    while pending:
+        name = pending.pop()
+        require(name != key, "cyclic project dependency")
+        if name not in seen:
+            seen.add(name)
+            pending.extend(edges.get(name, []))
+    return sorted(seen)
 
 
 def check_solution(mode, answer, files):
@@ -153,23 +193,21 @@ def check_solution(mode, answer, files):
             set(zones) == {"compiler", *(Path(owner).name for owner in files)}, "solution inventory mismatch")
     tool = zones["compiler"]
     plan = tool["packages"]
-    pin, = plan["archives"]
-    slot, = plan["instances"]
-    require(tool["name"] == "typescript" and tool["origin"] == "root" and not tool["imports"]
-            and plan["adapter"] == "pnpm-v9-compiler" and plan["layout"] == [slot["id"]] == ["node_modules/typescript"]
-            and pin == dict(name="typescript", version="5.8.3", integrity=SRI) and slot["archive"] == SRI
-            and not slot["links"] and slot["bins"] == [dict(name=x, path="bin/" + x) for x in BINS],
-            "compiler selection mismatch")
+    scoped = digest(files["root"]["tsconfig.base.json"]) == NODE["base"]
+    require(tool["name"] == "typescript" and tool["origin"] == "root" and not tool["imports"] and
+            plan["adapter"] == "pnpm-v9-compiler", "unexpected compiler")
+    toolchain(plan, scoped)
     consumers = {}
     for owner, raw in files.items():
         key = Path(owner).name
         zone = zones[key]
         meta = parse(raw["package.json"])
-        expected = {name: name for name in meta.get("dependencies", {})}
+        expected = {name: name.split("/")[-1] for name in meta.get("dependencies", {})}
         if expected:
-            consumers[key] = sorted(expected)
-        for name in expected:
-            require("exports" in parse(files["packages/" + name]["package.json"]), "link to unexported member")
+            consumers[key] = sorted(expected.values())
+        for name, target in expected.items():
+            dep = parse(files["packages/" + target]["package.json"])
+            require("exports" in dep and dep["name"] == name, "wrong or unexported member")
         if meta.get("devDependencies"):
             expected["typescript"] = "compiler"
         edges = [dict(owner=key, name=k, target=v) for k, v in sorted(expected.items())]
@@ -177,8 +215,9 @@ def check_solution(mode, answer, files):
                 and zone["manifest"] == digest(raw["package.json"]) and not zone["source"]
                 and zone["packages"]["adapter"] == "pnpm-v9-project" and not zone["packages"]["archives"],
                 "solution binding mismatch")
-    if mode == "frozen" and consumers and all(consumers.keys().isdisjoint(v) for v in consumers.values()):
-        expected_spec["compilations"] = [dict(consumer=k, providers=v) for k, v in sorted(consumers.items())]
+    split = ENGINE["layered"] if scoped else all(consumers.keys().isdisjoint(v) for v in consumers.values())
+    if mode == "frozen" and consumers and split:
+        expected_spec["compilations"] = [dict(consumer=k, providers=transitive(consumers, k)) for k in sorted(consumers)]
     require(spec == expected_spec, "solution input mismatch")
 
 
@@ -190,8 +229,12 @@ def live_routes(graph, gen, source):
         dest = gen / "view"
         if zone["id"] != "root":
             dest = dest / ".clot" / zone["id"]
+        if not zone["imports"]:
+            links[dest] = None
         for edge in zone["imports"]:
             if edge["target"] == "compiler":
+                if scoped_solution(graph):
+                    links[dest / "@types/node"] = gen / "lease/node_modules/@types/node"
                 for path in ("typescript", ".bin"):
                     links[dest / path] = gen / "lease/node_modules" / path
             else:
@@ -231,47 +274,79 @@ def inventory(graph, paths, *, local=None):
     return result
 
 
-def providers(graph):
+def compilations(graph):
     spec, = graph["solution"]
-    consumers = {s["consumer"] for s in spec["compilations"]}
-    return {z["id"] for z in graph["zones"]} - consumers - {"root", "compiler"}
+    return {s["consumer"]: s["providers"] for s in spec.get("compilations", [])}
+
+
+def providers(graph):
+    stages = compilations(graph)
+    leaves = {z["id"] for z in graph["zones"]} - stages.keys() - {"root", "compiler"}
+    return leaves.union(*stages.values())
 
 
 def retained_projection(graph, tree):
     row = {}
+    stages = compilations(graph)
     for name in providers(graph):
-        member = Path("packages") / name
-        target = os.readlink(tree / member)
-        root = Path(target).parent.parent
-        require(target == str(root / member), "wrong retained provider target")
-        row[name] = str(root)
-    return declaration_files(graph, row)
+        if name in stages:
+            row[name] = os.readlink(tree / ".clot-compile" / name)
+        else:
+            member = Path("packages") / name
+            target = os.readlink(tree / member)
+            root = Path(target).parent.parent
+            require(target == str(root / member), "wrong retained provider target")
+            row[name] = str(root)
+    return declaration_files(graph, row, {})
 
 
-def projection(graph, row, info):
-    require(row.keys() == providers(graph) and all(p in info for p in row.values()), "missing or extra provider")
-    return declaration_files(graph, row)
+def projection(graph, row, info, known):
+    stages = compilations(graph)
+    remaining = providers(graph) - known.keys()
+    ready = {name for name in remaining if set(stages.get(name, [])) <= known.keys()}
+    require(ready and row.keys() == ready and all(p in info for p in row.values()), "missing or extra provider")
+    return declaration_files(graph, row, known)
 
 
-def declaration_files(graph, row):
+def compilation_inputs(name, providers, spec, declarations):
+    prefix = "packages/" + name + "/"
+    inputs = {r["key"]: r["digest"] for r in spec["files"]
+              if r["key"] == "tsconfig.base.json" or r["key"].startswith(prefix)}
+    for provider in providers:
+        owner = "packages/" + provider + "/"
+        inputs.update((r["key"], r["digest"]) for r in spec["files"] if r["key"] in
+                      {owner + key for key in PACKAGE_FILES})
+        inputs.update((k, v) for k, v in declarations.items() if k.startswith(owner) and k.endswith(".d.ts"))
+    return inputs
+
+
+def declaration_files(graph, row, known):
     from host import STORE
 
     spec, = graph["solution"]
-    result = {}
+    stages, result = compilations(graph), {}
     for name, path in row.items():
         root = Path(path)
-        require(root.parent == STORE and root.name.partition("-")[2] == "clot-zone-" + name,
-                "unverified declaration provider")
+        label = "clot-ts-compile-" if name in stages else "clot-zone-"
+        require(root.parent == STORE and root.name.partition("-")[2] == label + name, "unverified declaration provider")
         prefix = "packages/" + name + "/"
         declarations = {}
         for item in spec["files"]:
             key = item["key"]
             if key.startswith(prefix):
-                require(digest(read(root / key, 65536)) == item["digest"], "wrong declaration provider inputs")
+                if name not in stages:
+                    require(digest(read(root / key, 65536)) == item["digest"], "wrong declaration provider inputs")
                 if key.startswith(prefix + "src/"):
-                    decl = prefix + "dist/" + key[len(prefix) + 4:-3] + ".d.ts"
-                    declarations[decl] = read(root / decl, 1 << 20).decode()
+                    decl = "dist/" + key[len(prefix) + 4:-3] + ".d.ts"
+                    base = root if name in stages else root / prefix
+                    declarations[prefix + decl] = read(base / decl, 1 << 20).decode()
         result[name] = declarations
+    if row.keys() & stages.keys():
+        digests = {k: digest(v.encode()) for d in (known | result).values() for k, v in d.items()}
+        for name in row.keys() & stages.keys():
+            path = Path(row[name]) / "inputs.json"
+            require(parse(read(path, 1 << 20)) == compilation_inputs(name, stages[name], spec, digests),
+                    "wrong intermediate compiler inputs")
     return result
 
 
@@ -279,13 +354,7 @@ def check_compilation(tree, name, providers, spec, emitted, artifact):
     from host import directory_entries
 
     prefix = "packages/" + name + "/"
-    inputs = {r["key"]: r["digest"] for r in spec["files"]
-              if r["key"] == "tsconfig.base.json" or r["key"].startswith(prefix)}
-    for provider in providers:
-        owner = "packages/" + provider + "/"
-        for key in PACKAGE_FILES:
-            inputs[owner + key] = digest(read(tree / owner / key, 65536))
-        inputs.update((k, v) for k, v in emitted.items() if k.startswith(owner) and k.endswith(".d.ts"))
+    inputs = compilation_inputs(name, providers, spec, emitted)
     require(directory_entries(artifact) == {"inputs.json", "dist"} and
             parse(read(artifact / "inputs.json", 1 << 20)) == inputs, "wrong retained compiler inputs")
     files = [key[len(prefix):] for key in inputs if key.startswith(prefix)]
@@ -309,13 +378,26 @@ def verified_paths(tree, graph, info):
     spec, = graph["solution"]
     frozen = spec["mode"] == "frozen"
     names = {z["id"] for z in graph["zones"]} - {"compiler", "root"} if frozen else set()
-    paths = {"root": str(tree), "compiler": link(tree / "node_modules/typescript", "clot-pkg-typescript-5.8.3")}
+    scoped = scoped_solution(graph)
+    version = "5.6.3" if scoped else "5.8.3"
+    paths = {"root": str(tree), "compiler": link(tree / "node_modules/typescript", "clot-pkg-typescript-" + version)}
+    ambient = {}
+    if scoped:
+        types = link(tree / "node_modules/@types/node", "clot-pkg-types-node-20.10.6")
+        undici = link(Path(types) / "node_modules/undici-types", "clot-pkg-undici-types-5.26.5")
+        require(info[types]["references"] == [undici] and not info[undici]["references"], "wrong Node type closure")
+        for k, path in (("@types/node", types), ("undici-types", undici)):
+            pin = next(a for a in NODE["archives"] if a["name"] == k)
+            pkg = parse(read(Path(path) / "package.json", 65536))
+            require(pkg["name"] == k and pkg["version"] == pin["version"], "wrong ambient package")
+            paths["compiler:" + k] = path
+        ambient["@types/node"] = types
     compiler = Path(paths["compiler"])
     tool = parse(read(compiler / "package.json", 65536))
-    require(tool["name"] == "typescript" and tool["version"] == "5.8.3"
+    require(tool["name"] == "typescript" and tool["version"] == version
             and not info[str(compiler)]["references"], "wrong compiler package")
     top = {"node_modules", ".clot-plan.json"}
-    stages = {s["consumer"]: s["providers"] for s in spec.get("compilations", [])}
+    stages = compilations(graph)
     if frozen:
         top.update((*ROOT_FILES, "packages"))
         require(directory_entries(tree / "packages") == names, "wrong project inventory")
@@ -346,35 +428,53 @@ def verified_paths(tree, graph, info):
         modules = base / "node_modules"
         edges = {e["name"]: e["target"] for e in zone["imports"]}
         bins = BINS if "typescript" in edges else ()
-        check_layout(modules, edges, bins)
+        check_layout(modules, [*edges, *(ambient if key == "root" else {})], bins)
         if key != "root" and key not in stages:
             require(directory_entries(output) == {"tsconfig.base.json", "node_modules", "packages"} and
-                    digest(read(output / "tsconfig.base.json")) == BASE, "unexpected project root")
-            siblings = set(edges) - {"typescript"}
+                    digest(read(output / "tsconfig.base.json")) == (NODE["base"] if scoped else BASE), "unexpected project root")
+            siblings = {target for target in edges.values() if target != "compiler"}
+            if scoped:
+                imports = {z["id"]: [e["target"] for e in z["imports"]] for z in graph["zones"]}
+                siblings = set(transitive(imports, key))
+                for sibling in siblings:
+                    require(os.readlink(output / "packages" / sibling) == str(Path(paths[sibling]) / "packages" / sibling),
+                            "wrong project reference view")
             require(directory_entries(output / "packages") == siblings | {key}, "wrong project siblings")
-            check_layout(output / "node_modules", ["typescript"], BINS)
+            check_layout(output / "node_modules", ["typescript", *ambient], BINS)
             require(os.readlink(output / "node_modules/typescript") == str(compiler), "wrong root compiler")
             for name in BINS:
                 require((output / "node_modules/.bin" / name).resolve(strict=True) == compiler / "bin" / name,
                         "wrong root executable")
+        if key not in stages:
+            for package, path in ambient.items():
+                require(os.readlink(output / "node_modules" / package) == path, "wrong ambient link")
         if key != "root":
             require(directory_entries(base) == {"node_modules", *PACKAGE_FILES, "src", "dist"},
                     "wrong frozen project layout")
-            require(set(sources(base)) == {r["key"].removeprefix(zone["origin"] + "/") for r in spec["files"]
+            require(set(sources(base, scoped)) == {r["key"].removeprefix(zone["origin"] + "/") for r in spec["files"]
                                            if r["key"].startswith(zone["origin"] + "/src/")},
                     "unexpected project source inventory")
         for name, target in edges.items():
             dest = compiler if target == "compiler" else Path(paths[target]) / "packages" / target
-            require(os.readlink(modules / name) == str(dest), "project module points to a different output")
-            if target != "compiler":
-                require(os.readlink(output / "packages" / name) == str(dest), "project sibling differs from link")
+            if scoped and key in stages:
+                route = os.path.relpath(output / "packages" / target, (modules / name).parent)
+                require(os.readlink(modules / name) == route and (modules / name).resolve(strict=True) == dest,
+                        "wrong bound module")
+            else:
+                require(os.readlink(modules / name) == str(dest), "project module points to a different output")
+                if target != "compiler":
+                    require(os.readlink(output / "packages" / target) == str(dest), "project sibling differs from link")
         for name in bins:
             require((modules / ".bin" / name).resolve(strict=True) == compiler / "bin" / name,
                     "wrong compiler executable")
         if key in stages:
             continue
-        expected = {paths["compiler"], *(paths[target] for target in edges.values())}
+        expected = {paths["compiler"], *ambient.values(), *(paths[target] for target in edges.values())}
+        if scoped and key != "root":
+            expected.update(paths[other] for other in siblings)
         if key == "root":
             expected = set(paths.values()) - {str(tree)}
+            if scoped:
+                expected.discard(paths["compiler:undici-types"])
         require(expected == set(info[str(output)]["references"]), "wrong project references")
     return paths

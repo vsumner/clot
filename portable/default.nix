@@ -1,4 +1,4 @@
-{ system ? builtins.currentSystem, snapshot ? "", mirror ? "", expected ? "", expectedDrv ? "" }:
+{ system ? builtins.currentSystem, layered ? false, snapshot ? "", mirror ? "", expected ? "", expectedDrv ? "" }:
 let
   locked = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes;
   fetch = pin: builtins.fetchTarball { inherit (pin) url; sha256 = pin.narHash; };
@@ -86,6 +86,8 @@ let
     publish = "${./zones/emit.py}";
     tsBuilder = "${./zones/ts_build.py}";
     tsSplit = "${./zones/ts_split.py}";
+    tsNode = "${./zones/ts_node.py}";
+    tsProfile = builtins.readFile ./node16.json;
   };
   tree = import ./tree.nix inputs { inherit snapshot mirror expected expectedDrv; };
   capture = value: { inherit value; context = builtins.getContext value; };
@@ -93,7 +95,7 @@ let
     inherit pins blood compilerSource;
     plan = map (p: builtins.baseNameOf (toString p)) [ selector readers ];
     files = map (builtins.hashFile "sha256") [ ./workspace.blood ./default.nix ./tree.nix ./build.py
-      ./zones/peer_source.py ./zones/emit.py ./zones/ts_build.py ./zones/ts_split.py ];
+      ./zones/peer_source.py ./zones/emit.py ./zones/ts_build.py ./zones/ts_split.py ./zones/ts_node.py ./node16.json ];
   });
   prepare = definition: parameters:
     let
@@ -122,6 +124,7 @@ let
     chmod 0555 "$out/bin/clot"
     cp ${./inputs.py} "$out/bin/inputs.py"
     cp ${./pnpm_workspace.py} "$out/bin/pnpm_workspace.py"
+    cp ${./node16.json} "$out/bin/node16.json"
     cp ${./typescript.py} "$out/bin/typescript.py"
     cp ${./projection.py} "$out/bin/projection.py"
     cp ${./host.py} "$out/bin/host.py"
@@ -138,7 +141,7 @@ let
     cp ${../policy.json} isolated.json
     ${inputs.node} -e '
       const builtins = require("node:module").builtinModules
-      console.log(JSON.stringify({system: "${system}", recipe: "${recipe}", builtins}))
+      console.log(JSON.stringify({system: "${system}", recipe: "${recipe}", layered: ${builtins.toJSON layered}, builtins}))
     ' > engine.json
     cat > pins <<'EOF'
     ${builtins.unsafeDiscardOutputDependency core.drvPath}
@@ -149,6 +152,7 @@ let
     ${inputs.peerSource}
     ${inputs.tsBuilder}
     ${inputs.tsSplit}
+    ${inputs.tsNode}
     EOF
   '';
 in

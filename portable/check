@@ -9,9 +9,11 @@ umask 077
 lab="$PWD/.lab/portable"
 mkdir -p "$lab/home"
 tools="$lab/check-tools"
+expression=portable/tools.nix
 if [ "$1" = --depth ]; then
   mkdir -p "$PWD/.lab/depth"
   tools="$PWD/.lab/depth/tools"
+  expression=portable/depth.nix
 fi
 path="$(dirname "$(command -v nix)"):/usr/bin:/bin:/usr/sbin:/sbin"
 remote=${NIX_REMOTE:-daemon}
@@ -29,10 +31,10 @@ run_isolated() {
 }
 if [ "$1" = --portable-fetch ] || [ "$1" = --twins-fetch ] || [ "$1" = --ts-fetch ]; then
   run_isolated nix --option substituters https://cache.nixos.org build --max-jobs 2 --cores 2 \
-    --out-link "$tools" -f portable/tools.nix
+    --out-link "$tools" -f "$expression"
 else
   run_isolated nix build --offline --no-substitute --max-jobs 2 --cores 2 \
-    --out-link "$tools" -f portable/tools.nix
+    --out-link "$tools" -f "$expression"
 fi
 path="$tools/python/bin:$tools/node/bin:$tools/tools/bin:$path"
 if [ "$1" = --depth ]; then

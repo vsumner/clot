@@ -118,6 +118,8 @@ class Scratch:
         else:
             assert Path(tree).read_bytes() == (HERE / "tree.nix").read_bytes()
             assert Path(tools["tsSplit"]).read_bytes() == (HERE / "zones/ts_split.py").read_bytes()
+            assert Path(tools["tsNode"]).read_bytes() == (HERE / "zones/ts_node.py").read_bytes()
+            assert tools["tsProfile"] == (HERE / "node16.json").read_text()
         # Only this scratch store lives outside /nix/store.
         unpack = Path(tools["builder"]).read_text()
         assert unpack.count('target.parent == Path("/nix/store")') == 1

@@ -27,9 +27,9 @@ def crossed_inputs(job, west, east, install):
     driver = job.cli.with_name("group_install.py")
     assert driver.resolve(strict=True) == job.work / "driver/bin/group_install.py" and driver.stat().st_nlink == 1
     driver.chmod(0o600)
-    line = b'request["interfaces"] = projection(job.graph.product, row, info)'
+    line = b'known.update(projection(graph, row, info, known))'
     decl = b'request["interfaces"]["package-a"]["packages/package-a/dist/lib/hello-world.d.ts"]'
-    with change(driver, line, line + b'\n            ' + decl + b' += " "'):
+    with change(driver, line, line + b'\n                ' + decl + b' += " "'):
         call(job, *install, reject="compiler inputs differ from bound declarations")
     assert (west / ".clot-ci").samefile(east / ".clot-ci")
     with paused(job, "hold_providers", "yield", *install, module="group_install.py") as proc:

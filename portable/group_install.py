@@ -47,26 +47,32 @@ def hold_providers(directory, pending, writer):
     if not pending:
         yield
         return
-    from typescript import projection
+    from typescript import projection, providers
 
-    link = unique(directory, "candidate")
-    require(not os.path.lexists(link), "provider hold already exists")
-    try:
-        built, = json.loads(nix("build", "--no-substitute", "--json", "--file", SHARE / "tree.nix",
-                                "--arg-from-stdin", "snapshot", "--out-link", link, "providers",
-                                data=encode([r for _, r in pending]), pass_fds=(writer,)))
-        tree = Path(built["outputs"]["out"])
-        registered(link, tree)
-        info = inspect_outputs({tree: Path(built["drvPath"])})
-        index = json.loads(read(tree / "index.json", 1 << 20))
-        require(isinstance(index, list) and len(index) == len(pending), "wrong provider index")
-        require(set(info[str(tree)]["references"]) == {p for row in index for p in row.values()},
-                "provider holds differ from the index")
-        for (job, request), row in zip(pending, index, strict=True):
-            request["interfaces"] = projection(job.graph.product, row, info)
+    with ExitStack() as holds:
+        while pending:
+            link = unique(directory, "candidate")
+            require(not os.path.lexists(link), "provider hold already exists")
+            holds.callback(link.unlink, missing_ok=True)
+            built, = json.loads(nix("build", "--no-substitute", "--json", "--file", SHARE / "tree.nix",
+                                    "--arg-from-stdin", "snapshot", "--out-link", link, "providers",
+                                    data=encode([r for _, r in pending]), pass_fds=(writer,)))
+            tree = Path(built["outputs"]["out"])
+            registered(link, tree)
+            info = inspect_outputs({tree: Path(built["drvPath"])})
+            index = json.loads(read(tree / "index.json", 1 << 20))
+            require(isinstance(index, list) and len(index) == len(pending), "wrong provider index")
+            require(set(info[str(tree)]["references"]) == {p for row in index for p in row.values()},
+                    "provider holds differ from the index")
+            next_layer = []
+            for (job, request), row in zip(pending, index, strict=True):
+                graph = job.graph.product
+                known = request.setdefault("interfaces", {})
+                known.update(projection(graph, row, info, known))
+                if providers(graph) != known.keys():
+                    next_layer.append((job, request))
+            pending = next_layer
         yield
-    finally:
-        link.unlink(missing_ok=True)
 
 
 def active_interfaces(job):
