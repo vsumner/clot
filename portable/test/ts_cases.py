@@ -66,6 +66,8 @@ def variants(original, size, type_edits):
 def linked(work, names):
     repo = work / "project.git"
     git(work, "init", "--bare", "--template=", repo)
+    git(repo, "config", "--local", "maintenance.auto", "false")
+    git(repo, "config", "--local", "gc.auto", "0")
     git(repo, "fetch", "--depth=1", "--no-tags", "--no-recurse-submodules", UPSTREAM, "pinned:refs/heads/upstream")
     assert git(repo, "rev-parse", "upstream").decode() == REV
     (repo / "info").mkdir(exist_ok=True)

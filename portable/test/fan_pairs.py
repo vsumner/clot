@@ -2,7 +2,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from fan_cases import apply
+from fan_cases import apply, check_objects
 from fan_counts import check_counts
 from fan_oracle import inspect
 from fan_paths import paths, verify
@@ -34,6 +34,7 @@ def trial(home, cli, batch, split, oracle, profile, jobs):
     probe = inspect(home, run.env, batch, [roots], types=profile)
     assert probe["producers"] == stats["producers"]
     assert probe["consumers"] == (batch.width * batch.size if split else stats["slots"])
+    check_objects(home)
     store.validate()
     return dict(stats=stats, seed=seed, edits=edits, probe=probe, git=identity(branches), parent=parent)
 

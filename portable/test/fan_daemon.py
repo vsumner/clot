@@ -4,6 +4,7 @@ from pathlib import Path
 from time import perf_counter_ns
 
 from branches import ms
+from fan_cases import check_objects
 from fan_counts import check_counts
 from fan_oracle import inspect
 from fan_paths import closure, paths, verify
@@ -34,6 +35,7 @@ def attest(batch, job, projects, oracle, live, frozen, outputs, parent):
     records = {name: value[0] for name, value in checked.items()}
     assert len({row["head"] for row in records.values()}) == len(projects)
     writable = checkout_files(projects, batch.cases, {name: v[1] for name, v in checked.items()}, batch.members)
+    check_objects(job.work)
     listing = git(job.work / "project.git", "worktree", "list", "--porcelain").decode().splitlines()
     assert {Path(row[9:]) for row in listing if row.startswith("worktree ")} == {
         job.work / "project.git", *projects.values()}

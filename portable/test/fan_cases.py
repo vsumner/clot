@@ -1,4 +1,5 @@
 """Scale the public TypeScript project while preserving the original edit series."""
+from linked import git
 from ts_cases import edit, forwarding, linked, variants
 from ts_fixture import A, B, REV, expected, identity, prepare, sha
 from ts_worktrees import parallel
@@ -91,6 +92,13 @@ def checkouts(home, original, base, names):
 
     parent, = set(parallel(seed, projects.values()))
     return projects, parent
+
+
+def check_objects(home):
+    repo = home / "project.git"
+    git(repo, "fsck", "--full", "--strict", "--no-progress", "--no-dangling")
+    for pack in (repo / "objects/pack").glob("*.pack"):
+        assert pack.name.startswith("pack-") and pack.with_suffix(".idx").is_file()
 
 
 def apply(projects, base, cases, parent):
