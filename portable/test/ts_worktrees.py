@@ -205,7 +205,9 @@ def study(cli, work, scratch, size, type_edits):
         assert proof["outputs"] == initial_proof["outputs"]
         assert ci["outputs"]["compiler"] == baseline["compiler"]
         assert (ci["outputs"]["package-a"] == baseline["package-a"]) == (profile == "consumer")
-        assert ci["outputs"]["package-b"] != baseline["package-b"]
+        assert ci["outputs"]["package-b"] == ci["outputs"]["root"] != baseline["package-b"]
+        slot = "compile:package-b"
+        assert (ci["outputs"][slot] == baseline[slot]) == (profile == "implementation")
         observations = {item["key"]: item["digest"] for item in proof["observed"] if item["present"]}
         assert observations == {k: sha(v) for k, v in files.items() if k not in ("README.md", ".gitignore")}
         assert observations["pnpm-lock.yaml"] == LOCK
@@ -254,7 +256,7 @@ def study(cli, work, scratch, size, type_edits):
     assert revision() == source
     costs["qualificationMs"] = ms(clock)
     print(f"{size} branches still present. Five alternating replays per mode and route preserved every target.")
-    return dict(schema=1, size=size, source=source, cli=str(cli), upstream=REV, lock=LOCK, start=start, end=inventory(),
+    return dict(schema=2, size=size, source=source, cli=str(cli), upstream=REV, lock=LOCK, start=start, end=inventory(),
                 **(dict(forwardingParent=parent, crossedDeclarationRejected=True) if type_edits else {}),
                 pnpm=native.pnpm, node=native.node, workers=4, live=initial_proof["target"],
                 initial=initial_proof["ci"], writable=writable, cache=cache, records=records, costs=costs, replay=replay)
@@ -282,8 +284,14 @@ if __name__ == "__main__":
             work = scratch / "work"
             work.mkdir()
         result = study(args.cli.resolve(strict=True), work, scratch, args.size, args.type_edits)
+        from ts_results import read, same_workload, validate
+        same_workload(result, read(prefix, args.size))
+        if not result["source"]["dirty"]:
+            counts = validate(result, args.size, args.type_edits)
+            print(f"{counts['compilations']} active consumer compilation paths, {counts['reused']} reused the seed.")
         raw = json.dumps(result, indent=2) + "\n"
         if args.keep:
             (work / "result.json").write_text(raw)
-        (LAB / f"{prefix}-{args.size}.json").write_text(raw)
+        (LAB / "split").mkdir(exist_ok=True)
+        (LAB / "split" / f"{prefix}-{args.size}.json").write_text(raw)
         print(f"PASS  {args.size} branches  {identity(result)}")

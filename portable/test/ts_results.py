@@ -18,6 +18,8 @@ from ts_fixture import A, B, BASE_OUTPUT, LAB, LOCK, REV, emitted, expected, ide
 from unified_results import check_store
 
 DATA = ROOT / "docs/typescript"
+DIRECT = "/nix/store/wqx1v6xhgy5wlr4vk1wfh0g736cm0bg7-clot-portable/bin/clot"
+COMPILE = "compile:package-b"
 HASH = re.compile("[0-9a-f]{64}")
 NATIVE_INVENTORIES = {
     False: "fcd47aacd5ed50d46efb80a2066c35a1b0669111e12f10a85af56b26b70f84a8",
@@ -106,8 +108,26 @@ def timing(data):
     return {k: dict(median=median(v), low=min(v), high=max(v), n=len(v)) for k, v in times.items()}
 
 
+def same_workload(data, reference):
+    assert data["schema"] == 2 and reference["schema"] == 1
+    for key in ("size", "upstream", "lock", "node", "pnpm", "live", "cache", "writable"):
+        assert data[key] == reference[key], key
+    assert data["initial"]["artifacts"] == reference["initial"]["artifacts"]
+    for label in ["initial", *data["records"]]:
+        actual, old = ((item["initial"] if label == "initial" else item["records"][label])
+                       for item in (data, reference))
+        if label != "initial":
+            for field in ("profile", "head", "tree", "changed", "observed", "probe", "hashes", "changedOutputs"):
+                assert actual[field] == old[field], (label, field)
+        for field in ("package-a", "compiler"):
+            assert actual["outputs"][field] == old["outputs"][field], (label, field)
+        assert actual["outputs"]["root"] != old["outputs"]["root"]
+
+
 def validate(data, size, type_edits):
-    assert data["schema"] == 1 and data["size"] == size and data["workers"] == 4
+    split = data["schema"] == 2
+    assert data["schema"] in (1, 2) and data["size"] == size and data["workers"] == 4
+    assert (data["cli"] == DIRECT) != split
     assert data["source"]["dirty"] is False and re.fullmatch("[a-f0-9]{40}", data["source"]["head"])
     assert data["upstream"] == REV and data["lock"] == LOCK and data["pnpm"] == "12.9.0"
     assert data["start"]["daemon"]["url"] == "daemon" and data["node"] == data["start"]["node"]
@@ -122,6 +142,11 @@ def validate(data, size, type_edits):
     target(initial["target"])
     assert identity(initial["artifacts"]) == (FORWARD_OUTPUT if type_edits else BASE_OUTPUT)
     assert initial["outputs"]["root"] == "/nix/store/" + initial["target"]["root"]
+    first = initial["outputs"]
+    if split:
+        assert first.keys() == {"package-a", "package-b", "compiler", "root", COMPILE}
+        assert first["package-b"] == first["root"]
+        assert re.fullmatch("/nix/store/[0-9a-z]{32}-clot-ts-compile-package-b", first[COMPILE])
     rows = data["records"]
     assert list(rows) == [f"edit-{i:03}" for i in range(1, size + 1)]
     counts, emitted_count, js, declarations = Counter(), 0, set(), set()
@@ -150,7 +175,12 @@ def validate(data, size, type_edits):
         places = row["outputs"]
         assert places["root"] == "/nix/store/" + row["ci"]["root"]
         assert places["compiler"] == initial["outputs"]["compiler"]
-        for key in ("package-a", "package-b"):
+        assert places.keys() == first.keys()
+        if split:
+            assert places["package-b"] == places["root"] != first["root"]
+            assert re.fullmatch("/nix/store/[0-9a-z]{32}-clot-ts-compile-package-b", places[COMPILE])
+            assert (places[COMPILE] == first[COMPILE]) == (profile == "implementation")
+        for key in (("package-a",) if split else ("package-a", "package-b")):
             assert re.fullmatch("/nix/store/[0-9a-z]{32}-clot-zone-" + key, places[key])
             assert (places[key] == initial["outputs"][key]) == (key == "package-a" and profile == "consumer")
     for field in ("head", "tree", "observed"):
@@ -167,14 +197,19 @@ def validate(data, size, type_edits):
     assert producers == size - max(0, counts["consumer"] - 1)
     assert data["cache"] == dict(loads=4 * size, producers=size + producers, consumers=2 * size)
     assert data["writable"] == 22 * size + 5 * counts["nested-source"]
+    slots = {row["outputs"][COMPILE if split else "package-b"] for row in rows.values()}
+    reused = counts["implementation"] if split else 0
+    assert len(slots) == size - max(0, reused - 1)
     return dict(worktrees=size, files=emitted_count, profiles=dict(counts), privateFiles=data["writable"],
                 declarations=declaration_count, unchangedConsumer=unchanged_consumer,
-                paths=2 + size * 2 + producers, jsInventories=len(js), downstreamDeclarations=len(declarations),
+                compilations=len(slots), reused=reused, paths=2 + size + len(slots) + producers,
+                jsInventories=len(js), downstreamDeclarations=len(declarations),
                 replayMs=timing(data), elapsedMs=data["costs"]["qualificationMs"])
 
 
-def read(prefix, size, fresh=False):
-    path = LAB / f"{prefix}-{size}.json" if fresh else DATA / f"{prefix}-{size}.json"
+def read(prefix, size, fresh=False, split=False):
+    base = LAB if fresh else DATA
+    path = (base / "split" if split else base) / f"{prefix}-{size}.json"
     return json.loads(path.read_bytes())
 
 
@@ -192,9 +227,49 @@ def compare_keys(samples):
     return result
 
 
+def inspect_recipes(data, entries, recipes):
+    keys, slots = {}, {}
+    for row in data["records"].values():
+        paths = row["outputs"]
+        root, compiled = Path(paths["root"]), Path(paths[COMPILE])
+        result, build = entries[str(root)], entries[str(compiled)]
+        assert result["args"][-1] == "bind" and build["args"][-1] == "compile"
+        assert json.loads(result["env"]["compiled"]) == {"package-b": str(compiled)}
+        assert json.loads(result["env"]["projects"]) == {"package-a": paths["package-a"]}
+        assert (root / ".clot-compile/package-b").resolve(strict=True) == compiled
+        assert (root / "packages/package-b/node_modules/package-a").resolve(strict=True) == (
+            Path(paths["package-a"]) / "packages/package-a")
+        references = {Path(recipes[p]).name for p in (paths["package-a"], paths[COMPILE], paths["compiler"])}
+        assert references <= result["inputs"]["drvs"].keys()
+        tool = Path(recipes[paths["compiler"]]).name
+        deps = set(build["inputs"]["drvs"])
+        assert tool in deps and len(deps) == 3
+        assert all(re.fullmatch(r"[a-z0-9]{32}-(python3|nodejs)-[.0-9]+\.drv", k) for k in deps - {tool})
+        env = build["env"]
+        assert env["compiler"] == paths["compiler"] and json.loads(env["links"]) == ["package-a"]
+        packet = Path(env["packet"])
+        assert set(build["inputs"]["srcs"]) == {packet.name, Path(build["args"][1]).name}
+        graph = json.loads((root / ".clot-plan.json").read_bytes())
+        spec, = graph["solution"]
+        assert spec["compilations"] == [dict(consumer="package-b", providers=["package-a"])]
+        reads = {item["key"]: item["digest"] for item in spec["files"]
+                 if item["key"] == "tsconfig.base.json" or item["key"].startswith("packages/package-b/")
+                 or item["key"] in ("packages/package-a/package.json", "packages/package-a/tsconfig.json")}
+        files = data["initial"]["artifacts"] | row["changedOutputs"]
+        reads.update((k, v) for k, v in files.items() if k.startswith(A_OUT) and k.endswith(".d.ts"))
+        assert reads == {name: sha(value.encode()) for name, value in json.loads(packet.read_bytes()).items()}
+        assert reads == json.loads((compiled / "inputs.json").read_bytes())
+        key = identity([env["compiler"], reads])
+        assert keys.setdefault(key, compiled) == compiled and slots.setdefault(compiled, key) == key
+
+
 def store(data):
     targets = [data["live"], *(row["ci"] for row in data["records"].values())]
-    info, covers = check_store({row["root"]: row for row in targets})
+    inspect = None
+    if data["schema"] == 2:
+        from functools import partial
+        inspect = partial(inspect_recipes, data)
+    info, covers = check_store({row["root"]: row for row in targets}, inspect=inspect)
     live = data["live"]["root"]
     samples = []
     assert covers[live] == {"/nix/store/" + live, data["initial"]["outputs"]["compiler"]}
@@ -225,7 +300,8 @@ def kept(folder, data):
     assert (work / "roots").resolve(strict=True) == work / "roots"
     assert json.loads((work / "result.json").read_bytes()) == data
     cli = (work / "review-tools/clot/bin/clot").resolve(strict=True)
-    assert str(cli) == data["cli"] and cli.samefile(LAB / "check-tools/clot/bin/clot")
+    assert str(cli) == data["cli"]
+    assert str(cli) == DIRECT or cli.samefile(LAB / "check-tools/clot/bin/clot")
     env = dict(PATH=os.environ["PATH"], HOME=str(LAB / "home"), TMPDIR=str(LAB), LC_ALL="C",
                NIX_REMOTE="daemon", NIX_USER_CONF_FILES="/dev/null", CLOT_ROOTS=str(work / "roots"),
                NIX_CONFIG="experimental-features = nix-command\nallow-import-from-derivation = false\n"
@@ -273,7 +349,8 @@ def validate_pair(mixed, typed):
 
 def results(args):
     summary = {}
-    trials = {key: read(key, 100, args.fresh) for key in ("ts", "types")}
+    split = args.split or args.fresh
+    trials = {key: read(key, 100, args.fresh, split) for key in ("ts", "types")}
     validate_pair(trials["ts"], trials["types"])
     folders = {}
     for folder in args.kept:
@@ -284,7 +361,10 @@ def results(args):
     for prefix, full in trials.items():
         group = {}
         for size in SIZES:
-            data = full if size == 100 else read(prefix, size, args.fresh)
+            data = full if size == 100 else read(prefix, size, args.fresh, split)
+            assert data["schema"] == (2 if split else 1)
+            if split:
+                same_workload(data, read(prefix, size))
             same_machine(full, data)
             group[size] = validate(data, size, prefix == "types")
             for key in ("cli", "source", "live", "initial", "pnpm", "node"):
@@ -313,7 +393,7 @@ def html(summary, trials):
     assert source.count("__TYPESCRIPT_STUDY__") == 1
     value = json.dumps(charts, separators=(",", ":")).replace("<", "\\u003c")
     LAB.mkdir(parents=True, exist_ok=True)
-    output = LAB / "ts-review.html"
+    output = LAB / ("ts-split-review.html" if trials["ts"]["schema"] == 2 else "ts-review.html")
     output.write_text(source.replace("__TYPESCRIPT_STUDY__", value))
     print(output)
 
@@ -326,6 +406,7 @@ def display(summary):
                   f"store paths {row['paths']:3}   distinct bar declarations {row['downstreamDeclarations']:3}")
         last = group["sizes"][100]
         print(f"  B emitted the same bytes as its baseline on {last['unchangedConsumer']} of 100 branches.")
+        print(f"  {last['compilations']} retained B compilations, {last['reused']} branches used the seed.")
         for key, cost in last["replayMs"].items():
             print(f"  {key:<16} {cost['median']:7.1f} ms  ({cost['low']:.1f} to {cost['high']:.1f}, n={cost['n']})")
         if "verifiedPaths" in last:
@@ -349,7 +430,8 @@ if __name__ == "__main__":
         raise SystemExit("enable assertions")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="verify retained Nix closures in the current Mac store")
-    parser.add_argument("--fresh", action="store_true", help="read local trial files instead of the archive")
+    parser.add_argument("--fresh", action="store_true", help="read the latest split trials from the local lab")
+    parser.add_argument("--split", action="store_true", help="inspect declaration reuse against the original trials")
     parser.add_argument("--kept", type=Path, action="append", default=[],
                         help="recheck every lease in a retained 100-branch group, once per study")
     parser.add_argument("--branch", help="show the recorded observation for one branch, e.g. edit-004")

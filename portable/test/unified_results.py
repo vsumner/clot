@@ -192,7 +192,7 @@ def formats(data, system):
     return {v["target"]["root"]: v["target"] for v in cases.values()}
 
 
-def check_store(targets):
+def check_store(targets, *, inspect=None):
     system = host()
     roots = []
     for name, row in targets.items():
@@ -222,6 +222,8 @@ def check_store(targets):
         items = definitions.get("derivations", definitions)
         assert len(items) == len(recipes)
         assert {data["env"]["out"]: "/nix/store/" + Path(k).name for k, data in items.items()} == recipes
+        if inspect:
+            inspect({entry["env"]["out"]: entry for entry in items.values()}, recipes)
         nix("store", "verify", "--recursive", *roots)
     records = {p: dict(path=p, narHash=item["narHash"], references=sorted(item["references"]))
                for p, item in info.items()}
