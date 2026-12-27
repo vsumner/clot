@@ -8,7 +8,7 @@ case "${1:-}" in
     --branches-results) shift; PATH="$PWD/.lab/portable/check-tools/python/bin:$PWD/.clot/references/bin:$PATH" exec python3 -B portable/test/branch_results.py "$@" ;;
     --unified-results) shift; PATH="$PWD/.lab/portable/check-tools/python/bin:$PWD/.clot/references/bin:$PATH" exec python3 -B portable/test/unified_results.py "$@" ;;
     --portable-results) shift; PATH="$PWD/.lab/portable/check-tools/python/bin:$PWD/.clot/references/bin:$PATH" exec python3 -B portable/test/results.py "$@" ;;
-    --portable|--portable-fetch|--zones|--zones-gc|--ts-fetch|--ts-native|--ts|--ts-gc|--ts-worktrees|--ts-pairs|--ts-replay|--live|--live-gc|--live-worktrees|--live-bench|--live-rebuild|--branches|--branches-builds|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench|--portable-worktrees) exec /bin/sh portable/check "$@" ;;
+    --portable|--portable-fetch|--zones|--zones-gc|--ts-fetch|--ts-native|--ts|--ts-gc|--ts-worktrees|--ts-pairs|--ts-replay|--ts-fanout|--live|--live-gc|--live-worktrees|--live-bench|--live-rebuild|--branches|--branches-builds|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench|--portable-worktrees) exec /bin/sh portable/check "$@" ;;
 esac
 case "$*" in
     '') mode='' ;;
@@ -16,7 +16,7 @@ case "$*" in
     --paths) PATH="$PWD/.clot/references/bin:$PATH" exec python3 -B tests/live_paths.py ;;
     --results|"--results --json") shift; PATH="$PWD/.clot/references/bin:$PATH" exec python3 -B tests/results.py "$@" ;;
     --isolated|--demo|--worktrees|--formats) mode=$1 ;;
-    *) echo 'usage: ./check [--offline|--isolated|--demo|--formats|--results [--json]|--paths|--worktrees|--ts-results [--json|--html|--live|--fresh|--split|--kept DIR|--branch LABEL]|--live-results [--json|--html|--live]|--live-kept DIR [BRANCH]|--branches-results [--json|--html|--live]|--unified-results [--json|--html|--live]|--portable-results [--json|--html|--live]|--portable-fetch|--portable [other.lock]|--zones|--zones-gc|--ts-fetch|--ts-native|--ts|--ts-gc|--ts-worktrees|--ts-pairs|--ts-replay|--live|--live-gc|--live-worktrees|--live-bench|--live-rebuild|--branches|--branches-builds|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench (paired --start PATCH|worktrees)|--portable-worktrees]' >&2; exit 2 ;;
+    *) echo 'usage: ./check [--offline|--isolated|--demo|--formats|--results [--json]|--paths|--worktrees|--ts-results [--json|--html|--live|--fresh|--split|--kept DIR|--branch LABEL]|--live-results [--json|--html|--live]|--live-kept DIR [BRANCH]|--branches-results [--json|--html|--live]|--unified-results [--json|--html|--live]|--portable-results [--json|--html|--live]|--portable-fetch|--portable [other.lock]|--zones|--zones-gc|--ts-fetch|--ts-native|--ts|--ts-gc|--ts-worktrees|--ts-pairs|--ts-replay|--ts-fanout|--live|--live-gc|--live-worktrees|--live-bench|--live-rebuild|--branches|--branches-builds|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench (paired --start PATCH|worktrees)|--portable-worktrees]' >&2; exit 2 ;;
 esac
 export BLOOD_CACHE_DIR="${BLOOD_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/clot/blood}"
 export HOME="$PWD/.clot/home" NIX_USER_CONF_FILES=/dev/null

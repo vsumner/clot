@@ -93,9 +93,9 @@ def invoke(folder, args, env, *, prefix=BLOCK, failure=None):
     return proc.stdout.decode()
 
 
-def emitted(folder):
+def emitted(folder, members=MEMBERS):
     result = {}
-    for name in MEMBERS:
+    for name in members:
         dist = folder / "packages" / name / "dist"
         assert dist.is_dir() and not dist.is_symlink()
         for file in sorted(dist.rglob("*")):
