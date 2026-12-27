@@ -13,9 +13,9 @@ PROBE = Path(__file__).with_name("depth_probe.cjs").resolve()
 ORIGINAL = "5dda2add4be1dede08d493ae1c0e177330b6782b0533c912c7f5c9fddfabfeaf"
 
 
-def observation(root, probe, *, raw=False, types=True):
+def observation(root, probe, *, raw=False, types=True, uneven=False):
     compiler = (root / "node_modules/typescript").resolve(strict=True)
-    return dict(root=str(root), compiler=str(compiler), raw=raw, types=types, **probe)
+    return dict(root=str(root), compiler=str(compiler), raw=raw, types=types, uneven=uneven, **probe)
 
 
 def execute(work, env, rows, reject=None):
@@ -29,7 +29,7 @@ def execute(work, env, rows, reject=None):
     for entry, row in zip(rows, out, strict=True):
         x, y = 11 + entry.get("middle", 0), 37 + entry.get("outer", 0)
         assert row == dict(plain=[11, y], offset=[x, y + 5 + entry.get("leaf", 0)],
-                           typed=entry["types"], strategy=entry.get("strategy", ""))
+                           typed=entry["types"], strategy=entry.get("strategy", ""), terminals=2 if entry["uneven"] else 0)
     return out
 
 
@@ -38,7 +38,8 @@ def inspect(work, env, rows):
         return execute(work, env, rows[i:i + 8])
 
     results = [row for group in parallel(chunk, range(0, len(rows), 8)) for row in group]
-    return dict(count=len(results), typed=sum(r["typed"] for r in results), observations=identity(results))
+    return dict(count=len(results), typed=sum(r["typed"] for r in results), observations=identity(results),
+                terminals=sum(r["terminals"] for r in results))
 
 
 def changes(kind):
@@ -76,7 +77,12 @@ def native_control(batch, work):
         filtered = native.filtered(public, batch.raw, files)
         assert {k: v for k, v in full.items() if k.split("/")[1] in PACKAGES} == filtered
         assert len(filtered) == 176
-        return full, [observation(public, expected, raw=True), observation(direct, expected)]
+        if batch.uneven:
+            assert len(full) == 184
+            for ext in (".js", ".js.map"):
+                assert full["packages/light/dist/index" + ext] == full["packages/heavy/dist/index" + ext]
+            assert full["packages/light/dist/index.d.ts"] != full["packages/heavy/dist/index.d.ts"]
+        return full, [observation(public, expected, raw=True), observation(direct, expected, uneven=batch.uneven)]
 
     original, probes = pair(("base", batch.base, {}))
     assert identity({k: v for k, v in original.items() if k.split("/")[1] in PACKAGES}) == ORIGINAL

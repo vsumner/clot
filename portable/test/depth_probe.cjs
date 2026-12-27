@@ -56,7 +56,7 @@ async function coordinates(api, middleware) {
 // Separate programs prevent TS from redirecting equal-version packages across worktrees.
 const libraries = new Map();
 
-function checkTypes(paths, compiler, strategy) {
+function checkTypes(paths, compiler, strategy, consumer = 'dom') {
   const ts = require(compiler);
   assert.equal(ts.version, '5.6.3');
   const options = {
@@ -64,11 +64,12 @@ function checkTypes(paths, compiler, strategy) {
     target: ts.ScriptTarget.ES2020, lib: ['lib.dom.d.ts', 'lib.es2021.d.ts'], types: [],
     strict: true, exactOptionalPropertyTypes: true, noEmit: true, skipDefaultLibCheck: true,
   };
-  const file = join(paths.dom, 'depth-consumer.cts');
+  const file = join(paths[consumer], 'depth-consumer.cts');
   const expected = ['absolute', 'fixed'];
   if (strategy) expected.push(strategy);
   const source = [
-    'import {computePosition} from "@floating-ui/dom";',
+    consumer === 'dom' ? 'import {computePosition} from "@floating-ui/dom";'
+      : 'import {place as computePosition} from "@depth/' + consumer + '";',
     'type Seen = Awaited<ReturnType<typeof computePosition>>["strategy"];',
     'type Expected = ' + expected.map(s => JSON.stringify(s)).join(' | ') + ';',
     'declare const visible: Seen, requested: Expected;',
@@ -86,13 +87,16 @@ function checkTypes(paths, compiler, strategy) {
     return libraries.get(path);
   };
   const needed = new Map([
-    [file, 'dom'],
+    [consumer === 'dom' ? file : join(paths[consumer], 'dist/index.d.ts'), 'dom'],
     [join(paths.dom, 'dist/index.d.ts'), 'core'],
     [join(paths.core, 'dist/types.d.ts'), 'utils'],
   ]);
   host.resolveModuleNameLiterals = (names, from, ref, opts, unit) => names.map(name => {
     const mode = ts.getModeForUsageLocation(unit, name, opts);
     const result = ts.resolveModuleName(name.text, from, opts, host, undefined, ref, mode);
+    if (name.text.startsWith('@depth/')) {
+      assert.equal(result.resolvedModule?.resolvedFileName, join(paths[consumer], 'dist/index.d.ts'));
+    }
     if (name.text.startsWith('@floating-ui/')) {
       const pkg = name.text.slice('@floating-ui/'.length);
       const resolved = result.resolvedModule?.resolvedFileName;
@@ -116,7 +120,7 @@ function checkTypes(paths, compiler, strategy) {
   assert.equal(needed.size, 0, 'Missing declaration edges: ' + [...needed.keys()].join(', '));
 }
 
-async function probe({root, compiler, leaf = 0, middle = 0, outer = 0, strategy = '', types, raw = false}) {
+async function probe({root, compiler, leaf = 0, middle = 0, outer = 0, strategy = '', types, raw = false, uneven = false}) {
   assert(isAbsolute(root) && isAbsolute(compiler));
   assert([leaf, middle, outer].every(Number.isSafeInteger));
   assert.equal(typeof types, 'boolean');
@@ -136,7 +140,23 @@ async function probe({root, compiler, leaf = 0, middle = 0, outer = 0, strategy 
   await run(core, 0);
   const observed = await run(dom, outer);
   if (types) checkTypes(paths, compiler, strategy);
-  return {...observed, strategy, typed: types};
+  if (uneven) {
+    for (const name of ['light', 'heavy']) {
+      paths[name] = realpathSync(join(root, 'packages', name));
+      const from = createRequire(join(paths[name], 'dist/index.js'));
+      assert.equal(from.resolve('@floating-ui/dom'), entry(paths, 'dom'));
+      for (const hidden of ['core', 'utils']) {
+        assert.throws(() => from.resolve('@floating-ui/' + hidden), {code: 'MODULE_NOT_FOUND'});
+      }
+      const {place, select} = require(paths[name]);
+      await run({computePosition: place, offset: dom.offset}, outer);
+      const fn = select({key: 'bottom-start/absolute/0/0', placement: 'bottom-start',
+                         strategy: 'absolute', mainAxis: 0, crossAxis: 0});
+      assert.deepEqual(await coordinates({computePosition: fn}, []), [11 + middle, 37 + outer]);
+      if (types) checkTypes(paths, compiler, strategy, name);
+    }
+  }
+  return {...observed, strategy, typed: types, terminals: uneven ? 2 : 0};
 }
 
 async function main() {

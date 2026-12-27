@@ -28,7 +28,7 @@ def parallel(fn, items):
         return list(pool.map(fn, items))
 
 
-def install(run, projects, mode, *, route, change, width=1):
+def install(run, projects, mode, *, route, change, width=1, inputs=None):
     reads = 5 + 4 * (1 + width)
     tracked = route == "tracked"
     flags = [] if tracked else ["--nix", "--mirror", MIRROR]
@@ -40,7 +40,8 @@ def install(run, projects, mode, *, route, change, width=1):
     for (name, root), row in zip(projects.items(), results, strict=True):
         app = root if mode == "live" else (root / ".clot-ci").resolve(strict=True)
         assert row["mode"] == mode and Path(row["app"]) == app and row["route"] == route
-        assert row["changed"] is change and row["observations"] in (reads, reads + 1)
+        assert row["changed"] is change
+        assert row["observations"] in ((inputs,) if inputs is not None else (reads, reads + 1))
         targets[name] = row["target"]
         anchor = run.roots / row["target"]["root"]
         lease = (root / "node_modules").resolve(strict=True).parent / "lease" if mode == "live" else root / ".clot-ci"
@@ -63,15 +64,19 @@ def cache_probe(work, native, cases, projects):
     return json.loads(result.stdout)
 
 
-def checkout_files(projects, cases, outputs, members=MEMBERS):
+def checkout_files(projects, cases, outputs, members=MEMBERS, *, edges=None):
     seen = set()
     for name, folder in projects.items():
         for member in members:
             local = folder / "packages" / member
             assert local.resolve(strict=True) == local
             assert (local / "src").resolve(strict=True) == local / "src"
-            if member != "package-a":
-                assert (local / "node_modules/package-a").resolve(strict=True) == folder / "packages/package-a"
+            if edges is None:
+                if member != "package-a":
+                    assert (local / "node_modules/package-a").resolve(strict=True) == folder / "packages/package-a"
+            else:
+                for dependency, target in edges[member].items():
+                    assert (local / "node_modules" / dependency).resolve(strict=True) == folder / "packages" / target
         files = [k for k in cases[name][1] if k.endswith(".ts")]
         files.extend(outputs[name])
         files.extend("packages/" + m + "/tsconfig.tsbuildinfo" for m in members)

@@ -1,8 +1,7 @@
 """Reference installs use the pinned workspace manager and never invoke a project script."""
 import json
-from pathlib import Path
 
-from depth_fixture import EDGES, PACKAGES, PINS, encode, reviewed, tarball
+from depth_fixture import EDGES, PACKAGES, PINS, encode, reviewed, solution, tarball
 from formats import ORACLE
 from live_native import PATH, TOOLS
 from trials import BLOCK
@@ -18,9 +17,9 @@ def check_edges(folder, edges):
             assert target.is_symlink() and target.resolve(strict=True) == (folder / "packages" / provider).resolve(strict=True)
 
 
-def build(folder, env, failure=None):
-    return invoke(folder, [TOOLS / "node", "node_modules/typescript/bin/tsc", "--build",
-                           "--pretty", "false", "--force"], env, failure=failure)
+def build(folder, env, failure=None, *, force=True):
+    args = [TOOLS / "node", "node_modules/typescript/bin/tsc", "--build", "--pretty", "false"]
+    return invoke(folder, args + (["--force"] if force else []), env, failure=failure)
 
 
 def forwarders(folder):
@@ -108,10 +107,9 @@ class Native:
             link = folder / "node_modules" / name
             link.parent.mkdir(parents=True, exist_ok=True)
             link.symlink_to(self.seed / "node_modules" / name)
-        for key, data in files.items():
-            if Path(key).name in ("tsconfig.json", "tsconfig.base.json") and ("/" not in key or key in
-                    {f"packages/{p}/tsconfig.json" for p in PACKAGES}):
-                (folder / key).write_bytes(data)
+        (folder / "tsconfig.json").write_bytes(solution(PACKAGES))
+        for key in ("tsconfig.base.json", *(f"packages/{p}/tsconfig.json" for p in PACKAGES)):
+            (folder / key).write_bytes(files[key])
         extra = forwarders(folder)
         build(folder, self.env)
         unmodified(folder, selected)
