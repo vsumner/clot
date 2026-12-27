@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>When TypeScript reuse pays off · Clot</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6ef;--ink:#182824;--muted:#52645d;--rule:#cfd4ca;--green:#075541;--mint:#d8eadd;--red:#822c35;--pink:#f5dfdb;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1260px;margin:auto;padding:34px 4vw}
+header,footer,.titlebar,.filter,.actions,.legend{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,footer,.titlebar{justify-content:space-between}
+header{padding-bottom:15px;border-bottom:1px solid var(--ink)}
+b.brand{font:700 21px Georgia,serif;letter-spacing:-1px}
+.overline,header span,footer{font:600 11px/1.6 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.12;letter-spacing:-.035em}
+h1{font-size:clamp(38px,5vw,65px);margin:30px 0 14px}
+h2{font-size:clamp(30px,3.2vw,46px)}
+h3{font-size:25px}
+.lead{font-size:clamp(17px,1.65vw,21px);max-width:870px;line-height:1.45}
+.actions{margin:28px 0 12px;gap:6px}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid #a9b7ad;border-radius:5px;padding:8px 12px;background:#fffefa}
+button:hover,select:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid #ae5706;outline-offset:2px}
+.actions button{font-size:14px;font-weight:600}
+.actions button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.note{color:var(--muted);font-size:14px;line-height:1.5}
+#about{max-width:820px}
+.panels{margin:24px 0 30px;display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(22px,3vw,42px);align-items:start}
+.panels>*{min-width:0}
+article{border-top:2px solid var(--ink);padding-top:15px}
+article+article{margin-top:23px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 3px;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:500;color:var(--muted);font-size:12px}
+td{font:13px/1.4 var(--mono)}
+tbody th{font-weight:500}
+.matrix{margin-top:10px;table-layout:fixed;border-spacing:6px;border-collapse:separate}
+.matrix th,.matrix td{border:none;padding:0}
+.matrix th:first-child{width:23%;font-size:13px}
+.matrix td,.matrix th:not(:first-child){text-align:center}
+.matrix button{position:relative;display:block;width:100%;padding:9px 0;border:1px solid transparent;background:#e9eae4;font-size:clamp(13px,1.2vw,15px);font-weight:600;border-radius:4px}
+.matrix button.win,.mark.win{background:var(--mint);color:var(--green)}
+.matrix button.loss,.mark.loss{background:var(--pink);color:var(--red)}
+.matrix button:hover{border-color:var(--ink)}
+.matrix button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+.matrix button[aria-pressed=true]:focus-visible{outline:3px solid #ae5706}
+.matrix .blank{color:#76857c}
+.legend{margin:10px 0 13px;font-size:12px;color:var(--muted)}
+.mark{display:inline-block;padding:3px 7px;background:#e9eae4;border-radius:4px;font-size:12px;font-weight:600}
+aside{background:#fffefa;border:1px solid var(--rule);padding:20px 23px;border-radius:8px}
+aside h3{margin:10px 0 12px}
+#series{font-size:13px;padding:5px}
+#score{font:normal 41px Georgia,serif;letter-spacing:-.035em}
+#headline{margin:9px 0 10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#headline span:last-child{font-size:14px}
+#context{margin:8px 0 13px}
+#costs tr:nth-child(2){background:#eef1eb}
+#costs tr:nth-child(2)>*{font-weight:700}
+#pairs{margin:5px 0 10px}
+#raw{margin-top:16px}
+#why{margin:15px 0;min-height:44px}
+#branches{padding-top:26px;border-top:1px solid var(--ink)}
+#branches p{margin-top:8px}
+.filter{margin-top:18px;gap:18px}
+.filter label{font-size:13px;color:var(--muted)}
+.filter select{margin-left:6px;color:var(--ink);padding:6px 10px;font-size:15px}
+#members{margin-top:12px;table-layout:fixed}
+#sibling{padding:5px 9px;font-size:14px;margin-top:9px;color:var(--green)}
+#members button{padding:2px 9px;border-color:transparent;background:none;font:600 14px var(--mono)}
+#members tr.chosen{background:#e1ece3}
+#members button[aria-pressed=true]{background:var(--ink);color:white}
+#members button:hover{border-color:var(--ink)}
+#members .hit{font-weight:700;color:var(--green)}
+dl{margin:14px 0 0}
+dd{margin:2px 0 12px;overflow-wrap:anywhere;font:13px/1.45 var(--mono)}
+dt{color:var(--muted);font-size:13px}
+footer{padding:15px 0;border-top:1px solid var(--ink);font-size:10px}
+@media(max-width:940px){main{max-width:730px}.panels{grid-template-columns:1fr}.matrix button{font-size:15px}#why{min-height:0}.actions button{padding:7px 10px}}
+@media(max-width:520px){
+main{padding:20px 14px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr)}
+.actions button{padding:7px 4px;font-size:13px;line-height:1.45}
+.actions button span{display:block}
+.matrix{border-spacing:5px}
+.matrix button{font-size:clamp(10px,2.95vw,14px);padding:11px 0}
+.matrix th:first-child{font-size:12px}
+aside{padding:15px 11px}
+td{font-size:12px}
+thead th{font-size:11px}
+#members td{font-size:clamp(10px,2.9vw,12px)}
+#members th:first-child{width:15%}
+.filter{gap:6px 12px}
+.filter select{margin-left:0}
+.filter label{display:grid;gap:3px}
+#score{font-size:36px}
+}
+</style>
+</head>
+<body>
+<main>
+<header><b class="brand">Clot</b><span>TypeScript · Apple Silicon · Local study</span></header>
+<h1>When does reuse pay off?</h1>
+<p class="lead" id="lead"></p>
+<nav class="actions" aria-label="Comparison">
+<button id="installers" aria-pressed="true">Installers <span>4 jobs</span></button>
+<button id="parallel" aria-pressed="false">Installers <span>8 jobs</span></button>
+<button id="keys" aria-pressed="false">Compile keys <span>4 jobs</span></button>
+</nav>
+<p class="note" id="about"></p>
+<div class="panels">
+<div>
+<article>
+<div class="titlebar"><h3>100 worktrees</h3><span class="overline">Consumers per producer</span></div>
+<table class="matrix" id="large" aria-label="Edited batch time saved across 100 worktrees"></table>
+</article>
+<article>
+<h3>20 producer edits</h3>
+<p class="note" style="margin-top:8px">Every edit changes the runtime. Rows count how often the declarations stayed identical. Columns count consumers.</p>
+<table class="matrix" id="sweep" aria-label="Edited batch time saved across 20 worktrees"></table>
+</article>
+<div class="legend"><span class="mark win">Faster</span><span class="mark">Inconclusive</span><span class="mark loss">Slower</span><span>— No run</span></div>
+<p class="note">Choose a cell to inspect all six pairs. Each cell shows the first series’ median paired saving after a shared seed. A result needs at least 5% and five of six pairs in the same direction. If repeated, both series must agree.</p>
+<p class="note" id="why"></p>
+</div>
+<aside aria-live="polite" aria-label="Selected measurement">
+<div class="titlebar"><span class="mark" id="decision"></span><select id="series" aria-label="Series"></select></div>
+<h3 id="title"></h3>
+<div id="headline"><span id="score"></span><span id="wins"></span></div>
+<p class="note" id="context"></p>
+<table id="costs" aria-label="Median batch costs and measured work">
+<thead><tr><th scope="col">Per batch</th><th scope="col" id="baseline"></th><th scope="col">Split</th></tr></thead>
+<tbody></tbody>
+</table>
+<div class="overline" id="raw">Edited batch · wall seconds</div>
+<table id="pairs" aria-label="Individual paired samples">
+<thead><tr><th scope="col">First arm</th><th scope="col" id="first"></th><th scope="col">Split</th><th scope="col">Saved</th></tr></thead>
+<tbody></tbody>
+</table>
+<p class="note" id="load"></p>
+</aside>
+</div>
+<section id="branches">
+<h2>Follow one compilation</h2>
+<p>Pick a branch and a consumer in the seven-consumer runs. Compare <b>edit-003</b> with <b>edit-008</b> under mixed edits. They share compilation paths and run different code.</p>
+<div class="filter">
+<label>Workload <select id="kind"><option value="mixed">Mixed</option><option value="types">Type only</option></select></label>
+<label>Branch <select id="branch"></select></label>
+<label>Consumer <select id="reader"></select></label>
+</div>
+<div class="panels">
+<article>
+<h3 id="case"></h3>
+<p id="reason"></p>
+<table id="members" aria-label="Compilation reuse and files changed relative to the seed">
+<thead><tr><th scope="col">Pkg</th><th scope="col">Direct</th><th scope="col">Split</th><th scope="col">.js</th><th scope="col">.d.ts</th></tr></thead>
+<tbody></tbody>
+</table>
+<p class="note">Compared with the seed. Kept means the exact Nix compilation path survived. The file columns compare pnpm build bytes and exclude maps.</p>
+</article>
+<aside aria-live="polite" aria-label="Recorded paths">
+<span class="overline">Normal Mac daemon · Split installer</span>
+<h3 id="current"></h3>
+<dl>
+<dt>Consumer compilation</dt><dd id="slot"></dd>
+<dt>Runtime producer A</dt><dd id="producer"></dd>
+<dt>Frozen tree</dt><dd id="root"></dd>
+<dt>Fixture Git commit</dt><dd id="git"></dd>
+</dl>
+<p id="spread"></p>
+<button type="button" id="sibling" hidden></button>
+<p class="note" id="files"></p>
+</aside>
+</div>
+</section>
+<p class="note">pnpm 12.9.0 supplied the reference builds. Timings compare Clot with Clot in fresh local Nix stores. All trials used one core per job, common host tools and a verified local TypeScript 5.8.3 archive. The clock includes validation, realization and publication. Git setup and independent checks ran separately.</p>
+<footer style="margin-top:20px"><span>Experimental · One direct dependency layer</span><span>Clot · ./check --fan-results --html</span></footer>
+</main>
+<script>
+"use strict";
+const study = __FANOUT_STUDY__;
+const get = id => document.getElementById(id);
+const say = (id, value) => { get(id).textContent = value; };
+const explanations = {
+  installers: "Compare original Clot with the split installer. The split builds an extra index and can reuse consumer compilations when A’s declarations are unchanged.",
+  parallel: "The same two installers with twice as many Nix jobs. The extra stage still has to wait for producers. Only selected cases ran at this setting.",
+  keys: "Hold the split installer fixed. The control also hashes A’s source into each consumer compilation. Both sides build the same kind of index and bind the runtime separately."
+};
+const widths = [1, 2, 4, 7];
+const labels = {mixed:"Mixed", types:"Type only"};
+for (const h of [0, 1, 2, 3, 4, 8, 20]) labels["h"+h] = h+" / 20";
+const decision = {win:"Faster", loss:"Slower", inconclusive:"Inconclusive"};
+const pct = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(Math.abs(Math.abs(n)-5)<.05 ? 3 : 1) + "%";
+const seconds = ms => (ms/1000).toFixed(2);
+const text = (node, value) => { node.textContent = value; return node; };
+const add = (parent, tag, value="") => parent.appendChild(text(document.createElement(tag), value));
+const option = (id, value, title) => get(id).add(new Option(title, value));
+let mode = "installers", active = "mixed-7";
+function headline() {
+  const mixed = study["mixed-7"][mode].runs[0], types = study["types-7"][mode].runs[0];
+  const timing = "Median time for 100 mixed edits with seven consumers fell from " +
+      seconds(mixed.edits[0])+" to "+seconds(mixed.edits[1])+" seconds.";
+  const crossover = k => [0,1,2,3,4,8,20].find(h => {
+    const cell = study["h"+h+"-"+k][mode];
+    return cell && cell.runs.length===2 && cell.call==="win";
+  });
+  if (mode==="keys") {
+    const points = widths.map(crossover);
+    const summary = points.every(Number.isInteger) && points[0]===points[1] && points[2]===points[3] ?
+        "For repeatable savings of at least 5%, four or seven consumers needed "+points[2]+
+        " stable edits in 20. One or two consumers needed "+points[0]+"." :
+        "Compare the repeated measurements at each width to find where savings first reach 5%.";
+    say("lead", summary+" "+timing);
+  } else if (mode==="parallel") {
+    say("lead", "With eight jobs and seven consumers, the first repeatable 5% saving took "+
+        crossover(7)+" edits out of 20 with unchanged declarations. "+timing);
+  } else {
+    say("lead", timing+" With four jobs, Clot skipped "+(mixed.consumers[0]-mixed.consumers[1])+
+        " more compilations. On type-only edits, both installers ran all "+types.consumers[1]+" consumer builds.");
+  }
+}
+function matrix(id, rows) {
+  const table = get(id);
+  table.replaceChildren();
+  const head = table.createTHead().insertRow();
+  for (const name of [id==="large" ? "Edits" : "Stable", ...widths]) add(head, "th", name).scope = "col";
+  const body = table.createTBody();
+  for (const prefix of rows) {
+    const row = body.insertRow();
+    add(row, "th", labels[prefix]).scope = "row";
+    for (const k of widths) {
+      const cell = row.insertCell(), key = prefix+"-"+k, item = study[key][mode];
+      if (!item) { text(cell, "—").className = "blank"; continue; }
+      const button = add(cell, "button", pct(item.runs[0].pct));
+      button.className = item.call;
+      button.dataset.key = key;
+      button.setAttribute("aria-label", labels[prefix]+", "+k+" consumers, "+button.textContent+
+                          ", "+decision[item.call]+(item.runs.length===2 ? ", repeated" : ""));
+      button.onclick = () => selectCell(key);
+    }
+  }
+}
+function selectCell(key) {
+  active = key;
+  for (const b of document.querySelectorAll(".matrix button")) b.setAttribute("aria-pressed", String(b.dataset.key===active));
+  get("series").replaceChildren();
+  study[active][mode].runs.forEach((r,i) => option("series", i, r.name));
+  detail();
+}
+function detail() {
+  const item = study[active], group = item[mode], index = get("series").selectedIndex;
+  const row = group.runs[index], k = item.width, name = active.split("-")[0];
+  const base = mode==="keys" ? "Source" : "Direct";
+  const scope = item.count===20 ? labels[name]+" stable" : labels[name]+" · 100 worktrees";
+  const skipped = row.consumers[0]-row.consumers[1];
+  say("title", scope+" · "+k+" consumer"+(k===1?"":"s"));
+  say("baseline", base);
+  say("first", base);
+  say("score", pct(row.pct));
+  say("wins", row.wins+" of 6 pairs faster");
+  say("decision", decision[group.call]);
+  get("decision").className = "mark "+group.call;
+  const other = group.runs[1-index];
+  say("context", (other ? "Other series "+pct(other.pct)+" ("+other.wins+"/6 faster). " : "One series. ")+
+      (skipped ? skipped+" fewer consumer compilations." : "No consumer compilations skipped."));
+  say("why", (name==="types" ? "Every producer declaration changed. All consumers had to infer a new return type, even with identical JavaScript." :
+      name==="mixed" ? "Only the 20 implementation edits saved additional compilations. Changes confined to B already left the other consumers alone." :
+      "All consumers forward A’s result. The same 20 JavaScript variants run at each stability level.")+
+      " "+(skipped ? "Each skipped compilation still needs the correct runtime binding." : "Timing differences here include scheduling and measurement noise."));
+  const costs = get("costs").tBodies[0];
+  costs.replaceChildren();
+  for (const [key, title] of [["seed","Seed, s"],["edits","Edits, s"],["both","Seed + edits, s"],
+                               ["cpu","Edit CPU, s"],["builds","Edit builds"],["consumers","Consumer builds"]]) {
+    const tr = costs.insertRow();
+    add(tr,"th",title).scope = "row";
+    for (const n of row[key]) text(tr.insertCell(), (key==="consumers" || key==="builds") ? n : seconds(n));
+  }
+  const body = get("pairs").tBodies[0];
+  body.replaceChildren();
+  row.times.forEach(([a,b], i) => {
+    const tr = body.insertRow();
+    add(tr,"th",(i+1)+" · "+((i+index)%2===0 ? base : "Split")).scope = "row";
+    for (const value of [seconds(a),seconds(b),pct(100*(1-b/a))]) text(tr.insertCell(),value);
+  });
+  say("load", "One-minute system load ranged from "+row.load[1].toFixed(1)+" to "+row.load[2].toFixed(1)+
+      " on "+row.cores+" cores. Savings use unrounded times within each pair.");
+}
+function switchMode(name) {
+  mode = name;
+  for (const id of Object.keys(explanations)) get(id).setAttribute("aria-pressed", String(id===mode));
+  headline();
+  say("about", explanations[name]);
+  matrix("large", ["mixed","types"]);
+  matrix("sweep", Object.keys(labels).slice(2));
+  selectCell(study[active][mode] ? active : "mixed-7");
+}
+const cases = {
+  "literal-return":["New return value", "A returns a different literal. B ignores it. The other six consumers expose it in their declarations."],
+  consumer:["Edit confined to B", "A stays the same. Both installers can keep the other six consumer compilations."],
+  implementation:["New message, same types", "A prints this branch’s name. The split reuses every consumer compilation and binds this branch’s A at runtime."],
+  "type-export":["Unused exported type", "A adds a public type. The split checks all seven consumers again even though their output files stay identical."],
+  "nested-source":["New nested module", "A adds a source file and B changes its message. Forwarding consumers now expose the new literal type."],
+  forwarding:["New annotation, same JavaScript", "A still returns “shared”. All seven consumers forward its narrower type, so all seven declarations change."]
+};
+function branch() {
+  const label = get("branch").value, row = study.branches[get("kind").value][label], chosen = get("reader").value;
+  const [title, reason] = cases[row.edit];
+  say("case", title);
+  say("reason", reason);
+  say("current", label+" · "+chosen);
+  const slot = row.members[chosen].slot;
+  say("slot", slot);
+  const peers = Object.entries(study.branches[get("kind").value]).filter(([,other]) => other.members[chosen].slot===slot);
+  const producers = new Set(peers.map(([,other])=>other.producer));
+  say("spread", peers.length===1 ? "Only this tree uses that compilation in this workload." :
+      peers.length+" frozen trees share this compilation across "+producers.size+" distinct runtime producers.");
+  const next = get("sibling");
+  next.hidden = producers.size===1;
+  if (!next.hidden) {
+    const others = peers.filter(([,other])=>other.producer!==row.producer);
+    const matching = others.filter(([,other])=>other.edit===row.edit);
+    const choices = matching.length ? matching : others;
+    const [target] = choices.find(([key])=>key>label) || choices[0];
+    text(next, "Same compilation, different A → "+target);
+    next.onclick = () => { get("branch").value=target; branch(); };
+  }
+  for (const id of ["root","producer","git"]) say(id, row[id]);
+  say("files", row.files+" generated files differ from the seed across the project, including source maps.");
+  const body = get("members").tBodies[0];
+  body.replaceChildren();
+  for (const [name,m] of Object.entries(row.members)) {
+    const tr = body.insertRow();
+    const field = add(tr, "th");
+    field.scope = "row";
+    const b = add(field, "button", name.slice(-1).toUpperCase());
+    b.setAttribute("aria-pressed",String(name===chosen));
+    if (name===chosen) tr.className="chosen";
+    b.onclick = () => { get("reader").value = name; branch(); get("members").querySelector("[aria-pressed=true]").focus({preventScroll:true}); };
+    for (const hit of [m.original,m.reused]) text(tr.insertCell(),hit?"Kept":"Built").className = hit?"hit":"";
+    for (const change of [m.js,m.types]) text(tr.insertCell(),change?"Changed":"Same");
+  }
+}
+for (const id of Object.keys(explanations)) get(id).onclick = () => switchMode(id);
+get("series").onchange = detail;
+for (const label of Object.keys(study.branches.mixed)) option("branch", label, label);
+for (const name of Object.keys(study.branches.mixed["edit-003"].members)) option("reader", name, name.slice(-1).toUpperCase());
+get("branch").value="edit-003";
+get("reader").value="package-h";
+for (const id of ["kind","reader","branch"]) get(id).onchange = branch;
+switchMode(mode);
+branch();
+</script>
+</body>
+</html>
