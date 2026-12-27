@@ -158,17 +158,22 @@ def scoped_solution(graph):
     return any(r["key"] == "tsconfig.base.json" and r["digest"] == NODE["base"] for r in spec["files"])
 
 
-def toolchain(plan, scoped):
+def expected_packages(compiler, scoped):
+    plan = dict(schema=2, adapter="pnpm-v9-compiler" if compiler else "pnpm-v9-project", system=SYSTEM,
+                archives=[], layout=[], instances=[], dependencies=[], devDependencies=[])
+    if not compiler:
+        return plan
     pins = NODE["archives"] if scoped else [dict(name="typescript", version="5.8.3", integrity=SRI)]
-    layout = ["node_modules/" + p["name"] for p in pins]
-    require(plan["archives"] == pins and plan["layout"] == layout, "compiler selection mismatch")
-    for pin, slot, key in zip(pins, plan["instances"], layout, strict=True):
+    plan["archives"] = pins
+    for pin in pins:
+        key = "node_modules/" + pin["name"]
         bins = [dict(name=x, path="bin/" + x) for x in BINS] if pin["name"] == "typescript" else []
         links = ["node_modules/undici-types"] if pin["name"] == "@types/node" else []
         deps = [dict(name="undici-types", spec="~5.26.4")] if links else []
-        require(slot["archive"] == pin["integrity"] and slot["id"] == key and slot["bins"] == bins
-                and slot["links"] == links and slot["dependencies"] == deps and not slot["optionalDependencies"],
-                "wrong compiler dependency")
+        plan["layout"].append(key)
+        plan["instances"].append(dict(id=key, archive=pin["integrity"], bins=bins, links=links,
+                                      dependencies=deps, optionalDependencies=[], os=[], cpu=[]))
+    return plan
 
 
 def transitive(edges, key):
@@ -184,6 +189,8 @@ def transitive(edges, key):
 
 def check_solution(mode, answer, files):
     product = answer["product"]
+    require(product.keys() == {"version", "system", "entry", "zones", "solution"} and product["version"] == 2,
+            "unexpected solution schema")
     spec, = product["solution"]
     reads = [r for r in answer["evidence"] if mode == "frozen" or not r["key"].endswith(".ts")]
     expected_spec = dict(mode=mode, files=reads, upstream=digest(files["root"]["pnpm-lock.yaml"]),
@@ -191,12 +198,11 @@ def check_solution(mode, answer, files):
     zones = {z["id"]: z for z in product["zones"]}
     require(len(zones) == len(product["zones"]) == len(files) + 1 and
             set(zones) == {"compiler", *(Path(owner).name for owner in files)}, "solution inventory mismatch")
-    tool = zones["compiler"]
-    plan = tool["packages"]
     scoped = digest(files["root"]["tsconfig.base.json"]) == NODE["base"]
-    require(tool["name"] == "typescript" and tool["origin"] == "root" and not tool["imports"] and
-            plan["adapter"] == "pnpm-v9-compiler", "unexpected compiler")
-    toolchain(plan, scoped)
+    require(zones["compiler"] == dict(id="compiler", name="typescript", origin="root", imports=[], source="",
+                                      manifest="", policy="", packages=expected_packages(True, scoped)),
+            "compiler selection mismatch")
+    empty = expected_packages(False, scoped)
     consumers = {}
     for owner, raw in files.items():
         key = Path(owner).name
@@ -211,10 +217,8 @@ def check_solution(mode, answer, files):
         if meta.get("devDependencies"):
             expected["typescript"] = "compiler"
         edges = [dict(owner=key, name=k, target=v) for k, v in sorted(expected.items())]
-        require(zone["origin"] == owner and zone["imports"] == edges and zone["name"] == meta["name"]
-                and zone["manifest"] == digest(raw["package.json"]) and not zone["source"]
-                and zone["packages"]["adapter"] == "pnpm-v9-project" and not zone["packages"]["archives"],
-                "solution binding mismatch")
+        require(zone == dict(id=key, origin=owner, name=meta["name"], imports=edges, policy="", source="",
+                             manifest=digest(raw["package.json"]), packages=empty), "solution binding mismatch")
     split = ENGINE["layered"] if scoped else all(consumers.keys().isdisjoint(v) for v in consumers.values())
     if mode == "frozen" and consumers and split:
         expected_spec["compilations"] = [dict(consumer=k, providers=transitive(consumers, k)) for k in sorted(consumers)]
