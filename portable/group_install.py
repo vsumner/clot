@@ -209,6 +209,26 @@ def workspace_command(args, mode):
     return install_many([*options, given], single=mode, expected=expected, relink=relink)["installs"][0]
 
 
+@contextmanager
+def batch_guard(directory, jobs, force):
+    by_key = {}
+    for job in jobs:
+        by_key.setdefault(job.graph.key, job)
+
+    def missing():
+        return {key: job for key, job in by_key.items()
+                if job.graph.admission(directory, missing_ok=True) is None}
+
+    if not force:
+        with guard(directory, False):
+            if not missing():
+                yield {}, None
+                return
+    # Another install or prune can run between the two guards.
+    with guard(directory, True) as writer:
+        yield by_key if force else missing(), writer
+
+
 def install_many(args, *, single=None, expected=None, relink=False):
     mode = single
     if not single and args and args[0] in ("--frozen", "--live"):
@@ -230,12 +250,7 @@ def install_many(args, *, single=None, expected=None, relink=False):
         jobs = compile_checkouts(args, projects, held, directory, mode)
         if mode and mirror is not None:
             require(all("solution" in job.graph.product for job in jobs), USAGE)
-        missing = {}
-        for job in jobs:
-            key = job.graph.key
-            if force or not os.path.lexists(receipt_path(directory, key)):
-                missing.setdefault(key, job)
-        writer = locks.enter_context(guard(directory, bool(missing)))
+        missing, writer = locks.enter_context(batch_guard(directory, jobs, force))
         if mode == "live":
             for job in jobs:
                 job.prepare(relink)

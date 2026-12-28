@@ -80,10 +80,19 @@ def refuse(project):
         check_tree(project, "base", os.environ)
 
     owner = json.loads(frozen)
-    for key, value in [("schema", 2), ("system", "x86_64-linux"), ("adapter", "bun"), ("unknown", False)]:
+    for key, value in [("schema", 2), ("system", "x86_64-linux"), ("adapter", "bun"), ("unknown", False),
+                       ("root", "unknown"), ("root", "e" + owner["root"][1:]),
+                       ("manifest_sha256", "A" * 64), ("upstream_sha256", "0" * 63), ("policy_sha256", "g" * 64)]:
         lock.write_text(json.dumps({**owner, key: value}, indent=2) + "\n")
         invoke(project, error="clot.lock")
+        prior = lock.read_bytes()
+        invoke(project, lock=True, error="clot.lock")
+        assert lock.read_bytes() == prior
         unchanged()
+    lock.write_text(json.dumps({**owner, "manifest_sha256": "0" * 64}, indent=2) + "\n")
+    invoke(project, error="clot.lock")
+    invoke(project, lock=True)
+    assert lock.read_bytes() == frozen
     lock.write_text("foreign contents")
     invoke(project, lock=True, error="invalid generation metadata")
     assert lock.read_text() == "foreign contents"

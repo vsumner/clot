@@ -190,7 +190,24 @@ def collection(cli, work):
     print("Private store recovered after two kills. Rejected a crossed intermediate. Released six private then nine remaining paths.")
 
 
+def receipt_collision(work):
+    from depth_study import publish
+
+    report = work / "receipt.json"
+    publish(report, {"winner": 1}, protected=True)
+    first = report.stat()
+    try:
+        publish(report, {"winner": 2}, protected=True)
+    except FileExistsError:
+        assert os.path.samestat(first, report.stat()) and json.loads(report.read_bytes()) == {"winner": 1}
+    else:
+        raise AssertionError("replaced a protected measurement")
+    publish(report, {"winner": 3}, protected=False)
+    assert json.loads(report.read_bytes()) == {"winner": 3}
+
+
 def check(tools, work):
+    receipt_collision(work)
     for kind, fn in (("manifest", manifest_cases), ("negative", fourth_level)):
         folder = work / kind
         folder.mkdir()

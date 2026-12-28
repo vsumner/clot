@@ -55,6 +55,8 @@ class Registry(BaseHTTPRequestHandler):
         if state.mode == "pause" and key == "r-blue":
             state.waiting.set()
             state.release.wait(timeout=8)
+        if state.mode == "move-reused" and key == "r-blue":
+            state.reused.rename(state.reused.with_suffix(".moved"))
         self.send_response(code)
         if code == 302:
             self.send_header("Location", f"http://127.0.0.1:{PORT+1}/unexpected")
@@ -288,8 +290,22 @@ def interrupted(folder, server):
     assert target.stat().st_nlink == 1
     case.invoke("--offline", error="offline_miss")
     assert case.calls("r-red") == case.calls("r-blue") == 1
+    partial = case.archives / ".partial-@blue+tool-1.0.0.tgz"
+    foreign = case.archives / ".partial-elsewhere"
+    foreign.write_bytes(b"unrelated")
+    partial.write_bytes(b"short write")
+    partial.chmod(0o600)
     restart = case.invoke()
+    assert not partial.exists() and foreign.read_bytes() == b"unrelated"
     assert restart["reused"] == restart["downloaded"] == restart["helper_calls"] == 1
+    partial.symlink_to(target)
+    case.invoke(error="untrusted_configuration")
+    assert partial.is_symlink() and target.is_file()
+    partial.unlink()
+    os.link(target, partial)
+    case.invoke(error="untrusted_configuration")
+    assert target.samefile(partial)
+    partial.unlink()
     assert case.invoke("--offline")["reused"] == 2
     assert case.invoke()["helper_calls"] == 0 and len(server.events) == 3
     assert case.calls("r-red") == 1 and case.calls("r-blue") == 2
@@ -341,6 +357,16 @@ def qualify(folder):
         assert scoped.calls("r-red") == scoped.calls("r-blue") == 1
         assert {p.name for p in scoped.archives.iterdir()} == {"@blue+tool-1.0.0.tgz", "@red+tool-1.0.0.tgz"}
         print("two independent scopes used only their own helper and registry path")
+
+        (scoped.archives / "@blue+tool-1.0.0.tgz").unlink()
+        server.mode = "move-reused"
+        server.reused = scoped.archives / "@red+tool-1.0.0.tgz"
+        scoped.invoke(error="local_io")
+        scoped.invoke("--offline", error="offline_miss")
+        server.reused.with_suffix(".moved").rename(server.reused)
+        assert scoped.invoke("--offline")["verified"] == result["verified"]
+        assert scoped.calls("r-red") == 1 and scoped.calls("r-blue") == 2
+        print("refused a missing reused archive during a download, restored both without a helper")
 
         for mode, error, count in [("deny", "authorization_denied", 2), ("forbid", "authorization_denied", 1),
                                    ("redirect", "redirect_refused", 1), ("corrupt", "integrity_mismatch", 1)]:

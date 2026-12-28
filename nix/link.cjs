@@ -12,15 +12,12 @@ if (identity) {
     assert(supported.has(key), "unsupported archive field " + key);
   }
 }
-const declared = { ...manifest.dependencies };
-for (const [name, range] of Object.entries(manifest.peerDependencies ?? {})) {
-  assert.equal(range, "*");
-  assert(!Object.hasOwn(declared, name), "overlapping peer and regular dependency");
-  const peer = links.find(link => link.name === name);
-  assert(peer, "missing peer " + name);
-  declared[name] = peer.version;
-}
-assert.deepEqual(Object.fromEntries(links.map(link => [link.name, link.version])), declared);
+const peers = links.filter(link => link.peer);
+const regular = links.filter(link => !link.peer);
+assert.deepEqual(manifest.peerDependencies ?? {}, Object.fromEntries(peers.map(link => [link.name, "*"])),
+                 "peer dependencies differ from lock");
+assert.deepEqual(manifest.dependencies ?? {}, Object.fromEntries(regular.map(link => [link.name, link.version])),
+                 "dependencies differ from lock");
 const modules = path.join(out, "node_modules");
 fs.mkdirSync(modules);
 for (const link of links) fs.symlinkSync(link.path, path.join(modules, link.name));

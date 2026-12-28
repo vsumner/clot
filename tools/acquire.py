@@ -14,7 +14,6 @@ import signal
 import stat
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 
@@ -252,17 +251,22 @@ def retained(item):
     return True
 
 
+def staging(item):
+    return item.file.with_name(".partial-" + item.file.name)
+
+
 def acquire(item):
     data = download(item)
     verify(item, data)
-    temp = tempfile.NamedTemporaryFile(dir=item.file.parent, prefix=".partial-", delete=False)
+    temp = staging(item)
+    fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
-        with temp:
-            temp.write(data)
+        with os.fdopen(fd, "wb") as output:
+            output.write(data)
         if not retained(item):
-            os.replace(temp.name, item.file)
+            os.replace(temp, item.file)
     finally:
-        Path(temp.name).unlink(missing_ok=True)
+        temp.unlink(missing_ok=True)
 
 
 def main(args):
@@ -293,12 +297,20 @@ def main(args):
 
 
 def populate(work, sessions, online):
+    # The mirror lock excludes other writers. Only recover stages for these destinations.
+    for item in work:
+        temp = staging(item)
+        try:
+            private(temp)
+        except FileNotFoundError:
+            continue
+        temp.unlink()
     missing = [r for r in work if not retained(r)]
     require(not missing or online, Error.OFFLINE)
     if missing:
         with ThreadPoolExecutor(max_workers=4) as workers:
             list(workers.map(acquire, missing))
-    require(all(retained(item) for item in missing), Error.IO)
+    require(all(retained(item) for item in work), Error.IO)
     return dict(schema=1, downloaded=len(missing), reused=len(work)-len(missing),
                 helper_calls=sum(s.generation for s in sessions.values()),
                 verified=sorted(r.sri for r in work))

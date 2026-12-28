@@ -21,10 +21,20 @@ let
   files = { npm = "package-lock.json"; pnpm = "pnpm-lock.yaml"; bun = "bun.lock"; };
   dir = /. + project;
   frozen = builtins.fromJSON snapshot;
-  # Re-import with the original basename and normal NAR mode. toFile alone has a text identity.
+  modes = frozen.modes or null;
   input = name: field: path:
-    if snapshot == null then path
-    else builtins.path { inherit name; path = builtins.toFile "clot-input" frozen.${field}; };
+    let
+      plain = builtins.path {
+        name = if modes == null then name else builtins.baseNameOf path;
+        path = builtins.toFile "clot-input" frozen.${field};
+      };
+      stored = builtins.path { inherit path; };
+    in if snapshot == null then path
+       else if modes == null then plain
+       # For a regular file with the same basename and bytes, only the execute bit can differ.
+       else if builtins.readFileType stored == "regular" && builtins.readFile stored == frozen.${field}
+            && (stored != plain) == modes.${field}
+       then stored else throw "clot: frozen inputs changed during install";
   tree = install {
     inherit adapter;
     manifest = input "package.json" "manifest" (dir + "/package.json");

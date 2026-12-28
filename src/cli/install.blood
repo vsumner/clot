@@ -26,7 +26,8 @@ priv fn generation_name(name: str) -> bool {
     if parts.len() != 4 || parts[0].len() != 32 { return false }
     for i in 0..32 {
         let c = parts[0].byte(i)
-        if !(c >= '0' && c <= '9') && !(c >= 'a' && c <= 'z') { return false }
+        if c >= '0' && c <= '9' { continue }
+        if c < 'a' || c > 'z' || c == 'e' || c == 'o' || c == 't' || c == 'u' { return false }
     }
     parts[1] == "clot"
         && (parts[2] == "npm" || parts[2] == "pnpm" || parts[2] == "bun")
@@ -169,7 +170,44 @@ priv fn proposed_root(job: Install, session: Session, snapshot: Snapshot) -> Opt
     matching_root(session, snapshot)?
 }
 
-priv fn build(job: Install, store: str, link: str, expected: str, snapshot: Option<Packet> = .None) -> Option<str>
+@derive(std.Json, Copy, Eq)
+priv struct ExecBits { manifest: bool, lock: bool, policy: bool, plan: bool }
+
+priv fn executable(path: str) -> bool needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
+    let info = std.sys.Fs.stat(path)?
+    require(info.kind is .File, "expected regular saved-plan inputs")?
+    // Nix records only the owner's execute bit in a regular file's NAR.
+    (info.mode & 0o100) != 0
+}
+
+priv fn saved_plan_path(job: Install) -> str { "${job.project}/${job.adapter}.plan.json" }
+
+priv fn input_modes(job: Install) -> Option<ExecBits> needs { std.sys.Fs }
+    fails { InstallError, std.sys.IoError } {
+    if job.locked { return .None }
+    let lock = lock_name(job.adapter)?
+    .Some(ExecBits {
+        manifest: executable("${job.project}/package.json")?
+        lock: executable("${job.project}/$lock")?
+        policy: executable(job.policy)?
+        plan: executable(saved_plan_path(job))?
+    })
+}
+
+@derive(std.Json)
+priv struct Packet { manifest: str, lock: str, policy: str, plan: str, modes: Option<ExecBits> }
+
+priv fn frozen_packet(inputs: clotplan.Frozen, planned: str, modes: Option<ExecBits> = .None) -> Packet {
+    Packet {
+        manifest: inputs.manifest.clone()
+        lock: inputs.lock.clone()
+        policy: inputs.config.clone()
+        plan: planned.clone()
+        modes
+    }
+}
+
+priv fn build(job: Install, store: str, link: str, expected: str, packet: Packet) -> Option<str>
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
     let .Mirror { path, .. } = job.source else { fail InstallError { reason: "activation cannot build" } }
     let resources = package_dir(store)?
@@ -180,16 +218,17 @@ priv fn build(job: Install, store: str, link: str, expected: str, snapshot: Opti
         "--argstr", "mirror", path.clone(), "--argstr", "policy", job.policy.clone(),
         "--argstr", "expected", expected.clone()
     ]
-    let tree = if snapshot is .Some(packet) { streamed_build(args, std.json.encode_pretty(packet))? } else { execute("nix", args)? }
+    let tree = streamed_build(args, std.json.encode_pretty(packet))?
     if tree.is_empty() { .None } else { .Some(tree) }
 }
 
 priv fn realize(job: Install, session: Session, snapshot: Snapshot) -> Realized
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
+    let packet = frozen_packet(snapshot.inputs, snapshot.planned, snapshot.modes)
     if proposed_root(job, session, snapshot)? is .Some(expected) {
         let name = expected[session.store.len()+1..expected.len()]
         let link = "${session.state}/roots/$name"
-        if build(job, session.store, link, expected)? is .Some(tree) {
+        if build(job, session.store, link, expected, packet)? is .Some(tree) {
             require(tree == expected && std.sys.Fs.read_link(link)? == tree, "unexpected refresh output")?
             return Realized { permit: Permit {}, tree: tree.clone(), temporary: .None }
         }
@@ -198,7 +237,7 @@ priv fn realize(job: Install, session: Session, snapshot: Snapshot) -> Realized
     let (pid, seed) = std.sys.Fs.temp_seed("candidate")
     let pending = "${session.state}/candidate-$pid-$seed"
     require(!std.sys.Fs.exists(pending)?, "fresh candidate path required")?
-    let .Some(tree) = build(job, session.store, pending, "")? else { fail InstallError { reason: "missing Nix output" } }
+    let .Some(tree) = build(job, session.store, pending, "", packet)? else { fail InstallError { reason: "missing Nix output" } }
     require(valid_tree(tree, session.store) && tree.ends_with("-clot-${job.adapter}-tree")
             && std.sys.Fs.read_link(pending)? == tree, "unexpected Nix output")?
     Realized { permit: Permit {}, tree, temporary: .Some(pending) }
@@ -248,9 +287,29 @@ priv fn frozen_inputs(job: Install) -> clotplan.Frozen needs { std.sys.Fs }
     })?
 }
 
+priv fn plain_file(path: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {
+    let info = std.sys.Fs.stat(path)?
+    info.kind is .File && (info.mode & 0o111) == 0
+}
+
+priv fn current_inputs(job: Install, inputs: clotplan.Frozen, modes: Option<ExecBits> = .None) -> bool needs { std.sys.Fs }
+    fails { InstallError, std.sys.IoError, std.Malformed } {
+    if job.source is .Mirror { given, path } {
+        if std.sys.Fs.resolve(given)? != path { return false }
+    }
+    if modes.is_none() {
+        let lock = lock_name(job.adapter)?
+        if !plain_file("${job.project}/package.json")? || !plain_file("${job.project}/$lock")?
+                || !plain_file(job.policy)? { return false }
+    } else if input_modes(job)? != modes { return false }
+    std.sys.Fs.resolve(job.given.project)? == job.project
+        && std.sys.Fs.resolve(job.given.policy)? == job.policy && frozen_inputs(job)? == inputs
+}
+
 priv struct Snapshot {
     inputs: clotplan.Frozen
     plan_file: str
+    modes: Option<ExecBits>
     planned: str
     hint: str
     observed: str
@@ -274,7 +333,7 @@ priv fn publish(move ready: Staged, job: Install, snapshot: Snapshot, session: S
     } else {
         require(std.sys.Fs.read_text(snapshot.plan_file)? == snapshot.planned, "frozen inputs changed during install")?
     }
-    require(frozen_inputs(job)? == snapshot.inputs
+    require(current_inputs(job, snapshot.inputs, snapshot.modes)?
             && std.sys.Fs.read_text("$tree/package.json")? == snapshot.inputs.manifest
             && std.sys.Fs.read_text("$tree/clot-plan.json")? == snapshot.planned,
             "frozen inputs changed during install")?
@@ -319,8 +378,9 @@ priv fn install(job: Install, batch: Option<Batch> = .None) needs { std.sys.Env,
         fail InstallError { reason: "another install is active for ${job.project}" }
     }
     defer writer.release()
+    let plan_file = if job.locked { "${job.project}/clot.lock" } else { saved_plan_path(job) }
+    let modes = input_modes(job)?
     let inputs = frozen_inputs(job)?
-    let plan_file = if job.locked { "${job.project}/clot.lock" } else { "${job.project}/${job.adapter}.plan.json" }
     let saved = if job.locked { read_companion(plan_file)? } else { std.sys.Fs.read_text(plan_file)? }
     let computed = if batch is .Some(prior) {
         require(inputs == prior.inputs && saved == prior.companion, "batch inputs changed")?
@@ -339,11 +399,18 @@ priv fn install(job: Install, batch: Option<Batch> = .None) needs { std.sys.Env,
     let prior: Option<str> = if job.locked || path == job.policy { .None } else { previous_observation(path) ?? .None }
     let hint = prior.clone() ?? ""
     let observed = if job.locked { "" } else { observation(inputs) }
-    let snapshot = Snapshot { inputs, plan_file, planned, checks, hint, observed, companion: if job.locked { saved } else { "" } }
+    let snapshot = Snapshot { inputs, plan_file, modes, planned, checks, hint, observed, companion: if job.locked { saved } else { "" } }
     let built = if job.locked { realize_companion(job, session, snapshot)? } else { realize(job, session, snapshot)? }
     let held = retain(move built, session)?
     let ready = stage(move held, session)?
     let result = publish(move ready, job, snapshot, session)?
+    if session.previous != .Some(result.target.clone()) {
+        let current = if job.locked { read_companion(snapshot.plan_file)? == snapshot.companion }
+                      else { std.sys.Fs.read_text(snapshot.plan_file)? == snapshot.planned }
+        require(current && current_inputs(job, snapshot.inputs, snapshot.modes)?
+                && prior_link(session.live)? == .Some(result.target.clone()),
+                "inputs or link changed at publication, rerun install")?
+    }
     if prior.is_some() && snapshot.hint != snapshot.observed && (previous_observation(path) ?? .None) == prior {
         std.sys.Fs.write_atomic(path, snapshot.observed) ?? ()
     }

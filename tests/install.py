@@ -104,8 +104,13 @@ def failures(tmp):
     reject("stale plan")
     lock = project / "package-lock.json"
     locked = lock.read_bytes()
-    for key, value in [("scripts", {}), ("os", ["linux"])]:
-        manifest = {"name": "clot-a", "version": "1.0.0", "dependencies": {"clot-leaf": "1.0.0"}, key: value}
+    regular = {"dependencies": {"clot-leaf": "1.0.0"}}
+    peer = {"peerDependencies": {"clot-leaf": "*"}}
+    for fields, reason in [({**regular, "scripts": {}}, "unsupported archive field scripts"),
+                           ({**regular, "os": ["linux"]}, "unsupported archive field os"),
+                           (peer, "peer dependencies differ from lock"),
+                           ({**regular, **peer}, "peer dependencies differ from lock")]:
+        manifest = {"name": "clot-a", "version": "1.0.0", **fields}
         other = pack(manifest, "module.exports = 0;\n", 0)
         archive.write_bytes(other)
         sri = "sha512-" + base64.b64encode(hashlib.sha512(other).digest()).decode()
@@ -115,7 +120,7 @@ def failures(tmp):
         new_plan = invoke(PACKAGE / "bin/clot", "npm", project)
         new_plan.check_returncode()
         plan.write_bytes(new_plan.stdout)
-        reject("unsupported archive field " + key)
+        reject(reason)
     archive.write_bytes(data)
     lock.write_bytes(locked)
     plan.write_bytes(original)

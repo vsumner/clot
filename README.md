@@ -225,7 +225,11 @@ clot diff PROJECT PREVIOUS_GENERATION
 
 `activate` links an existing generation after the same release has verified and retained it locally. It rechecks the frozen inputs, planned graph, registration and lease. It accepts no archive mirror and never runs Nix. It fails if the exact admission is unavailable. Use `install --locked` when you need to check the archives again or rebuild.
 
+If a shared anchor disappears, `lock` or `install --locked` can register the exact recorded generation again using the mirror. Run `activate` in each affected checkout to reconnect its lease. If a recipe change produces a different root, review the change and run `clot lock` to update the pin. The writer preserves malformed or unsupported companions.
+
 The original saved-plan route remains available. `plan` writes schema 1 JSON. Review and save it beside the manifest as `npm.plan.json`, `pnpm.plan.json` or `bun.plan.json`. `install` recomputes that plan, verifies the mirror’s `NAME-VERSION.tgz` files in Nix and retains the generation before switching a managed symlink.
+
+Nix checks the imported manifest, upstream lock, policy and saved plan against the bytes and owner execute bits captured by the CLI. Each link or companion replacement is atomic. If a late edit fails the final check, the new link or companion may already be present. Finish the edit and rerun the command.
 
 A second cooperating writer fails while the first holds the project lock. The optional `--expect-root` accepts a generation name from a prior receipt or managed link. It still requires all frozen inputs and the archive mirror. On retry Clot detaches a broken managed link before rebuilding. Earlier generations stay under `PROJECT/.clot/roots`. Deleting a disposable worktree releases its links. `clot prune` only removes registered, unused Clot anchors in the selected `CLOT_ROOTS`. It never invokes the Nix garbage collector or deletes a worktree’s links.
 
@@ -244,6 +248,8 @@ The original CLI supports one importer, up to 128 acyclic instances, lowercase u
 Workspaces, aliases, bins, optional or native packages, general semver, binary Bun locks, arbitrary hooks and general JSONC are outside the original three-format CLI. [The separate portable study](docs/portable.md) covers a small npm project with optional native packages and executable links. Declared imports are the compatibility target. Upstream hoisting and undeclared imports may differ.
 
 A separate [Python acquisition experiment](tools/acquire.py) accepts `clot-acquire --loopback PROJECT` or `clot-acquire --offline PROJECT`. It uses a temporary fixture profile and simulated token helpers. Run `./check --isolated` to exercise it safely. It accepts scoped npm downloads. The original Blood installer still requires unscoped names. There is no production registry client.
+
+The fixture mirror reserves `.partial-<archive filename>` for each download. A retry discards only private, single-link staging files for the requested archives. It leaves older random temporary names alone. Before reporting success the helper rechecks every archive in the captured lock, including reused files.
 
 ## Use Nix directly
 

@@ -33,9 +33,9 @@ console.log(JSON.stringify({selected, matches: ranges.map(([v,s]) => satisfies(v
 """
 
 
-def project(version="1.0.0", spec="1.0.0"):
-    manifest = dict(name="sample", version="1.0.0", dependencies={"dep": spec})
-    packages = {"": manifest, PREFIX + "dep": package("dep", version)}
+def project(version="1.0.0", spec="1.0.0", *, name="dep"):
+    manifest = dict(name="sample", version="1.0.0", dependencies={name: spec})
+    packages = {"": manifest, PREFIX + name: package(name, version)}
     return manifest, dict(name="sample", version="1.0.0", lockfileVersion=3, requires=True, packages=packages)
 
 
@@ -154,10 +154,7 @@ def run(cli, fixture, policy, work):
     for option in [dict(scripts="allow"), dict(includeDev=False), dict(requiredOptional={MAC: [], LINUX: ["../bad"]}),
                    dict(requiredOptional={MAC: ["zod"], LINUX: []}), dict(requiredOptional={MAC: ["missing"], LINUX: []})]:
         check(option, MAC, manifest, lock, {**cfg, **option})
-    reserved, reserved_lock = project()
-    reserved["dependencies"] = {"favicon.ico": "1.0.0"}
-    reserved_lock["packages"] = {"": reserved, PREFIX + "favicon.ico": package("favicon.ico", "1.0.0")}
-    check("reserved npm name", MAC, reserved, reserved_lock, bare)
+    check("reserved npm name", MAC, *project(name="favicon.ico"), bare)
     check("unsupported target", "aarch64-linux", manifest, lock, cfg)
     check("stale manifest", MAC, dict(manifest, dependencies={}), lock, cfg)
     check("unsupported spec", MAC, *project("1.0.0", ">=1.0.0"), bare)

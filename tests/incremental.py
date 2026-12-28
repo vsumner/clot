@@ -10,6 +10,58 @@ from reference import FIXTURES, PACKAGE, ROOT, check_tree
 BINARY = PACKAGE / "bin/clot"
 
 
+def transient_edit(folder, args, first, other):
+    gate = folder / "edit"
+    gate.mkdir()
+    wrapper = gate / "nix"
+    wrapper.write_text("""#!/bin/sh
+set -eu
+case "$EDIT" in
+    bytes)
+        cp "$INPUT" "$BACKUP"
+        trap 'cp "$BACKUP" "$INPUT"' EXIT
+        echo >> "$INPUT" ;;
+    mode)
+        trap 'chmod u-x "$INPUT"' EXIT
+        chmod u+x "$INPUT" ;;
+    alias)
+        ln -sf "$BACKUP" "$INPUT" ;;
+esac
+"$REAL_NIX" "$@"
+""")
+    wrapper.chmod(0o700)
+    project = args[3]
+    live = project / "node_modules"
+    inode = live.lstat().st_ino
+    backup = gate / "original"
+    env = dict(os.environ, REAL_NIX=shutil.which("nix"), BACKUP=str(backup),
+               PATH=str(gate) + os.pathsep + os.environ["PATH"])
+
+    def reject(edit, path, *flags):
+        before = path.read_bytes(), path.stat().st_mode
+        policy = path if edit == "alias" else args[-1]
+        result = subprocess.run([*args[:-1], policy, *flags], cwd=project, env=dict(env, INPUT=str(path), EDIT=edit),
+                                capture_output=True, text=True, timeout=90)
+        assert result.returncode == 2 and "frozen inputs changed" in result.stderr, (edit, path, result)
+        if edit != "alias":
+            assert (path.read_bytes(), path.stat().st_mode) == before
+        assert live.lstat().st_ino == inode
+        assert live.resolve(strict=True).parent == first
+
+    lock = project / "package-lock.json"
+    reject("bytes", lock, "--expect-root", other.name)
+    reject("bytes", lock)
+    reject("bytes", args[-1])
+    alias = gate / "policy.json"
+    alias.symlink_to(args[-1])
+    backup.write_bytes(args[-1].read_bytes() + b"\n")
+    reject("alias", alias)
+    assert alias.resolve() == backup
+    for path in (lock, project / "npm.plan.json", project / "package.json", args[-1]):
+        reject("mode", path)
+    print("refused transient bytes, modes and a redirected policy during Nix import")
+
+
 def verify(folder):
     project = folder / "work"
     mirror = folder / "mirror"
@@ -71,6 +123,7 @@ def verify(folder):
     hint.write_bytes(first_hint)
     if install("false hit", ["nix", "nix", "nix-store"]) != first:
         raise AssertionError("incorrect hit")
+    transient_edit(folder, args, first, other)
     hint.unlink()
     if install("unobserved", ["nix"]) != first:
         raise AssertionError("missing observation")

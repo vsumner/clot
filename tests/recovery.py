@@ -110,6 +110,14 @@ def test(binary, tmp):
     if os.readlink(live) != "unmanaged":
         raise AssertionError("replaced unrelated symlink")
     live.unlink()
+    for excluded in "eotu":
+        name = "0" * 31 + excluded + "-clot-npm-tree"
+        run([*args, "--expect-root", name], "expected a matching generation name")
+        target = f".clot/roots/{name}/node_modules"
+        live.symlink_to(target)
+        run(args, "refusing to replace unmanaged link")
+        assert os.readlink(live) == target
+        live.unlink()
     run(args)
     original = os.readlink(live)
     inode = live.lstat().st_ino

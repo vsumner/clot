@@ -35,9 +35,20 @@ priv fn read_companion(path: str) -> str needs { std.sys.Fs }
     std.sys.Fs.read_text(path)?
 }
 
+priv fn sha256_digest(value: str) -> bool {
+    value.len() == 64 && std.enc.is_lower_hex(value)
+}
+
+priv fn managed_companion(record: Companion) -> bool {
+    record.schema == 1 && record.system == "aarch64-darwin" && generation_name(record.root)
+        && record.root.ends_with("-clot-${record.adapter}-tree")
+        && sha256_digest(record.manifest_sha256) && sha256_digest(record.upstream_sha256)
+        && sha256_digest(record.policy_sha256)
+}
+
 priv fn companion_name(saved: str, adapter: str, files: Observations) -> str fails { InstallError } {
     let record = decoded<Companion>(saved)?
-    require(generation_name(record.root) && record.root.ends_with("-clot-$adapter-tree")
+    require(managed_companion(record)
             && saved == render_companion(adapter, files, record.root), "stale or unsupported clot.lock")?
     record.root
 }
@@ -81,9 +92,6 @@ priv fn fingerprints(job: Install, store: str, inputs: clotplan.Frozen, checks: 
     Observations { manifest: values[0].clone(), upstream: values[1].clone(), policy: values[2].clone(), key: values[3].clone() }
 }
 
-@derive(std.Json)
-priv struct Packet { manifest: str, lock: str, policy: str, plan: str }
-
 priv fn streamed_build(arguments: Vec<str>, snapshot: str) -> str needs { std.sys.Process }
     fails { InstallError, std.sys.IoError } {
     let cmd = std.sys.command("nix")
@@ -107,13 +115,7 @@ priv fn streamed_build(arguments: Vec<str>, snapshot: str) -> str needs { std.sy
 
 priv fn saved_build(job: Install, store: str, inputs: clotplan.Frozen, planned: str, link: str, expected: str) -> str
     needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
-    let packet = Packet {
-        manifest: inputs.manifest.clone()
-        lock: inputs.lock.clone()
-        policy: inputs.config.clone()
-        plan: planned.clone()
-    }
-    let .Some(tree) = build(job, store, link, expected, .Some(packet))? else {
+    let .Some(tree) = build(job, store, link, expected, frozen_packet(inputs, planned))? else {
         fail InstallError { reason: "clot.lock does not match the calculated Nix output" }
     }
     require(valid_tree(tree, store) && tree.ends_with("-clot-${job.adapter}-tree")
@@ -132,7 +134,8 @@ priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.P
     let prior = if std.sys.Fs.exists(dest)? { read_companion(dest)? } else { "" }
     if !prior.is_empty() {
         let old = decoded<Companion>(prior)?
-        require(old.schema == 1 && prior == "${std.json.encode_pretty(old)}\n", "refusing to overwrite foreign clot.lock")?
+        require(managed_companion(old) && prior == "${std.json.encode_pretty(old)}\n",
+                "refusing to overwrite foreign clot.lock")?
     }
     let inputs = frozen_inputs(job)?
     let planned = clotplan.render(inputs)?
@@ -159,6 +162,8 @@ priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.P
     let current = if std.sys.Fs.exists(dest)? { read_companion(dest)? } else { "" }
     require(prior == current, "clot.lock changed during lock")?
     if prior != text { std.sys.Fs.write_atomic(dest, text)? }
+    require(current_inputs(job, inputs)? && read_companion(dest)? == text,
+            "inputs changed at publication, rerun lock")?
     std.sys.Stdio.write_out("$dest -> $name\n")?
 }
 

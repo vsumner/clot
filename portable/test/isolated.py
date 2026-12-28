@@ -11,7 +11,7 @@ import tempfile
 import time
 from urllib.parse import parse_qsl, urlsplit
 
-from fixture import HERE, ROOT, expected as selected_packages, host
+from fixture import HERE, ROOT, expected as selected_packages, host, sri
 from retention import check
 from zones import Experiment, behavior
 import zones_reference as npm
@@ -137,6 +137,122 @@ class Scratch:
         return exp
 
 
+def flat_bins(run):
+    from differential import package, project
+
+    policy = run.work / "policy.json"
+    config = json.loads((HERE / "policy.json").read_bytes())
+    config["requiredOptional"] = {system: [] for system in config["requiredOptional"]}
+    policy.write_text(json.dumps(config))
+    for label, name, fields in (("plain", "dep", {}), ("tool", "dep", {"bin": {"demo": "index.js"}}),
+                                ("filtered", "dep", {"optionalDependencies": {"path": "1.0.0"}}),
+                                ("builtin", "path", {})):
+        work = run.work / label
+        app = work / "app"
+        mirror = app / "vendor"
+        mirror.mkdir(parents=True)
+        npm.archive(app, name, 0, **fields)
+        data = (mirror / (name + ".tgz")).read_bytes()
+        (mirror / (hashlib.sha512(data).hexdigest() + ".tgz")).write_bytes(data)
+        manifest, lock = project(name=name)
+        lock["packages"]["node_modules/" + name].update(fields, integrity=sri(data, "sha512"))
+        if label == "filtered":
+            other = "linux" if host() == "aarch64-darwin" else "darwin"
+            lock["packages"]["node_modules/path"] = package("path", "1.0.0", optional=True, os=[other])
+        (app / "package.json").write_text(json.dumps(manifest))
+        (app / "package-lock.json").write_text(json.dumps(lock))
+        if label == "builtin":
+            args = [run.cli, "select", host(), app / "package.json", app / "package-lock.json", policy]
+            result = subprocess.run(args, capture_output=True, env=run.env, timeout=15)
+            assert result.returncode == 2 and not result.stdout and b"shadows a Node builtin" in result.stderr
+            run.call(work, "install", mirror, policy, "--local", reject="shadows a Node builtin")
+            run.call(work, "lock", mirror, policy, reject="shadows a Node builtin")
+            assert not os.path.lexists(app / "node_modules") and not (app / "clot.lock").exists()
+            continue
+        installed = run.call(work, "install", mirror, policy, "--local")
+        assert run.call(work, "proof", policy, "--local")["target"] == installed["target"]
+        bins = app / "node_modules/.bin"
+        assert {path.name for path in bins.iterdir()} == set(fields.get("bin", {}))
+        if "bin" in fields:
+            assert (bins / "demo").samefile(app / "node_modules/dep/index.js")
+        if label == "plain":
+            missing_lease(run, app, "activate", app, policy, "--local")
+            assert run.call(work, "activate", policy, "--local", fast=True)["changed"]
+
+
+def missing_lease(run, project, *args):
+    from interruption import paused
+
+    link = project / "node_modules"
+    link.unlink(missing_ok=True)
+    with paused(run, "publish", "return True", *args) as process:
+        link.unlink()
+        output, error = process.communicate(b"x", timeout=15)
+        assert process.returncode == 2 and not output and b"lease changed" in error, (output, error)
+
+
+def prune_retry(run):
+    from interruption import paused
+    from negatives import encode
+    from reference import sha
+
+    work = run.work / "prune"
+    npm.generate(work)
+    row = run.install(work)["target"]
+    link = work / "app/node_modules"
+    anchor = run.roots / row["root"]
+    receipt, = run.roots.glob(".admission-*.json")
+    saved = receipt.read_bytes()
+    link.unlink()
+    anchor.unlink()
+    run.call(work, "proof", reject="no longer registered")
+    receipt.write_bytes(b"{}")
+    run.install(work, reject="payload")
+    assert receipt.read_bytes() == b"{}" and not os.path.lexists(anchor)
+    incomplete = json.loads(saved)
+    del incomplete["payload"]["target"]["closure_sha256"]
+    incomplete["sha256"] = sha(encode(incomplete["payload"]))
+    receipt.write_bytes(encode(incomplete))
+    run.install(work, reject="invalid local admission")
+    assert receipt.read_bytes() == encode(incomplete) and not os.path.lexists(anchor)
+    receipt.write_bytes(saved)
+    assert run.install(work)["target"] == row
+    assert os.path.samestat(link.lstat(), anchor.lstat())
+    link.unlink()
+    with paused(run, "prune", "for name in retiring:", "prune"):
+        assert not receipt.exists() and anchor.is_symlink()
+    assert run.install(work)["target"] == row
+    assert run.call(work, "proof")["target"] == row
+    assert not run.install(work, fast=True)["changed"]
+
+
+def late_edit(run):
+    from interruption import paused
+
+    first, last = run.work / "first", run.work / "last"
+    npm.generate(first)
+    shutil.copytree(first, last)
+    row = run.install(first)["target"]
+    link = last / "app/node_modules"
+    for edited, args in [(last, ("install", last / "app")),
+                         (first, ("activate-many", "--tracked", first / "app", last / "app"))]:
+        source = edited / "lib/index.js"
+        before = source.read_bytes()
+        with paused(run, "publish", "staged.replace(link)", *args) as process:
+            source.write_bytes(before + b"\n")
+            output, error = process.communicate(b"x", timeout=15)
+            assert process.returncode == 2 and not output and b"rerun" in error, (output, error)
+        assert link.resolve(strict=True).name == row["root"]
+        run.call(edited, "proof", reject="no matching local admission")
+        source.write_bytes(before)
+        for work in (first, last):
+            assert not run.install(work, fast=True)["changed"]
+            assert run.call(work, "proof")["target"] == row
+        link.unlink()
+    missing_lease(run, last / "app", "install", last / "app", "--tracked")
+    assert run.install(last, fast=True)["changed"]
+
+
 def without_derivations(tmp, cli, fixture=None):
     scratch = Scratch(tmp, keep=False)
     run = scratch.driver(cli)
@@ -146,6 +262,14 @@ def without_derivations(tmp, cli, fixture=None):
 
         expected = mixed.generate(fixture, source)
         options = ("--mirror", fixture / "mirror")
+        registry = [source / "typescript/package.json", source / "typescript/package-lock.json",
+                    source / "app/package-lock.json"]
+        original = {path: path.read_bytes() for path in registry}
+        for path, data in original.items():
+            path.write_bytes(data.replace(b"zod", b"path"))
+        run.call(source, "plan", reject="shadows a Node builtin")
+        for path, data in original.items():
+            path.write_bytes(data)
         swapped(run, source, fixture)
         assert not list(run.roots.iterdir()) and not os.path.lexists(source / "app/node_modules")
     else:
@@ -338,6 +462,10 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
         local = Scratch(Path(name))
         result = check(local.driver(Path(sys.argv[1])), local.collect)
+    from group_retention import prune_race
+    for exercise in (flat_bins, prune_retry, prune_race, late_edit):
+        with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
+            exercise(Scratch(Path(name)).driver(Path(sys.argv[1])))
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:
         result["dropDerivations"] = without_derivations(Path(name), Path(sys.argv[1]))
     with tempfile.TemporaryDirectory(dir=ROOT, prefix="zone-gc-", suffix=".noindex") as name:

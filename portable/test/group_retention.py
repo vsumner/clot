@@ -11,6 +11,44 @@ from isolated import named_holds
 import two_apps as apps
 
 
+def prune_race(run):
+    from live_checks import call
+    import zones_reference
+
+    west, east = run.work / "west", run.work / "east"
+    zones_reference.generate(west)
+    shutil.copytree(west, east)
+    args = ["install-many", west / "app", east / "app"]
+    jobs = call(run, *args)["installs"]
+    assert jobs[0] == jobs[1] and jobs[0]["route"] == "nix"
+    for project in args[1:]:
+        (project / "node_modules").unlink()
+    with paused(run, "batch_guard", "with guard(directory, False):",
+                *args, module="group_install.py") as process:
+        assert call(run, "prune")["unregistered"] == [jobs[0]["target"]["root"]]
+        output, error = process.communicate(b"x", timeout=60)
+        # Python traces the with statement again on context exit.
+        assert process.returncode == 0 and json.loads(output.removeprefix(b"ready\n"))["installs"] == jobs, (output, error)
+    for project in args[1:]:
+        assert call(run, "proof", project)["target"] == jobs[0]["target"]
+    assert all(i["route"] == "tracked" and not i["changed"] for i in call(run, *args, fast=True)["installs"])
+
+    # One hit, one miss. Let prune remove the hit while the batch changes lock modes.
+    for project in args[1:]:
+        (project / "node_modules").unlink()
+    with (east / "lib/index.js").open("ab") as source:
+        source.write(b"\n")
+    with paused(run, "batch_guard", "with guard(directory, True) as writer:",
+                *args, module="group_install.py") as process:
+        assert call(run, "prune")["unregistered"] == [jobs[0]["target"]["root"]]
+        output, error = process.communicate(b"x", timeout=60)
+        assert process.returncode == 0, error
+    changed = json.loads(output.removeprefix(b"ready\n"))["installs"]
+    assert changed[0] == jobs[0] and changed[1]["target"] != changed[0]["target"]
+    for project, job in zip(args[1:], changed, strict=True):
+        assert job["route"] == "nix" and call(run, "proof", project)["target"] == job["target"]
+
+
 DELAY = """
 import os, sys, time
 from pathlib import Path

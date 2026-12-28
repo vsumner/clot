@@ -230,7 +230,6 @@ def archives(root, product, *, recheck=False):
         packages = zone["packages"]
         for item in packages["archives"]:
             if packages["adapter"] in LOCKS:
-                require(item["name"] not in ENGINE["builtins"], "dependency shadows a Node builtin")
                 result[owner + "/archive/" + item["name"] + "@" + item["version"]] = item["integrity"]
                 continue
             if packages["adapter"] in ("npm-v3-flat", "pnpm-v9-compiler"):

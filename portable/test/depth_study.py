@@ -14,6 +14,16 @@ from ts_fixture import identity
 DATA = LAB / "results"
 
 
+def publish(report, result, *, protected):
+    with TemporaryDirectory(dir=report.parent) as directory:
+        pending = Path(directory) / report.name
+        pending.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+        if protected:
+            report.hardlink_to(pending)
+        else:
+            pending.replace(report)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cli", type=Path)
@@ -48,7 +58,8 @@ def main():
         label += f"-j{args.jobs}"
     suffix = "-reverse" if args.reverse else ""
     report = DATA / f"{args.action}-{label}{suffix}.json"
-    if batch.size in (20, 100) or args.action == "pairs":
+    protected = batch.size in (20, 100) or args.action == "pairs"
+    if protected:
         assert not source["dirty"], "commit the measured revision before scaling"
         if report.exists():
             raise FileExistsError(f"{report} exists. Preserve the prior receipts before rerunning.")
@@ -96,8 +107,7 @@ def main():
             result.update(**pins)
     assert revision() == source
     result.update(**common, start=start, end=inventory())
-    report.with_suffix(".next").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-    report.with_suffix(".next").replace(report)
+    publish(report, result, protected=protected)
     print(report, identity(result), result.get("probes", "verified"))
 
 

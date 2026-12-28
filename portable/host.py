@@ -78,6 +78,17 @@ def merge(left, right):
     return merged
 
 
+def check_import_names(product):
+    for zone in product["zones"]:
+        for archive in zone["packages"]["archives"]:
+            require(archive["name"] not in ENGINE["builtins"], "dependency shadows a Node builtin")
+
+
+def checked_selection(plan):
+    check_import_names(json.loads(plan))
+    return plan
+
+
 def selected(inputs, system=SYSTEM):
     import tempfile
 
@@ -85,7 +96,7 @@ def selected(inputs, system=SYSTEM):
         files = [Path(d) / key for key in inputs]
         for path, data in zip(files, inputs.values(), strict=True):
             path.write_bytes(data)
-        return command([SHARE / "select", "select", system, *files])
+        return checked_selection(command([SHARE / "select", "select", system, *files]))
 
 
 def validate(snapshot, current):
@@ -136,7 +147,7 @@ def directory_entries(directory):
     return {entry.name for entry in directory.iterdir()}
 
 
-def check_layout(directory, packages, bins=(), entry=False):
+def check_layout(directory, packages, bins=(), entry=False, *, flat_root=False):
     wanted = set()
     scopes = {}
     for name in packages:
@@ -146,7 +157,8 @@ def check_layout(directory, packages, bins=(), entry=False):
             scopes.setdefault(head, set()).add(tail)
     if entry:
         wanted.add(".clot-plan.json")
-    if bins:
+    # The flat tree builder always creates .bin. Zone outputs create it on the first command.
+    if bins or flat_root:
         wanted.add(".bin")
         require(directory_entries(directory / ".bin") == set(bins), "unexpected executable layout")
     require(directory_entries(directory) == wanted, "unexpected module layout")
@@ -238,7 +250,8 @@ def zone_paths(tree, graph, info):
                 bins.append(executable["name"])
                 require((directory / ".bin" / executable["name"]).resolve(strict=True)
                         == Path(target) / executable["path"], "wrong executable")
-        check_layout(directory, names, bins, owner == graph["entry"])
+        entry = owner == graph["entry"]
+        check_layout(directory, names, bins, entry, flat_root=entry and plan["adapter"] == "npm-v3-flat")
         require(objects.keys() == slots.keys(), "unreachable package")
         require(len(set(objects.values())) == len(objects) and not packages.intersection(objects.values()),
                 "unexpected module sharing")
@@ -353,11 +366,16 @@ def receipt(directory, row):
     return receipt_path(directory, row["inputs_sha256"]), data
 
 
-def find_admission(directory, key):
+def find_admission(directory, key, *, missing_ok=False):
     data = prior(receipt_path(directory, key))
+    if missing_ok and data is None:
+        return None
     require(data is not None, "no matching local admission")
     row = json.loads(data)["payload"]["target"]
-    require(row["system"] == SYSTEM and row["inputs_sha256"] == key and data == receipt(directory, row)[1],
+    require(row.keys() == {"system", "inputs_sha256", "plan_sha256", "drv", "root", "closure_sha256"}
+            and row["system"] == SYSTEM and row["inputs_sha256"] == key
+            and all(re.fullmatch("[0-9a-f]{64}", row[field]) for field in ("plan_sha256", "closure_sha256"))
+            and data == receipt(directory, row)[1],
             "invalid local admission")
     require(ROOT.fullmatch(row["root"]) and row["drv"].endswith(".drv") and ROOT.fullmatch(row["drv"][:-4]),
             "invalid admitted store paths")
@@ -467,7 +485,6 @@ def prune(directory):
     from projection import prune_views
 
     prune_views(directory)
-    removed = []
     for entry in sorted(directory.iterdir()):
         if re.fullmatch(r"\.(stage-[0-9a-f]{24}|candidate-[0-9a-f]{24}(-[1-9][0-9]?)?)", entry.name) and entry.is_symlink():
             dest = Path(os.readlink(entry))
@@ -475,21 +492,22 @@ def prune(directory):
                 entry.unlink()
         if re.fullmatch(r"\.record-[0-9a-f]{24}", entry.name) and stat.S_ISREG(entry.lstat().st_mode):
             entry.unlink()
-    for anchor in sorted(directory.iterdir()):
-        if (ROOT.fullmatch(anchor.name) and anchor.is_symlink() and anchor.lstat().st_nlink == 1
-                and os.readlink(anchor) == str(STORE / anchor.name)):
-            anchor.unlink()
-            removed.append(anchor.name)
+    # An interruption may leave an unused anchor, never a receipt pointing at a removed one.
+    retiring = {anchor.name for anchor in directory.iterdir()
+                if ROOT.fullmatch(anchor.name) and anchor.is_symlink() and anchor.lstat().st_nlink == 1
+                and os.readlink(anchor) == str(STORE / anchor.name)}
     for file in directory.iterdir():
         if not re.fullmatch(r"\.admission-[0-9a-f]{64}\.json", file.name) or not stat.S_ISREG(file.lstat().st_mode):
             continue
         try:
             name = json.loads(read(file))["payload"]["target"]["root"]
-            if ROOT.fullmatch(name) and not os.path.lexists(directory / name):
+            if ROOT.fullmatch(name) and (name in retiring or not os.path.lexists(directory / name)):
                 file.unlink()
         except (ValueError, TypeError, KeyError):
             continue
-    return dict(unregistered=removed)
+    for name in retiring:
+        (directory / name).unlink()
+    return dict(unregistered=sorted(retiring))
 
 
 def project_dir(given, directory):
@@ -504,7 +522,7 @@ def project_dir(given, directory):
 def recheck_dir(given, project, held):
     name = Path(given)
     require(not name.is_symlink() and name.resolve(strict=True) == project and os.path.samestat(os.fstat(held), project.stat()),
-            "project changed before publication")
+            "project changed during publication, rerun install")
 
 
 def lookup(directory, current, before, option):
@@ -528,18 +546,18 @@ def activate_many(directory, args, option, adapter):
         graph = Compilation(projects[0], adapter)
         row = graph.admission(directory)
 
-        def check(project):
+        def check(project, *, published=False):
             graph.check_directories(project, directory)
-            graph.recheck(project)
+            graph.recheck(project, published=published)
     else:
         policy = Path(args[1])
         inputs = frozen(projects[0], policy)
         before = prior(projects[0] / "clot.lock")
         row = lookup(directory, shared(inputs), before, option)
 
-        def check(project):
+        def check(project, *, published=False):
             require(frozen(project, policy) == inputs and prior(project / "clot.lock") == before,
-                    "expected identical frozen worktrees")
+                    "inputs changed at publication, rerun install" if published else "expected identical frozen worktrees")
 
     with ExitStack() as locks:
         previous = []
@@ -554,6 +572,11 @@ def activate_many(directory, args, option, adapter):
                 check(project)
 
             changed += publish(directory, project / "node_modules", row, old, recheck)
+        for given, project, (held, _) in zip(args[2:], projects, previous, strict=True):
+            recheck_dir(given, project, held)
+            check(project, published=True)
+            require(owned(directory, project / "node_modules") == STORE / row["root"],
+                    "lease changed during activation, rerun install")
     return dict(action="activate-many", target=row, changed=changed, total=len(projects))
 
 
@@ -565,9 +588,9 @@ def local(args, directory, project, option, held, writer):
     lock = project / "clot.lock"
     before = prior(lock)
 
-    def recheck():
+    def recheck(expected=before):
         recheck_dir(args[1], project, held)
-        require(frozen(project, policy) == inputs and prior(lock) == before, "frozen inputs changed")
+        require(frozen(project, policy) == inputs and prior(lock) == expected, "frozen inputs changed, rerun " + op)
 
     live = owned(directory, project / "node_modules")
 
@@ -586,6 +609,7 @@ def local(args, directory, project, option, held, writer):
             if other["system"] != SYSTEM:
                 require(digest(selected(inputs, other["system"])) == other["plan_sha256"], "stale other plan")
         write(directory, lock, merged, recheck)
+        recheck(merged)
         return dict(action="lock", target=row, changed=merged != before, refreshed=bool(stale))
     if option == "--local" and op == "install":
         require(before is None, "--local requires a project without clot.lock")
@@ -598,6 +622,8 @@ def local(args, directory, project, option, held, writer):
         paths, _ = check_live(directory, project / "node_modules", current, selected(inputs), row, recheck)
         return dict(target=row, closure=paths)
     changed = publish(directory, project / "node_modules", row, live, recheck)
+    recheck()
+    require(owned(directory, project / "node_modules") == STORE / row["root"], "published lease changed")
     return dict(action=op, target=row, changed=changed)
 
 
@@ -643,6 +669,7 @@ class Compilation:
             require(self.answer["evidence"] == sorted(self.request["observations"], key=lambda o: o["key"]),
                     "planner observations differ from checkout")
             self.current = self.product = self.answer["product"]
+            check_import_names(self.product)
             self.plan = encode(self.product)
         require(self.product["entry"] == self.request["entry"] and self.product["system"] == SYSTEM,
                 "unexpected query result")
@@ -691,9 +718,16 @@ class Compilation:
                 and archives(project if self.adapter in MODES else project.parent, self.product, recheck=True) == self.sources,
                 "inputs changed at publication, rerun install" if published else "changed before publication")
 
-    def admission(self, directory):
-        row = find_admission(directory, self.key)
+    def admission(self, directory, *, missing_ok=False):
+        row = find_admission(directory, self.key, missing_ok=missing_ok)
+        if row is None:
+            return None
         require(row["plan_sha256"] == self.plan_hash, "wrong admitted projection")
+        if missing_ok:
+            try:
+                (directory / row["root"]).lstat()
+            except FileNotFoundError:
+                return None
         return row
 
 
@@ -718,20 +752,27 @@ def workspace(args, adapter):
 
         def install(row, route, old):
             changed = publish(directory, project / "node_modules", row, old, recheck)
+            recheck_dir(given, project, held)
+            graph.recheck(project, published=True)
+            require(owned(directory, project / "node_modules") == STORE / row["root"], "published lease changed")
             return encode(dict(target=row, changed=changed, route=route, observations=len(answer["evidence"])))
 
         if op == "proof" or args[2] == "--tracked":
             with guard(directory, False):
-                if op == "proof" or os.path.lexists(receipt_path(directory, graph.key)):
-                    row = graph.admission(directory)
-                    if op == "proof":
-                        paths, owners = check_live(directory, project / "node_modules", graph.current, graph.plan, row, recheck)
-                        return encode(dict(target=row, paths=paths, pins=pins(answer, owners),
-                                           observed=answer["evidence"], selected=graph.sources))
+                row = graph.admission(directory, missing_ok=op != "proof")
+                if op == "proof":
+                    paths, owners = check_live(directory, project / "node_modules", graph.current, graph.plan, row, recheck)
+                    return encode(dict(target=row, paths=paths, pins=pins(answer, owners),
+                                       observed=answer["evidence"], selected=graph.sources))
+                if row is not None:
                     return install(row, "tracked", owned(directory, project / "node_modules"))
 
         with guard(directory, True) as writer:
             old = owned(directory, project / "node_modules")
+            if args[2] == "--tracked":
+                row = graph.admission(directory, missing_ok=True)
+                if row is not None:
+                    return install(row, "tracked", old)
 
             def before_admission():
                 recheck()
@@ -768,7 +809,7 @@ class Checkout:
         require(self.prior() == self.old, "lease changed before admission")
 
     def confirm(self, row, operation):
-        self.recheck(published=self.graph.adapter in MODES and operation == "group publication")
+        self.recheck(published=operation == "group publication")
         admitted(self.directory, row)
         require(self.prior() == STORE / row["root"],
                 f"lease changed during {operation}")
@@ -844,7 +885,10 @@ def main(args):
         return workspace(args, adapter)
     require(group or adapter is None, USAGE)
     if len(args) == 5 and args[0] == "select":
-        os.execv(SHARE / "select", ["clot-select", *args])
+        result = subprocess.run([SHARE / "select", *args], stdout=subprocess.PIPE, timeout=240)
+        if result.returncode:
+            raise SystemExit(result.returncode)
+        return checked_selection(result.stdout)
     if len(args) == 3 and args[0] == "merge":
         return merge(read(Path(args[1])), read(Path(args[2])))
     if args == ["prune"]:

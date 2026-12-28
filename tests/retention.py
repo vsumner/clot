@@ -121,6 +121,22 @@ def activation(store, folder):
         assert not trace.exists() and live.lstat().st_ino == inode and inspect(other, binary=binary, env=env) == receipt
         hidden.rename(mirror)
         release(other, tree)
+        assert ticket.lstat().st_nlink == 1
+        ticket.unlink()
+        activate(binary, other, trapped, adapter, policy=policy, error="no matching registered generation")
+        assert not live.is_symlink() and not trace.exists()
+        lock_only = adapter == "pnpm"
+        invoke(source, adapter, lock=lock_only, binary=binary, mirror=mirror, env=env, policy=policy)
+        replacement = pin(roots, tree)
+        assert replacement != ticket and record.read_text() == f"{replacement.name}\n{tree}"
+        assert (source / "clot.lock").read_bytes() == raw
+        activate(binary, other, trapped, adapter, policy=policy)
+        assert os.path.samestat(replacement.lstat(), lease(other, tree).lstat())
+        assert inspect(other, binary=binary, env=env) == receipt
+        if not lock_only:
+            assert os.path.samestat(replacement.lstat(), lease(source, tree).lstat())
+            release(source, tree)
+        release(other, tree)
         prune(binary, folder, env, 1)
         activate(binary, other, trapped, adapter, policy=policy, error="no local admission")
         assert not live.is_symlink() and not trace.exists()
@@ -366,6 +382,13 @@ def interrupted(store, folder):
     shim.write_text(f"""#!/bin/sh
 set -eu
 "{store.root / 'host'}" "$@"
+if test "$1" = observe && test -z "$2" && test -f "{gate / 'edit'}"; then
+    case "$(cat "{gate / 'edit'}")" in
+        bytes) echo >> "$6" ;;
+        mode) chmod u+x "$6" ;;
+        symlink) mv "$6" "$6.copy" && ln -s "$6.copy" "$6" ;;
+    esac
+fi
 if test "$1" = attach && test -n "$5" && test -f "{gate / 'pause'}"; then
     touch "{gate / 'ready'}"
     for i in $(seq 1 1000); do
@@ -384,6 +407,31 @@ fi
     env = dict(store.env, CLOT_ROOTS=str(roots))
     base, work = folder / "base", folder / "work"
     seed(base, "npm", "base")
+    # Edit after the final observation, both on first publication and a no-op refresh.
+    upstream = base / "package-lock.json"
+    original = upstream.read_bytes()
+    for edit in ("bytes", "bytes", "mode", "symlink"):
+        (gate / "edit").write_text(edit)
+        result = subprocess.run([binary, "lock", "npm", base, FIXTURES / "archives", POLICY],
+                                cwd=base, env=env, capture_output=True, timeout=60)
+        assert result.returncode == 2 and not result.stdout and b"rerun lock" in result.stderr, result
+        assert (base / "clot.lock").is_file()
+        if edit == "bytes":
+            assert upstream.read_bytes() == original + b"\n"
+            upstream.write_bytes(original)
+        elif edit == "mode":
+            assert upstream.stat().st_mode & 0o100
+            upstream.chmod(0o644)
+        else:
+            assert upstream.is_symlink()
+            upstream.with_suffix(".json.copy").replace(upstream)
+    (gate / "edit").write_text("mode")
+    invoke(base, binary=binary, env=env, error="frozen inputs changed")
+    upstream.chmod(0o644)
+    activate(binary, base, env, error="frozen inputs changed")
+    upstream.chmod(0o644)
+    assert not os.path.lexists(base / "node_modules")
+    (gate / "edit").unlink()
     invoke(base, lock=True, binary=binary, env=env)
     linked_worktree(base, work, ["package.json", "package-lock.json", "clot.lock"], env)
     deny, trace = deny_nix(folder, env)

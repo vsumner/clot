@@ -17,13 +17,17 @@ let
 
   source = import ./archive.nix { inherit mirror refresh; };
 
-  links = edges: builtins.toJSON (map (edge:
+  links = owner: edges: builtins.toJSON (map (edge:
     let
       target = nodes.${edge.target};
       archive = archives.${target.archive};
     in
     assert edge.name == archive.name;
-    { inherit (archive) name version; path = toString instances.${target.id}; }
+    {
+      inherit (archive) name version;
+      path = toString instances.${target.id};
+      peer = adapter == "pnpm" && builtins.match "[^(]+[(]([^()]+)[)]" owner == [ edge.target ];
+    }
   ) edges);
 
   instances = indexed "id" (instance:
@@ -34,7 +38,7 @@ let
       inherit (plan) schema;
       tarball = source archive;
       identity = builtins.toJSON { inherit (archive) name version; };
-      dependencies = links instance.links;
+      dependencies = links instance.id instance.links;
     } // (if builtins.length occurrences.${instance.archive} > 1 then {
       occurrence = instance.id;
     } else {}))
@@ -46,5 +50,5 @@ assert plan.policy == builtins.fromJSON (builtins.readFile policy);
 assert plan.policy.layout == "isolated" && plan.policy.scripts == "deny";
 build "clot-${adapter}-tree" {
   inherit adapter clot manifest lock planFile;
-  dependencies = links plan.roots;
+  dependencies = links "" plan.roots;
 }

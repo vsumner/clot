@@ -38,7 +38,7 @@ priv fn project_pins(job: Install, store: str) -> Pins needs { std.sys.Env, std.
 priv fn anchor_key(name: str) -> Option<str> {
     let parts = name.split("-")
     if parts.len() != 5 || parts[0] != "clot" || parts[1] != "v1"
-            || parts[2].len() != 64 || !std.enc.is_lower_hex(parts[2])
+            || !sha256_digest(parts[2])
             || !unsigned(parts[3]) || !unsigned(parts[4]) { return .None }
     .Some(parts[2].clone())
 }
@@ -89,17 +89,17 @@ priv fn enroll(pins: Pins, path: str, tree: str, lease: Lease) -> Option<Anchor>
 }
 
 priv struct AdmissionKey { adapter: str, store: str, key: str }
+priv struct PinRecord { path: str, tree: str }
 
-priv fn from_record(pins: Pins, binding: AdmissionKey, expected: str, lease: Lease)
-    -> Option<Anchor> needs { std.sys.Fs, std.sys.Process }
+priv fn read_pin(pins: Pins, binding: AdmissionKey)
+    -> PinRecord needs { std.sys.Fs }
     fails { InstallError, std.sys.IoError, std.Malformed } {
     let AdmissionKey { adapter, store, key } = binding
     let lines = admission("${pins.dir}/clot-v1-$key.record")?.split("\n")
     require(lines.len() == 2 && anchor_key(lines[0]) == .Some(key.clone())
             && valid_tree(lines[1], store) && lines[1].ends_with("-clot-$adapter-tree"),
             "invalid Clot retention record")?
-    if !expected.is_empty() && expected != lines[1] { return .None }
-    enroll(pins, "${pins.dir}/${lines[0]}", lines[1], lease)?
+    PinRecord { path: "${pins.dir}/${lines[0]}", tree: lines[1].clone() }
 }
 
 // Activation is lookup only. It cannot seed a record or fall back to direct registration.
@@ -110,8 +110,11 @@ priv fn activate_tree(pins: Pins, binding: AdmissionKey, tree: str, lease: Lease
     defer guard.release()
     require(std.sys.Fs.exists("${pins.dir}/clot-v1-${binding.key}.record")?,
             "no local admission for these inputs and release, run clot lock with the archive mirror")?
-    let .Some(held) = from_record(pins, binding, tree, lease)? else {
-        fail InstallError { reason: "no matching registered generation, run clot install with the archive mirror and --locked" }
+    let record = read_pin(pins, binding)?
+    let missing = "no matching registered generation, run clot install with the archive mirror and --locked"
+    require(record.tree == tree, missing)?
+    let .Some(held) = enroll(pins, record.path, tree, lease)? else {
+        fail InstallError { reason: missing }
     }
     held
 }
@@ -128,15 +131,20 @@ priv fn shared_tree(pins: Pins, job: Install, store: str, state: str, inputs: cl
     let record = "$dir/clot-v1-$key.record"
     let guard = std.sys.Fs.lock_path("$dir/anchors")?
     defer guard.release()
+    let required = expected.clone()
     if std.sys.Fs.exists(record)? {
         let binding = AdmissionKey { adapter: job.adapter.clone(), store: store.clone(), key: key.clone() }
-        return from_record(pins, binding, expected, lease)?
+        let prior = read_pin(pins, binding)?
+        if !expected.is_empty() && expected != prior.tree { return .None }
+        if std.sys.Fs.exists(prior.path)? { return enroll(pins, prior.path, prior.tree, lease)? }
+        // A lost anchor may be reseeded only at a fresh name for the exact recorded output.
+        required = prior.tree.clone()
     }
     let (pid, seed) = std.sys.Fs.temp_seed("anchor")
     let name = "clot-v1-$key-$pid-$seed"
     let path = "$dir/$name"
     require(!std.sys.Fs.exists(path)?, "fresh retained anchor required")?
-    let tree = saved_build(job, store, inputs, planned, path, expected)?
+    let tree = saved_build(job, store, inputs, planned, path, required)?
     require(std.sys.Fs.read_text("$tree/clot-plan.json")? == planned
             && std.sys.Fs.read_text("$tree/package.json")? == inputs.manifest,
             "generation does not match the frozen inputs")?

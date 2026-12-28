@@ -52,6 +52,8 @@ Use a new directory after fetching the inputs. The release has a pinned interpre
 
 The first install plans, realizes, checks and retains. The second validates a private receipt and publishes the same tree. The third recomputes the plan and verifies the live Nix closure. `activate-many POLICY PROJECT PROJECT... --local` checks a group before publishing each checkout in turn. Remove only the owned links when finished, then run `clot prune` with the same `CLOT_ROOTS` to release unleased roots. Pruning never invokes collection.
 
+The CLI checks the inputs and leases again after publication. If an edit races a switch, the command can fail with some or all links already in place. Finish the edit and retry. A tracked install can recover a valid receipt whose anchor disappeared during an earlier prune. Supply the mirror when the project needs registry archives. Activation and proof still require a live admission.
+
 ## The result that changed the design
 
 The [synthetic generator](../portable/test/zones_reference.py) uses scripts-off npm to produce three actual v3 locks. The app binds `@zone/lib` and `@zone/binding` using sibling `file:` links. The library uses a local leaf archive. The binding chooses a synthetic platform-specific variant for the host. The real native binary is tested separately in the public project. No absolute worktree path enters a recipe.
