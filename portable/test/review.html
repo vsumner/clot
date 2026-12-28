@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Clot · What changed?</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink: CanvasText;
+  --quiet: color-mix(in srgb, CanvasText 71%, Canvas);
+  --rule: color-mix(in srgb, CanvasText 22%, Canvas);
+  --changed: light-dark(#9e3016,#ffae87);
+  --steady: light-dark(#086652,#77d9ba);
+  --mono: ui-monospace, "SF Mono", monospace;
+  font: 16px/1.48 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+* { box-sizing:border-box }
+body { background:Canvas; color:var(--ink); margin:0 }
+main { max-width:960px; margin:auto; padding:clamp(14px,4vw,46px) }
+h1, h2, p, figure { margin:0 }
+h1 { font-size:clamp(1.9rem,5vw,3.3rem); line-height:1.12; letter-spacing:-.045em; margin:.5em 0 .25em }
+h2 { font-size:1.35rem; letter-spacing:-.025em; margin:0 0 8px }
+p { max-width:74ch; text-wrap:pretty }
+small, .note { font-size:.86rem; color:var(--quiet) }
+code { font: .9em var(--mono); overflow-wrap:anywhere }
+header, .choices, .headline { display:flex; gap:12px 28px; align-items:center; justify-content:space-between; flex-wrap:wrap }
+header { font:600 .79rem var(--mono); letter-spacing:.06em; color:var(--quiet) }
+header strong { color:var(--changed); letter-spacing:.12em }
+section, footer { margin-top:30px; border-top:1px solid var(--rule); padding-top:22px }
+.choices { margin-bottom:25px; justify-content:flex-start }
+fieldset { margin:0; padding:0; border:none; display:flex; flex-wrap:wrap; gap:6px; min-width:0 }
+legend { padding:0; margin-bottom:7px; color:var(--quiet); font-size:.82rem; font-weight:600 }
+button { border:1px solid var(--rule); border-radius:6px; padding:8px 12px; font:500 .9rem system-ui; color:inherit; background:Canvas; cursor:pointer }
+button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:Canvas }
+@media(pointer:coarse) { button { min-height:44px } }
+#diagram { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px clamp(28px,6vw,62px); margin:14px 0 }
+.node { color:var(--steady); background:color-mix(in srgb,currentColor 7%,Canvas); position:relative;
+  border:1px solid color-mix(in srgb,currentColor 44%,Canvas); border-radius:8px; padding:14px; min-width:0 }
+.node[data-changed="true"] { color:var(--changed) }
+.node b, .node code {display:block; color:var(--ink)}
+.node b {font-weight:600; overflow-wrap:anywhere}
+.node span {font-size:.85rem; font-weight:600}
+.node:after { content:"→"; color:currentColor; font-size:1.35rem; position:absolute; left:100%; width:clamp(28px,6vw,62px); text-align:center; top:50%; transform:translateY(-50%) }
+#app { grid-column:3; grid-row:1/3; align-self:center }
+#app:after { content:none }
+#lib:after { content:"↘" }
+#binding:after { content:"↗" }
+#diagnosis { font-size:.95rem; margin-bottom:12px }
+summary { cursor:pointer; font-weight:550; padding:.4em 0 }
+details { font-size:.91rem; margin-top:10px }
+.entry { margin-top:8px; border-top:1px solid var(--rule); padding:8px 0 }
+.entry b, .entry code { display:block }
+.entry code { margin-top:6px }
+.line {display:grid; grid-template-columns:minmax(125px,1fr) 2fr 8ch; align-items:center; gap:10px; margin:12px 0; font-size:.92rem }
+.track {background:color-mix(in srgb, CanvasText 7%,Canvas); border-radius:3px}
+.track span {display:block; height:15px; background:var(--quiet); border-radius:3px }
+#fast {background:var(--steady)}
+.line output { text-align:right; white-space:nowrap }
+#gain { color:var(--steady); font-weight:640 }
+#workload { margin-top:16px }
+@media (max-width:570px) {
+  #diagram { grid-template-columns:1fr 1fr; gap:28px 8px }
+  .node { padding:10px }
+  #app { grid-column:1/3; grid-row:3; justify-self:center; width:62% }
+  #lib { grid-row:2; grid-column:1 }
+  .node:after { content:"↓"; top:100%; left:50%; transform:translateX(-50%); line-height:28px }
+  #binding:after { content:"↙" }
+  .line { grid-template-columns:1fr auto; gap:4px 10px }
+  .track { grid-column:1/3; grid-row:2 }
+}
+</style>
+<main>
+<header><strong>CLOT / LOCAL STUDY</strong><span>Blood 0.0.23 · Nix 2.36</span></header>
+<h1>One app lock, two moving dependencies</h1>
+<p>The app links to two independently locked producers. Change a producer’s archive and see which Nix store paths changed, even though the app’s lock stayed byte-for-byte identical.</p>
+<section>
+<div class="choices">
+  <fieldset><legend>Execution target</legend>
+    <button data-system="aarch64-darwin" aria-pressed="true">Mac · arm64</button>
+    <button data-system="x86_64-linux" aria-pressed="false">Linux · x64</button>
+  </fieldset>
+  <fieldset><legend>Updated dependency · 1.0.0 → 1.0.1</legend>
+    <button data-edit="leaf" aria-pressed="true">Shared leaf</button>
+    <button data-edit="darwin" aria-pressed="false">Mac only</button>
+    <button data-edit="linux" aria-pressed="false">Linux only</button>
+  </fieldset>
+</div>
+<figure aria-label="Synthetic dependency graph from executed Nix proofs">
+<div class="headline"><h2 id="count" aria-live="polite"></h2><small>Dependency → consumer</small></div>
+<div id="diagram">
+  <div class="node" id="leaf"></div><div class="node" id="lib"></div>
+  <div class="node" id="native"></div><div class="node" id="binding"></div>
+  <div class="node" id="app"></div>
+</div>
+<figcaption>
+<p id="diagnosis"></p>
+<p class="note">Three synthetic npm v3 zones. Each choice replays a recorded trial. Clot matched Node after a full scripts-off npm install in all three zones.</p>
+</figcaption>
+</figure>
+<details><summary>Compare exact store paths and app lock</summary><div id="paths"></div></details>
+</section>
+<section>
+<h2>Real TypeScript project</h2>
+<p id="native-result" aria-live="polite"></p>
+<p class="note">Restate Lambda template · 8db21cb · esbuild 0.25.5 · offline, scripts disabled</p>
+<details><summary>Inspect the realized tree</summary><div id="public"></div></details>
+</section>
+<section>
+<div class="headline">
+  <h2>Linked Git worktrees on the Mac</h2>
+  <fieldset><legend>Measured group</legend>
+    <button data-trial="native" aria-pressed="true">16 with npm</button>
+    <button data-trial="cohort" aria-pressed="false">100 with Clot</button>
+  </fieldset>
+</div>
+<p id="workload"></p>
+<div class="line"><span id="other"></span><div class="track"><span id="other-bar"></span></div><output id="other-time"></output></div>
+<div class="line"><span>Clot individually</span><div class="track"><span id="slow"></span></div><output id="single-time"></output></div>
+<div class="line"><span>Clot in a batch</span><div class="track"><span id="fast"></span></div><output id="batch-time"></output></div>
+<p><strong id="gain" aria-live="polite"></strong></p>
+<p id="timing" class="note"></p>
+<details><summary>Separate the first checkout from reuse</summary><p id="reuse"></p></details>
+</section>
+<footer class="note">Read-only trial data · <code>./check --portable-results</code> verifies the archive offline.
+Timing covers command launch through exit with a warm Nix store on an Apple Silicon Mac. Git setup, later proofs and TypeScript checks are outside the timer. Linux results cover correctness only.</footer>
+</main>
+<script id="evidence" type="application/json">@@EVIDENCE@@</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const {proofs, stats} = JSON.parse(byId("evidence").textContent);
+let system = "aarch64-darwin";
+let edit = "leaf";
+const put = (id, text) => { byId(id).textContent = text };
+function element(tag, text) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  return el;
+}
+function entry(parent, label, lines) {
+  const row = document.createElement("div");
+  row.className = "entry";
+  row.append(element("b", label), ...lines.map(t => element("code", t)));
+  parent.append(row);
+}
+function objects(proof) {
+  const result = {};
+  for (const key of ["lib", "binding", "app"]) result[key] = proof.pins[key].output;
+  for (const [owner, leaf] of [["lib", "leaf"], ["binding", "native"]]) {
+    result[leaf] = proof.paths.find(p => p.path === result[owner]).references[0];
+  }
+  return result;
+}
+function show() {
+  const {public: trial, graph, native} = proofs.targets[system];
+  const variant = graph.variants[edit];
+  const before = objects(graph.original);
+  const after = objects(variant.proof);
+  const names = {leaf:variant.actual.lib, native:variant.actual.binding,
+                 lib:"@zone/lib", binding:"@zone/binding", app:"App tree"};
+  const paths = byId("paths");
+  paths.replaceChildren();
+  entry(paths, "App package-lock.json · SHA-256", [graph.app["package-lock.json"]]);
+  let count = 0;
+  for (const id of ["leaf", "lib", "native", "binding", "app"]) {
+    const changed = before[id] !== after[id];
+    if (changed) count++;
+    const el = byId(id);
+    el.dataset.changed = String(changed);
+    el.replaceChildren(element("b", names[id]), element("code", after[id].split("/").pop().slice(0,10)),
+                       element("span", changed ? "Changed" : "Reused"));
+    entry(paths, names[id], changed ? ["Before  " + before[id], "After   " + after[id]] : [after[id]]);
+  }
+  put("count", count + " of 5 outputs changed");
+  const owner = edit === "leaf" ? "lib" : "binding";
+  const stale = native[edit].afterAppCi[owner];
+  const actual = variant.actual[owner];
+  put("diagnosis", count
+    ? "Running npm ci only in the app still loaded " + stale + ". Clot followed the producer lock to " + actual + ". The other branch stayed intact."
+    : "The updated archive belongs to the other platform. Clot validated the producer lock and kept the entire tree. Node still loaded " + actual + ".");
+  const result = trial.npm;
+  const [packages, files, edges] = stats.counts[system];
+  const binary = Object.keys(result.observed).find(s => s.startsWith("@esbuild/"));
+  put("native-result", "Clot matched npm on " + packages + " packages, " + files.toLocaleString("en-US") +
+      " files, " + edges + " resolved dependencies, four executables and a TypeScript transform. " +
+      "Node used " + binary + (result.observed.fsevents ? " with fsevents." : " without fsevents."));
+  const target = trial.proof.target;
+  const location = byId("public");
+  location.replaceChildren();
+  entry(location, "Nix output and recipe", ["/nix/store/" + target.root, "/nix/store/" + target.drv]);
+  entry(location, "Closure digest · SHA-256", [target.closure_sha256]);
+  entry(location, "Installed versions", Object.entries(result.observed).map(([name,version]) => name + "@" + version));
+}
+for (const key of ["system", "edit"]) {
+  const buttons = document.querySelectorAll("[data-" + key + "]");
+  for (const button of buttons) button.addEventListener("click", () => {
+    for (const choice of buttons) choice.setAttribute("aria-pressed", String(choice === button));
+    if (key === "system") system = button.dataset.system;
+    else edit = button.dataset.edit;
+    show();
+  });
+}
+const time = value => value < 1000 ? Math.round(value) + " ms" : (value / 1000).toFixed(2) + " s";
+const times = ratio => ratio.toFixed(2) + "×";
+const choices = document.querySelectorAll("[data-trial]");
+function timing(key) {
+  for (const button of choices) button.setAttribute("aria-pressed", String(button.dataset.trial === key));
+  const native = key === "native";
+  const local = stats.cohort["batch-local"];
+  const pair = native ? stats.matched.batch.ms : local.ms;
+  const individual = native ? stats.matched.singles.ms.candidate : pair.reference;
+  const other = native ? pair.reference : stats.cohort.lockCost.reference;
+  const bound = Math.max(other.median, individual.median, pair.candidate.median);
+  for (const [id, cell, value] of [["other-bar", "other-time", other],
+      ["slow", "single-time", individual], ["fast", "batch-time", pair.candidate]]) {
+    byId(id).style.width = (100 * value.median / bound) + "%";
+    put(cell, time(value.median));
+  }
+  put("other", native ? "npm ci" : "Batch with lock");
+  put("workload", native
+    ? "16 separate npm installs from a warm cache. Clot verifies an existing Nix tree, then activates it 15 times individually or in one batch."
+    : "One full admission, then 99 activations. One batch reads a prewritten companion. The other two methods use only the upstream lock.");
+  put("gain", times(pair.ratio.median) + (native ? " vs npm ci" : " vs individual activation") +
+    " · first checkout included");
+  put("timing", "Six orderings. Paired speedups ranged from " + times(pair.ratio.low) + " to " +
+    times(pair.ratio.high) + ". " + pair.tenfold + " of 6 pairs reached 10×. " +
+    (native ? "All 288 transforms matched. npm writes private directories. Clot links a shared read-only tree."
+            : "All 1,800 transforms matched npm."));
+  const first = stats.matched.batch.first;
+  const warm = local.warmMs;
+  put("reuse", native
+    ? "The first checkout alone took " + time(first.reference.median) + " with npm and " +
+      time(first.candidate.median) + " with Clot in the batch trial. Running Clot individually across all 16 gave a paired median of " +
+      times(stats.matched.singles.ms.ratio.median) + " vs npm."
+    : "Median admission took " + time(stats.cohort.setup.median) + " across 18 groups. The remaining 99 took " +
+      time(warm.reference.median) + " individually and " + time(warm.candidate.median) + " together, a paired median of " +
+      times(warm.ratio.median) + ". Both paths recheck each checkout’s frozen inputs.");
+}
+for (const choice of choices) choice.addEventListener("click", () => timing(choice.dataset.trial));
+timing("native");
+show();
+</script>
+</html>

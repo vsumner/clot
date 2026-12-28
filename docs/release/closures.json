@@ -1,0 +1,62 @@
+[
+  {
+    "cli": "/nix/store/4ymsnr5mdb8ffdcp741afxrcvqi7l63s-clot/bin/clot",
+    "client": "nix (Nix) 2.36.0",
+    "closures": {
+      "128-bun": "963051b2705365cdc6ca329edbad121f775da257462857d78deb72a1171244ce",
+      "128-npm": "5dca3f0e2373438ea60f27d9cdafe5dce15497da2d4f030d7c977b5f453b84f5",
+      "128-pnpm": "36636f687814dc3c22292df94939f87f7dbcac8fba63e6a7b5d576cba77e7f5a",
+      "17-bun": "52c0046b07de991936fe7f923e75fbbf6cf278f3d90b757cdb9cded442086669",
+      "17-npm": "b00af5046b32c539367c5cd376867ff18f1845b2b1a345d5c8ee2a0ee61f4df3",
+      "17-pnpm": "236b6caf22affa19061e49b6e35b94e9180a46ec3993dac463f5531cbca1a846"
+    },
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "measured": "87b874013c2c32e5a2cb15909d2601d5b2ea1e26",
+    "revision": "7e98b8fd91a80aef0382f37082895849cc859b0a",
+    "samples": "99234b73316caeea4524ea08ae2674dcd4bfa52797c34a1df23876dc74043300"
+  },
+  {
+    "cli": "/nix/store/62kbaw7hw4bqj21xy8vhh71iszwnamsy-clot/bin/clot",
+    "client": "nix (Nix) 2.36.0",
+    "closures": {
+      "128-bun": "963051b2705365cdc6ca329edbad121f775da257462857d78deb72a1171244ce",
+      "128-npm": "5dca3f0e2373438ea60f27d9cdafe5dce15497da2d4f030d7c977b5f453b84f5",
+      "128-pnpm": "36636f687814dc3c22292df94939f87f7dbcac8fba63e6a7b5d576cba77e7f5a",
+      "17-bun": "52c0046b07de991936fe7f923e75fbbf6cf278f3d90b757cdb9cded442086669",
+      "17-npm": "b00af5046b32c539367c5cd376867ff18f1845b2b1a345d5c8ee2a0ee61f4df3",
+      "17-pnpm": "236b6caf22affa19061e49b6e35b94e9180a46ec3993dac463f5531cbca1a846"
+    },
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "measured": "583cdcac6435055836c6e2ac0ab07cbc0d16a713",
+    "revision": "7e98b8fd91a80aef0382f37082895849cc859b0a",
+    "samples": "7be2d11f96c2e9d893aebb3c48e6d97b67d0292f19ca6427289707d27e679b9a"
+  },
+  {
+    "cli": "/nix/store/83mmsadmcwbkm40f8nh74b2x4k1zavwy-clot/bin/clot",
+    "client": "nix (Nix) 2.36.0",
+    "closures": {
+      "128-bun": "963051b2705365cdc6ca329edbad121f775da257462857d78deb72a1171244ce",
+      "128-npm": "5dca3f0e2373438ea60f27d9cdafe5dce15497da2d4f030d7c977b5f453b84f5",
+      "128-pnpm": "36636f687814dc3c22292df94939f87f7dbcac8fba63e6a7b5d576cba77e7f5a",
+      "17-bun": "52c0046b07de991936fe7f923e75fbbf6cf278f3d90b757cdb9cded442086669",
+      "17-npm": "b00af5046b32c539367c5cd376867ff18f1845b2b1a345d5c8ee2a0ee61f4df3",
+      "17-pnpm": "236b6caf22affa19061e49b6e35b94e9180a46ec3993dac463f5531cbca1a846"
+    },
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "measured": "1262b99073597c268b43fc35ac0c8c2a2f31bd80",
+    "revision": "7e98b8fd91a80aef0382f37082895849cc859b0a",
+    "samples": "8820cf51549acf99de69271d1d41fae7e6a5701c1cedd4c92748592a946925e9"
+  }
+]

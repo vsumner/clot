@@ -1,0 +1,83 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+  --portable|--portable-fetch|--zones|--zones-gc|--depth|--ts-fetch|--ts-native|--ts|--ts-gc|--ts-worktrees|--ts-pairs|--ts-replay|--ts-fanout|--live|--live-gc|--live-worktrees|--live-bench|--live-rebuild|--branches|--branches-builds|--branches-bench|--twins-fetch|--twins|--twins-gc|--unified|--unified-formats|--unified-roots|--unified-gc|--unified-bench|--portable-worktrees) ;;
+  *) echo 'expected --portable, --portable-fetch, --zones, --zones-gc, --depth, --ts-fetch, --ts-native, --ts, --ts-gc, --ts-worktrees, --ts-pairs, --ts-replay, --ts-fanout, --live, --live-gc, --live-worktrees, --live-bench, --live-rebuild, --branches, --branches-builds, --branches-bench, --twins-fetch, --twins, --twins-gc, --unified, --unified-formats, --unified-roots, --unified-gc, --unified-bench or --portable-worktrees' >&2; exit 2 ;;
+esac
+umask 077
+lab="$PWD/.lab/portable"
+mkdir -p "$lab/home"
+tools="$lab/check-tools"
+expression=portable/tools.nix
+if [ "$1" = --depth ]; then
+  mkdir -p "$PWD/.lab/depth"
+  tools="$PWD/.lab/depth/tools"
+  expression=portable/depth.nix
+fi
+path="$(dirname "$(command -v nix)"):/usr/bin:/bin:/usr/sbin:/sbin"
+remote=${NIX_REMOTE:-daemon}
+case "$remote" in local|daemon) ;; *) echo 'use the local store or its daemon' >&2; exit 2 ;; esac
+config='experimental-features = nix-command flakes
+allow-import-from-derivation = false
+substituters =
+builders =
+accept-flake-config = false'
+run_isolated() {
+  /usr/bin/env -i HOME="$lab/home" PATH="$path" TMPDIR="$lab" LC_ALL=C \
+    GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 \
+    NIX_USER_CONF_FILES=/dev/null NIX_REMOTE="$remote" NIX_CONFIG="$config" \
+    BLOOD_OFFLINE=1 BLOOD_NO_VERDICT_CACHE=1 "$@"
+}
+if [ "$1" = --portable-fetch ] || [ "$1" = --twins-fetch ] || [ "$1" = --ts-fetch ] ||
+    { [ "$1" = --depth ] && [ "${2-}" = fetch ]; }; then
+  run_isolated nix --option substituters https://cache.nixos.org build --max-jobs 2 --cores 2 \
+    --out-link "$tools" -f "$expression"
+else
+  run_isolated nix build --offline --no-substitute --max-jobs 2 --cores 2 \
+    --out-link "$tools" -f "$expression"
+fi
+path="$tools/python/bin:$tools/node/bin:$tools/tools/bin:$path"
+if [ "$1" = --depth ]; then
+  shift
+  run_isolated python3 -B -u portable/test/depth_study.py "$tools/clot/bin/clot" "$@"
+elif [ "$1" = --ts-native ] || [ "$1" = --ts-fetch ]; then
+  run_isolated python3 -B -u portable/test/ts_fixture.py "$@"
+elif [ "$1" = --ts ] || [ "$1" = --ts-gc ] || [ "$1" = --ts-worktrees ] || [ "$1" = --ts-pairs ] || [ "$1" = --ts-replay ] || [ "$1" = --ts-fanout ]; then
+  case "$1" in
+    --ts) driver=ts_checks ;;
+    --ts-gc) driver=ts_retention ;;
+    --ts-worktrees) driver=ts_worktrees ;;
+    --ts-pairs) driver=ts_pairs ;;
+    --ts-replay) driver=ts_replay ;;
+    --ts-fanout) driver=ts_fanout ;;
+  esac
+  shift
+  run_isolated python3 -B -u "portable/test/$driver.py" "$tools/clot/bin/clot" "$@"
+elif [ "$1" = --live-worktrees ] || [ "$1" = --live-bench ] || [ "$1" = --live-rebuild ]; then
+  case "$1" in
+    --live-worktrees) driver=live_worktrees ;;
+    --live-bench) driver=live_bench ;;
+    --live-rebuild) driver=live_rebuild ;;
+  esac
+  shift
+  run_isolated python3 -B -u "portable/test/$driver.py" "$tools/clot/bin/clot" "$@"
+elif [ "$1" = --branches ] || [ "$1" = --branches-builds ] || [ "$1" = --branches-bench ]; then
+  case "$1" in
+    --branches) driver=branches ;;
+    --branches-builds) driver=branch_builds ;;
+    --branches-bench) driver=branch_bench ;;
+  esac
+  shift
+  run_isolated python3 -B -u "portable/test/$driver.py" "$tools/clot/bin/clot" "$lab/fixture" "$@"
+elif [ "$1" = --unified-bench ]; then
+  case "${2:-}" in
+    paired) driver=unified_bench ;;
+    worktrees) driver=unified_cohort ;;
+    *) echo 'choose paired --start PATCH or worktrees' >&2; exit 2 ;;
+  esac
+  shift 2
+  run_isolated python3 -B -u "portable/test/$driver.py" "$tools/clot/bin/clot" "$lab/fixture" "$@"
+else
+  run_isolated python3 -B -u portable/test/gate.py "$@"
+fi

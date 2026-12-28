@@ -1,0 +1,5247 @@
+{
+  "schema": 1,
+  "source": {
+    "head": "41ce3ce7103999a3543f7d4f004f12e138367eae",
+    "dirty": false
+  },
+  "cli": "/nix/store/8r8zxblc7q7gyxaxk2mdqrhlwh0625an-clot-portable/bin/clot",
+  "size": 100,
+  "ciFirst": {
+    "frozen": 300,
+    "live": 100
+  },
+  "liveFirst": {
+    "live": 120,
+    "frozen": 280
+  },
+  "afterLive": 300,
+  "afterCI": 0,
+  "original": "6ed55bfa2ee0c08155b8d6cbd3e326cf1fb58afd11bbbbde87ea41e44e2afe2a",
+  "rebuilt": "6ed55bfa2ee0c08155b8d6cbd3e326cf1fb58afd11bbbbde87ea41e44e2afe2a",
+  "observed": {
+    "base": {
+      "readers": 240,
+      "providers": 20,
+      "values": {
+        "work-001": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-002": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-003": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-004": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-005": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-006": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-007": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-008": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-009": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-010": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-011": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-012": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-013": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-014": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-015": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-016": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-017": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-018": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-019": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-020": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-021": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-022": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-023": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-024": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-025": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-026": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-027": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-028": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-029": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-030": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-031": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-032": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-033": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-034": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-035": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-036": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-037": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-038": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-039": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-040": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-041": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-042": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-043": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-044": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-045": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-046": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-047": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-048": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-049": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-050": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-051": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-052": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-053": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-054": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-055": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-056": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-057": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-058": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-059": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-060": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-061": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-062": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-063": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-064": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-065": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-066": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-067": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-068": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-069": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-070": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-071": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-072": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-073": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-074": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-075": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-076": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-077": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-078": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-079": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-080": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-081": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-082": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-083": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-084": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-085": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-086": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-087": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-088": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-089": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-090": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-091": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-092": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-093": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-094": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-095": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-096": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-097": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-098": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-099": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "base"
+          },
+          "sameReader": false
+        },
+        "work-100": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "base"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "base"
+          },
+          "sameReader": false
+        }
+      }
+    },
+    "write": {
+      "readers": 240,
+      "providers": 20,
+      "values": {
+        "work-001": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-001-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-001-write"
+          },
+          "sameReader": false
+        },
+        "work-002": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-002-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-002-write"
+          },
+          "sameReader": false
+        },
+        "work-003": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-003-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-003-write"
+          },
+          "sameReader": false
+        },
+        "work-004": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-004-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-004-write"
+          },
+          "sameReader": false
+        },
+        "work-005": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-005-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-005-write"
+          },
+          "sameReader": false
+        },
+        "work-006": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-006-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-006-write"
+          },
+          "sameReader": false
+        },
+        "work-007": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-007-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-007-write"
+          },
+          "sameReader": false
+        },
+        "work-008": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-008-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-008-write"
+          },
+          "sameReader": false
+        },
+        "work-009": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-009-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-009-write"
+          },
+          "sameReader": false
+        },
+        "work-010": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-010-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-010-write"
+          },
+          "sameReader": false
+        },
+        "work-011": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-011-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-011-write"
+          },
+          "sameReader": false
+        },
+        "work-012": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-012-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-012-write"
+          },
+          "sameReader": false
+        },
+        "work-013": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-013-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-013-write"
+          },
+          "sameReader": false
+        },
+        "work-014": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-014-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-014-write"
+          },
+          "sameReader": false
+        },
+        "work-015": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-015-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-015-write"
+          },
+          "sameReader": false
+        },
+        "work-016": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-016-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-016-write"
+          },
+          "sameReader": false
+        },
+        "work-017": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-017-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-017-write"
+          },
+          "sameReader": false
+        },
+        "work-018": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-018-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-018-write"
+          },
+          "sameReader": false
+        },
+        "work-019": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-019-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-019-write"
+          },
+          "sameReader": false
+        },
+        "work-020": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-020-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-020-write"
+          },
+          "sameReader": false
+        },
+        "work-021": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-021-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-021-write"
+          },
+          "sameReader": false
+        },
+        "work-022": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-022-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-022-write"
+          },
+          "sameReader": false
+        },
+        "work-023": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-023-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-023-write"
+          },
+          "sameReader": false
+        },
+        "work-024": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-024-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-024-write"
+          },
+          "sameReader": false
+        },
+        "work-025": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-025-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-025-write"
+          },
+          "sameReader": false
+        },
+        "work-026": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-026-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-026-write"
+          },
+          "sameReader": false
+        },
+        "work-027": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-027-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-027-write"
+          },
+          "sameReader": false
+        },
+        "work-028": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-028-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-028-write"
+          },
+          "sameReader": false
+        },
+        "work-029": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-029-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-029-write"
+          },
+          "sameReader": false
+        },
+        "work-030": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-030-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-030-write"
+          },
+          "sameReader": false
+        },
+        "work-031": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-031-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-031-write"
+          },
+          "sameReader": false
+        },
+        "work-032": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-032-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-032-write"
+          },
+          "sameReader": false
+        },
+        "work-033": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-033-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-033-write"
+          },
+          "sameReader": false
+        },
+        "work-034": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-034-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-034-write"
+          },
+          "sameReader": false
+        },
+        "work-035": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-035-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-035-write"
+          },
+          "sameReader": false
+        },
+        "work-036": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-036-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-036-write"
+          },
+          "sameReader": false
+        },
+        "work-037": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-037-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-037-write"
+          },
+          "sameReader": false
+        },
+        "work-038": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-038-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-038-write"
+          },
+          "sameReader": false
+        },
+        "work-039": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-039-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-039-write"
+          },
+          "sameReader": false
+        },
+        "work-040": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-040-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-040-write"
+          },
+          "sameReader": false
+        },
+        "work-041": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-041-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-041-write"
+          },
+          "sameReader": false
+        },
+        "work-042": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-042-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-042-write"
+          },
+          "sameReader": false
+        },
+        "work-043": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-043-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-043-write"
+          },
+          "sameReader": false
+        },
+        "work-044": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-044-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-044-write"
+          },
+          "sameReader": false
+        },
+        "work-045": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-045-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-045-write"
+          },
+          "sameReader": false
+        },
+        "work-046": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-046-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-046-write"
+          },
+          "sameReader": false
+        },
+        "work-047": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-047-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-047-write"
+          },
+          "sameReader": false
+        },
+        "work-048": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-048-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-048-write"
+          },
+          "sameReader": false
+        },
+        "work-049": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-049-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-049-write"
+          },
+          "sameReader": false
+        },
+        "work-050": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-050-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-050-write"
+          },
+          "sameReader": false
+        },
+        "work-051": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-051-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-051-write"
+          },
+          "sameReader": false
+        },
+        "work-052": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-052-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-052-write"
+          },
+          "sameReader": false
+        },
+        "work-053": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-053-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-053-write"
+          },
+          "sameReader": false
+        },
+        "work-054": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-054-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-054-write"
+          },
+          "sameReader": false
+        },
+        "work-055": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-055-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-055-write"
+          },
+          "sameReader": false
+        },
+        "work-056": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-056-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-056-write"
+          },
+          "sameReader": false
+        },
+        "work-057": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-057-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-057-write"
+          },
+          "sameReader": false
+        },
+        "work-058": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-058-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-058-write"
+          },
+          "sameReader": false
+        },
+        "work-059": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-059-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-059-write"
+          },
+          "sameReader": false
+        },
+        "work-060": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-060-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-060-write"
+          },
+          "sameReader": false
+        },
+        "work-061": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-061-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-061-write"
+          },
+          "sameReader": false
+        },
+        "work-062": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-062-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-062-write"
+          },
+          "sameReader": false
+        },
+        "work-063": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-063-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-063-write"
+          },
+          "sameReader": false
+        },
+        "work-064": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-064-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-064-write"
+          },
+          "sameReader": false
+        },
+        "work-065": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-065-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-065-write"
+          },
+          "sameReader": false
+        },
+        "work-066": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-066-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-066-write"
+          },
+          "sameReader": false
+        },
+        "work-067": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-067-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-067-write"
+          },
+          "sameReader": false
+        },
+        "work-068": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-068-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-068-write"
+          },
+          "sameReader": false
+        },
+        "work-069": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-069-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-069-write"
+          },
+          "sameReader": false
+        },
+        "work-070": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-070-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-070-write"
+          },
+          "sameReader": false
+        },
+        "work-071": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-071-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-071-write"
+          },
+          "sameReader": false
+        },
+        "work-072": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-072-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-072-write"
+          },
+          "sameReader": false
+        },
+        "work-073": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-073-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-073-write"
+          },
+          "sameReader": false
+        },
+        "work-074": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-074-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-074-write"
+          },
+          "sameReader": false
+        },
+        "work-075": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-075-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-075-write"
+          },
+          "sameReader": false
+        },
+        "work-076": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-076-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-076-write"
+          },
+          "sameReader": false
+        },
+        "work-077": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-077-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-077-write"
+          },
+          "sameReader": false
+        },
+        "work-078": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-078-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-078-write"
+          },
+          "sameReader": false
+        },
+        "work-079": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-079-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-079-write"
+          },
+          "sameReader": false
+        },
+        "work-080": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-080-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-080-write"
+          },
+          "sameReader": false
+        },
+        "work-081": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-081-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-081-write"
+          },
+          "sameReader": false
+        },
+        "work-082": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-082-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-082-write"
+          },
+          "sameReader": false
+        },
+        "work-083": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-083-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-083-write"
+          },
+          "sameReader": false
+        },
+        "work-084": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-084-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-084-write"
+          },
+          "sameReader": false
+        },
+        "work-085": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-085-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-085-write"
+          },
+          "sameReader": false
+        },
+        "work-086": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-086-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-086-write"
+          },
+          "sameReader": false
+        },
+        "work-087": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-087-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-087-write"
+          },
+          "sameReader": false
+        },
+        "work-088": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-088-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-088-write"
+          },
+          "sameReader": false
+        },
+        "work-089": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-089-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-089-write"
+          },
+          "sameReader": false
+        },
+        "work-090": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-090-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-090-write"
+          },
+          "sameReader": false
+        },
+        "work-091": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-091-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-091-write"
+          },
+          "sameReader": false
+        },
+        "work-092": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-092-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-092-write"
+          },
+          "sameReader": false
+        },
+        "work-093": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-093-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-093-write"
+          },
+          "sameReader": false
+        },
+        "work-094": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-094-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-094-write"
+          },
+          "sameReader": false
+        },
+        "work-095": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-095-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-095-write"
+          },
+          "sameReader": false
+        },
+        "work-096": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-096-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-096-write"
+          },
+          "sameReader": false
+        },
+        "work-097": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-097-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-097-write"
+          },
+          "sameReader": false
+        },
+        "work-098": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-098-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-098-write"
+          },
+          "sameReader": false
+        },
+        "work-099": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-099-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-099-write"
+          },
+          "sameReader": false
+        },
+        "work-100": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-100-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-100-write"
+          },
+          "sameReader": false
+        }
+      }
+    },
+    "replace": {
+      "readers": 240,
+      "providers": 20,
+      "values": {
+        "work-001": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-001-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-001-write"
+          },
+          "sameReader": false
+        },
+        "work-002": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-002-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-002-save"
+          },
+          "sameReader": false
+        },
+        "work-003": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-003-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-003-save"
+          },
+          "sameReader": false
+        },
+        "work-004": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-004-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-004-write"
+          },
+          "sameReader": false
+        },
+        "work-005": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-005-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-005-write"
+          },
+          "sameReader": false
+        },
+        "work-006": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-006-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-006-save"
+          },
+          "sameReader": false
+        },
+        "work-007": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-007-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-007-save"
+          },
+          "sameReader": false
+        },
+        "work-008": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-008-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-008-write"
+          },
+          "sameReader": false
+        },
+        "work-009": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-009-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-009-write"
+          },
+          "sameReader": false
+        },
+        "work-010": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-010-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-010-save"
+          },
+          "sameReader": false
+        },
+        "work-011": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-011-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-011-write"
+          },
+          "sameReader": false
+        },
+        "work-012": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-012-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-012-write"
+          },
+          "sameReader": false
+        },
+        "work-013": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-013-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-013-save"
+          },
+          "sameReader": false
+        },
+        "work-014": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-014-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-014-save"
+          },
+          "sameReader": false
+        },
+        "work-015": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-015-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-015-write"
+          },
+          "sameReader": false
+        },
+        "work-016": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-016-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-016-write"
+          },
+          "sameReader": false
+        },
+        "work-017": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-017-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-017-save"
+          },
+          "sameReader": false
+        },
+        "work-018": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-018-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-018-save"
+          },
+          "sameReader": false
+        },
+        "work-019": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-019-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-019-write"
+          },
+          "sameReader": false
+        },
+        "work-020": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-020-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-020-write"
+          },
+          "sameReader": false
+        },
+        "work-021": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-021-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-021-save"
+          },
+          "sameReader": false
+        },
+        "work-022": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-022-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-022-write"
+          },
+          "sameReader": false
+        },
+        "work-023": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-023-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-023-write"
+          },
+          "sameReader": false
+        },
+        "work-024": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-024-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-024-save"
+          },
+          "sameReader": false
+        },
+        "work-025": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-025-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-025-save"
+          },
+          "sameReader": false
+        },
+        "work-026": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-026-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-026-write"
+          },
+          "sameReader": false
+        },
+        "work-027": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-027-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-027-write"
+          },
+          "sameReader": false
+        },
+        "work-028": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-028-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-028-save"
+          },
+          "sameReader": false
+        },
+        "work-029": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-029-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-029-save"
+          },
+          "sameReader": false
+        },
+        "work-030": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-030-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-030-write"
+          },
+          "sameReader": false
+        },
+        "work-031": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-031-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-031-save"
+          },
+          "sameReader": false
+        },
+        "work-032": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-032-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-032-save"
+          },
+          "sameReader": false
+        },
+        "work-033": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-033-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-033-write"
+          },
+          "sameReader": false
+        },
+        "work-034": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-034-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-034-write"
+          },
+          "sameReader": false
+        },
+        "work-035": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-035-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-035-save"
+          },
+          "sameReader": false
+        },
+        "work-036": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-036-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-036-save"
+          },
+          "sameReader": false
+        },
+        "work-037": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-037-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-037-write"
+          },
+          "sameReader": false
+        },
+        "work-038": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-038-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-038-write"
+          },
+          "sameReader": false
+        },
+        "work-039": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-039-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-039-save"
+          },
+          "sameReader": false
+        },
+        "work-040": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-040-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-040-save"
+          },
+          "sameReader": false
+        },
+        "work-041": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-041-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-041-write"
+          },
+          "sameReader": false
+        },
+        "work-042": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-042-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-042-save"
+          },
+          "sameReader": false
+        },
+        "work-043": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-043-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-043-save"
+          },
+          "sameReader": false
+        },
+        "work-044": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-044-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-044-write"
+          },
+          "sameReader": false
+        },
+        "work-045": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-045-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-045-write"
+          },
+          "sameReader": false
+        },
+        "work-046": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-046-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-046-save"
+          },
+          "sameReader": false
+        },
+        "work-047": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-047-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-047-save"
+          },
+          "sameReader": false
+        },
+        "work-048": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-048-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-048-write"
+          },
+          "sameReader": false
+        },
+        "work-049": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-049-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-049-write"
+          },
+          "sameReader": false
+        },
+        "work-050": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-050-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-050-save"
+          },
+          "sameReader": false
+        },
+        "work-051": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-051-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-051-write"
+          },
+          "sameReader": false
+        },
+        "work-052": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-052-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-052-write"
+          },
+          "sameReader": false
+        },
+        "work-053": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-053-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-053-save"
+          },
+          "sameReader": false
+        },
+        "work-054": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-054-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-054-save"
+          },
+          "sameReader": false
+        },
+        "work-055": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-055-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-055-write"
+          },
+          "sameReader": false
+        },
+        "work-056": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-056-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-056-write"
+          },
+          "sameReader": false
+        },
+        "work-057": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-057-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-057-save"
+          },
+          "sameReader": false
+        },
+        "work-058": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-058-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-058-save"
+          },
+          "sameReader": false
+        },
+        "work-059": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-059-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-059-write"
+          },
+          "sameReader": false
+        },
+        "work-060": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-060-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-060-write"
+          },
+          "sameReader": false
+        },
+        "work-061": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-061-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-061-save"
+          },
+          "sameReader": false
+        },
+        "work-062": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-062-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-062-write"
+          },
+          "sameReader": false
+        },
+        "work-063": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-063-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-063-write"
+          },
+          "sameReader": false
+        },
+        "work-064": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-064-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-064-save"
+          },
+          "sameReader": false
+        },
+        "work-065": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-065-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-065-save"
+          },
+          "sameReader": false
+        },
+        "work-066": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-066-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-066-write"
+          },
+          "sameReader": false
+        },
+        "work-067": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-067-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-067-write"
+          },
+          "sameReader": false
+        },
+        "work-068": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-068-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-068-save"
+          },
+          "sameReader": false
+        },
+        "work-069": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-069-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-069-save"
+          },
+          "sameReader": false
+        },
+        "work-070": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-070-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-070-write"
+          },
+          "sameReader": false
+        },
+        "work-071": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-071-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-071-save"
+          },
+          "sameReader": false
+        },
+        "work-072": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-072-write"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-072-save"
+          },
+          "sameReader": false
+        },
+        "work-073": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-073-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-073-write"
+          },
+          "sameReader": false
+        },
+        "work-074": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-074-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-074-write"
+          },
+          "sameReader": false
+        },
+        "work-075": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-075-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-075-save"
+          },
+          "sameReader": false
+        },
+        "work-076": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-076-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-076-save"
+          },
+          "sameReader": false
+        },
+        "work-077": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-077-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-077-write"
+          },
+          "sameReader": false
+        },
+        "work-078": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-078-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-078-write"
+          },
+          "sameReader": false
+        },
+        "work-079": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-079-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-079-save"
+          },
+          "sameReader": false
+        },
+        "work-080": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-080-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-080-save"
+          },
+          "sameReader": false
+        },
+        "work-081": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-081-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-081-write"
+          },
+          "sameReader": false
+        },
+        "work-082": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-082-write"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-082-save"
+          },
+          "sameReader": false
+        },
+        "work-083": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-083-write"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-083-save"
+          },
+          "sameReader": false
+        },
+        "work-084": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-084-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-084-write"
+          },
+          "sameReader": false
+        },
+        "work-085": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-085-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-085-write"
+          },
+          "sameReader": false
+        },
+        "work-086": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-086-write"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-086-save"
+          },
+          "sameReader": false
+        },
+        "work-087": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-087-write"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-087-save"
+          },
+          "sameReader": false
+        },
+        "work-088": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-088-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-088-write"
+          },
+          "sameReader": false
+        },
+        "work-089": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-089-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-089-write"
+          },
+          "sameReader": false
+        },
+        "work-090": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-090-write"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-090-save"
+          },
+          "sameReader": false
+        },
+        "work-091": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-091-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-091-write"
+          },
+          "sameReader": false
+        },
+        "work-092": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-092-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-092-write"
+          },
+          "sameReader": false
+        },
+        "work-093": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-093-write"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-093-save"
+          },
+          "sameReader": false
+        },
+        "work-094": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-094-write"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-094-save"
+          },
+          "sameReader": false
+        },
+        "work-095": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-095-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-095-write"
+          },
+          "sameReader": false
+        },
+        "work-096": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-096-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-096-write"
+          },
+          "sameReader": false
+        },
+        "work-097": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-097-write"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-097-save"
+          },
+          "sameReader": false
+        },
+        "work-098": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-098-write"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-098-save"
+          },
+          "sameReader": false
+        },
+        "work-099": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-099-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-099-write"
+          },
+          "sameReader": false
+        },
+        "work-100": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-100-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-100-write"
+          },
+          "sameReader": false
+        }
+      }
+    },
+    "refresh": {
+      "readers": 240,
+      "providers": 20,
+      "values": {
+        "work-001": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-001-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-001-save"
+          },
+          "sameReader": false
+        },
+        "work-002": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-002-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-002-save"
+          },
+          "sameReader": false
+        },
+        "work-003": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-003-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-003-save"
+          },
+          "sameReader": false
+        },
+        "work-004": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-004-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-004-save"
+          },
+          "sameReader": false
+        },
+        "work-005": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-005-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-005-save"
+          },
+          "sameReader": false
+        },
+        "work-006": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-006-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-006-save"
+          },
+          "sameReader": false
+        },
+        "work-007": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-007-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-007-save"
+          },
+          "sameReader": false
+        },
+        "work-008": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-008-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-008-save"
+          },
+          "sameReader": false
+        },
+        "work-009": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-009-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-009-save"
+          },
+          "sameReader": false
+        },
+        "work-010": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-010-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-010-save"
+          },
+          "sameReader": false
+        },
+        "work-011": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-011-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-011-save"
+          },
+          "sameReader": false
+        },
+        "work-012": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-012-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-012-save"
+          },
+          "sameReader": false
+        },
+        "work-013": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-013-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-013-save"
+          },
+          "sameReader": false
+        },
+        "work-014": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-014-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-014-save"
+          },
+          "sameReader": false
+        },
+        "work-015": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-015-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-015-save"
+          },
+          "sameReader": false
+        },
+        "work-016": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-016-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-016-save"
+          },
+          "sameReader": false
+        },
+        "work-017": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-017-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-017-save"
+          },
+          "sameReader": false
+        },
+        "work-018": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-018-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-018-save"
+          },
+          "sameReader": false
+        },
+        "work-019": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-019-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-019-save"
+          },
+          "sameReader": false
+        },
+        "work-020": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-020-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-020-save"
+          },
+          "sameReader": false
+        },
+        "work-021": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-021-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-021-save"
+          },
+          "sameReader": false
+        },
+        "work-022": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-022-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-022-save"
+          },
+          "sameReader": false
+        },
+        "work-023": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-023-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-023-save"
+          },
+          "sameReader": false
+        },
+        "work-024": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-024-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-024-save"
+          },
+          "sameReader": false
+        },
+        "work-025": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-025-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-025-save"
+          },
+          "sameReader": false
+        },
+        "work-026": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-026-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-026-save"
+          },
+          "sameReader": false
+        },
+        "work-027": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-027-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-027-save"
+          },
+          "sameReader": false
+        },
+        "work-028": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-028-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-028-save"
+          },
+          "sameReader": false
+        },
+        "work-029": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-029-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-029-save"
+          },
+          "sameReader": false
+        },
+        "work-030": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-030-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-030-save"
+          },
+          "sameReader": false
+        },
+        "work-031": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-031-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-031-save"
+          },
+          "sameReader": false
+        },
+        "work-032": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-032-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-032-save"
+          },
+          "sameReader": false
+        },
+        "work-033": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-033-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-033-save"
+          },
+          "sameReader": false
+        },
+        "work-034": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-034-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-034-save"
+          },
+          "sameReader": false
+        },
+        "work-035": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-035-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-035-save"
+          },
+          "sameReader": false
+        },
+        "work-036": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-036-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-036-save"
+          },
+          "sameReader": false
+        },
+        "work-037": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-037-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-037-save"
+          },
+          "sameReader": false
+        },
+        "work-038": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-038-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-038-save"
+          },
+          "sameReader": false
+        },
+        "work-039": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-039-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-039-save"
+          },
+          "sameReader": false
+        },
+        "work-040": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-040-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-040-save"
+          },
+          "sameReader": false
+        },
+        "work-041": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-041-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-041-save"
+          },
+          "sameReader": false
+        },
+        "work-042": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-042-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-042-save"
+          },
+          "sameReader": false
+        },
+        "work-043": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-043-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-043-save"
+          },
+          "sameReader": false
+        },
+        "work-044": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-044-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-044-save"
+          },
+          "sameReader": false
+        },
+        "work-045": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-045-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-045-save"
+          },
+          "sameReader": false
+        },
+        "work-046": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-046-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-046-save"
+          },
+          "sameReader": false
+        },
+        "work-047": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-047-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-047-save"
+          },
+          "sameReader": false
+        },
+        "work-048": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-048-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-048-save"
+          },
+          "sameReader": false
+        },
+        "work-049": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-049-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-049-save"
+          },
+          "sameReader": false
+        },
+        "work-050": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-050-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-050-save"
+          },
+          "sameReader": false
+        },
+        "work-051": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-051-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-051-save"
+          },
+          "sameReader": false
+        },
+        "work-052": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-052-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-052-save"
+          },
+          "sameReader": false
+        },
+        "work-053": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-053-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-053-save"
+          },
+          "sameReader": false
+        },
+        "work-054": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-054-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-054-save"
+          },
+          "sameReader": false
+        },
+        "work-055": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-055-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-055-save"
+          },
+          "sameReader": false
+        },
+        "work-056": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-056-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-056-save"
+          },
+          "sameReader": false
+        },
+        "work-057": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-057-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-057-save"
+          },
+          "sameReader": false
+        },
+        "work-058": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-058-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-058-save"
+          },
+          "sameReader": false
+        },
+        "work-059": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-059-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-059-save"
+          },
+          "sameReader": false
+        },
+        "work-060": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-060-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-060-save"
+          },
+          "sameReader": false
+        },
+        "work-061": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-061-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-061-save"
+          },
+          "sameReader": false
+        },
+        "work-062": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-062-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-062-save"
+          },
+          "sameReader": false
+        },
+        "work-063": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-063-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-063-save"
+          },
+          "sameReader": false
+        },
+        "work-064": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-064-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-064-save"
+          },
+          "sameReader": false
+        },
+        "work-065": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-065-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-065-save"
+          },
+          "sameReader": false
+        },
+        "work-066": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-066-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-066-save"
+          },
+          "sameReader": false
+        },
+        "work-067": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-067-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-067-save"
+          },
+          "sameReader": false
+        },
+        "work-068": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-068-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-068-save"
+          },
+          "sameReader": false
+        },
+        "work-069": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-069-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-069-save"
+          },
+          "sameReader": false
+        },
+        "work-070": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-070-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-070-save"
+          },
+          "sameReader": false
+        },
+        "work-071": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-071-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-071-save"
+          },
+          "sameReader": false
+        },
+        "work-072": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-072-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-072-save"
+          },
+          "sameReader": false
+        },
+        "work-073": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-073-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-073-save"
+          },
+          "sameReader": false
+        },
+        "work-074": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-074-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-074-save"
+          },
+          "sameReader": false
+        },
+        "work-075": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-075-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-075-save"
+          },
+          "sameReader": false
+        },
+        "work-076": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-076-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-076-save"
+          },
+          "sameReader": false
+        },
+        "work-077": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-077-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-077-save"
+          },
+          "sameReader": false
+        },
+        "work-078": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-078-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-078-save"
+          },
+          "sameReader": false
+        },
+        "work-079": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-079-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-079-save"
+          },
+          "sameReader": false
+        },
+        "work-080": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-080-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-080-save"
+          },
+          "sameReader": false
+        },
+        "work-081": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-081-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-081-save"
+          },
+          "sameReader": false
+        },
+        "work-082": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-082-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-082-save"
+          },
+          "sameReader": false
+        },
+        "work-083": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-083-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-083-save"
+          },
+          "sameReader": false
+        },
+        "work-084": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-084-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-084-save"
+          },
+          "sameReader": false
+        },
+        "work-085": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-085-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-085-save"
+          },
+          "sameReader": false
+        },
+        "work-086": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-086-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-086-save"
+          },
+          "sameReader": false
+        },
+        "work-087": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-087-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-087-save"
+          },
+          "sameReader": false
+        },
+        "work-088": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-088-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-088-save"
+          },
+          "sameReader": false
+        },
+        "work-089": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-089-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-089-save"
+          },
+          "sameReader": false
+        },
+        "work-090": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-090-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-090-save"
+          },
+          "sameReader": false
+        },
+        "work-091": {
+          "lib": {
+            "own": "provider@1.0.100",
+            "peer": "provider@1.0.100",
+            "edit": "work-091-save"
+          },
+          "binding": {
+            "own": "provider@1.0.209",
+            "peer": "provider@1.0.209",
+            "edit": "work-091-save"
+          },
+          "sameReader": false
+        },
+        "work-092": {
+          "lib": {
+            "own": "provider@1.0.101",
+            "peer": "provider@1.0.101",
+            "edit": "work-092-save"
+          },
+          "binding": {
+            "own": "provider@1.0.200",
+            "peer": "provider@1.0.200",
+            "edit": "work-092-save"
+          },
+          "sameReader": false
+        },
+        "work-093": {
+          "lib": {
+            "own": "provider@1.0.102",
+            "peer": "provider@1.0.102",
+            "edit": "work-093-save"
+          },
+          "binding": {
+            "own": "provider@1.0.201",
+            "peer": "provider@1.0.201",
+            "edit": "work-093-save"
+          },
+          "sameReader": false
+        },
+        "work-094": {
+          "lib": {
+            "own": "provider@1.0.103",
+            "peer": "provider@1.0.103",
+            "edit": "work-094-save"
+          },
+          "binding": {
+            "own": "provider@1.0.202",
+            "peer": "provider@1.0.202",
+            "edit": "work-094-save"
+          },
+          "sameReader": false
+        },
+        "work-095": {
+          "lib": {
+            "own": "provider@1.0.104",
+            "peer": "provider@1.0.104",
+            "edit": "work-095-save"
+          },
+          "binding": {
+            "own": "provider@1.0.203",
+            "peer": "provider@1.0.203",
+            "edit": "work-095-save"
+          },
+          "sameReader": false
+        },
+        "work-096": {
+          "lib": {
+            "own": "provider@1.0.105",
+            "peer": "provider@1.0.105",
+            "edit": "work-096-save"
+          },
+          "binding": {
+            "own": "provider@1.0.204",
+            "peer": "provider@1.0.204",
+            "edit": "work-096-save"
+          },
+          "sameReader": false
+        },
+        "work-097": {
+          "lib": {
+            "own": "provider@1.0.106",
+            "peer": "provider@1.0.106",
+            "edit": "work-097-save"
+          },
+          "binding": {
+            "own": "provider@1.0.205",
+            "peer": "provider@1.0.205",
+            "edit": "work-097-save"
+          },
+          "sameReader": false
+        },
+        "work-098": {
+          "lib": {
+            "own": "provider@1.0.107",
+            "peer": "provider@1.0.107",
+            "edit": "work-098-save"
+          },
+          "binding": {
+            "own": "provider@1.0.206",
+            "peer": "provider@1.0.206",
+            "edit": "work-098-save"
+          },
+          "sameReader": false
+        },
+        "work-099": {
+          "lib": {
+            "own": "provider@1.0.108",
+            "peer": "provider@1.0.108",
+            "edit": "work-099-save"
+          },
+          "binding": {
+            "own": "provider@1.0.207",
+            "peer": "provider@1.0.207",
+            "edit": "work-099-save"
+          },
+          "sameReader": false
+        },
+        "work-100": {
+          "lib": {
+            "own": "provider@1.0.109",
+            "peer": "provider@1.0.109",
+            "edit": "work-100-save"
+          },
+          "binding": {
+            "own": "provider@1.0.208",
+            "peer": "provider@1.0.208",
+            "edit": "work-100-save"
+          },
+          "sameReader": false
+        }
+      }
+    }
+  }
+}

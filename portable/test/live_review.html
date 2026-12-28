@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Clot · Live workspaces</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#faf9f6,#191a1b);
+  --ink: light-dark(#202527,#f4f4ee);
+  --quiet: light-dark(#515b60,#bbbfc5);
+  --line: light-dark(#d9dbd8,#45474b);
+  --lib: light-dark(#126156,#8de4d2);
+  --binding: light-dark(#604a99,#ccbdff);
+  --hot: light-dark(#a63216,#ffae90);
+  --mono: ui-monospace,"SF Mono",Menlo,monospace;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 15px/1.45 system-ui,sans-serif; font-variant-numeric: tabular-nums }
+main { width: min(1180px,94%); margin: 0 auto; padding: 32px 0 50px }
+p,h1,h2,dd { margin: 0 }
+h1 { font: 500 clamp(36px,5.3vw,67px)/1.06 Georgia,serif; letter-spacing: -.035em; margin: 22px 0 14px }
+h2 { font-size: 20px; line-height: 1.25; letter-spacing: -.025em; font-weight: 610 }
+header > p { max-width: 79ch; font-size: 17px }
+small,.note,dt,footer { font-size: 13px; color: var(--quiet); font-weight: 400 }
+code,button,dd,.number { font: 13px/1.45 var(--mono); overflow-wrap: anywhere }
+strong { font-weight: 630 }
+.cap { font: 600 12px var(--mono); text-transform: uppercase; letter-spacing: .09em; color: var(--hot) }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; justify-content: space-between }
+.panel,details,footer { border-top: 1px solid var(--line); padding-top: 20px; margin-top: 26px }
+.panel { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); gap: 4% }
+.panel > * { min-width: 0 }
+#choices { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: 4px; margin-top: 15px }
+#choices button { border: 0; border-radius: 4px; font-size: 12px; min-height: 32px; padding: 0; color: var(--owner); background: color-mix(in srgb,var(--owner) 11%,transparent) }
+#quick { display: none }
+.lib { --owner: var(--lib) }
+.binding { --owner: var(--binding) }
+#choices button:hover { background: color-mix(in srgb,var(--owner) 25%,transparent) }
+#choices [aria-pressed=true] { color: var(--paper); background: var(--ink); font-weight: bold; text-decoration: underline; text-underline-offset: 2px }
+.legend { display: flex; gap: 5px 18px; flex-wrap: wrap; margin-top: 10px; font-size: 13px; color: var(--quiet) }
+.legend b { color: var(--owner); font-weight: 600 }
+#current { font: 600 21px var(--mono) }
+#identity { font: 13px var(--mono) }
+table { width: 100%; text-align: left; border-collapse: collapse; margin: 13px 0 }
+th,td { padding: 12px 6px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-size: 14px; font-weight: 540 }
+thead th { font-size: 13px; color: var(--quiet) }
+#readings { table-layout: fixed }
+#readings th:first-child { width: 22% }
+#readings th:last-child { width: 15% }
+#readings thead b { display: block; color: var(--owner); font: 600 14px var(--mono) }
+#readings td { font: 13px/1.5 var(--mono); overflow-wrap: anywhere }
+.held { color: var(--lib) }
+.stale,#explain strong { color: var(--hot); font-weight: 600 }
+.stale small { display: block; color: inherit; font: 12px/1.45 system-ui,sans-serif }
+#explain { font-size: 15px; max-width: 66ch; margin: 17px 0 }
+details { padding-top: 15px }
+summary { font-weight: 600 }
+dl { margin: 16px 0 0; display: grid; grid-template-columns: minmax(105px,18%) minmax(0,1fr); gap: 9px 16px }
+#times td { text-align: right; font: 13px var(--mono) }
+#times thead th + th { text-align: right }
+footer { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 32px }
+@media (max-width: 990px) {
+  .panel,footer { grid-template-columns: minmax(0,1fr); gap: 26px }
+  #choices { grid-template-columns: repeat(20,minmax(0,1fr)) }
+}
+@media (max-width: 765px) { #choices { grid-template-columns: repeat(10,minmax(0,1fr)) } }
+@media (pointer:coarse) { #choices button { min-height: 44px } }
+@media (max-width: 510px) {
+  main { padding-top: 20px }
+  #choices,.legend { display: none }
+  #quick { display: block; font: 16px var(--mono); padding: 8px; width: 100%; margin-top: 12px }
+  #readings td,#readings th,#times td,#times th,#readings thead b { font-size: 12px; overflow-wrap: anywhere }
+  #readings th:first-child { width: 24% }
+  #readings th:last-child { width: 14% }
+  dl { grid-template-columns: minmax(0,1fr); gap: 3px }
+  dt { margin-top: 7px }
+  #times td small { display: block; font-size: 11px }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="row"><span class="cap">Clot &nbsp; / &nbsp; Workspace study</span><span class="note" id="host"></span></div>
+  <h1>One edit, two peer contexts.</h1>
+  <p>Each branch has its own pnpm lock and its own editable reader. See which version Node loaded after a write, a file replacement and a refresh. All 100 frozen apps kept the original source.</p>
+</header>
+<div class="panel">
+  <section>
+    <div class="row"><h2>100 Git worktrees</h2><small>Choose a branch</small></div>
+    <select id="quick" aria-label="Worktree"></select>
+    <div id="choices" role="group" aria-label="Worktree"></div>
+    <div class="legend"><span>Direct link in</span><b class="lib">lib</b><b class="binding">binding</b><span>Underlined = selected</span></div>
+  </section>
+  <section aria-live="polite" aria-atomic="true">
+    <div class="row"><h2 id="current"></h2><span class="note" id="identity"></span></div>
+    <table id="readings" aria-label="Fresh Node loads for each edit">
+      <thead><tr><th>Action</th><th class="lib" id="lib"></th><th class="binding" id="binding"></th><th>CI<br>both</th></tr></thead>
+      <tbody id="events"></tbody>
+    </table>
+    <p id="explain"></p>
+    <p class="note">A new Node process read every branch in both orders. Each live reader resolved the provider above its column. CI used the same providers and the original reader.</p>
+  </section>
+</div>
+<details>
+  <summary>Git, pnpm and Nix identities for <span id="choice"></span></summary>
+  <dl id="records"></dl>
+</details>
+<details>
+  <summary>Refresh times on the Mac</summary>
+  <table id="times">
+    <thead><tr><th>Requested work</th><th>Retained</th><th>Forced Nix verification</th></tr></thead>
+    <tbody id="durations"></tbody>
+  </table>
+  <p class="note">Elapsed milliseconds, median and range over eight interleaved pairs. Atomic saves replaced files with identical bytes. Both routes checked the same target paths. Forced verification also asked Nix to check the closures. No timed call built a derivation.</p>
+</details>
+<footer>
+  <p id="rebuild"></p>
+  <p id="workers"></p>
+</footer>
+</main>
+<script type="application/json" id="data">__CLOT_LIVE__</script>
+<script>
+"use strict"
+const byId = id => document.getElementById(id)
+const {cases, observed, timing, platform, rebuilt, isolated} = JSON.parse(byId("data").textContent)
+const el = (tag, text) => {
+  const node = document.createElement(tag)
+  node.textContent = text
+  return node
+}
+byId("host").textContent = "Apple Silicon  ·  pnpm " + platform.pnpm + "  ·  Node " + platform.node + "  ·  Nix " + platform.nix
+const actions = {base:"Installed",write:"In-place write",replace:"Atomic save",refresh:"Refreshed"}
+const rows = {unchanged:"Check 100",single:"Refresh one named checkout",one:"Check 100, refresh one",all:"Refresh all 100"}
+const owners = ["lib","binding"]
+const controls = new Map()
+function select(key) {
+  const item = cases[key]
+  const direct = item.anchor
+  const injected = direct === "lib" ? "binding" : "lib"
+  for (const [id, btn] of controls) btn.setAttribute("aria-pressed", String(id === key))
+  byId("quick").value = key
+  byId("current").textContent = byId("choice").textContent = key
+  byId("identity").textContent = "Git " + item.head.slice(0,10) + "  ·  Lock " + item.lock.slice(0,10)
+  for (const id of owners) {
+    const provider = observed.base.values[key][id].peer.split("@")[1]
+    byId(id).replaceChildren(el("b",id),el("div",id === direct ? "Direct link" : "Injected"),el("code", provider))
+  }
+  const events = byId("events")
+  events.replaceChildren()
+  for (const [step,label] of Object.entries(actions)) {
+    const event = document.createElement("tr")
+    event.append(el("th",label))
+    for (const owner of owners) {
+      const cell = el("td",observed[step].values[key][owner].edit)
+      if (step === "replace" && owner === injected) {
+        cell.className = "stale"
+        cell.append(el("small","Previous file"))
+      }
+      event.append(cell)
+    }
+    const ci = el("td",observed.base.values[key].lib.edit)
+    ci.className = "held"
+    event.append(ci)
+    events.append(event)
+  }
+  byId("explain").replaceChildren(el("strong","After the atomic save, "), direct + " picked up the new file immediately. " +
+    injected + " held the previous file until ", el("code","clot install --live"), " refreshed its hardlink.")
+  const list = byId("records")
+  list.replaceChildren()
+  for (const [label,value] of [
+    ["Git commit",item.head],["pnpm lock SHA-256",item.lock],["Live root",item.live.root],["Frozen root",item.frozen.root],
+    ["lib provider",item.outputs["pin-lib"]],["binding provider",item.outputs["pin-binding"]],
+    ["Live closure SHA-256",item.live.closure_sha256],["CI closure SHA-256",item.frozen.closure_sha256]]) {
+    list.append(el("dt",label), el("dd",value))
+  }
+}
+for (const [key, item] of Object.entries(cases)) {
+  const button = el("button",key.slice(-3))
+  button.type = "button"
+  button.className = item.anchor
+  button.setAttribute("aria-label",key + ", direct in " + item.anchor)
+  button.addEventListener("click", () => select(key))
+  const option = el("option",key + "  ·  direct in " + item.anchor)
+  option.value = key
+  byId("quick").append(option)
+  controls.set(key,button)
+  byId("choices").append(button)
+}
+byId("quick").addEventListener("change", event => select(event.target.value))
+select("work-001")
+for (const [name,label] of Object.entries(rows)) {
+  const row = document.createElement("tr")
+  row.append(el("th",label))
+  for (const arm of ["tracked","nix"]) {
+    const t = timing[name][arm]
+    const td = el("td",t.median.toFixed(1))
+    td.append(el("small","  [" + t.minimum.toFixed(1) + "–" + t.maximum.toFixed(1) + "]"))
+    row.append(td)
+  }
+  byId("durations").append(row)
+}
+byId("rebuild").textContent = "In a disposable store, removing the live views left " + rebuilt.afterLive +
+  " outputs. All frozen apps still ran. After collecting those outputs too, the reverse build reproduced all " +
+  rebuilt.before + " paths and NAR hashes."
+byId("workers").textContent = "A shared CommonJS cache reused " + isolated.sharedCacheHits + " of " + isolated.loads +
+  " provider loads. Separate Node workers saw " + isolated.workerCacheHits +
+  " cross-app cache hits on the same " + isolated.paths + " immutable provider paths."
+</script>
+</body>
+</html>

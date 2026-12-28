@@ -1,0 +1,34 @@
+namespace combine
+
+priv fn read(path: str) -> str needs { std.sys.Fs }
+    fails { ledger.Invalid, std.sys.IoError, std.Malformed } {
+    let info = std.sys.Fs.stat(path)?
+    if !(info.kind is .File) || info.len == 0 || info.len > 4096 {
+        fail ledger.Invalid { reason: "expected a regular clot.lock of at most 4096 bytes" }
+    }
+    std.sys.Fs.read_text(path)?
+}
+
+priv fn run(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio }
+    fails { ledger.Invalid, std.sys.IoError, std.Malformed } {
+    if args.len() != 3 || args[0] != "merge" {
+        fail ledger.Invalid { reason: "expected merge LEFT RIGHT" }
+    }
+    std.sys.Stdio.write_out(ledger.merge(read(args[1])?, read(args[2])?)?)?
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run(std.os.args()) catch {
+            ledger.Invalid { reason } => {
+                std.sys.Stdio.eprintln("clot: $reason")
+                return 2
+            },
+            _ => {
+                std.sys.Stdio.eprintln("clot: could not read or write lock")
+                return 1
+            }
+        }
+        0
+    }
+}

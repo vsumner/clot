@@ -1,0 +1,7 @@
+/.clot/
+/result
+/node_modules/
+__pycache__/
+/pkg
+/.lab/portable/
+/.lab/depth/

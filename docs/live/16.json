@@ -1,0 +1,885 @@
+{
+  "schema": 1,
+  "source": {
+    "head": "e47f7ea2897e3913eae43926a1e750447c44e7f1",
+    "dirty": false
+  },
+  "cli": "/nix/store/8r8zxblc7q7gyxaxk2mdqrhlwh0625an-clot-portable/bin/clot",
+  "size": 16,
+  "start": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      1.84521484375,
+      1.9169921875,
+      1.9814453125
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "end": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      2.5634765625,
+      2.0673828125,
+      2.03369140625
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "preparationMs": 862.28,
+  "references": {
+    "base": {
+      "readers": 32,
+      "providers": 32,
+      "digest": "decaa1d3463d49410ca7db0569646a17cdae17b947eb624f87f462bee28ec1c3"
+    },
+    "write": {
+      "readers": 32,
+      "providers": 32,
+      "digest": "0eb2b9625ea038ef55290bcb491145f05239598c1e580defaec9951b415f0a85"
+    },
+    "replace": {
+      "readers": 32,
+      "providers": 32,
+      "digest": "fcf3c29ef1c734fd445b0e76d066d8b955725ad25c234a1a23eaaf096367d303"
+    },
+    "refresh": {
+      "readers": 32,
+      "providers": 32,
+      "digest": "89c82a6f050e78bd1c0716b1240464cc4169c528728b1dd670cf98d6d6604703"
+    }
+  },
+  "observed": {
+    "base": {
+      "live": {
+        "readers": 32,
+        "providers": 20,
+        "digest": "decaa1d3463d49410ca7db0569646a17cdae17b947eb624f87f462bee28ec1c3"
+      },
+      "frozen": {
+        "readers": 29,
+        "providers": 20,
+        "digest": "decaa1d3463d49410ca7db0569646a17cdae17b947eb624f87f462bee28ec1c3"
+      }
+    },
+    "write": {
+      "live": {
+        "readers": 32,
+        "providers": 20,
+        "digest": "0eb2b9625ea038ef55290bcb491145f05239598c1e580defaec9951b415f0a85"
+      },
+      "frozen": {
+        "readers": 29,
+        "providers": 20,
+        "digest": "decaa1d3463d49410ca7db0569646a17cdae17b947eb624f87f462bee28ec1c3"
+      }
+    },
+    "replace": {
+      "live": {
+        "readers": 32,
+        "providers": 20,
+        "digest": "fcf3c29ef1c734fd445b0e76d066d8b955725ad25c234a1a23eaaf096367d303"
+      },
+      "frozen": {
+        "readers": 29,
+        "providers": 20,
+        "digest": "decaa1d3463d49410ca7db0569646a17cdae17b947eb624f87f462bee28ec1c3"
+      }
+    },
+    "refresh": {
+      "live": {
+        "readers": 32,
+        "providers": 20,
+        "digest": "89c82a6f050e78bd1c0716b1240464cc4169c528728b1dd670cf98d6d6604703"
+      },
+      "frozen": {
+        "readers": 29,
+        "providers": 20,
+        "digest": "decaa1d3463d49410ca7db0569646a17cdae17b947eb624f87f462bee28ec1c3"
+      }
+    }
+  },
+  "counts": {
+    "app": 16,
+    "binding": 16,
+    "ctx-binding": 9,
+    "ctx-lib": 6,
+    "lib": 13,
+    "pin-binding": 10,
+    "pin-lib": 10,
+    "reader": 14,
+    "root": 16
+  },
+  "cases": {
+    "work-001": {
+      "head": "33aa1ccca26b2b2d8f5fd9a4f3cfde5c11a724e5",
+      "tree": "c93a2a6d2a4c7da271c2d59d16e630d920bc8608",
+      "lock": "b7a5f90453579612592065e76be7e01ff612ce9fc2b02fe24af0e365850e3110",
+      "patch": [
+        100,
+        200
+      ],
+      "anchor": "lib",
+      "observed": "d19c64cddb457465783345225b82ed9722aee6f7d9bb29c36b43cdb98fd04e01",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "fce69b4dabb11041ef2e128dc7b77def5671494f04099d64facd3f31e232b3b5",
+        "plan_sha256": "fce69b4dabb11041ef2e128dc7b77def5671494f04099d64facd3f31e232b3b5",
+        "drv": "hzsbbk79zgs6ljvzfawp8jyc5p76nnid-clot-zones-tree.drv",
+        "root": "1wk555ajwvk089r5mfqhhdv1vm6zba7z-clot-zones-tree",
+        "closure_sha256": "0ed6d4e38818acc8eebce0b41fb60697cfd80b8a8725a1f32c32214041a4d0f0"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "e51d527869a3af5516baee3f1c9628294fa9998d319bd760dd3392c38f2f3dcf",
+        "plan_sha256": "e51d527869a3af5516baee3f1c9628294fa9998d319bd760dd3392c38f2f3dcf",
+        "drv": "nydqc7j6wjha7y3bcplj0iig6p4dq3hi-clot-zones-tree.drv",
+        "root": "hj4y54caim47s3aypv59khf0kr0xyqrl-clot-zones-tree",
+        "closure_sha256": "a99ae8a0d46c036470e229ed75af5ee5a1d84d720af1f791a3a7b97134da6c13"
+      },
+      "outputs": {
+        "root": "/nix/store/hj4y54caim47s3aypv59khf0kr0xyqrl-clot-zones-tree",
+        "app": "/nix/store/cd99rmgckcyf6lh3ky6mvv5xs48xv1zy-clot-zone-app",
+        "binding": "/nix/store/ccg037vpz3yp6vaf0s63nvl6pq0sgyjs-clot-zone-binding",
+        "pin-binding": "/nix/store/jv2pzw6k64lzb41xiwkn9hzy0b98y1z6-clot-pin-binding-provider-1.0.200",
+        "ctx-binding": "/nix/store/rgc13gajkr8alfz61cdjcrdhaayvjjxd-clot-zone-ctx-binding",
+        "lib": "/nix/store/idw0mjhsy4g8pyaz13i34pvkn7p4ifk8-clot-zone-lib",
+        "pin-lib": "/nix/store/nd99cqakkbp0dngfkkc3w13fjqmjbsva-clot-pin-lib-provider-1.0.100",
+        "reader": "/nix/store/qmybcmvqydfw3saxpbxr2h5f43rb1qfm-clot-zone-reader"
+      },
+      "edited": "3ed61b6db73faa5214bf5006ef470bb36539f9987a27f1ea285dbf7842e6df2f"
+    },
+    "work-002": {
+      "head": "4eb1df86f21e3ddaa6d6ba387bf887651c5eb68a",
+      "tree": "9e21e30b9b32e846ebad8bebb05c4201bd64ecb2",
+      "lock": "dacccb5b457283be91d20f3199193f51bfcc8de8dcd02320b4d41efb1518d377",
+      "patch": [
+        101,
+        201
+      ],
+      "anchor": "binding",
+      "observed": "33c181d0d022e1ce743a9b67b4e6856ea339e922bac2bb32c0e0f8669c5c75c9",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "a3c8c361dfde5ba2b7ddcb77ebd6af7fd9b16497fd90df4318aee67e4a096e38",
+        "plan_sha256": "a3c8c361dfde5ba2b7ddcb77ebd6af7fd9b16497fd90df4318aee67e4a096e38",
+        "drv": "ln4zr69kvi7g7qj56g92whajvqnrz6wv-clot-zones-tree.drv",
+        "root": "51annnysvjpasg9k30d1j7pyji6hldf8-clot-zones-tree",
+        "closure_sha256": "b9292a4c8414d48d21a4be4a1a6a6085c831086c289c7a568b0a78f258c332bc"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "24efab1a275a1fdb002b30ffbb8ff88d09d351f991a9a74fac4590848373637b",
+        "plan_sha256": "24efab1a275a1fdb002b30ffbb8ff88d09d351f991a9a74fac4590848373637b",
+        "drv": "8gj73habjk9nxpsv34m5zj70mw15jm08-clot-zones-tree.drv",
+        "root": "llsm39qlz73q3x398n6fd0cnq80ac187-clot-zones-tree",
+        "closure_sha256": "9a4e45f6bd5a4f3a329ae06af99015722465a00dfc3175532001382438eeea4e"
+      },
+      "outputs": {
+        "root": "/nix/store/llsm39qlz73q3x398n6fd0cnq80ac187-clot-zones-tree",
+        "app": "/nix/store/6vnzk56hz3hr4w9cnxnd9a988csignp2-clot-zone-app",
+        "binding": "/nix/store/nbsbpzafka8v4pnshyamahn81ra7qb9q-clot-zone-binding",
+        "pin-binding": "/nix/store/90lj9vy3iklgvlppsdfhqwpfjhhkmf6v-clot-pin-binding-provider-1.0.201",
+        "reader": "/nix/store/ygqwngy3h10wgq51x6y19wigyy0p663w-clot-zone-reader",
+        "lib": "/nix/store/2snjn8sd50m04zbhf8f0l2saf9mcnsg0-clot-zone-lib",
+        "pin-lib": "/nix/store/vx5y9xjqcndbzybp6g5r5z5p80379d76-clot-pin-lib-provider-1.0.101",
+        "ctx-lib": "/nix/store/6iix7sg48cf7pvrvh7svdvrg6824dr2p-clot-zone-ctx-lib"
+      },
+      "edited": "00c2a91d593dc871a6b8ce52490725665183ad2db682ab4f2451abfeae011ac5"
+    },
+    "work-003": {
+      "head": "4ad1b94f3e28ca189900675d90d92eac4d31e0c4",
+      "tree": "dd1a4b01e7607dd9fb0c606d5b48e0ecb5e192d2",
+      "lock": "ef39f48ddb5982af924d2efe8a68c02ec1d680021370fda37b7e71e398601acf",
+      "patch": [
+        102,
+        202
+      ],
+      "anchor": "binding",
+      "observed": "89238f7bf33124a9f28da1457c5f0e6aeb1c5d02b78d76f97e0caf7f5848c7fb",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "5f1a7ecc41138edbc6474c18f59b424af1f17ed303b8dc2fe7c9ab270b8737cf",
+        "plan_sha256": "5f1a7ecc41138edbc6474c18f59b424af1f17ed303b8dc2fe7c9ab270b8737cf",
+        "drv": "p9qccs2ak8r7zpds82sj18n5ixgirsx0-clot-zones-tree.drv",
+        "root": "fbv07mzzn7afb1ly2gy5gs60xjn9jkkh-clot-zones-tree",
+        "closure_sha256": "c2cc3a7a153989e9fe8d043bff7f3ee8c5b22811fd3c3fbf1045212be8f9e0d2"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "e93e12090e6f2aeeb61d63ffca7bc26ba9015269405e6ffd390bbe52be11a868",
+        "plan_sha256": "e93e12090e6f2aeeb61d63ffca7bc26ba9015269405e6ffd390bbe52be11a868",
+        "drv": "mmk4gvbjigngjclpbyrrlcpkh8pw5d0n-clot-zones-tree.drv",
+        "root": "69wh0zdmabfidiyx4n2h1ssk6q6xpvx4-clot-zones-tree",
+        "closure_sha256": "d9064a6be6dc472b55d4b388a1943d6a3fa20df86db33bf08b6064670a610ad6"
+      },
+      "outputs": {
+        "root": "/nix/store/69wh0zdmabfidiyx4n2h1ssk6q6xpvx4-clot-zones-tree",
+        "app": "/nix/store/gdq1jslhkc8kxn77pwij1mckd5aq620c-clot-zone-app",
+        "binding": "/nix/store/k7a6ylisj8gv4psazhjl7h8r60vaqswp-clot-zone-binding",
+        "pin-binding": "/nix/store/2qy7fcmx3migacfb2z2gi44dcjc1k36k-clot-pin-binding-provider-1.0.202",
+        "reader": "/nix/store/d4q67b65zf88gyn7pa5d440iwwgiafln-clot-zone-reader",
+        "lib": "/nix/store/l2d4kg6114zs2avqdgi2s17mgf79wkmc-clot-zone-lib",
+        "pin-lib": "/nix/store/jf16p151rn52474c46pp5p63y7b619s5-clot-pin-lib-provider-1.0.102",
+        "ctx-lib": "/nix/store/y0m31fk7bbrgfsq2zpkbxc75d14wwxd5-clot-zone-ctx-lib"
+      },
+      "edited": "c05e92c07c0d1f6f1814aa4a0982d463415e15191c001a64767a749503e098b2"
+    },
+    "work-004": {
+      "head": "a791b9bcefb57f5aaf159775ea4afff0dda962ca",
+      "tree": "fa5acf5a1d58ad545e9a80423e506d421a1ef631",
+      "lock": "4ba2d5b7d0200ca6871bcc04d8bb7613cf9e8d79d30b76e2466d54183400ddf6",
+      "patch": [
+        103,
+        203
+      ],
+      "anchor": "lib",
+      "observed": "a413efe649d148e529c1e0f7ceeaf3ef15f4b0ec0abf586d13abd35eb0e8ed6e",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "9520a70e0bc613c00f40eb2f790811778ca60d154219709a8e02e4d4d2e93b0b",
+        "plan_sha256": "9520a70e0bc613c00f40eb2f790811778ca60d154219709a8e02e4d4d2e93b0b",
+        "drv": "fp2dk7ig6wbqxgxrjj3l74gmlvcxd1iq-clot-zones-tree.drv",
+        "root": "qw7jhypgxpghk3bh702labpjm8ymsxvk-clot-zones-tree",
+        "closure_sha256": "0c25791092f18e9ea78f5f4cbd824b1ed54bed878d4f219d71c29eb27b1c7dc3"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "3d1cf9c33e12a71a250c3a330c7ced05d1bf60a3be5e125e6c3003b54a6f42f3",
+        "plan_sha256": "3d1cf9c33e12a71a250c3a330c7ced05d1bf60a3be5e125e6c3003b54a6f42f3",
+        "drv": "i7khfyv888lvm6h7yvv21a7rxbjk5s10-clot-zones-tree.drv",
+        "root": "fk7al4xyw6dhnd484lsrivzgpsannz3m-clot-zones-tree",
+        "closure_sha256": "9e07a3967bd98f5a0e2a1fb42c9193e4e5fe0eab1f914167152763eda7800846"
+      },
+      "outputs": {
+        "root": "/nix/store/fk7al4xyw6dhnd484lsrivzgpsannz3m-clot-zones-tree",
+        "app": "/nix/store/9rsbymd6njwvns0fhz5x784rxjpc08hj-clot-zone-app",
+        "binding": "/nix/store/qkd1slh4hya2m30agvyvps04l24ck367-clot-zone-binding",
+        "pin-binding": "/nix/store/5w1i86vgxm2h3mzy7kswwb435r2kp36w-clot-pin-binding-provider-1.0.203",
+        "ctx-binding": "/nix/store/0nw5jxzkj4q66pa6vpxqzm7lccdxw3j0-clot-zone-ctx-binding",
+        "lib": "/nix/store/y4g6sa2grm6x91dzkw2qvb08wv54166r-clot-zone-lib",
+        "pin-lib": "/nix/store/j7ii1fvlvj97a6ay53nhgjnf9b6md1k6-clot-pin-lib-provider-1.0.103",
+        "reader": "/nix/store/ayl6qa11bskv2dim8f6x4hwnsvqb7ff1-clot-zone-reader"
+      },
+      "edited": "6d11d27867dfb434a3b2ac05dd27d320837e647893e138bcdda897e21b6214d7"
+    },
+    "work-005": {
+      "head": "0d4e85ed4288793d242e181f33a4928aca9b207d",
+      "tree": "5db12c53523b4b2536fde7a0d31edbfd24125147",
+      "lock": "f87e253033b6c6d5bd80494911edd9dbaeb52a2a65863f0ada5319ad3fcadaba",
+      "patch": [
+        104,
+        204
+      ],
+      "anchor": "lib",
+      "observed": "5b8b2a1396fda785eff30abb6f01bf1946f050cdf20da367f777fc60cb303c02",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "198d4d67ed10206a5c7bb86873b1f2214447ac09da183cc2f1e2d599efba1903",
+        "plan_sha256": "198d4d67ed10206a5c7bb86873b1f2214447ac09da183cc2f1e2d599efba1903",
+        "drv": "pxdsa3drz3rgyszli02bbdwy7svi7zka-clot-zones-tree.drv",
+        "root": "dzk7gbdjj6zalkmfclnx372jri908qvq-clot-zones-tree",
+        "closure_sha256": "e625fc72a119ee4fcf5aa6014a45351a80a40bc4dbdcd3471f05e8e29545851b"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "f56fd11281da72af1b3c294ee59d0b7976008956427bfb3f4156a69a3733a760",
+        "plan_sha256": "f56fd11281da72af1b3c294ee59d0b7976008956427bfb3f4156a69a3733a760",
+        "drv": "lbp9dqxx3s8cvlwraff72djgdq3w2vwf-clot-zones-tree.drv",
+        "root": "f1nwq4yyhcz0wgkv4p9p9wf9jsjmrx4w-clot-zones-tree",
+        "closure_sha256": "a6d0dcb24e602fc845f6c9ca73ebd643845cc0b5048747cde0249a5918562748"
+      },
+      "outputs": {
+        "root": "/nix/store/f1nwq4yyhcz0wgkv4p9p9wf9jsjmrx4w-clot-zones-tree",
+        "app": "/nix/store/w90aa4nskcz9zizw4kf499c1b11x203w-clot-zone-app",
+        "binding": "/nix/store/vqafm1prgha75wzncdmw1y5jbfg7csja-clot-zone-binding",
+        "pin-binding": "/nix/store/2161nhm57m5ypvjjg97ayb0yjpi2zlcs-clot-pin-binding-provider-1.0.204",
+        "ctx-binding": "/nix/store/jyvy497m7bp6zngj96zz28k5ds0a5mwc-clot-zone-ctx-binding",
+        "lib": "/nix/store/7mbdzckf926h2kvdhfk2cmn5g1yxn9y2-clot-zone-lib",
+        "pin-lib": "/nix/store/xc53pybz9fw2c6qmps4pxrwfjhncgx58-clot-pin-lib-provider-1.0.104",
+        "reader": "/nix/store/gqwpwfzs4pkh383plx642ndrfy4ibi12-clot-zone-reader"
+      },
+      "edited": "5d779b260a67c66daae099e1c3db3ef218496eee1858ef15f4fe72d78915dbbf"
+    },
+    "work-006": {
+      "head": "39c713de4081fb218b1cc9c25ac378e4883f5e3b",
+      "tree": "fd2bf5a6b144bcb5572106ab6ff501b36e8574ba",
+      "lock": "7731a87694e06a704b020b7ec223fc4d68f1e90c665af9b9f01b95ec4c9f5756",
+      "patch": [
+        105,
+        205
+      ],
+      "anchor": "binding",
+      "observed": "47159a6a96e4dcff1cb9025987096bcdd9e9a468747bdeb6df15591f94fd1c3e",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "2e8ea11400e618a904b6983a34a991a1bfc51dd87a4016e6a14209d4c1636643",
+        "plan_sha256": "2e8ea11400e618a904b6983a34a991a1bfc51dd87a4016e6a14209d4c1636643",
+        "drv": "4c5ahima3g38g1fhjmsfhyih6rwqpmwz-clot-zones-tree.drv",
+        "root": "9pq1ylm3mg5qnflcks8gby1zhdka7cgn-clot-zones-tree",
+        "closure_sha256": "057f9e119a562b1cc9435c6ebde3eae2efc563b71d298193115296ef15b78665"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "b7e11ba90224fbdd2b5763b94d3df9986e8e5582936180560107123cef2f2505",
+        "plan_sha256": "b7e11ba90224fbdd2b5763b94d3df9986e8e5582936180560107123cef2f2505",
+        "drv": "0giskri7jcaynwasrpmk7g6c0akj4piq-clot-zones-tree.drv",
+        "root": "dmlqqrmc046x6phr9p3rzzwkn0rhgjsj-clot-zones-tree",
+        "closure_sha256": "d9dd8821683ef70bceae853d46a8f10fdf094b99b918b3154111cfeceb37a59d"
+      },
+      "outputs": {
+        "root": "/nix/store/dmlqqrmc046x6phr9p3rzzwkn0rhgjsj-clot-zones-tree",
+        "app": "/nix/store/9hzl2l4wpjg1pakb5lwmnq69fclbrqf9-clot-zone-app",
+        "binding": "/nix/store/z267nfpbpgip35csg8w21vqkasyg8vwz-clot-zone-binding",
+        "pin-binding": "/nix/store/xyh54rm4l15yvazzzdli6xcwwdyn33g2-clot-pin-binding-provider-1.0.205",
+        "reader": "/nix/store/qbyy2x8nl1g9n4abxvszlnjb5h9npbji-clot-zone-reader",
+        "lib": "/nix/store/85yavxzshbsb2jnzygpwlyf3z16igyg9-clot-zone-lib",
+        "pin-lib": "/nix/store/116s1l7yykqzj16ypp81smamp3wmir9k-clot-pin-lib-provider-1.0.105",
+        "ctx-lib": "/nix/store/809h857yw2qr6lwlzy03zgimdvamg4mi-clot-zone-ctx-lib"
+      },
+      "edited": "eecbbdb5f887c2aae6987a50d429af22ed2bd32d204a38e28c8675249a151792"
+    },
+    "work-007": {
+      "head": "1d15a9f7344b7ef4bd1d6bc87e36e055e2a99820",
+      "tree": "3168c8378f3ac4aa548eba92c19b7ff26d26c1d8",
+      "lock": "c647119fbee73bdf3b750f96aea135ccbff794a5eebc2a9a7f245fe6c1403c20",
+      "patch": [
+        106,
+        206
+      ],
+      "anchor": "binding",
+      "observed": "811b0e94c5b4cd66e8874cb48ab76bd9a3e8d92db887c175892e693825c40e09",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "71ba1cc44a1baa6e8f114fdd8e2d6ead779a50065a48d308bd69d99287c683f4",
+        "plan_sha256": "71ba1cc44a1baa6e8f114fdd8e2d6ead779a50065a48d308bd69d99287c683f4",
+        "drv": "43swhdyd55zr803k77jqz7zs0hb7wgy7-clot-zones-tree.drv",
+        "root": "j56lpn84f6czg2pif38dsfga3axgaabh-clot-zones-tree",
+        "closure_sha256": "0842ed29783aa4d090ccb31febb6c3c42c8dd5a41255f0ac5c0aa78e143346b6"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "2a4d832fc18ab7ba315f2d704b54aab9e205416f6cf99635515d9105688ef8ae",
+        "plan_sha256": "2a4d832fc18ab7ba315f2d704b54aab9e205416f6cf99635515d9105688ef8ae",
+        "drv": "bgw9azv5vr22agq86a0c5jd0bzrb5bfr-clot-zones-tree.drv",
+        "root": "cw1pbrdbrafl5lyg9hdkcxrnpcr5m02n-clot-zones-tree",
+        "closure_sha256": "a4ff1acc8a88dd62795805e09982256a55f0bfd5f259767ef3459e6f9b7cde95"
+      },
+      "outputs": {
+        "root": "/nix/store/cw1pbrdbrafl5lyg9hdkcxrnpcr5m02n-clot-zones-tree",
+        "app": "/nix/store/4shvac1fkh6m4h58rdj96swzpyz9iliw-clot-zone-app",
+        "binding": "/nix/store/mf01hpjl4ncbnd79j76n5v71ilmy1a06-clot-zone-binding",
+        "pin-binding": "/nix/store/wvb0a1whma56ypgrsiva38c43slykqln-clot-pin-binding-provider-1.0.206",
+        "reader": "/nix/store/5w4l1a3948h8isf0wjw2m4icb9l0mgvn-clot-zone-reader",
+        "lib": "/nix/store/51n5wxlay3cyfx48056wcswr0mxvk3i7-clot-zone-lib",
+        "pin-lib": "/nix/store/hpfy7p27sqrsqhap3gwv2yvp9r2ij8ba-clot-pin-lib-provider-1.0.106",
+        "ctx-lib": "/nix/store/yqg1rn4qsg9vd5bibj4g6lsjdr85m71v-clot-zone-ctx-lib"
+      },
+      "edited": "99ffddd9fb3b79a0b5796923c1a3ab7bc79f2729ddbc10c168467e3055728f0f"
+    },
+    "work-008": {
+      "head": "d49377684f69635d6059fed4d368ed642fe6cb8e",
+      "tree": "4d740dd0bbdaf6b7122cc8d5cb9332ddae1b3615",
+      "lock": "ff69a9af4e20abae839b20e6aad7f9367adfeb4739ee1903aa9ae972f7f65086",
+      "patch": [
+        107,
+        207
+      ],
+      "anchor": "lib",
+      "observed": "227bbfca1e4ceea3dd23000cd58c9d0ff5653d3509843a2ba0e0c47d2bac4db0",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "871c86d76504318fe1e9f07c452c9791f2f5d868b6ad4795885f6533bb553660",
+        "plan_sha256": "871c86d76504318fe1e9f07c452c9791f2f5d868b6ad4795885f6533bb553660",
+        "drv": "g0b4z1i96ywh5j0ddd4h0dlyd5782z3b-clot-zones-tree.drv",
+        "root": "49nm3pfpi8lbb6ry7p15qix95pa6v5k1-clot-zones-tree",
+        "closure_sha256": "ba6f48089b5a0ec397bf18422625b91c78ee0f9a233d943def804e57b219beb7"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "6ad707df3f0261506f425dfd437086f0b8d4d85a1fc23d585dd82765eeadfa00",
+        "plan_sha256": "6ad707df3f0261506f425dfd437086f0b8d4d85a1fc23d585dd82765eeadfa00",
+        "drv": "an75hj7mvi79n54sz3rg2x54cc5835ls-clot-zones-tree.drv",
+        "root": "g1z9nb8p6sddchp5dvb6h81qx90mi62i-clot-zones-tree",
+        "closure_sha256": "f9a33dcd572868cb599169a5f642e02dda14c9fdbcddf841d845771b54a4bdd5"
+      },
+      "outputs": {
+        "root": "/nix/store/g1z9nb8p6sddchp5dvb6h81qx90mi62i-clot-zones-tree",
+        "app": "/nix/store/p52mlvljw8y4gvzf9a77c0j7md53q69l-clot-zone-app",
+        "binding": "/nix/store/dwr7qpg5xq44ccr9lmbsl6gz8i8h9wvc-clot-zone-binding",
+        "pin-binding": "/nix/store/jfnhk16xcn8295ph6x2756cwgqzxzxy3-clot-pin-binding-provider-1.0.207",
+        "ctx-binding": "/nix/store/n0zw8f4v9cayc9mgmk6wy9jg32nlcygr-clot-zone-ctx-binding",
+        "lib": "/nix/store/3py1h4zw43kbd9bcs6rmlvwd7bk5f7r7-clot-zone-lib",
+        "pin-lib": "/nix/store/fhp987bfbiw2a4w4y1rz50407f0awj8b-clot-pin-lib-provider-1.0.107",
+        "reader": "/nix/store/lmqjlip5lz3gcrh9y6kic88wf5h3xmcx-clot-zone-reader"
+      },
+      "edited": "a2758e0ddde7dbc96744a16e3015e1037cecf27cf5fd7ab68311c32fe9a7026d"
+    },
+    "work-009": {
+      "head": "4cb69d01863d8c45e042bf9d05c3f4db8f452a6b",
+      "tree": "740a5e9a0a1257b83365eb853ddab455fe087ca9",
+      "lock": "799615ebf86783368a3001c66af53ce88204ef457b4660a283b198d7cd9c2176",
+      "patch": [
+        108,
+        208
+      ],
+      "anchor": "lib",
+      "observed": "b3539363278587e8075ca307649a4e90d6df22af657795eb0e2558ea297ca991",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "d877630335b37ae0c6bbaebdfe91035362d5a0a6f8e31b09233899b0b2c79595",
+        "plan_sha256": "d877630335b37ae0c6bbaebdfe91035362d5a0a6f8e31b09233899b0b2c79595",
+        "drv": "lvp52xn2d49mbjd81c3wyngaj2jk4v82-clot-zones-tree.drv",
+        "root": "m050mg3kwxxzwdq9gybvgwlznahz1krz-clot-zones-tree",
+        "closure_sha256": "df5b0f6d08a4d47127d65d3e25ee3b95af36826eacecf682cbe7a06aa1c68b3b"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "8d6ae3b50653763d8d98c278c70277a40ea5be5598361a33747fd3e23bfcb589",
+        "plan_sha256": "8d6ae3b50653763d8d98c278c70277a40ea5be5598361a33747fd3e23bfcb589",
+        "drv": "d4kfxn4pc8633rj4y3chgc5nf94ls3rw-clot-zones-tree.drv",
+        "root": "vxd5dbamdiydks3w2d4zyl4q7m9i7ap6-clot-zones-tree",
+        "closure_sha256": "ebcbd3637b24c87674e14476dafb94a85ecc978b42e7e40e48dacb70ea7a113e"
+      },
+      "outputs": {
+        "root": "/nix/store/vxd5dbamdiydks3w2d4zyl4q7m9i7ap6-clot-zones-tree",
+        "app": "/nix/store/z5sgvrwps1h409xayvli17p5yasr7h6h-clot-zone-app",
+        "binding": "/nix/store/b8zdxccnk6h82xwh7hpfgxx18y3rl18c-clot-zone-binding",
+        "pin-binding": "/nix/store/p47z4scj0f512zh0v79739cc3klkqm8h-clot-pin-binding-provider-1.0.208",
+        "ctx-binding": "/nix/store/1j6n2qd0ilkyfhcd2xfy9v10vajck8ka-clot-zone-ctx-binding",
+        "lib": "/nix/store/kqfaay7nc1kw57h26rmlaz3m5g7xhrh0-clot-zone-lib",
+        "pin-lib": "/nix/store/wh883vr3kmdjrcajj8mmhg5j57w282wd-clot-pin-lib-provider-1.0.108",
+        "reader": "/nix/store/9v4pg5qik1gaq5bl4512i6fncf0cgbbw-clot-zone-reader"
+      },
+      "edited": "9e33271381d842fbb02ad0e2ae8f4fb0ef5fc707b37c2bf93df79df6ddea4b31"
+    },
+    "work-010": {
+      "head": "013b49b5028c5ce074bf62363bd18649c43c051b",
+      "tree": "d62463f6328cdcacb2cbd6fc575ba449ee5894b6",
+      "lock": "1f258792f2ec505432feb8e18ef179c2e3113e3c68cd50fca63c0474578cec50",
+      "patch": [
+        109,
+        209
+      ],
+      "anchor": "binding",
+      "observed": "c2361a0467e081d42e8040fe746cd5faa5d0c4823be58cfda37fe69945fd5fb0",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "2fbcd6f4ee91260d8ec067fc31d94a07893a20815b5a69a45f9fbda3c7f71f5d",
+        "plan_sha256": "2fbcd6f4ee91260d8ec067fc31d94a07893a20815b5a69a45f9fbda3c7f71f5d",
+        "drv": "89sc2f6cnj9nhf1c7qb6ssc5b62vwcdl-clot-zones-tree.drv",
+        "root": "b4ndw92ri19r15lkwd4q1m5qbvfpwaka-clot-zones-tree",
+        "closure_sha256": "1d68d0630931d39c1b25a64daf21297b4c50e73eec7b9eea82744737f0cfb001"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "1e3621077a522f23ce412fd6e6d840c0efc475c15258784a47b5652c6ba555ee",
+        "plan_sha256": "1e3621077a522f23ce412fd6e6d840c0efc475c15258784a47b5652c6ba555ee",
+        "drv": "q96zxypi2226b2sdx81bf77kb98wcxx1-clot-zones-tree.drv",
+        "root": "p7bfz2m6c55bl59d4farb5wwdbsv55n1-clot-zones-tree",
+        "closure_sha256": "9414d87c239e18227cc22e37dc75d48d6a2ca493359d05cb1f7e6219b4db7bd8"
+      },
+      "outputs": {
+        "root": "/nix/store/p7bfz2m6c55bl59d4farb5wwdbsv55n1-clot-zones-tree",
+        "app": "/nix/store/bh00qbijpygdz2rbyrh68liv5gjjh111-clot-zone-app",
+        "binding": "/nix/store/3l3hiycrzr6zzhs8f7037dlrwmcv4awp-clot-zone-binding",
+        "pin-binding": "/nix/store/xmlnsc4vjb5djhc7vzm4d7l4gw1ki274-clot-pin-binding-provider-1.0.209",
+        "reader": "/nix/store/p86zl692hsz48y4phmma0ijqdsyda2aw-clot-zone-reader",
+        "lib": "/nix/store/0miavc5nvawzndgj8n462d19mnvab5bw-clot-zone-lib",
+        "pin-lib": "/nix/store/aabpfs42198rqqy67skq4jpkhgn991jw-clot-pin-lib-provider-1.0.109",
+        "ctx-lib": "/nix/store/184fp1idpm10gjz534736f1zvvxj38ls-clot-zone-ctx-lib"
+      },
+      "edited": "3aeecd704c3041731c97d303ee8094d0efb3fbf16061a85dff77dd4b4a0bb64b"
+    },
+    "work-011": {
+      "head": "e0352d74f866ad308b38b44fa0a1f89be7735cb3",
+      "tree": "9cdad9f81245d16bc968589d120996408e51dfdd",
+      "lock": "edaf35b401ab6f55d24b6eb66abbc5bebf804f9f4ba3721f7ab0ace67df3fe97",
+      "patch": [
+        100,
+        201
+      ],
+      "anchor": "lib",
+      "observed": "f9a31e28d972a8c5acfdb781957136d121791efc0a6c4295ebfe372b9e1df3d8",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "315f1b893f4bc127c01322c8f6d515c57ace09b37dd7edc28200e40cce53c324",
+        "plan_sha256": "315f1b893f4bc127c01322c8f6d515c57ace09b37dd7edc28200e40cce53c324",
+        "drv": "ay3aghpmfviwbgj6g3gs7fmkdgmdgsqs-clot-zones-tree.drv",
+        "root": "8a2vdxrlbd3a9f52zshcwpbl5hmd9nmb-clot-zones-tree",
+        "closure_sha256": "0f7b2369d7cc48eabaf48921dd9e6c04d15fa40263b6001da192a55500e4cd28"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "26bb37683b8d76df4f2e4333ed7f7adbc4f555f330db01f9b66e9a8abcb7d100",
+        "plan_sha256": "26bb37683b8d76df4f2e4333ed7f7adbc4f555f330db01f9b66e9a8abcb7d100",
+        "drv": "knxlw4y6sbsbpc0v5srcjgxg1m4xf91x-clot-zones-tree.drv",
+        "root": "lrkpnhkw9xwswa5ial5bl3kvgd7mxscj-clot-zones-tree",
+        "closure_sha256": "87c532f525c5bdc90ccd1402c18709da54ca67f3df664177681c5ac4e0bd4f6b"
+      },
+      "outputs": {
+        "root": "/nix/store/lrkpnhkw9xwswa5ial5bl3kvgd7mxscj-clot-zones-tree",
+        "app": "/nix/store/bynwwscgr03zdpfigy6wlbnp8xq6dics-clot-zone-app",
+        "binding": "/nix/store/nm3d6xh4f8hsybkcgn751nsj8lp1h0f7-clot-zone-binding",
+        "pin-binding": "/nix/store/90lj9vy3iklgvlppsdfhqwpfjhhkmf6v-clot-pin-binding-provider-1.0.201",
+        "ctx-binding": "/nix/store/mm17ql9zap7x67cz9w0fl1aq0qzxkwva-clot-zone-ctx-binding",
+        "lib": "/nix/store/idw0mjhsy4g8pyaz13i34pvkn7p4ifk8-clot-zone-lib",
+        "pin-lib": "/nix/store/nd99cqakkbp0dngfkkc3w13fjqmjbsva-clot-pin-lib-provider-1.0.100",
+        "reader": "/nix/store/qmybcmvqydfw3saxpbxr2h5f43rb1qfm-clot-zone-reader"
+      },
+      "edited": "643fe408c88bd8d0c2d8da73ada7ef28ea86bb6d5298f76795733572623668e9"
+    },
+    "work-012": {
+      "head": "0a25174c7316a99c802fdca16f40e32c53eade74",
+      "tree": "91830c1be3cca94b5a2defee42e6ce370180dcb8",
+      "lock": "0573ad2fd4eafb31fcc5af1f6c9e7321ec63cda646ab1d6939566bb6849b41fb",
+      "patch": [
+        101,
+        202
+      ],
+      "anchor": "lib",
+      "observed": "a42eced8746363b18e4a7a056737f7e0782cbfa424f3061bdd3d132ff44093cd",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "b3e59a09a8bc19b3af74876686d16da637db0a1cdce63cab0485206fb51a4993",
+        "plan_sha256": "b3e59a09a8bc19b3af74876686d16da637db0a1cdce63cab0485206fb51a4993",
+        "drv": "9101b1r2fjymfb2vi59fd405xfqfldbd-clot-zones-tree.drv",
+        "root": "96bzzh5l90b6gk2c2g61rn9js7970ca5-clot-zones-tree",
+        "closure_sha256": "847da2d06e7cc34446c07cc54a690603d721f670cc122ee372edb4e446df9323"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "ca23a5fc1dabf921c9de3b0c5055b148e5ee22afba659a3530ab81b0c323b2e1",
+        "plan_sha256": "ca23a5fc1dabf921c9de3b0c5055b148e5ee22afba659a3530ab81b0c323b2e1",
+        "drv": "cs8ps415lw81j1gsw84cn7d1gr4fh6zc-clot-zones-tree.drv",
+        "root": "bxcg7489w1mzx0q1ylnxfcf0nlm7qinr-clot-zones-tree",
+        "closure_sha256": "476bea01e9fc19df37800c200620b8127e60f0e77271f70ba81053be20ee26ce"
+      },
+      "outputs": {
+        "root": "/nix/store/bxcg7489w1mzx0q1ylnxfcf0nlm7qinr-clot-zones-tree",
+        "app": "/nix/store/l1kmb99slkd1cwzr79wzbymzvqx8kfv0-clot-zone-app",
+        "binding": "/nix/store/i5kqcpipgvym0xvmrbqxllkiv4s4yz44-clot-zone-binding",
+        "pin-binding": "/nix/store/2qy7fcmx3migacfb2z2gi44dcjc1k36k-clot-pin-binding-provider-1.0.202",
+        "ctx-binding": "/nix/store/13wf38pqc9l019npiw0nv8s3yyy0mlhw-clot-zone-ctx-binding",
+        "lib": "/nix/store/42fb6lnv7zhd5f70mzcqp8g6x6bqqxrn-clot-zone-lib",
+        "pin-lib": "/nix/store/vx5y9xjqcndbzybp6g5r5z5p80379d76-clot-pin-lib-provider-1.0.101",
+        "reader": "/nix/store/dryq5qk6pd1pp51y4zby2i7h5c9pij5q-clot-zone-reader"
+      },
+      "edited": "99584872058d40c426ccf2f5f2b061039318fe7011c3f5e39b4feae50ae1e87d"
+    },
+    "work-013": {
+      "head": "86a121303b68f47e252f5b2973ee0d049deacbed",
+      "tree": "1f42540315fd6b737cdeed3215610df581301eee",
+      "lock": "4785f6e81e0a656fc60f96e5dfebb3e295aa7ea06b102aba08fa0833905f4b2e",
+      "patch": [
+        102,
+        203
+      ],
+      "anchor": "binding",
+      "observed": "f63bdd0d6f883b0a1b55afbe47ca47fd693054d23413916e15d3dea8b9c37d70",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "cb1a99238dbdda703df779600c788752b081584d4bcbf6285ebaf18a863ba397",
+        "plan_sha256": "cb1a99238dbdda703df779600c788752b081584d4bcbf6285ebaf18a863ba397",
+        "drv": "vnlzy640kk09p29fs7a63n6p6q5vppgg-clot-zones-tree.drv",
+        "root": "10wbnjj3rjazzv7rs6if0dd8w7dy9zf8-clot-zones-tree",
+        "closure_sha256": "fbfea2d0940e4241aee3650de8159c6ebfaa5ea618c1e73d5164c0b8e77ec495"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "e20c0c4a52ce67fb5ab55f9ac9aa85433cc6cbfd94a3e68ee9132ecef5ab1e1c",
+        "plan_sha256": "e20c0c4a52ce67fb5ab55f9ac9aa85433cc6cbfd94a3e68ee9132ecef5ab1e1c",
+        "drv": "1i64899h64alkhp53lywl01fdp4wnfpd-clot-zones-tree.drv",
+        "root": "bxifn98rpfa9vcf3sq45zz6xfc8jj7lf-clot-zones-tree",
+        "closure_sha256": "8026109e33a849b7992ff380fb1be00deca47d760ddc288b7a1e5dda97cf01d6"
+      },
+      "outputs": {
+        "root": "/nix/store/bxifn98rpfa9vcf3sq45zz6xfc8jj7lf-clot-zones-tree",
+        "app": "/nix/store/56p1j475kcl7sls9x71lbdmnypddbf4g-clot-zone-app",
+        "binding": "/nix/store/9grjklpbn8l764ai2l83wvf5nvy654vq-clot-zone-binding",
+        "pin-binding": "/nix/store/5w1i86vgxm2h3mzy7kswwb435r2kp36w-clot-pin-binding-provider-1.0.203",
+        "reader": "/nix/store/yv5scw37x1yw1v6ix0i53d298d4h3ybb-clot-zone-reader",
+        "lib": "/nix/store/l2d4kg6114zs2avqdgi2s17mgf79wkmc-clot-zone-lib",
+        "pin-lib": "/nix/store/jf16p151rn52474c46pp5p63y7b619s5-clot-pin-lib-provider-1.0.102",
+        "ctx-lib": "/nix/store/y0m31fk7bbrgfsq2zpkbxc75d14wwxd5-clot-zone-ctx-lib"
+      },
+      "edited": "9476b85f815e247c0e5a300d9af3a43ec8146b65821ebc30d630d3f601607052"
+    },
+    "work-014": {
+      "head": "90e36695bced146d85ba31503416a5febeaf1110",
+      "tree": "3fad7f3622e44e2c314a22faf8804c00576b3358",
+      "lock": "79f6912b3506648cfcff8e450b1a2c1b69a2eedda45ea2b746c0aa70c3ec2b20",
+      "patch": [
+        103,
+        204
+      ],
+      "anchor": "binding",
+      "observed": "cf18f511ed9ee012f1b31fe2d912041708cd7e30c888a7b4d058c3f57ab97eb6",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "51056862f5ea4fe36d2eb6f64425f9e5a916da6eb639c332c1795d1050e3f10e",
+        "plan_sha256": "51056862f5ea4fe36d2eb6f64425f9e5a916da6eb639c332c1795d1050e3f10e",
+        "drv": "2n7fn3c36rzgd2wddv6w429r2k9iq7gf-clot-zones-tree.drv",
+        "root": "lcw4ndiz15y9nqj7544vh9yr2cjdb9vd-clot-zones-tree",
+        "closure_sha256": "1fc37570f9064667df12bb5dcfaab8d5fd2ea415313adbfc1a145d4d8d3717ae"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "e590ace60fcd87056eafb399dc912bdb20a790c4d43bf9f7e2392ad6270c4564",
+        "plan_sha256": "e590ace60fcd87056eafb399dc912bdb20a790c4d43bf9f7e2392ad6270c4564",
+        "drv": "pr68g25dddcjh5agsblipxgl5n9l3853-clot-zones-tree.drv",
+        "root": "x361nx33968pi9papzg14f3zhm55xgbv-clot-zones-tree",
+        "closure_sha256": "68ceb5db92d14add65d0829b8ad6d806eb4e2fe337dea748dcef9326f4dd050c"
+      },
+      "outputs": {
+        "root": "/nix/store/x361nx33968pi9papzg14f3zhm55xgbv-clot-zones-tree",
+        "app": "/nix/store/vhdjh7yl5yhank59lgx60fw8206g208m-clot-zone-app",
+        "binding": "/nix/store/f5ypi4fvxa2rl9nfnfwdsvwr8bypy7ys-clot-zone-binding",
+        "pin-binding": "/nix/store/2161nhm57m5ypvjjg97ayb0yjpi2zlcs-clot-pin-binding-provider-1.0.204",
+        "reader": "/nix/store/1mnpvnbgcwcf4bdbjv1n5sgwj95lhgkg-clot-zone-reader",
+        "lib": "/nix/store/zhqmp7iz0pfhz7dlrpij6wsz40q5l42z-clot-zone-lib",
+        "pin-lib": "/nix/store/j7ii1fvlvj97a6ay53nhgjnf9b6md1k6-clot-pin-lib-provider-1.0.103",
+        "ctx-lib": "/nix/store/sxfc7qnp81g2vvmlqfw5ph0f32q65k95-clot-zone-ctx-lib"
+      },
+      "edited": "b6382663cd5944caca10f8e1a6e7b9f047b652dd3a291899b0a81adf2f300993"
+    },
+    "work-015": {
+      "head": "753517d649910e64cecfe09f44bcbdc3120e6527",
+      "tree": "02fa0471b5d1476ea5c80048b93fb86e539be65f",
+      "lock": "ca81220ac0d55c01872267797b9eb62b5e8d8f14b88a871baff3090f08b13dab",
+      "patch": [
+        104,
+        205
+      ],
+      "anchor": "lib",
+      "observed": "017d79871be1612a2e895325d3ecbdf69b8a91e25bba3b8fd1118b0425461e9a",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "525bf19f30989353194d2349b289f96b315e519b20bde41e932c228eabc7cf31",
+        "plan_sha256": "525bf19f30989353194d2349b289f96b315e519b20bde41e932c228eabc7cf31",
+        "drv": "pvwp9k0v9cjdchvnppzcz7gib18k6l0j-clot-zones-tree.drv",
+        "root": "c25w86s3x2hdyrqfw0vm9pxli7bmjxax-clot-zones-tree",
+        "closure_sha256": "932d630f73f1addd7053fa1e8b142ae62184832705d190e1fc3756881d8fe308"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "179beb89dbb4185115ff92e5c68435fa8fe19fa5996d8a7bccce3a029baf574e",
+        "plan_sha256": "179beb89dbb4185115ff92e5c68435fa8fe19fa5996d8a7bccce3a029baf574e",
+        "drv": "67kyvwr3903ma2s47843rgl2iy5hd0bz-clot-zones-tree.drv",
+        "root": "p1ncn12mk50isxywz921p290fj8imz1a-clot-zones-tree",
+        "closure_sha256": "1ff157681f7239c9bbfa353d43b841abcff45b1a76d9e4e68a42b8240f4b7724"
+      },
+      "outputs": {
+        "root": "/nix/store/p1ncn12mk50isxywz921p290fj8imz1a-clot-zones-tree",
+        "app": "/nix/store/n06hx4s42392cmli75clsw5ydj6sdm86-clot-zone-app",
+        "binding": "/nix/store/kwlaxic7zh9arcz6lfhaf62i36i1x3hb-clot-zone-binding",
+        "pin-binding": "/nix/store/xyh54rm4l15yvazzzdli6xcwwdyn33g2-clot-pin-binding-provider-1.0.205",
+        "ctx-binding": "/nix/store/bnsri9gi5xydrrvl915frpki0b00w24s-clot-zone-ctx-binding",
+        "lib": "/nix/store/7mbdzckf926h2kvdhfk2cmn5g1yxn9y2-clot-zone-lib",
+        "pin-lib": "/nix/store/xc53pybz9fw2c6qmps4pxrwfjhncgx58-clot-pin-lib-provider-1.0.104",
+        "reader": "/nix/store/gqwpwfzs4pkh383plx642ndrfy4ibi12-clot-zone-reader"
+      },
+      "edited": "7473db04bd78930fdf8688f1f6518bd4f53b1d5e2a5597d2a52f44dcdef68795"
+    },
+    "work-016": {
+      "head": "b45a90ec9ee26d365693abdd7fe3e48946acf5c1",
+      "tree": "d507c9252f85434ae49af03325f94e9cb2e122b9",
+      "lock": "cca1bc869c6c5088b43393cdd46f5cb6c6fc345b40178f6e59b3bb35403fd9ce",
+      "patch": [
+        105,
+        206
+      ],
+      "anchor": "lib",
+      "observed": "cc309f9915d1490cb9e1f0c4b606bfde55854e1c088a8b75384a563459d591e6",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "ee1a87a778a146b24e44d953f7c35866b82c84dfb14a036ad16b6ce51521bc04",
+        "plan_sha256": "ee1a87a778a146b24e44d953f7c35866b82c84dfb14a036ad16b6ce51521bc04",
+        "drv": "xgid0plcq6vfm19ap9nm2m2rmk3qcc5m-clot-zones-tree.drv",
+        "root": "8f91psmzxggq8r0n9cxp11dpn4hsdq98-clot-zones-tree",
+        "closure_sha256": "bf842c667ee54bcaf71d0bc7d01722a171f9d19dee6c7a027979a06c54c869ee"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "cd08ad5853753a6f299b0eb4b310c651c4aac9683edecfc306862b3d949ef4e5",
+        "plan_sha256": "cd08ad5853753a6f299b0eb4b310c651c4aac9683edecfc306862b3d949ef4e5",
+        "drv": "cqh7kn3n9flx50wf8mywfrmpkx473nw2-clot-zones-tree.drv",
+        "root": "f4nki4a70q45an3fz9qg1lscbl3kzyjk-clot-zones-tree",
+        "closure_sha256": "2f0832449747317af2777eba793f3dc7062435b3e9233285fa0a685ddf926000"
+      },
+      "outputs": {
+        "root": "/nix/store/f4nki4a70q45an3fz9qg1lscbl3kzyjk-clot-zones-tree",
+        "app": "/nix/store/vcm58xnyv5h4x90ra0ys1kiqsxh4gb9x-clot-zone-app",
+        "binding": "/nix/store/7n7qmhbrj0dvq6a27m38jklz34nnd8d7-clot-zone-binding",
+        "pin-binding": "/nix/store/wvb0a1whma56ypgrsiva38c43slykqln-clot-pin-binding-provider-1.0.206",
+        "ctx-binding": "/nix/store/v1ljjc25nnrcv748fdn8127z8ndsllgz-clot-zone-ctx-binding",
+        "lib": "/nix/store/7gb0hrdni1n5j227izg7c9ap65wdlcz8-clot-zone-lib",
+        "pin-lib": "/nix/store/116s1l7yykqzj16ypp81smamp3wmir9k-clot-pin-lib-provider-1.0.105",
+        "reader": "/nix/store/rr03dpv7458zaznga8a7bbxzlrchiqgf-clot-zone-reader"
+      },
+      "edited": "50c1d9aabb43dad7be8c2a356f094060f48d0d93cd5a04ec275dd49defa2df20"
+    }
+  },
+  "costs": {
+    "live": {
+      "ms": 1759.148,
+      "cpuMs": 1070.378,
+      "builds": 30,
+      "code": 0,
+      "built": [
+        "ay3aghpmfviwbgj6g3gs7fmkdgmdgsqs-clot-zones-tree.drv",
+        "17lzbshpbw057gp01nycsgqlnfzjvdpg-clot-pin-binding-provider-1.0.205.drv",
+        "xg0nsyv5xynxj0ddbxm72hlv3k52j37j-clot-pin-binding-provider-1.0.204.drv",
+        "9d14bnhgjb205xajza35s6wksqac3j53-clot-pin-binding-provider-1.0.203.drv",
+        "vdl5pij1a2mm8giag6766m20x7pwqjnb-clot-pin-binding-provider-1.0.202.drv",
+        "9w3h5h27h62a1hg76lw2ysxw5mq2c0i0-clot-pin-binding-provider-1.0.206.drv",
+        "2p29775wnv4wdhbwb8rm58423gwksmxb-clot-pin-binding-provider-1.0.207.drv",
+        "60f22ljh8hgkgfizs98z2qxn0d7g092i-clot-pin-binding-provider-1.0.208.drv",
+        "75hqh0hvb29k5qdbh9gpz5xiz4lk85k7-clot-pin-binding-provider-1.0.209.drv",
+        "z3jys7cn2scbjnn0zz3csnrgylnzbjhq-clot-pin-lib-provider-1.0.102.drv",
+        "ynm6l1i97ly9ybq62gakz6dvn747sfbg-clot-pin-lib-provider-1.0.103.drv",
+        "vnlzy640kk09p29fs7a63n6p6q5vppgg-clot-zones-tree.drv",
+        "fp2dk7ig6wbqxgxrjj3l74gmlvcxd1iq-clot-zones-tree.drv",
+        "p9qccs2ak8r7zpds82sj18n5ixgirsx0-clot-zones-tree.drv",
+        "2n7fn3c36rzgd2wddv6w429r2k9iq7gf-clot-zones-tree.drv",
+        "0jb5p85lzbjhq38x92w1lf9n7s91lw9i-clot-pin-lib-provider-1.0.104.drv",
+        "px2yhmqls2cj4fbbi98mbaycl3sawk4g-clot-pin-lib-provider-1.0.105.drv",
+        "pxdsa3drz3rgyszli02bbdwy7svi7zka-clot-zones-tree.drv",
+        "xgid0plcq6vfm19ap9nm2m2rmk3qcc5m-clot-zones-tree.drv",
+        "pvwp9k0v9cjdchvnppzcz7gib18k6l0j-clot-zones-tree.drv",
+        "4c5ahima3g38g1fhjmsfhyih6rwqpmwz-clot-zones-tree.drv",
+        "5pq6p3709w8h71ilq3sd9vmggn1cnx4b-clot-pin-lib-provider-1.0.106.drv",
+        "49a6q3g7s9v70pwrdixfhgna62nz7hbb-clot-pin-lib-provider-1.0.107.drv",
+        "43swhdyd55zr803k77jqz7zs0hb7wgy7-clot-zones-tree.drv",
+        "g0b4z1i96ywh5j0ddd4h0dlyd5782z3b-clot-zones-tree.drv",
+        "ixf6yw1y71schj15fxzwjkh56b12s9v8-clot-pin-lib-provider-1.0.108.drv",
+        "z3c2k06xrincik0h0hp0gmp7g91cnnzz-clot-pin-lib-provider-1.0.109.drv",
+        "lvp52xn2d49mbjd81c3wyngaj2jk4v82-clot-zones-tree.drv",
+        "89sc2f6cnj9nhf1c7qb6ssc5b62vwcdl-clot-zones-tree.drv",
+        "9101b1r2fjymfb2vi59fd405xfqfldbd-clot-zones-tree.drv"
+      ],
+      "changed": 16,
+      "routes": 16,
+      "targets": "4f2e76b051ee4cb702a40dda6c5bd809595c7a8860212213264a4de6c69bfccb"
+    },
+    "frozen": {
+      "ms": 3187.774,
+      "cpuMs": 1074.652,
+      "builds": 78,
+      "code": 0,
+      "built": [
+        "9ad0xjj8cvjvxzww0gdqq2107jnirn7h-clot-zone-ctx-binding.drv",
+        "c83351sjwqzn5wvq1h2xh7r50j7434ld-clot-zone-ctx-binding.drv",
+        "dsmgw482al1d565r4jgbi39qd05f9vqa-clot-zone-binding.drv",
+        "5yvbckzs80cxbb4998rvb9l31bzkaf0h-clot-zone-binding.drv",
+        "cav1ppmfqlqknnqmbg387hza90wrl6ic-clot-zone-ctx-binding.drv",
+        "d4qknys429pp1kn1ksqj7b6n2y0xygp7-clot-zone-ctx-binding.drv",
+        "vkfiss99x87fnn8svc36s0yrps0ibxjy-clot-zone-binding.drv",
+        "c5xkxif0f9q6idlikqypghxl77fhwwvr-clot-zone-binding.drv",
+        "29994x99jid4h4p3n57921gagd2kprmx-clot-zone-app.drv",
+        "h3zwa575ph24szwb93dkk86ijzzjflnk-clot-zone-ctx-binding.drv",
+        "knxlw4y6sbsbpc0v5srcjgxg1m4xf91x-clot-zones-tree.drv",
+        "c9jlzg66a9cikim3l4ipfrgcnbyjd42s-clot-zone-binding.drv",
+        "ha0a124csp2mm5yznkbz7yf4q3xn9c9c-clot-zone-ctx-binding.drv",
+        "hcqqirhmgvavwk6z19nxyn2d60j4h35k-clot-zone-ctx-binding.drv",
+        "9f307gw5pilw6mazg9k0j4fgz1i17lal-clot-zone-binding.drv",
+        "pjm6s2gwz5s097m02n8m0xcdkhiix0c2-clot-zone-binding.drv",
+        "w1ji6qypifx2dm4njw8ca1jv17rq9zjp-clot-zone-ctx-binding.drv",
+        "3w4r062ivcbnlkg77hxizkg4wcp4dp34-clot-zone-ctx-lib.drv",
+        "2y9x5pcyksjz89knalr66i87xyvvppgs-clot-zone-binding.drv",
+        "r31z84qll21l8ym73b2dgd68myqdgcx1-clot-zone-lib.drv",
+        "az5imkyjc3s2msxk26s71628yawlrp6d-clot-zone-ctx-lib.drv",
+        "i90jplcds409ld70x7776sjl7phdc162-clot-zone-ctx-lib.drv",
+        "mgy41figf2ny6wcyy0bzdakbp4437rzy-clot-zone-lib.drv",
+        "hiw92kjc7v6kky7y9xzyrvhs7inszxiz-clot-zone-lib.drv",
+        "i916zpi06vdx9kwi7cy1fn362gwxpw89-clot-zone-ctx-lib.drv",
+        "mbscr6b2mg9dqjq67pm5cajk3av6739v-clot-zone-ctx-lib.drv",
+        "q4p7j4zypv2vj7c86rdk8x9zv7mhzm9h-clot-zone-lib.drv",
+        "j8dmbmxxnvpinh12f801brqzzs62vr1m-clot-zone-lib.drv",
+        "50ba6ds7alg285xvlbvdr04wp5q1fc07-clot-zone-reader.drv",
+        "57mn5jqskhnwzp5vabndxjcc2dbhxc51-clot-zone-reader.drv",
+        "a6l8xr7l2ifncr21g659hwb71zwg19x8-clot-zone-lib.drv",
+        "f5kxl7n527fj41smk2blxa5cjqbg6gm9-clot-zone-binding.drv",
+        "5lw5hsf51qym6maq9jw2vnnff4np7c5x-clot-zone-app.drv",
+        "ml61ssdc3paambyidhp3a9wn8cxz8pzs-clot-zone-app.drv",
+        "i7khfyv888lvm6h7yvv21a7rxbjk5s10-clot-zones-tree.drv",
+        "1i64899h64alkhp53lywl01fdp4wnfpd-clot-zones-tree.drv",
+        "5lp9xz0wwxsi82bw2a6cdn55vdcr1yb8-clot-zone-reader.drv",
+        "7hf4xmqd9jh96rlag0d0qvbksszic8cg-clot-zone-reader.drv",
+        "k5y562z90la18ybpqhm7my36j2ldr3s5-clot-zone-binding.drv",
+        "x2r7pbppzwkphmm8xsfhxqk99d87lxsy-clot-zone-lib.drv",
+        "h2iks5d1y86dqr4kwj73h9zk42a20kli-clot-zone-app.drv",
+        "gbmx56xzr7s019wzqcix7g6j1yg79vg3-clot-zone-app.drv",
+        "q96zxypi2226b2sdx81bf77kb98wcxx1-clot-zones-tree.drv",
+        "cqh7kn3n9flx50wf8mywfrmpkx473nw2-clot-zones-tree.drv",
+        "7vjxk27d2gdh65z4g9mr88x74x9c728p-clot-zone-reader.drv",
+        "9hj2v53cym0pw9n20wpqrgp2q7b257kj-clot-zone-reader.drv",
+        "8b566lcg89m03bqnvln5aiklz98dwf3v-clot-zone-lib.drv",
+        "h78ap9r6b37145nr7qb4m3ar0jkcl2g6-clot-zone-binding.drv",
+        "2s94s9ggvbqlgvc46w0wxx0v2lig25hp-clot-zone-app.drv",
+        "2n53x2djbsda5mglr7ln3fh7ndyb4x82-clot-zone-app.drv",
+        "d4kfxn4pc8633rj4y3chgc5nf94ls3rw-clot-zones-tree.drv",
+        "pr68g25dddcjh5agsblipxgl5n9l3853-clot-zones-tree.drv",
+        "bs8cqvwck17zk2sidjxjpm8d2r9hmcz2-clot-zone-reader.drv",
+        "g7hv8z97w8lqds49p0hqfjfpysb3ryjc-clot-zone-reader.drv",
+        "0n44fmas6dzyr69g12mg9rpw4778zshx-clot-zone-lib.drv",
+        "rz8jdlm4gwxp7k3c1wihplsw8bc4iz94-clot-zone-binding.drv",
+        "0rjvlpxmi8ihi6hv7pxgy1cr5820sda9-clot-zone-app.drv",
+        "qpxwxqhanhr63hvrh8687aq2szdkqmny-clot-zone-app.drv",
+        "lbp9dqxx3s8cvlwraff72djgdq3w2vwf-clot-zones-tree.drv",
+        "0giskri7jcaynwasrpmk7g6c0akj4piq-clot-zones-tree.drv",
+        "jb4gjbsh9hybkxscszznw0w5ma3j81a2-clot-zone-app.drv",
+        "jbm1c4dy1d6ybj914vdnqlm2jkf68rq8-clot-zone-reader.drv",
+        "67kyvwr3903ma2s47843rgl2iy5hd0bz-clot-zones-tree.drv",
+        "lsnnjr8nsax7dd330xgnjfgxag9gmhj4-clot-zone-binding.drv",
+        "p8xka7jfvbaghqqahg5jh3b97s3inndn-clot-zone-reader.drv",
+        "s773xfxr35ibk2vm4ygxr6s0bvmp37zd-clot-zone-app.drv",
+        "a53in5rgc1990ixar37ijicid7impw25-clot-zone-binding.drv",
+        "bgw9azv5vr22agq86a0c5jd0bzrb5bfr-clot-zones-tree.drv",
+        "80jc8yfk3i5r7lxs6sd6i5frajhawn16-clot-zone-app.drv",
+        "xwaj7f9pqj08lq7dmyasifgr1ni6yhxx-clot-zone-reader.drv",
+        "mmk4gvbjigngjclpbyrrlcpkh8pw5d0n-clot-zones-tree.drv",
+        "krzqc8xq021pigwr2pbg29i4zm1h852a-clot-zone-lib.drv",
+        "zx1pl2rfkz5ns7x2hnvj09cds123vja5-clot-zone-reader.drv",
+        "1277gr2fqpwc87ly5alr6dshwl6j586z-clot-zone-app.drv",
+        "v813y8wcnk2zjnjzi88mw5rhrpbr1fiv-clot-zone-lib.drv",
+        "cs8ps415lw81j1gsw84cn7d1gr4fh6zc-clot-zones-tree.drv",
+        "xbkxlbc6hykccc1541c3mz9x53icfwxx-clot-zone-app.drv",
+        "an75hj7mvi79n54sz3rg2x54cc5835ls-clot-zones-tree.drv"
+      ],
+      "changed": 16,
+      "routes": 16,
+      "targets": "f7beac94886841952b61f8ce3099abbbc6d2d54aa47ae0ba6fb9c0a1aa8f0dc5"
+    },
+    "refresh": {
+      "ms": 212.812,
+      "cpuMs": 209.764,
+      "builds": 0,
+      "code": 0,
+      "built": [],
+      "changed": 16,
+      "routes": 16,
+      "targets": "4f2e76b051ee4cb702a40dda6c5bd809595c7a8860212213264a4de6c69bfccb"
+    },
+    "warm": {
+      "ms": 127.095,
+      "cpuMs": 123.996,
+      "builds": 0,
+      "code": 0,
+      "built": [],
+      "changed": 0,
+      "routes": 16,
+      "targets": "4f2e76b051ee4cb702a40dda6c5bd809595c7a8860212213264a4de6c69bfccb"
+    }
+  }
+}

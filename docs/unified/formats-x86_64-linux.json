@@ -1,0 +1,148 @@
+{
+  "system": "x86_64-linux",
+  "native": false,
+  "cases": {
+    "npm/base": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "x86_64-linux",
+        "inputs_sha256": "aeaa742bb3fe884b69f125911fe762dc0fbe77b4d290fa68ae680e86ee011ab3",
+        "plan_sha256": "aeaa742bb3fe884b69f125911fe762dc0fbe77b4d290fa68ae680e86ee011ab3",
+        "drv": "8yzj0ydg1mbxawf9fi9hqr1cbyyzbpyp-clot-zones-tree.drv",
+        "root": "vsx2dm0yq07ffb7ab609s22i2j48m2vz-clot-zones-tree",
+        "closure_sha256": "87dd64a00c291a6f22b4889c5e6cd1ff648ac9b8fcb382c786f5b70c74bf784a"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "pnpm/base": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "x86_64-linux",
+        "inputs_sha256": "fe9296c4b6280f1df7189affa23b282d954e493513092035d39ae0f055a000bc",
+        "plan_sha256": "fe9296c4b6280f1df7189affa23b282d954e493513092035d39ae0f055a000bc",
+        "drv": "x0nsdp2fw9g77x2lrv4kjp33c5443dkl-clot-zones-tree.drv",
+        "root": "am5vby100536p6la9g2wi0dj336r0mw1-clot-zones-tree",
+        "closure_sha256": "b4530af919d4569b87097e975cb8e87cfe643d84eec6cc3294007258c8343cda"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "bun/base": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "x86_64-linux",
+        "inputs_sha256": "64c48256fa32cb30db231f5549ddec8b6484e7f0fe82ccf05d06e09df744cce5",
+        "plan_sha256": "64c48256fa32cb30db231f5549ddec8b6484e7f0fe82ccf05d06e09df744cce5",
+        "drv": "92cxzgkl8wwaa2a11v7xycbnf50igr7b-clot-zones-tree.drv",
+        "root": "nvqcqvlai0gazz19b301blxpfmin82h4-clot-zones-tree",
+        "closure_sha256": "02a17f12ce1763dcbd11a384066e9c2c037a64bfc40a1557c79ce9a89da999b8"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "npm/change": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.1.0/2.0.0"
+      },
+      "target": {
+        "system": "x86_64-linux",
+        "inputs_sha256": "219fe21d0672fefc871f56d23858571e9736b8510dbceef4b2a00c1bc4887999",
+        "plan_sha256": "219fe21d0672fefc871f56d23858571e9736b8510dbceef4b2a00c1bc4887999",
+        "drv": "2z3jfrkpm5jfadr5dfq84yy7kh1zk1h6-clot-zones-tree.drv",
+        "root": "sh9fwpbqiz83cp868251120xbbaiskrl-clot-zones-tree",
+        "closure_sha256": "7a0186aa780847d58c2e961b602f372b85ec3631175b01a578d7da1620822e08"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "pnpm/change": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.1.0/2.0.0"
+      },
+      "target": {
+        "system": "x86_64-linux",
+        "inputs_sha256": "5a0eb76b510f141715ab6500ae7305fc307e7ebd0c6ab64b7200db3adacc94e1",
+        "plan_sha256": "5a0eb76b510f141715ab6500ae7305fc307e7ebd0c6ab64b7200db3adacc94e1",
+        "drv": "aiaw8nbk37ypgajxy8z6rnizk3f2xnq7-clot-zones-tree.drv",
+        "root": "9ci8b6n1hw5a60xkv3pckwmj4m0mpmg4-clot-zones-tree",
+        "closure_sha256": "697eac53c6b98740a35f80e04db6c5ee452d7df4239fbc42fe99100615c82652"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "bun/change": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.1.0/2.0.0"
+      },
+      "target": {
+        "system": "x86_64-linux",
+        "inputs_sha256": "c34af0931bb8abd83dae35fc15e9722e10a333373f7a69273ee1623e8b4e5919",
+        "plan_sha256": "c34af0931bb8abd83dae35fc15e9722e10a333373f7a69273ee1623e8b4e5919",
+        "drv": "x3vbrnyzq3wqbkzgwm1awd8msmkhyssf-clot-zones-tree.drv",
+        "root": "rqc4iac7hrrgp98wmf02jrkv27jjzx6l-clot-zones-tree",
+        "closure_sha256": "a2fd86227b79312e73482baf820b64889e6bf7352224d205d4c992ccbf19b81b"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "pnpm/peers": {
+      "result": {
+        "clot-red": "1.0.0/1.0.0",
+        "clot-blue": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "x86_64-linux",
+        "inputs_sha256": "a74e0244acc0c903f3fcaf27770fb68fa8b438a27431be553eb6a30f54032f59",
+        "plan_sha256": "a74e0244acc0c903f3fcaf27770fb68fa8b438a27431be553eb6a30f54032f59",
+        "drv": "mbdwdm3rsy8iz9w4fmm5qmg4k0x5vrx6-clot-zones-tree.drv",
+        "root": "5zrq32hx5kr7xs11fxaq42nk50jb7027-clot-zones-tree",
+        "closure_sha256": "9a226d13eea315d7b59db12c1da1cecef4b236fc191dda8de4536613f9f7624b"
+      },
+      "archives": 5,
+      "instances": 6
+    },
+    "npm/twins": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "x86_64-linux",
+        "inputs_sha256": "9105903cc6c96d5917afd1764ef88c2c71050eca449a39d7f9c9d24014d385d1",
+        "plan_sha256": "9105903cc6c96d5917afd1764ef88c2c71050eca449a39d7f9c9d24014d385d1",
+        "drv": "4yinldspwi8vv9scml545xv0bxcanw5a-clot-zones-tree.drv",
+        "root": "1ldbbnbxkybmwfn8d607msxb6b7fw80z-clot-zones-tree",
+        "closure_sha256": "bfe0b9b6ab425a7f551ff8c8f33daba4ef557d2e976c552a760dee9551c30d6b"
+      },
+      "archives": 4,
+      "instances": 5
+    }
+  },
+  "packages": {
+    "base": [
+      "/nix/store/9kg0sv1k5wki4788cpg91h013793ns9m-clot-pkg-clot-leaf-1.0.0",
+      "/nix/store/czl44cmbg2hhad288jaip5pmghs1cis4-clot-pkg-clot-leaf-2.0.0",
+      "/nix/store/d4hfkxs4c1026wizjrpkbni2hkjgybgq-clot-pkg-clot-b-1.0.0",
+      "/nix/store/q4nznm3bxyb7snszmq8k6d707z9qk008-clot-pkg-clot-a-1.0.0"
+    ],
+    "change": [
+      "/nix/store/9kg0sv1k5wki4788cpg91h013793ns9m-clot-pkg-clot-leaf-1.0.0",
+      "/nix/store/czl44cmbg2hhad288jaip5pmghs1cis4-clot-pkg-clot-leaf-2.0.0",
+      "/nix/store/q4nznm3bxyb7snszmq8k6d707z9qk008-clot-pkg-clot-a-1.0.0",
+      "/nix/store/rbdg9cmg64wy8aib180pkdlfcjvq5p7q-clot-pkg-clot-b-1.1.0"
+    ]
+  }
+}

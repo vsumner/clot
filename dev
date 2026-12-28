@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+if [ ! -e .clot/tools/bin/blood ]; then
+    mkdir -p .clot
+    nix --extra-experimental-features 'nix-command flakes' build --option allow-import-from-derivation false .#tools -o .clot/tools
+fi
+if [ ! -e pkg ]; then
+    cp -R .clot/tools/pkg .
+elif ! diff -qr .clot/tools/pkg pkg >/dev/null; then
+    echo "pkg differs from the pinned Blood libraries. Check it before continuing." >&2
+    exit 1
+fi
+export BLOOD_OFFLINE=1
+export BLOOD_CACHE_DIR="${BLOOD_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/clot/blood}"
+exec .clot/tools/bin/blood "$@"

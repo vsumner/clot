@@ -1,0 +1,165 @@
+namespace clotselect
+
+priv fn solution_sample() -> Request {
+    let lock = std.text.join([
+        "lockfileVersion: '9.0'"
+        "settings: {autoInstallPeers: true, excludeLinksFromLockfile: false}"
+        "importers:"
+        "  .:"
+        "    devDependencies:"
+        "      typescript: {specifier: ^5.8.3, version: 5.8.3}"
+        "  packages/a:"
+        "    devDependencies:"
+        "      typescript: {specifier: ^5.8.3, version: 5.8.3}"
+        "  packages/b:"
+        "    dependencies:"
+        "      a: {specifier: 'workspace:*', version: 'link:../a'}"
+        "packages:"
+        "  typescript@5.8.3:"
+        "    resolution: {integrity: sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==}"
+        "    engines: {node: '>=14.17'}"
+        "    hasBin: true"
+        "snapshots:"
+        "  typescript@5.8.3: {}"
+    ], "\n")
+    let root = "{\"name\":\"project\",\"version\":\"1.0.0\",\"devDependencies\":{\"typescript\":\"^5.8.3\"}}"
+    let a = SolutionMember { id: "a", manifest: root.replace("project", "a"), sources: ["src/index.ts"] }
+    let b = SolutionMember {
+        id: "b", sources: ["src/lib/main.ts"]
+        manifest: "{\"name\":\"b\",\"version\":\"1.0.0\",\"dependencies\":{\"a\":\"workspace:*\"}}"
+    }
+    Request {
+        system: "aarch64-darwin", entry: "root", members: [], wiring: []
+        solution: [SolutionInput { mode: "live", manifest: root, upstream: lock, members: [a, b] }]
+        observations: [
+            seen("package.json"), seen("pnpm-workspace.yaml"), seen("pnpm-lock.yaml")
+            seen("tsconfig.json"), seen("tsconfig.base.json")
+            seen("packages/a/package.json"), seen("packages/a/tsconfig.json"), seen("packages/a/src/index.ts")
+            seen("packages/b/package.json"), seen("packages/b/tsconfig.json"), seen("packages/b/src/lib/main.ts")
+        ]
+    }
+}
+
+test "solution imports are scoped to their declared project" {
+    let r = solution_sample()
+    let answer = evaluate(r)?
+    let zones = answer.product.zones
+    assert zones.len() == 4
+    assert zones[0].imports == [edge_to("a", "typescript", "compiler")]
+    assert zones[1].imports == [edge_to("b", "a", "a")]
+    assert zones[2].id == "compiler" && zones[2].packages.archives[0].version == "5.8.3"
+    assert zones[2].packages.layout == ["node_modules/typescript"]
+    assert zones[3].imports == [edge_to("root", "typescript", "compiler")]
+    assert answer.product.solution[0].files.len() == 9 && answer.evidence.len() == 11
+    let live = parse_json(std.json.encode_pretty(answer.product.solution[0]))?
+    assert live.get_view("compilations").is_none()
+    r.solution[0].mode = "frozen"
+    let frozen = evaluate(r)?
+    assert frozen.product.solution[0].compilations == [SolutionCompilation { consumer: "b", providers: ["a"] }]
+    assert frozen.product.solution[0].files == frozen.evidence
+    assert frozen.evidence == answer.evidence && frozen.product.zones == zones
+}
+
+test "solution compilation requires direct leaves throughout" {
+    let r = solution_sample()
+    r.solution[0].mode = "frozen"
+    let lock = r.solution[0].upstream.clone()
+    let members = std.text.join([
+        "  packages/c:"
+        "    dependencies:"
+        "      z: {specifier: 'workspace:*', version: 'link:../z'}"
+        "      a: {specifier: 'workspace:*', version: 'link:../a'}"
+        "  packages/z:"
+        "    devDependencies:"
+        "      typescript: {specifier: ^5.8.3, version: 5.8.3}"
+        "packages:"
+    ], "\n")
+    r.solution[0].upstream = lock.replace("packages:", members)
+    let c = "{\"name\":\"c\",\"version\":\"1.0.0\",\"dependencies\":{\"z\":\"workspace:*\",\"a\":\"workspace:*\"}}"
+    let z = r.solution[0].members[0].manifest.replace("\"a\"", "\"z\"")
+    r.solution[0].members.push(SolutionMember { id: "c", manifest: c.clone(), sources: ["src/index.ts"] })
+    r.solution[0].members.push(SolutionMember { id: "z", manifest: z, sources: ["src/index.ts"] })
+    for id in ["z", "c"] {
+        for file in ["package.json", "tsconfig.json", "src/index.ts"] {
+            r.observations.push(seen("packages/$id/$file"))
+        }
+    }
+    let flat = evaluate(r)?
+    assert flat.product.solution[0].compilations == [
+        SolutionCompilation { consumer: "b", providers: ["a"] }
+        SolutionCompilation { consumer: "c", providers: ["a", "z"] }
+    ]
+    r.solution[0].upstream = lock.replace("packages:", members.replace("z: {", "b: {").replace("../z", "../b"))
+    r.solution[0].members[2].manifest = c.replace("\"z\"", "\"b\"")
+    let deep = evaluate(r)?
+    assert deep.product.solution[0].compilations.is_empty()
+    assert deep.product.zones[2].imports == [edge_to("c", "a", "a"), edge_to("c", "b", "b")]
+}
+
+test "only live sources can change without replacing the solution" (seed: u64, mut t: std.Tape) {
+    let r = solution_sample()
+    let live = seed % 2 == 0
+    if !live { r.solution[0].mode = "frozen" }
+    let before = evaluate(r)?
+    let i = t.pick(r.observations.len())
+    let source = r.observations[i].key.ends_with(".ts")
+    r.observations[i].digest = std.text.repeat("a", 64)
+    r.observations.reverse()
+    let after = evaluate(r)?
+    assert before.evidence != after.evidence
+    assert before.product.solution[0].compilations == after.product.solution[0].compilations
+    assert (before.product == after.product) == (live && source)
+}
+
+test "solution requires an exact TypeScript inventory and importer links" {
+    let r = solution_sample()
+    let lock = r.solution[0].upstream.clone()
+    for wrong in [
+        lock.replace("autoInstallPeers: true", "autoInstallPeers: false")
+        lock.replace("link:../a", "link:../b")
+        lock.replace("version: 5.8.3", "version: 5.8.4")
+        lock.replace("sha512-p1di", "sha512-a1di")
+        lock.replace("hasBin: true", "hasBin: false")
+        lock.replace(">=14.17", ">=14.18")
+        lock.replace("5.8.3: {}", "5.8.3: {dependencies: {}}")
+        lock.replace("packages/b:", "packages/other:")
+    ] {
+        r.solution[0].upstream = wrong.clone()
+        assert (try evaluate(r)).is_err()
+    }
+    r.solution[0].upstream = lock.replace("  packages/a:",
+        "  packages/a:\n    dependencies:\n      b: {specifier: 'workspace:*', version: 'link:../b'}")
+    r.solution[0].members[0].manifest = r.solution[0].members[0].manifest.replace("\"name\":",
+        "\"dependencies\":{\"b\":\"workspace:*\"},\"name\":")
+    assert (try evaluate(r)).is_err()
+}
+
+test "solution rejects ambiguous ownership and malformed evidence" {
+    let r = solution_sample()
+    for path in ["src/../other.ts", "src/.a.ts", "src/x.spec.ts", "src/x.d.ts", "src/node_modules/x.ts"] {
+        r.solution[0].members[0].sources[0] = path.clone()
+        r.observations[7].key = "packages/a/$path"
+        assert (try evaluate(r)).is_err()
+    }
+    r = solution_sample()
+    let text = std.json.encode_pretty(r)
+    assert (try render(text.replace("\"mode\":", "\"other\": true, \"mode\":"))).is_err()
+    r.solution[0].members.reverse()
+    assert (try evaluate(r)).is_err()
+    r = solution_sample()
+    r.solution[0].members[0].sources.push("src/index.ts")
+    r.observations.push(seen("packages/a/src/index.ts"))
+    assert (try evaluate(r)).is_err()
+    r = solution_sample()
+    r.observations[7].present = false
+    assert (try evaluate(r)).is_err()
+    r = solution_sample()
+    r.observations.push(seen("packages/a/src/extra.ts"))
+    assert (try evaluate(r)).is_err()
+    r = solution_sample()
+    r.workspace.push(WorkspaceInput { mode: "live", manifest: "", upstream: "", members: [] })
+    assert (try evaluate(r)).is_err()
+    r = solution_sample()
+    r.wiring.push(edge_to("b", "a", "a"))
+    assert (try evaluate(r)).is_err()
+}

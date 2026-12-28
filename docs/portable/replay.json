@@ -1,0 +1,1959 @@
+{
+  "start": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      3.25732421875,
+      6.43896484375,
+      10.80322265625
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "commands": {
+    "measured": "/nix/store/ww05il7jlfmmf4198ilicczhxlp9j10x-clot-zones/bin/clot-zones",
+    "candidate": "/nix/store/w1a7r3iq81fz1snqw6cidaqbwbfc3zyr-clot-zones/bin/clot-zones"
+  },
+  "pairs": [
+    {
+      "patch": 7401,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "1280408a6f3a77bd2edefd3da774f297533d871926353535f3b22b9a8517d25e",
+      "proof": "eb225acf3017c877879918fd62d732f595ab359bdf9e07cd2dbfc3432e8edbf1",
+      "actual": {
+        "lib": "leaf@1.0.7401",
+        "binding": "native-darwin@1.0.7401"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 380.28,
+            "cpuMs": 232.845,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 50.377,
+            "cpuMs": 47.531,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 527.16,
+            "cpuMs": 252.447,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.994,
+            "cpuMs": 38.601,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7401,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "d1741b2db9bed65bf55a3255d5974e7c4a64b8070d2b609edf33db89944e7b62",
+      "proof": "9697836a38fea0695405a581e278d4f7f63e10c8f90f5533e3893a80efc072e5",
+      "actual": {
+        "lib": "leaf@1.0.7402",
+        "binding": "native-darwin@1.0.7401"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 382.071,
+            "cpuMs": 234.649,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.846,
+            "cpuMs": 40.232,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 358.647,
+            "cpuMs": 228.306,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.788,
+            "cpuMs": 40.609,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7403,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "f086252f419a8e2b542a5b94e27946cf1b4ae4d2c84ee7ff4a86003b041835b2",
+      "proof": "c16284d5e51f0d6086b5130884c253e35e8f8e91b2b772f9c8b38443a18037f8",
+      "actual": {
+        "lib": "leaf@1.0.7403",
+        "binding": "native-darwin@1.0.7403"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 378.043,
+            "cpuMs": 234.127,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.19,
+            "cpuMs": 38.796,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 374.403,
+            "cpuMs": 221.715,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 45.031,
+            "cpuMs": 42.628,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7403,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "549744966f98c3d705f817c33c67cc2ae92a649e5e09324faff7b10ec825d93e",
+      "proof": "0b917e804796a0723aa8bf1013541155a3286e52b90250713a23a82dc8ebfa10",
+      "actual": {
+        "lib": "leaf@1.0.7404",
+        "binding": "native-darwin@1.0.7403"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 373.285,
+            "cpuMs": 226.68,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.449,
+            "cpuMs": 41.071,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 371.023,
+            "cpuMs": 227.874,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.545,
+            "cpuMs": 39.151,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7405,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "322de27e1d2d21de22197fb8458a894219b089591fe3bc201402a8fef88a28f4",
+      "proof": "0b4548d2f1c80fa2bbb5890fc24169ef7e61b4de003799df73ae91dabfa0dc23",
+      "actual": {
+        "lib": "leaf@1.0.7405",
+        "binding": "native-darwin@1.0.7405"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 384.913,
+            "cpuMs": 232.356,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.195,
+            "cpuMs": 38.72,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 382.125,
+            "cpuMs": 234.819,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.873,
+            "cpuMs": 39.513,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7405,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "dd9e18ac83c9b0bf1808825ece49d9aeb26ff856e4a8202b354fe44a1c8c49be",
+      "proof": "0e13607f893d87286e7df0f76e130fd1dffececfa42ccc92b72902f725989c2d",
+      "actual": {
+        "lib": "leaf@1.0.7406",
+        "binding": "native-darwin@1.0.7405"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 386.126,
+            "cpuMs": 236.407,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.818,
+            "cpuMs": 39.426,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 357.265,
+            "cpuMs": 226.479,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.929,
+            "cpuMs": 40.602,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7407,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "f71ce434c0adec64b3f8848b718adfe2d452151fdeff4f44bf07fc9880da42cb",
+      "proof": "662580eee82e5fd51bcc9d0ed28b890e2ceeea2c5c05a99db62377a1e95905b1",
+      "actual": {
+        "lib": "leaf@1.0.7407",
+        "binding": "native-darwin@1.0.7407"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 372.538,
+            "cpuMs": 230.709,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.239,
+            "cpuMs": 39.722,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 376.277,
+            "cpuMs": 224.969,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 45.13,
+            "cpuMs": 42.658,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7407,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "959636757a864514520553506dff96fb84f2e71f30a53a6ac11ab24067db7e1e",
+      "proof": "b5baa3959775246224746c49656853c22f353306b1e8a3662cd5adca84a7ae7a",
+      "actual": {
+        "lib": "leaf@1.0.7408",
+        "binding": "native-darwin@1.0.7407"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 363.933,
+            "cpuMs": 222.028,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 45.074,
+            "cpuMs": 42.147,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 370.732,
+            "cpuMs": 229.975,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.467,
+            "cpuMs": 38.954,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7409,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "3dc45e0df6761ef251ab74fdc5c608add9ad423bcedfbb0a3c39c67f886b3d26",
+      "proof": "fac4072dca2d03210a070268bfaa44bfd1d75e6e9bee515bd1c11f30f0258bf2",
+      "actual": {
+        "lib": "leaf@1.0.7409",
+        "binding": "native-darwin@1.0.7409"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 383.037,
+            "cpuMs": 233.665,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.69,
+            "cpuMs": 39.418,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 387.453,
+            "cpuMs": 235.859,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.905,
+            "cpuMs": 41.466,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7409,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "0793b27d5fa10957dac3504c7f8c077702dca2e36ca32ed0de16fffe53936956",
+      "proof": "8355960b4e9fb0633022c2e7005e7c33d8e8058a199b400d53ab32afed787223",
+      "actual": {
+        "lib": "leaf@1.0.7410",
+        "binding": "native-darwin@1.0.7409"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 381.3,
+            "cpuMs": 238.543,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.719,
+            "cpuMs": 39.6,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 367.763,
+            "cpuMs": 225.618,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.948,
+            "cpuMs": 41.36,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7411,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "7b08648d20f2f03120fddb4f07cef3f6be851eedab4d9fc5354a81973e5a47e8",
+      "proof": "8008d0033bf7084173ad3591eab6a908d5b7a596da186dfb9572b21975829f3a",
+      "actual": {
+        "lib": "leaf@1.0.7411",
+        "binding": "native-darwin@1.0.7411"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 378.255,
+            "cpuMs": 231.204,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 44.097,
+            "cpuMs": 41.563,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 379.766,
+            "cpuMs": 226.857,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 45.882,
+            "cpuMs": 42.175,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7411,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "d746c9cd80c83a9a5f9eefd7cf35911a3f42aa821f55a0d212a0fd1ff2a4e1e6",
+      "proof": "a5fe156729a6911d6e24f7543c33cddbe9e9a47363b5b5769447155dc9363e19",
+      "actual": {
+        "lib": "leaf@1.0.7412",
+        "binding": "native-darwin@1.0.7411"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 377.72,
+            "cpuMs": 229.121,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.98,
+            "cpuMs": 40.328,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 376.808,
+            "cpuMs": 229.815,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.869,
+            "cpuMs": 38.641,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7413,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "f6df350e555c40cf5328bed7c97e0109dd3ad4ef6f6a12526c709bcbeb0f425f",
+      "proof": "1178116d327e2e6597d3471b5806f495e4363ac69e99f0b437883c6e17487cfc",
+      "actual": {
+        "lib": "leaf@1.0.7413",
+        "binding": "native-darwin@1.0.7413"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 377.241,
+            "cpuMs": 232.542,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.355,
+            "cpuMs": 39.028,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 357.874,
+            "cpuMs": 227.056,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.326,
+            "cpuMs": 39.013,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7413,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "6720cd84a2997aff10c1c6111c77ae4a8a6af5afab422559f6c419507e43369e",
+      "proof": "4f187263a3ac2259fa3ab95e31c108f018739430a3f92a6b3726fd89364346c5",
+      "actual": {
+        "lib": "leaf@1.0.7414",
+        "binding": "native-darwin@1.0.7413"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 368.769,
+            "cpuMs": 233.293,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.845,
+            "cpuMs": 39.349,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 360.943,
+            "cpuMs": 221.005,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 44.8,
+            "cpuMs": 42.28,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7415,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "44ecd1da375cf69d257f99c1dc2047622d28b22704588f9bca7b02318b17e810",
+      "proof": "6c477cdca6aed8434c9cdaf1101dcaf424a2c28e96f8109e93bc5578597489a5",
+      "actual": {
+        "lib": "leaf@1.0.7415",
+        "binding": "native-darwin@1.0.7415"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 371.717,
+            "cpuMs": 231.511,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 45.306,
+            "cpuMs": 42.753,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 380.076,
+            "cpuMs": 226.318,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.871,
+            "cpuMs": 38.543,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7415,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "7a262a18d077ca5a73d8d25041df786d1c17d9720540d9771781e764fe27f84e",
+      "proof": "4fde705faf0da3e622d16aad6901d936a04ab5ddab2e7dfe3211dd5e013fbf2b",
+      "actual": {
+        "lib": "leaf@1.0.7416",
+        "binding": "native-darwin@1.0.7415"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 377.152,
+            "cpuMs": 232.091,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.072,
+            "cpuMs": 39.622,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 388.509,
+            "cpuMs": 238.262,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.457,
+            "cpuMs": 39.101,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7417,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "66fb830fb19c426373ae27fa5c121153a04b4e26aa280da5e56ee2df2a6af949",
+      "proof": "a818cc67f69c555c0e69adb57c56bc1fe91f72ba0c99c3164a37081169a92d65",
+      "actual": {
+        "lib": "leaf@1.0.7417",
+        "binding": "native-darwin@1.0.7417"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 397.606,
+            "cpuMs": 238.739,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.73,
+            "cpuMs": 38.396,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 347.693,
+            "cpuMs": 222.898,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.239,
+            "cpuMs": 39.577,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7417,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "509a44ddc63044fd6dd3d10c31f9181ac647d0f33e02853582977f89cf98754c",
+      "proof": "c86bc0f54303b0847b30de0c10b8f89acde4df8197a857579e4bfc7fbb6402b4",
+      "actual": {
+        "lib": "leaf@1.0.7418",
+        "binding": "native-darwin@1.0.7417"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 372.442,
+            "cpuMs": 228.742,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.869,
+            "cpuMs": 40.351,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 377.635,
+            "cpuMs": 237.946,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 44.68,
+            "cpuMs": 42.053,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7419,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "eb9524a8ccb5ed9fdc6e7f9177a17455f03bac8e53eb8f9bea0484cffb032638",
+      "proof": "7a415dcb932254bce3146cafeac744472608844400382e2c3787be7659742b0e",
+      "actual": {
+        "lib": "leaf@1.0.7419",
+        "binding": "native-darwin@1.0.7419"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 378.217,
+            "cpuMs": 231.18,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 44.63,
+            "cpuMs": 42.408,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 372.802,
+            "cpuMs": 229.777,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.816,
+            "cpuMs": 39.336,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7419,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "4e849941aa3dea2693192ca274eaeca230d8c1d7297a69e361f291ee8c11d44b",
+      "proof": "de7e19d9f20cd8329f9a9b7cb3b86327da7134ab2c31c2c76824f14ba0ead0c3",
+      "actual": {
+        "lib": "leaf@1.0.7420",
+        "binding": "native-darwin@1.0.7419"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 399.431,
+            "cpuMs": 237.527,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.162,
+            "cpuMs": 38.699,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 380.635,
+            "cpuMs": 231.245,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.992,
+            "cpuMs": 38.786,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7421,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "0ab124bdb2f05c407916cd8c7768d6e321fb445d62ec24fd37b37dd9c10184c2",
+      "proof": "e3124caeb37896539593def87e4758c0b79ed28838b900639ae20117c36e235d",
+      "actual": {
+        "lib": "leaf@1.0.7421",
+        "binding": "native-darwin@1.0.7421"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 394.656,
+            "cpuMs": 240.485,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.936,
+            "cpuMs": 38.83,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 366.685,
+            "cpuMs": 226.443,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.114,
+            "cpuMs": 40.462,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7421,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "0d9782f317b0b943c753aed4a0cba30f880a9a414b9b104c8d048073421a5d55",
+      "proof": "95d379886e07e477f522779cd8235104865ae38d332a0d45fc418e65106e8ea2",
+      "actual": {
+        "lib": "leaf@1.0.7422",
+        "binding": "native-darwin@1.0.7421"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 379.9,
+            "cpuMs": 230.817,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.589,
+            "cpuMs": 40.909,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 369.51,
+            "cpuMs": 227.205,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.284,
+            "cpuMs": 39.146,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7423,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "d324c428f21d6661aad91047f1c679736411086b8e8e019b8b096937659f76b8",
+      "proof": "03bc87ddb0ab95b2caf19ccea2b8ba55a44df5478a20c194e784a85ea821fce7",
+      "actual": {
+        "lib": "leaf@1.0.7423",
+        "binding": "native-darwin@1.0.7423"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 374.008,
+            "cpuMs": 230.541,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.894,
+            "cpuMs": 38.48,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 381.75,
+            "cpuMs": 232.743,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.947,
+            "cpuMs": 39.405,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7423,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "7f5fe36b6fcccddccddbf0d2b85ae070f849e8bbbcb04fae5a3f5e11f1adab54",
+      "proof": "725b4a7e2800cfc3780ad0d3dc8f01bb6760bc8d3f36634c42d7b10bd1c890af",
+      "actual": {
+        "lib": "leaf@1.0.7424",
+        "binding": "native-darwin@1.0.7423"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 375.344,
+            "cpuMs": 234.338,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.605,
+            "cpuMs": 39.246,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 354.967,
+            "cpuMs": 226.606,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.281,
+            "cpuMs": 38.853,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7801,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "fb767579c643f11b6cf006dae96ea530c01f869b4376a3fc4e7f1223b14e8bca",
+      "proof": "30808c63bf84345aa813f97b07228028b477f629af67176f0b6348f03cedd638",
+      "actual": {
+        "lib": "leaf@1.0.7801",
+        "binding": "native-darwin@1.0.7801"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 357.584,
+            "cpuMs": 230.307,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.18,
+            "cpuMs": 38.693,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 374.904,
+            "cpuMs": 225.121,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 45.849,
+            "cpuMs": 42.87,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7801,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "b0e837070a506990d5423511485c5c5ecd7e5d9c7a8442f474bdbef85fa7db68",
+      "proof": "57df1ea8c04a73df0e4c1cf3ddf3dcb90e6df1b78751405bc8d22663d13dd692",
+      "actual": {
+        "lib": "leaf@1.0.7802",
+        "binding": "native-darwin@1.0.7801"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 376.921,
+            "cpuMs": 228.954,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 45.604,
+            "cpuMs": 42.79,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 371.242,
+            "cpuMs": 226.805,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.288,
+            "cpuMs": 38.855,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7803,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "9640c352dcdf95b41759d725a5df716ff34124e2240e5006f9ac6b4a85f8c313",
+      "proof": "d4e6dbf0ad5e323cf35158c6d64efb180712e91ce56be639f4924140c74f5862",
+      "actual": {
+        "lib": "leaf@1.0.7803",
+        "binding": "native-darwin@1.0.7803"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 391.938,
+            "cpuMs": 231.936,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.206,
+            "cpuMs": 39.078,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 377.238,
+            "cpuMs": 237.235,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.242,
+            "cpuMs": 39.017,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7803,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "4a1c5edc55d83ef6a8e9463d93767ddb2ba35edf1e0434c983a82fa3f2148233",
+      "proof": "a791d95755530419a7f6f48a40375facfd95bf6968dc068e1915b9265f765ddd",
+      "actual": {
+        "lib": "leaf@1.0.7804",
+        "binding": "native-darwin@1.0.7803"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 381.731,
+            "cpuMs": 236.804,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.773,
+            "cpuMs": 38.593,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 368.441,
+            "cpuMs": 223.575,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.533,
+            "cpuMs": 40.218,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7805,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "fb546ff3a686ce55c75566439e5887d112432d6b970b493b50ed8a9dda6b127d",
+      "proof": "475e6ffdc799d8be0cd45dca3f21aaac0ec5888c9cac095de75a96fa28d9d447",
+      "actual": {
+        "lib": "leaf@1.0.7805",
+        "binding": "native-darwin@1.0.7805"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 363.855,
+            "cpuMs": 228.12,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.051,
+            "cpuMs": 40.559,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 373.285,
+            "cpuMs": 225.767,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.888,
+            "cpuMs": 41.217,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7805,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "437f0c6eaf7a35b6373f0c43dd37811415079607d61f074f75b2ce4a2ac99d2c",
+      "proof": "3ce5168ecf47b6e28ea48260d81d5bea7fde89320c05a28d01dbb31342bf40aa",
+      "actual": {
+        "lib": "leaf@1.0.7806",
+        "binding": "native-darwin@1.0.7805"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 385.281,
+            "cpuMs": 230.834,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.694,
+            "cpuMs": 40.146,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 372.847,
+            "cpuMs": 229.905,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.968,
+            "cpuMs": 39.592,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7807,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "1b5f5f8b9c4bb0d8c5b9d3a649009440bc45130b46f2854f75c04e8a378dddba",
+      "proof": "e85f8ace6b5b3f4204530168731f18c4699408d675e0943eaa37c6bdbc4fec1b",
+      "actual": {
+        "lib": "leaf@1.0.7807",
+        "binding": "native-darwin@1.0.7807"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 381.284,
+            "cpuMs": 231.783,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.411,
+            "cpuMs": 38.93,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 361.71,
+            "cpuMs": 224.8,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.844,
+            "cpuMs": 38.534,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7807,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "8a9f0e34c53c766720c4de2570af513735007b0d6013202a3239a7ddfe17f886",
+      "proof": "208eb435853ccc0df3b86a23b6d85f8109bb8680790125217c9d5718b4b93c02",
+      "actual": {
+        "lib": "leaf@1.0.7808",
+        "binding": "native-darwin@1.0.7807"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 367.169,
+            "cpuMs": 233.148,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.526,
+            "cpuMs": 38.974,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 364.901,
+            "cpuMs": 224.483,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 44.324,
+            "cpuMs": 41.712,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7809,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "056fc24d2ef2e6780c79fa3d061ac53ecf7995b12329542e8b88d088e72aa02b",
+      "proof": "2b6c67757edfe2a18ce64e6a380ee6e9f71ee6d27c39f90b8d8a41a4558a56ec",
+      "actual": {
+        "lib": "leaf@1.0.7809",
+        "binding": "native-darwin@1.0.7809"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 379.037,
+            "cpuMs": 230.555,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 45.019,
+            "cpuMs": 42.364,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 373.084,
+            "cpuMs": 226.596,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.527,
+            "cpuMs": 39.132,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7809,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "9564a35c1306a921600a58a19e99dcdc8a6d6a19e6c450931751f33062e80515",
+      "proof": "fc2120fdfc762e338564203b83e76e2d471d1379e25514f003dfdb3d0c09672d",
+      "actual": {
+        "lib": "leaf@1.0.7810",
+        "binding": "native-darwin@1.0.7809"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 378.68,
+            "cpuMs": 230.641,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.67,
+            "cpuMs": 38.53,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 378.574,
+            "cpuMs": 236.823,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.111,
+            "cpuMs": 38.844,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7811,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "eb887074d93a1e108bda215e517b38c66fb4fe3240247fe21596f3f73bd2d7b2",
+      "proof": "b14a4fb96a251dfca9fa58ebf65878c07f2a7ba793a19d39ac996db2784fc7fc",
+      "actual": {
+        "lib": "leaf@1.0.7811",
+        "binding": "native-darwin@1.0.7811"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 379.15,
+            "cpuMs": 238.615,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.294,
+            "cpuMs": 39.05,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 360.475,
+            "cpuMs": 225.545,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 42.639,
+            "cpuMs": 40.13,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7811,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "2ad5609c2671de95fc4fed592497b545608ee794939e55f4db57ec0d59d11086",
+      "proof": "6d6e887e58e1998007f67594d3f1c6ac7a6ff85f7a1b7f6f1b0da2bdc078eabf",
+      "actual": {
+        "lib": "leaf@1.0.7812",
+        "binding": "native-darwin@1.0.7811"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 371.044,
+            "cpuMs": 231.295,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.329,
+            "cpuMs": 40.603,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 366.344,
+            "cpuMs": 226.06,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.992,
+            "cpuMs": 39.69,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7813,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "3a2f35315a1d13f1b8ec3b44898718b5b02ec429d946c7ffd9c1f60dcacd352a",
+      "proof": "bd85ada272f02448f5fa0664c8716eac37c7a5676fbbecfca0a30b4129c30041",
+      "actual": {
+        "lib": "leaf@1.0.7813",
+        "binding": "native-darwin@1.0.7813"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 374.419,
+            "cpuMs": 231.542,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.958,
+            "cpuMs": 39.597,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 373.802,
+            "cpuMs": 231.093,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.313,
+            "cpuMs": 38.781,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7813,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "feb690aec9f2be960db4f1a6fc5583fe77a46a12b424002226c218f2f32095fb",
+      "proof": "5e03b5e80b26bb40585e548528d4a9b875ca731c68f99ee196d40d5fa6f9631b",
+      "actual": {
+        "lib": "leaf@1.0.7814",
+        "binding": "native-darwin@1.0.7813"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 393.158,
+            "cpuMs": 235.109,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.505,
+            "cpuMs": 39.086,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 357.544,
+            "cpuMs": 227.044,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.89,
+            "cpuMs": 39.078,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7815,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "0723e0b1fe7a7656d6a6b6d6f08936ef1ae5dd0bb3ebd4e13eba6d1dda570c72",
+      "proof": "e5ab1a2bac83267b079d5df0317ac3eca800e6e6389acbb48bf2e03ffd42b427",
+      "actual": {
+        "lib": "leaf@1.0.7815",
+        "binding": "native-darwin@1.0.7815"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 363.38,
+            "cpuMs": 231.554,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.366,
+            "cpuMs": 38.898,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 365.181,
+            "cpuMs": 221.546,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 44.779,
+            "cpuMs": 42.29,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7815,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "68021162fc945e56e7e2223fb93016bcc453335caafd6df21b4aa70154d0f5f0",
+      "proof": "5b33440863f4b67e58d0f3aac0d777f525deb1e018ec46bb05060a6d3f61fe87",
+      "actual": {
+        "lib": "leaf@1.0.7816",
+        "binding": "native-darwin@1.0.7815"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 379.298,
+            "cpuMs": 231.499,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 46.913,
+            "cpuMs": 43.565,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 365.197,
+            "cpuMs": 225.255,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 40.681,
+            "cpuMs": 38.443,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7817,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "79a9b05b1cf05adcbe55c65a7e1ba78d3210c8282969b0b0656467df8ee990ec",
+      "proof": "33b1630860e081006f004cca885f6682ed3eb069288828e29429d1a0a1a835c6",
+      "actual": {
+        "lib": "leaf@1.0.7817",
+        "binding": "native-darwin@1.0.7817"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 376.043,
+            "cpuMs": 232.686,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.428,
+            "cpuMs": 38.973,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 383.357,
+            "cpuMs": 237.968,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.571,
+            "cpuMs": 39.094,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7817,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "8f567efb239ef105839777d1f10b8c060baf88ee7927efaf7bff294e8eab21b2",
+      "proof": "8f005caab82751d5a2200f945ae3f3fda1a6b7e32386081bc39e585bad9756ac",
+      "actual": {
+        "lib": "leaf@1.0.7818",
+        "binding": "native-darwin@1.0.7817"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 379.947,
+            "cpuMs": 239.057,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.515,
+            "cpuMs": 39.105,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 365.792,
+            "cpuMs": 223.887,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.123,
+            "cpuMs": 40.633,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7819,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "6d1d174a5dde01d05f1e728da7feb983fb427149882bbeeb0de9e98293d19d7b",
+      "proof": "9af4405c858b51240d03f552c494588a196ff94c256615f1ec01d2f4c100d7b9",
+      "actual": {
+        "lib": "leaf@1.0.7819",
+        "binding": "native-darwin@1.0.7819"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 370.78,
+            "cpuMs": 231.693,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.219,
+            "cpuMs": 40.716,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 374.901,
+            "cpuMs": 226.513,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 45.264,
+            "cpuMs": 42.898,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7819,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "d9bddec533ce651282a13b858e3c07f69a4b5341ae0c6d8c325cc471838a6b7c",
+      "proof": "e2da962c274d5120efedad582d51bd97a2aae04f5e4ac8c86b0549e2d43cc49d",
+      "actual": {
+        "lib": "leaf@1.0.7820",
+        "binding": "native-darwin@1.0.7819"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 378.644,
+            "cpuMs": 231.957,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 43.399,
+            "cpuMs": 41.029,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 374.703,
+            "cpuMs": 229.99,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.243,
+            "cpuMs": 38.75,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7821,
+      "change": false,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "49fb023e043bb5868c77cde266880320ddd3c5a0a309d26dca27cd21c4f84121",
+      "proof": "673ccb3967d8992a3484e78d636319f8765d1446008e455ff6d844bf2373aa7e",
+      "actual": {
+        "lib": "leaf@1.0.7821",
+        "binding": "native-darwin@1.0.7821"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 390.491,
+            "cpuMs": 236.04,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.025,
+            "cpuMs": 38.88,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 356.143,
+            "cpuMs": 226.601,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.207,
+            "cpuMs": 38.744,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7821,
+      "change": true,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "1dd31bf3c52e87e752f2c3dd1178de9eeb970283e927c7695182020fc836ae1f",
+      "proof": "d5a9e5bba797bfcff8173ae4cf94226c524fac9aaa589006630d390b56a924f4",
+      "actual": {
+        "lib": "leaf@1.0.7822",
+        "binding": "native-darwin@1.0.7821"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 363.122,
+            "cpuMs": 231.039,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.855,
+            "cpuMs": 39.105,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 365.662,
+            "cpuMs": 227.451,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 47.79,
+            "cpuMs": 45.09,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7823,
+      "change": false,
+      "order": [
+        "measured",
+        "candidate"
+      ],
+      "target": "c6231d1297e3bae1b1e78dcbdedca71c8dfd8e9232384c669d7899e6d30e4f03",
+      "proof": "dd99d80985fdf68f95c2701f8290b372c2cf4544fd8cbbad59a01deffd80dd09",
+      "actual": {
+        "lib": "leaf@1.0.7823",
+        "binding": "native-darwin@1.0.7823"
+      },
+      "measures": {
+        "measured": {
+          "nix": {
+            "ms": 378.539,
+            "cpuMs": 230.01,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 47.647,
+            "cpuMs": 44.244,
+            "builds": 0
+          }
+        },
+        "candidate": {
+          "nix": {
+            "ms": 374.133,
+            "cpuMs": 228.691,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.496,
+            "cpuMs": 39.279,
+            "builds": 0
+          }
+        }
+      }
+    },
+    {
+      "patch": 7823,
+      "change": true,
+      "order": [
+        "candidate",
+        "measured"
+      ],
+      "target": "c358d2b23970280598ce6221b5f730f7677c1ccd2249d180e95691866f961a52",
+      "proof": "42df00b9c2db016fe7c7ac4144191676f19f3acdc0050726f2b63bb261fb3a17",
+      "actual": {
+        "lib": "leaf@1.0.7824",
+        "binding": "native-darwin@1.0.7823"
+      },
+      "measures": {
+        "candidate": {
+          "nix": {
+            "ms": 377.42,
+            "cpuMs": 230.615,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.054,
+            "cpuMs": 38.536,
+            "builds": 0
+          }
+        },
+        "measured": {
+          "nix": {
+            "ms": 394.563,
+            "cpuMs": 233.909,
+            "builds": 0
+          },
+          "tracked": {
+            "ms": 41.179,
+            "cpuMs": 38.669,
+            "builds": 0
+          }
+        }
+      }
+    }
+  ],
+  "end": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      3.04443359375,
+      4.919921875,
+      9.4375
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "errors": 0
+}

@@ -1,0 +1,990 @@
+{
+  "system": "aarch64-darwin",
+  "cli": "/nix/store/qbmymv2kq372gf60p5058b9f4mawfl8w-clot-portable/bin/clot",
+  "commonLock": "f54c613b0cbfca12fc4523ffddfdf59c17979b8b7d7124992b969cea8d0813f4",
+  "cases": {
+    "base": {
+      "changed": [],
+      "route": "nix",
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+        "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+        "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+        "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+        "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+      },
+      "app": {
+        "tag": "initial",
+        "code": "const x = 42;\nexport {\n  x\n};\n",
+        "version": "0.25.5",
+        "lib": "provider@1.0.0",
+        "binding": "provider@1.0.1",
+        "spare": "native-darwin@1.0.0"
+      },
+      "outputs": {},
+      "paths": []
+    },
+    "lib": {
+      "changed": [
+        "app",
+        "lib",
+        "lib/provider",
+        "lib/reader"
+      ],
+      "route": "nix",
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "c899d3e639377dba09d8e2cd191eac5fdccd085e031b5145b648d722dcc49e58",
+        "plan_sha256": "c899d3e639377dba09d8e2cd191eac5fdccd085e031b5145b648d722dcc49e58",
+        "drv": "xb4dvh2rdklkssqw54rfj0zbksb0c9ld-clot-zones-tree.drv",
+        "root": "b7ng0id9qkksf5mxss0vc408gvm9bfqk-clot-zones-tree",
+        "closure_sha256": "f9e645cb2c3d62cdeaea3949a344327498863324204079061ed39a5d2554c51d"
+      },
+      "app": {
+        "tag": "initial",
+        "code": "const x = 42;\nexport {\n  x\n};\n",
+        "version": "0.25.5",
+        "lib": "provider@1.0.2",
+        "binding": "provider@1.0.1",
+        "spare": "native-darwin@1.0.0"
+      },
+      "outputs": {
+        "app": "/nix/store/b7ng0id9qkksf5mxss0vc408gvm9bfqk-clot-zones-tree",
+        "lib": "/nix/store/ryzqx897dngydzp5cnkhmzcdls9h3jh2-clot-zone-lib",
+        "lib/provider": "/nix/store/a87adpj98qc033i8dnrjin3vdy4iz9zy-clot-leaf-provider-1.0.2",
+        "lib/reader": "/nix/store/31amv307qci6phsxr72khlrq5s975jm3-clot-peer-reader-1.0.0"
+      },
+      "paths": [
+        {
+          "path": "/nix/store/31amv307qci6phsxr72khlrq5s975jm3-clot-peer-reader-1.0.0",
+          "narHash": "sha256-SEpMxsftov7xixiZn36k7ncZNIRsPgJ5ZGVgbc7X+rA=",
+          "references": [
+            "/nix/store/a87adpj98qc033i8dnrjin3vdy4iz9zy-clot-leaf-provider-1.0.2"
+          ]
+        },
+        {
+          "path": "/nix/store/a87adpj98qc033i8dnrjin3vdy4iz9zy-clot-leaf-provider-1.0.2",
+          "narHash": "sha256-zJCQn+cOa5OHchbvDbyITHtNof3utAVuu5Q6PLzJLKI=",
+          "references": []
+        },
+        {
+          "path": "/nix/store/b7ng0id9qkksf5mxss0vc408gvm9bfqk-clot-zones-tree",
+          "narHash": "sha256-pxZJ8sjCzfa2+9UzLYOElbBvKKomSfsrwzrE55cPpzU=",
+          "references": [
+            "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+            "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+            "/nix/store/ryzqx897dngydzp5cnkhmzcdls9h3jh2-clot-zone-lib",
+            "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding"
+          ]
+        },
+        {
+          "path": "/nix/store/ryzqx897dngydzp5cnkhmzcdls9h3jh2-clot-zone-lib",
+          "narHash": "sha256-ud+X0M/nEMub6yhgjexSEAKtW8dLt8R4088l+gHKiew=",
+          "references": [
+            "/nix/store/31amv307qci6phsxr72khlrq5s975jm3-clot-peer-reader-1.0.0",
+            "/nix/store/a87adpj98qc033i8dnrjin3vdy4iz9zy-clot-leaf-provider-1.0.2"
+          ]
+        }
+      ]
+    },
+    "binding": {
+      "changed": [
+        "app",
+        "binding",
+        "binding/provider",
+        "binding/reader"
+      ],
+      "route": "nix",
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "f50c3a7484cc2a1ff2915e3b5c3f6d90931136dec85b03bcd19d46af46237626",
+        "plan_sha256": "f50c3a7484cc2a1ff2915e3b5c3f6d90931136dec85b03bcd19d46af46237626",
+        "drv": "ywbv9fcj0c7bx5h446m885sqnwgghhw8-clot-zones-tree.drv",
+        "root": "61nmwix8ssdmfcy5057jnm7r07lgw5ga-clot-zones-tree",
+        "closure_sha256": "899c83f4cec8ca6c328e8a04b6e8b9ca395a328512c4737ae6dae3cb7a13a8c5"
+      },
+      "app": {
+        "tag": "initial",
+        "code": "const x = 42;\nexport {\n  x\n};\n",
+        "version": "0.25.5",
+        "lib": "provider@1.0.0",
+        "binding": "provider@1.0.3",
+        "spare": "native-darwin@1.0.0"
+      },
+      "outputs": {
+        "app": "/nix/store/61nmwix8ssdmfcy5057jnm7r07lgw5ga-clot-zones-tree",
+        "binding": "/nix/store/7p6vxddxya4j0xzyr1w696883rhdzsja-clot-zone-binding",
+        "binding/provider": "/nix/store/5y5vhx3vhsms4r5bic35ax7lnvpyb09v-clot-leaf-provider-1.0.3",
+        "binding/reader": "/nix/store/4p57rh2hwiqnnj3cszp51rj31y8d6483-clot-peer-reader-1.0.0"
+      },
+      "paths": [
+        {
+          "path": "/nix/store/4p57rh2hwiqnnj3cszp51rj31y8d6483-clot-peer-reader-1.0.0",
+          "narHash": "sha256-lx+wI9vgqLU1uUpDdgrq81eGQ0g696AVhoIEtbThJrM=",
+          "references": [
+            "/nix/store/5y5vhx3vhsms4r5bic35ax7lnvpyb09v-clot-leaf-provider-1.0.3"
+          ]
+        },
+        {
+          "path": "/nix/store/5y5vhx3vhsms4r5bic35ax7lnvpyb09v-clot-leaf-provider-1.0.3",
+          "narHash": "sha256-TF3La6J3gIh2n6BaLlPU3qj9FZ7fCCf+kg06l6BCFig=",
+          "references": []
+        },
+        {
+          "path": "/nix/store/61nmwix8ssdmfcy5057jnm7r07lgw5ga-clot-zones-tree",
+          "narHash": "sha256-MNhRAHTh+MoUEHN2JOYkmJ7Z86vvUUPET+L+WqejC+A=",
+          "references": [
+            "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+            "/nix/store/7p6vxddxya4j0xzyr1w696883rhdzsja-clot-zone-binding",
+            "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+            "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript"
+          ]
+        },
+        {
+          "path": "/nix/store/7p6vxddxya4j0xzyr1w696883rhdzsja-clot-zone-binding",
+          "narHash": "sha256-FV0aZik92WUYRXo+M5Vp6xp/7zOI7RxvgtHhhnlKrZU=",
+          "references": [
+            "/nix/store/4p57rh2hwiqnnj3cszp51rj31y8d6483-clot-peer-reader-1.0.0",
+            "/nix/store/5y5vhx3vhsms4r5bic35ax7lnvpyb09v-clot-leaf-provider-1.0.3"
+          ]
+        }
+      ]
+    },
+    "spare": {
+      "changed": [
+        "app",
+        "spare",
+        "spare/native-darwin"
+      ],
+      "route": "nix",
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "3ce1ef1840d238c501af621142faf59afbffa2015cd69ef96d3bd224f5ad1ae6",
+        "plan_sha256": "3ce1ef1840d238c501af621142faf59afbffa2015cd69ef96d3bd224f5ad1ae6",
+        "drv": "lb7q5ijzl50xgqy9rq61ag6ly48j0dci-clot-zones-tree.drv",
+        "root": "gywgi6n2vapk6rdl9qpk4gmh4c8zai8w-clot-zones-tree",
+        "closure_sha256": "9423573abd6d52e358a71f056b62e55f3851fc2ac2b48dc53b72872bb6550b3b"
+      },
+      "app": {
+        "tag": "initial",
+        "code": "const x = 42;\nexport {\n  x\n};\n",
+        "version": "0.25.5",
+        "lib": "provider@1.0.0",
+        "binding": "provider@1.0.1",
+        "spare": "native-darwin@1.0.1"
+      },
+      "outputs": {
+        "app": "/nix/store/gywgi6n2vapk6rdl9qpk4gmh4c8zai8w-clot-zones-tree",
+        "spare": "/nix/store/d0rn4y0aikr5qj50qrf3zs18f3zs7gc4-clot-zone-spare",
+        "spare/native-darwin": "/nix/store/py35c2spzhnv29zxrx66pyjh2ajh6bf7-clot-leaf-native-darwin-1.0.1"
+      },
+      "paths": [
+        {
+          "path": "/nix/store/d0rn4y0aikr5qj50qrf3zs18f3zs7gc4-clot-zone-spare",
+          "narHash": "sha256-8oZlaRUfpdckMY6CmGMnBFrVHQGn1hlKsqlaXOneMuA=",
+          "references": [
+            "/nix/store/py35c2spzhnv29zxrx66pyjh2ajh6bf7-clot-leaf-native-darwin-1.0.1"
+          ]
+        },
+        {
+          "path": "/nix/store/gywgi6n2vapk6rdl9qpk4gmh4c8zai8w-clot-zones-tree",
+          "narHash": "sha256-UpunmrvD067/Q4DT+Li8HkIS8+2D7k7IyNMsteE7qp4=",
+          "references": [
+            "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+            "/nix/store/d0rn4y0aikr5qj50qrf3zs18f3zs7gc4-clot-zone-spare",
+            "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+            "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding"
+          ]
+        },
+        {
+          "path": "/nix/store/py35c2spzhnv29zxrx66pyjh2ajh6bf7-clot-leaf-native-darwin-1.0.1",
+          "narHash": "sha256-qHhVWAH5kiYx2WuDfVf2QG4apeCdBzj/whU/+iQKydI=",
+          "references": []
+        }
+      ]
+    },
+    "typescript": {
+      "changed": [
+        "app",
+        "typescript"
+      ],
+      "route": "nix",
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "ddeb17566dea5a16031560103b7b1db69d30c3a926553296c9442ccc68f2679a",
+        "plan_sha256": "ddeb17566dea5a16031560103b7b1db69d30c3a926553296c9442ccc68f2679a",
+        "drv": "v2f3h18lpcibawjzwk6ri2c1nqgwylsn-clot-zones-tree.drv",
+        "root": "3n1lady9n101al1wbcfvsi3ld389fng0-clot-zones-tree",
+        "closure_sha256": "4c4dc1b7422140638f664fca1b83a3fdfd525b776340bd5ad21a0efccf898a0e"
+      },
+      "app": {
+        "tag": "edited",
+        "code": "const x = 42;\nexport {\n  x\n};\n",
+        "version": "0.25.5",
+        "lib": "provider@1.0.0",
+        "binding": "provider@1.0.1",
+        "spare": "native-darwin@1.0.0"
+      },
+      "outputs": {
+        "app": "/nix/store/3n1lady9n101al1wbcfvsi3ld389fng0-clot-zones-tree",
+        "typescript": "/nix/store/1pjgy5mgrycn16gddj96hiv85xskv14b-clot-zone-typescript"
+      },
+      "paths": [
+        {
+          "path": "/nix/store/1pjgy5mgrycn16gddj96hiv85xskv14b-clot-zone-typescript",
+          "narHash": "sha256-owpcP6yiPdZ6PfD3q1oxkD5BotQ4xz2l4RS/Oa6//qs=",
+          "references": [
+            "/nix/store/4i1jx7jnhvqgvpf0rvrl5sff22gqcana-clot-pkg-types-node-22.18.6",
+            "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+            "/nix/store/6ahlcyk907064qcs6d471kjnksl6305b-clot-pkg-zod-4.3.5",
+            "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0",
+            "/nix/store/cs8hf8zb8m3mazfpi2gs2qib8zzp30rv-clot-pkg-typescript-5.8.3",
+            "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+            "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5",
+            "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+            "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0",
+            "/nix/store/pnrb3rp3d54l59ndq64rplhcjjf2c7hy-clot-pkg-restatedev-restate-sdk-1.18.0",
+            "/nix/store/q7afsmj3i2p33yjfzp9k71vn361vy7lc-clot-pkg-tsx-4.19.3",
+            "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5"
+          ]
+        },
+        {
+          "path": "/nix/store/3n1lady9n101al1wbcfvsi3ld389fng0-clot-zones-tree",
+          "narHash": "sha256-igrVdSzqnbtFKLr+D1K8QXwU5UOMV4NcAQ9eY1L3hjw=",
+          "references": [
+            "/nix/store/1pjgy5mgrycn16gddj96hiv85xskv14b-clot-zone-typescript",
+            "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+            "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+            "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding"
+          ]
+        }
+      ]
+    },
+    "opposite": {
+      "changed": [],
+      "route": "tracked",
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+        "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+        "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+        "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+        "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+      },
+      "app": {
+        "tag": "initial",
+        "code": "const x = 42;\nexport {\n  x\n};\n",
+        "version": "0.25.5",
+        "lib": "provider@1.0.0",
+        "binding": "provider@1.0.1",
+        "spare": "native-darwin@1.0.0"
+      },
+      "outputs": {},
+      "paths": []
+    }
+  },
+  "retention": {
+    "before": {
+      "system": "aarch64-darwin",
+      "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+      "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+      "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+    },
+    "after": {
+      "system": "aarch64-darwin",
+      "inputs_sha256": "c899d3e639377dba09d8e2cd191eac5fdccd085e031b5145b648d722dcc49e58",
+      "plan_sha256": "c899d3e639377dba09d8e2cd191eac5fdccd085e031b5145b648d722dcc49e58",
+      "drv": "xb4dvh2rdklkssqw54rfj0zbksb0c9ld-clot-zones-tree.drv",
+      "root": "b7ng0id9qkksf5mxss0vc408gvm9bfqk-clot-zones-tree",
+      "closure_sha256": "f9e645cb2c3d62cdeaea3949a344327498863324204079061ed39a5d2554c51d"
+    },
+    "old": {
+      "tag": "initial",
+      "lib": "provider@1.0.0",
+      "binding": "provider@1.0.1",
+      "spare": "native-darwin@1.0.0",
+      "version": "0.25.5",
+      "code": "const x = 42;\nexport {\n  x\n};\n"
+    },
+    "new": {
+      "tag": "initial",
+      "lib": "provider@1.0.2",
+      "binding": "provider@1.0.1",
+      "spare": "native-darwin@1.0.0",
+      "version": "0.25.5",
+      "code": "const x = 42;\nexport {\n  x\n};\n"
+    },
+    "shared": [
+      "/nix/store/4i1jx7jnhvqgvpf0rvrl5sff22gqcana-clot-pkg-types-node-22.18.6",
+      "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+      "/nix/store/6ahlcyk907064qcs6d471kjnksl6305b-clot-pkg-zod-4.3.5",
+      "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0",
+      "/nix/store/cs8hf8zb8m3mazfpi2gs2qib8zzp30rv-clot-pkg-typescript-5.8.3",
+      "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+      "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+      "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5",
+      "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+      "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1",
+      "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+      "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0",
+      "/nix/store/pnrb3rp3d54l59ndq64rplhcjjf2c7hy-clot-pkg-restatedev-restate-sdk-1.18.0",
+      "/nix/store/q7afsmj3i2p33yjfzp9k71vn361vy7lc-clot-pkg-tsx-4.19.3",
+      "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5",
+      "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0",
+      "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding",
+      "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0"
+    ],
+    "collected": false,
+    "checkpoints": {
+      "afterKill": {
+        "live": [
+          "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0",
+          "/nix/store/2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "/nix/store/31amv307qci6phsxr72khlrq5s975jm3-clot-peer-reader-1.0.0",
+          "/nix/store/4i1jx7jnhvqgvpf0rvrl5sff22gqcana-clot-pkg-types-node-22.18.6",
+          "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+          "/nix/store/6ahlcyk907064qcs6d471kjnksl6305b-clot-pkg-zod-4.3.5",
+          "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+          "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0",
+          "/nix/store/a87adpj98qc033i8dnrjin3vdy4iz9zy-clot-leaf-provider-1.0.2",
+          "/nix/store/b7ng0id9qkksf5mxss0vc408gvm9bfqk-clot-zones-tree",
+          "/nix/store/cs8hf8zb8m3mazfpi2gs2qib8zzp30rv-clot-pkg-typescript-5.8.3",
+          "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+          "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+          "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5",
+          "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+          "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1",
+          "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0",
+          "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+          "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0",
+          "/nix/store/pnrb3rp3d54l59ndq64rplhcjjf2c7hy-clot-pkg-restatedev-restate-sdk-1.18.0",
+          "/nix/store/q7afsmj3i2p33yjfzp9k71vn361vy7lc-clot-pkg-tsx-4.19.3",
+          "/nix/store/ryzqx897dngydzp5cnkhmzcdls9h3jh2-clot-zone-lib",
+          "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5",
+          "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0",
+          "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding",
+          "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0"
+        ],
+        "released": []
+      },
+      "both": {
+        "live": [
+          "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0",
+          "/nix/store/2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "/nix/store/31amv307qci6phsxr72khlrq5s975jm3-clot-peer-reader-1.0.0",
+          "/nix/store/4i1jx7jnhvqgvpf0rvrl5sff22gqcana-clot-pkg-types-node-22.18.6",
+          "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+          "/nix/store/6ahlcyk907064qcs6d471kjnksl6305b-clot-pkg-zod-4.3.5",
+          "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+          "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0",
+          "/nix/store/a87adpj98qc033i8dnrjin3vdy4iz9zy-clot-leaf-provider-1.0.2",
+          "/nix/store/b7ng0id9qkksf5mxss0vc408gvm9bfqk-clot-zones-tree",
+          "/nix/store/cs8hf8zb8m3mazfpi2gs2qib8zzp30rv-clot-pkg-typescript-5.8.3",
+          "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+          "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+          "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5",
+          "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+          "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1",
+          "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0",
+          "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+          "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0",
+          "/nix/store/pnrb3rp3d54l59ndq64rplhcjjf2c7hy-clot-pkg-restatedev-restate-sdk-1.18.0",
+          "/nix/store/q7afsmj3i2p33yjfzp9k71vn361vy7lc-clot-pkg-tsx-4.19.3",
+          "/nix/store/ryzqx897dngydzp5cnkhmzcdls9h3jh2-clot-zone-lib",
+          "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5",
+          "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0",
+          "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding",
+          "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0"
+        ],
+        "released": []
+      },
+      "one": {
+        "live": [
+          "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0",
+          "/nix/store/2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "/nix/store/4i1jx7jnhvqgvpf0rvrl5sff22gqcana-clot-pkg-types-node-22.18.6",
+          "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+          "/nix/store/6ahlcyk907064qcs6d471kjnksl6305b-clot-pkg-zod-4.3.5",
+          "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+          "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0",
+          "/nix/store/cs8hf8zb8m3mazfpi2gs2qib8zzp30rv-clot-pkg-typescript-5.8.3",
+          "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+          "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+          "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5",
+          "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+          "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1",
+          "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0",
+          "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+          "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0",
+          "/nix/store/pnrb3rp3d54l59ndq64rplhcjjf2c7hy-clot-pkg-restatedev-restate-sdk-1.18.0",
+          "/nix/store/q7afsmj3i2p33yjfzp9k71vn361vy7lc-clot-pkg-tsx-4.19.3",
+          "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5",
+          "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0",
+          "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding",
+          "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0"
+        ],
+        "released": [
+          "/nix/store/31amv307qci6phsxr72khlrq5s975jm3-clot-peer-reader-1.0.0",
+          "/nix/store/a87adpj98qc033i8dnrjin3vdy4iz9zy-clot-leaf-provider-1.0.2",
+          "/nix/store/b7ng0id9qkksf5mxss0vc408gvm9bfqk-clot-zones-tree",
+          "/nix/store/ryzqx897dngydzp5cnkhmzcdls9h3jh2-clot-zone-lib"
+        ]
+      },
+      "none": {
+        "live": [],
+        "released": [
+          "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0",
+          "/nix/store/2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+          "/nix/store/4i1jx7jnhvqgvpf0rvrl5sff22gqcana-clot-pkg-types-node-22.18.6",
+          "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+          "/nix/store/6ahlcyk907064qcs6d471kjnksl6305b-clot-pkg-zod-4.3.5",
+          "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+          "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0",
+          "/nix/store/cs8hf8zb8m3mazfpi2gs2qib8zzp30rv-clot-pkg-typescript-5.8.3",
+          "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+          "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+          "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5",
+          "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+          "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1",
+          "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0",
+          "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+          "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0",
+          "/nix/store/pnrb3rp3d54l59ndq64rplhcjjf2c7hy-clot-pkg-restatedev-restate-sdk-1.18.0",
+          "/nix/store/q7afsmj3i2p33yjfzp9k71vn361vy7lc-clot-pkg-tsx-4.19.3",
+          "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5",
+          "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0",
+          "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding",
+          "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0"
+        ]
+      }
+    }
+  },
+  "base": {
+    "target": {
+      "system": "aarch64-darwin",
+      "inputs_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "plan_sha256": "a2e0b0704354b5b3fcd4da4cf6bb3ce16b34b107c7e2692180d5d2b6a4029e8f",
+      "drv": "c0z4qk9nbbqchhp3s3rbliba46dvhv12-clot-zones-tree.drv",
+      "root": "2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+      "closure_sha256": "ab7e21adc153cb4963d6d369bb9f5752f09dd572a4db5ee53a4e1b98ed1841a2"
+    },
+    "paths": [
+      {
+        "path": "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0",
+        "narHash": "sha256-6j0/tl3Ppn0aGJYkPW5XIFTZGUsVm22dA+s+U7NFNN8=",
+        "references": [
+          "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0"
+        ]
+      },
+      {
+        "path": "/nix/store/2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+        "narHash": "sha256-nVjxOwIkPAs1bBuWCwDCKS1Www8bVX+n8HOU+ROG3Io=",
+        "references": [
+          "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+          "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+          "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+          "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding"
+        ]
+      },
+      {
+        "path": "/nix/store/4i1jx7jnhvqgvpf0rvrl5sff22gqcana-clot-pkg-types-node-22.18.6",
+        "narHash": "sha256-+mnnqS/OP6t/XVkziKF0ipoQay3VtIm9Q1VAZlVuChw=",
+        "references": [
+          "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0"
+        ]
+      },
+      {
+        "path": "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+        "narHash": "sha256-rB0dx2AwESNoOHZ5okzjD4d5C4zgjr4kQ16lbttDFIM=",
+        "references": [
+          "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0"
+        ]
+      },
+      {
+        "path": "/nix/store/6ahlcyk907064qcs6d471kjnksl6305b-clot-pkg-zod-4.3.5",
+        "narHash": "sha256-X357Zsv6SRBBpPp1SPJXQD5xVBb/HyWUvt79gRlSzvc=",
+        "references": []
+      },
+      {
+        "path": "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+        "narHash": "sha256-Ry0S+arLDPdwZiEk2rESr5BQl0XYotMCVM4YYSjW8YE=",
+        "references": [
+          "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0",
+          "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0"
+        ]
+      },
+      {
+        "path": "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0",
+        "narHash": "sha256-ZVjuBtBSB0H8zJpQiphRxjNQ0GSu0FZ6vAkLT41hkn0=",
+        "references": []
+      },
+      {
+        "path": "/nix/store/cs8hf8zb8m3mazfpi2gs2qib8zzp30rv-clot-pkg-typescript-5.8.3",
+        "narHash": "sha256-QXUdgCMBnGd5bbmaM7N2HJ+N7pXDsHi00EJgwy9AcT0=",
+        "references": []
+      },
+      {
+        "path": "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+        "narHash": "sha256-Y0GunM3SRMP5vmkIJxCiq8Nj/jF0uqpcKX3xtvZy/yY=",
+        "references": [
+          "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0"
+        ]
+      },
+      {
+        "path": "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+        "narHash": "sha256-D6wVS/LN69UY1ZmsfUdCxx/J023KyLuVi5Gl5lbIsQs=",
+        "references": []
+      },
+      {
+        "path": "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5",
+        "narHash": "sha256-t2P16rtIODK0iinki/ExxwV4foCGyEPhd8q/KG5OxB0=",
+        "references": []
+      },
+      {
+        "path": "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+        "narHash": "sha256-VwGIg6XszZn6EFJrYXTzXyVtQqE2876RcEvkX+I/fwA=",
+        "references": [
+          "/nix/store/4i1jx7jnhvqgvpf0rvrl5sff22gqcana-clot-pkg-types-node-22.18.6",
+          "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+          "/nix/store/6ahlcyk907064qcs6d471kjnksl6305b-clot-pkg-zod-4.3.5",
+          "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0",
+          "/nix/store/cs8hf8zb8m3mazfpi2gs2qib8zzp30rv-clot-pkg-typescript-5.8.3",
+          "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+          "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5",
+          "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+          "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0",
+          "/nix/store/pnrb3rp3d54l59ndq64rplhcjjf2c7hy-clot-pkg-restatedev-restate-sdk-1.18.0",
+          "/nix/store/q7afsmj3i2p33yjfzp9k71vn361vy7lc-clot-pkg-tsx-4.19.3",
+          "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5"
+        ]
+      },
+      {
+        "path": "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1",
+        "narHash": "sha256-7q+/zYM8MNYU72ZKQSrCGUlbQg82POjahy8WGFfZd/M=",
+        "references": []
+      },
+      {
+        "path": "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0",
+        "narHash": "sha256-YcMxP6GvR45naWZwjJ+AnaynshopusdAOVZQGRHIcYo=",
+        "references": []
+      },
+      {
+        "path": "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+        "narHash": "sha256-olzybI2Cmlgd8OnFcYcraLfw9vhgbakjMofXxZzt5xc=",
+        "references": []
+      },
+      {
+        "path": "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0",
+        "narHash": "sha256-WhDCNuft7AEjoatAOEQOHp17eYsaft0BFCkgDRPRwNQ=",
+        "references": []
+      },
+      {
+        "path": "/nix/store/pnrb3rp3d54l59ndq64rplhcjjf2c7hy-clot-pkg-restatedev-restate-sdk-1.18.0",
+        "narHash": "sha256-5MN2gGAZ6yI3533TDf9X+9Py5BAwfKfJDohSsZGEk/Y=",
+        "references": [
+          "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0"
+        ]
+      },
+      {
+        "path": "/nix/store/q7afsmj3i2p33yjfzp9k71vn361vy7lc-clot-pkg-tsx-4.19.3",
+        "narHash": "sha256-AdKrF5PCGTVUhCTkp5KZPdTdOaG9miRlkaQYg2XToZ0=",
+        "references": [
+          "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+          "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+          "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5"
+        ]
+      },
+      {
+        "path": "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5",
+        "narHash": "sha256-88rdc+zxfzI7+/kdYB0zV1Q3IZrHahqdbrfiOE2sn0I=",
+        "references": [
+          "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5"
+        ]
+      },
+      {
+        "path": "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0",
+        "narHash": "sha256-1y5cKeW/ePHoR7XY65YiD6yPkiDnmlYM4gFwmSZfXks=",
+        "references": [
+          "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1"
+        ]
+      },
+      {
+        "path": "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding",
+        "narHash": "sha256-7Kw+Q9Wk8mXW8O27rWa4Gn1DYZXqH58M27WNoL+Chs4=",
+        "references": [
+          "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1",
+          "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0"
+        ]
+      },
+      {
+        "path": "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0",
+        "narHash": "sha256-b04B6RvguIkR2zmHhwsAehBQ4wOB5ikKHsLIg+5f8Rc=",
+        "references": []
+      }
+    ],
+    "pins": {
+      "app": {
+        "system": "aarch64-darwin",
+        "manifest": "c68efdab1ba8cb987232f87cc949ea4f6b55aad7c5cb9f37bd1860dc12203ab3",
+        "upstream": "f54c613b0cbfca12fc4523ffddfdf59c17979b8b7d7124992b969cea8d0813f4",
+        "source": "",
+        "output": "/nix/store/2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+        "imports": {
+          "@zone/binding": "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding",
+          "@zone/lib": "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+          "@zone/spare": "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+          "restate-ts-template": "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript"
+        }
+      },
+      "binding": {
+        "system": "aarch64-darwin",
+        "manifest": "bcda3a3c5d1f23b153db7d1dd3b5fabc712c52e832d389eea58bb95078e8f22e",
+        "upstream": "3d0e0d7182c1c2aeee483c2e87f70fb398878a5162934b0c02c295a4c619fc63",
+        "source": "d1f41a9400257eb4d77265cffa9700923764280b5cf8f8b39b5bb80c2ef06ef4",
+        "output": "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding",
+        "imports": {}
+      },
+      "lib": {
+        "system": "aarch64-darwin",
+        "manifest": "ecef3f303add94f175f0d1333f02a2a1944b431ade67473a11ecde80e7ec0566",
+        "upstream": "56331fdca33a7d3e82078be48dde8aa5716014d6f1c6844afa8a91eade291f51",
+        "source": "d1f41a9400257eb4d77265cffa9700923764280b5cf8f8b39b5bb80c2ef06ef4",
+        "output": "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+        "imports": {}
+      },
+      "spare": {
+        "system": "aarch64-darwin",
+        "manifest": "689c5ece7a8d7e93474ff9d5290c3b33049e9f2d0845f20ace32099a448a9839",
+        "upstream": "3231db84775dc0c85495ecc072a70e44e9a7151a3b9966f558be895d318c1e93",
+        "source": "8d03fd3f20bd156344c65434c86f7850d2ca78293e772c7fcaf2166b00876149",
+        "output": "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+        "imports": {}
+      },
+      "typescript": {
+        "system": "aarch64-darwin",
+        "manifest": "e03f62417e863c6189b3d049156cdc76d502622c9ac563239dfd35f697fac90c",
+        "upstream": "556fea82338691a5b44b73e7907a95337ba9d9972d2a735f0ffef3582df80921",
+        "source": "d072eeac8d09d9677f90725dc0d65d182640c637998869d6abb17909417a7544",
+        "output": "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+        "imports": {}
+      }
+    },
+    "observed": [
+      {
+        "key": "app/clot.lock",
+        "present": false,
+        "digest": ""
+      },
+      {
+        "key": "app/package-lock.json",
+        "present": true,
+        "digest": "f54c613b0cbfca12fc4523ffddfdf59c17979b8b7d7124992b969cea8d0813f4"
+      },
+      {
+        "key": "app/package.json",
+        "present": true,
+        "digest": "c68efdab1ba8cb987232f87cc949ea4f6b55aad7c5cb9f37bd1860dc12203ab3"
+      },
+      {
+        "key": "binding/clot.lock",
+        "present": false,
+        "digest": ""
+      },
+      {
+        "key": "binding/index.js",
+        "present": true,
+        "digest": "d1f41a9400257eb4d77265cffa9700923764280b5cf8f8b39b5bb80c2ef06ef4"
+      },
+      {
+        "key": "binding/package-lock.json",
+        "present": true,
+        "digest": "3d0e0d7182c1c2aeee483c2e87f70fb398878a5162934b0c02c295a4c619fc63"
+      },
+      {
+        "key": "binding/package.json",
+        "present": true,
+        "digest": "bcda3a3c5d1f23b153db7d1dd3b5fabc712c52e832d389eea58bb95078e8f22e"
+      },
+      {
+        "key": "clot.zones.json",
+        "present": false,
+        "digest": ""
+      },
+      {
+        "key": "lib/clot.lock",
+        "present": false,
+        "digest": ""
+      },
+      {
+        "key": "lib/index.js",
+        "present": true,
+        "digest": "d1f41a9400257eb4d77265cffa9700923764280b5cf8f8b39b5bb80c2ef06ef4"
+      },
+      {
+        "key": "lib/package-lock.json",
+        "present": true,
+        "digest": "56331fdca33a7d3e82078be48dde8aa5716014d6f1c6844afa8a91eade291f51"
+      },
+      {
+        "key": "lib/package.json",
+        "present": true,
+        "digest": "ecef3f303add94f175f0d1333f02a2a1944b431ade67473a11ecde80e7ec0566"
+      },
+      {
+        "key": "spare/clot.lock",
+        "present": false,
+        "digest": ""
+      },
+      {
+        "key": "spare/index.js",
+        "present": true,
+        "digest": "8d03fd3f20bd156344c65434c86f7850d2ca78293e772c7fcaf2166b00876149"
+      },
+      {
+        "key": "spare/package-lock.json",
+        "present": true,
+        "digest": "3231db84775dc0c85495ecc072a70e44e9a7151a3b9966f558be895d318c1e93"
+      },
+      {
+        "key": "spare/package.json",
+        "present": true,
+        "digest": "689c5ece7a8d7e93474ff9d5290c3b33049e9f2d0845f20ace32099a448a9839"
+      },
+      {
+        "key": "typescript/@policy",
+        "present": true,
+        "digest": "1b4cdbd78bc022f4862ed972043706ffb0b053575d0d9b9ddca13a1b4db50179"
+      },
+      {
+        "key": "typescript/app.js",
+        "present": true,
+        "digest": "d072eeac8d09d9677f90725dc0d65d182640c637998869d6abb17909417a7544"
+      },
+      {
+        "key": "typescript/clot.lock",
+        "present": false,
+        "digest": ""
+      },
+      {
+        "key": "typescript/package-lock.json",
+        "present": true,
+        "digest": "556fea82338691a5b44b73e7907a95337ba9d9972d2a735f0ffef3582df80921"
+      },
+      {
+        "key": "typescript/package.json",
+        "present": true,
+        "digest": "e03f62417e863c6189b3d049156cdc76d502622c9ac563239dfd35f697fac90c"
+      }
+    ],
+    "selected": {
+      "binding/vendor/provider.tgz": "sha512-pJOu4gyoIIks7ht0hd9wRwWSGcnDBK2AwoDKDJvP5du+yD7EffpxYik2OEl2LY4fai2lXNs4zKCfM0hq1Ni1hA==",
+      "binding/vendor/reader.tgz": "sha512-HM0UHWYpP9cyHHpK9KG7iJmjw5YFJ+Kpwqf4BhdRun7FRwnK40lx1xUpzRy8F0yBW0AR2r9KqS64izMWIOp4pQ==",
+      "lib/vendor/provider.tgz": "sha512-VrFnn723uS1zYfnUDn2eOqmoZLGsbIEeBqKKbi/BMvQjysCoNjlUXOMoLwPltrea7fIHP/DaBdfe3M5g0OlWnQ==",
+      "lib/vendor/reader.tgz": "sha512-HM0UHWYpP9cyHHpK9KG7iJmjw5YFJ+Kpwqf4BhdRun7FRwnK40lx1xUpzRy8F0yBW0AR2r9KqS64izMWIOp4pQ==",
+      "spare/vendor/native-darwin.tgz": "sha512-WlDXRde1R/gaKx8BjCqbQsAmfnt0anniObysJifUfowmSs4WS9RqYtEbj+qoUtZG/vbsOCBxRjiFZd4ZVPdlSg==",
+      "typescript/node_modules/@esbuild/darwin-arm64": "sha512-GtaBgammVvdF7aPIgH2jxMDdivezgFu6iKpmT+48+F8Hhg5J/sfnDieg0aeG/jfSvkYQU2/pceFPDKlqZzwnfQ==",
+      "typescript/node_modules/@restatedev/restate-sdk": "sha512-DT4hAEtZRC2sP9COXsIZeskiDPHC9n7x4lVJ15GonUt6EtMnDJ/MaZBwMxOo/6+CMm4A2jF+PFomE1sPWUHOKQ==",
+      "typescript/node_modules/@restatedev/restate-sdk-core": "sha512-Om/s7lJD1l1NnCmA9p4Y+FNTpPSD6zazEuxcp+fzEEfgbIoOyOLJEK/JFGVbe9DQUdCQd40d+de4RDCoUQvaLA==",
+      "typescript/node_modules/@types/node": "sha512-r8uszLPpeIWbNKtvWRt/DbVi5zbqZyj1PTmhRMqBMvDnaz1QpmSKujUtJLrqGZeoM8v72MfYggDceY4K1itzWQ==",
+      "typescript/node_modules/esbuild": "sha512-P8OtKZRv/5J5hhz0cUAdu/cLuPIKXpQl1R9pZtvmHWQvrAUVd0UNIPT4IB4W3rNOqVO0rlqHmCIbSwxh/c9yUQ==",
+      "typescript/node_modules/fsevents": "sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==",
+      "typescript/node_modules/get-tsconfig": "sha512-kGzZ3LWWQcGIAmg6iWvXn0ei6WDtV26wzHRMwDSzmAbcXrTEXxHy6IehI6/4eT6VRKyMP1eF1VqwrVUmE/LR7A==",
+      "typescript/node_modules/resolve-pkg-maps": "sha512-seS2Tj26TBVOC2NIc2rOe2y2ZO7efxITtLZcGSOnHHNOQ7CkiUBfw0Iw2ck6xkIhPwLhKNLS8BO+hEpngQlqzw==",
+      "typescript/node_modules/tsx": "sha512-4H8vUNGNjQ4V2EOoGw005+c+dGuPSnhpPBPHBtsZdGZBk/iJb4kguGlPWaZTZ3q5nMtFOEsY0nRDlh9PJyd6SQ==",
+      "typescript/node_modules/typescript": "sha512-p1diW6TqL9L07nNxvRMM7hMMw4c5XOo/1ibL4aAIGmSAt9slTE1Xgw5KWuof2uTOvCg9BY7ZRi+GaF+7sfgPeQ==",
+      "typescript/node_modules/undici-types": "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==",
+      "typescript/node_modules/zod": "sha512-k7Nwx6vuWx1IJ9Bjuf4Zt1PEllcwe7cls3VNzm4CQ1/hgtFUK2bRNG3rvnpPUhFjmqJKAKtjV576KnUkHocg/g=="
+    }
+  },
+  "npm": {
+    "app": {
+      "tag": "initial",
+      "code": "const x = 42;\nexport {\n  x\n};\n",
+      "version": "0.25.5",
+      "lib": "provider@1.0.0",
+      "binding": "provider@1.0.1",
+      "spare": "native-darwin@1.0.0"
+    },
+    "peers": {
+      "binding": "provider@1.0.1",
+      "lib": "provider@1.0.0"
+    },
+    "public": {
+      "system": "aarch64-darwin",
+      "packages": {
+        "@esbuild/darwin-arm64": [
+          3,
+          "6ac76cc7b5eebc88de1c72539ebda491dea954037c13f571b84678e6e9e265f5"
+        ],
+        "@restatedev/restate-sdk": [
+          187,
+          "0b59cd6abdf29d2d9e944cefd0103aa083e25df21b3ce14d8bdd6afd47d7bc5d"
+        ],
+        "@restatedev/restate-sdk-core": [
+          40,
+          "5d4da040af6d5d454bc0112bc56e9a252a06937015c71d398f5d4379820b6691"
+        ],
+        "@types/node": [
+          72,
+          "b92d3e6f4fac89471a96f40a19017b3f9f7f360eacfe6f507fd2a70c7ffb2515"
+        ],
+        "esbuild": [
+          7,
+          "b6a11aed5af4567cda11c64de36f590925658b1d2b927e5af69160cb629ea552"
+        ],
+        "fsevents": [
+          6,
+          "74c24145c2238c3435f97db6e14df4ebad526229ff6f83fbf023b32b4fb37292"
+        ],
+        "get-tsconfig": [
+          7,
+          "1335b0941b66599e587600d7f77f8ecb5ff678d125d1b79c1ecbe78a8cdbc82b"
+        ],
+        "resolve-pkg-maps": [
+          7,
+          "e9337dfc604f105df5d2a53bd205f7a7694c6ab12e79a3aab2348dfd0881520f"
+        ],
+        "tsx": [
+          46,
+          "e2a6ed5faf4883a89c30a48d390380aac3e1d4b78636232c2d00d1d358325593"
+        ],
+        "typescript": [
+          130,
+          "5c2cf6d05550da6f59700d0588eba0a4dacd51bbfe23022c985eaab4b16063b6"
+        ],
+        "undici-types": [
+          41,
+          "e30378fbd6a723d033984fc04c034cd091a75937b950bb5b751a25797015a7cc"
+        ],
+        "zod": [
+          694,
+          "f8d527bebfaf5152fac714ad34c24e39939e0b9a447a04d8ce81a14d48f55c36"
+        ]
+      },
+      "observed": {
+        "@esbuild/darwin-arm64": "0.25.5",
+        "@restatedev/restate-sdk": "1.18.0",
+        "@restatedev/restate-sdk-core": "1.18.0",
+        "@types/node": "22.18.6",
+        "esbuild": "0.25.5",
+        "fsevents": "2.3.3",
+        "get-tsconfig": "4.10.0",
+        "resolve-pkg-maps": "1.0.0",
+        "tsx": "4.19.3",
+        "typescript": "5.8.3",
+        "undici-types": "6.21.0",
+        "zod": "4.3.5"
+      },
+      "edges": [
+        [
+          ".",
+          "@restatedev/restate-sdk",
+          "dist/index.cjs"
+        ],
+        [
+          ".",
+          "@types/node",
+          "package.json"
+        ],
+        [
+          ".",
+          "esbuild",
+          "lib/main.js"
+        ],
+        [
+          ".",
+          "tsx",
+          "dist/loader.mjs"
+        ],
+        [
+          ".",
+          "typescript",
+          "lib/typescript.js"
+        ],
+        [
+          ".",
+          "zod",
+          "index.cjs"
+        ],
+        [
+          "@restatedev/restate-sdk",
+          "@restatedev/restate-sdk-core",
+          "dist/index.cjs"
+        ],
+        [
+          "@types/node",
+          "undici-types",
+          "package.json"
+        ],
+        [
+          "esbuild",
+          "@esbuild/darwin-arm64",
+          "bin/esbuild"
+        ],
+        [
+          "get-tsconfig",
+          "resolve-pkg-maps",
+          "dist/index.cjs"
+        ],
+        [
+          "tsx",
+          "esbuild",
+          "lib/main.js"
+        ],
+        [
+          "tsx",
+          "fsevents",
+          "fsevents.js"
+        ],
+        [
+          "tsx",
+          "get-tsconfig",
+          "dist/index.cjs"
+        ]
+      ],
+      "bins": {
+        "esbuild": "esbuild/bin/esbuild",
+        "tsc": "typescript/bin/tsc",
+        "tsserver": "typescript/bin/tsserver",
+        "tsx": "tsx/dist/cli.mjs"
+      },
+      "javascript": "const answer = 6 * 7;\nexport {\n  answer\n};\n"
+    }
+  },
+  "labels": {
+    "app": "/nix/store/2qz76p57fbahpqkqi4sy0kq4d4pqfh1h-clot-zones-tree",
+    "binding": "/nix/store/sxgh296zvk6r3lnqz4zvcv9bx2nb94fs-clot-zone-binding",
+    "binding/provider": "/nix/store/ldrn5g4k1gm3jfk98pgsn8zwjbjxhdpg-clot-leaf-provider-1.0.1",
+    "binding/reader": "/nix/store/sq44w853aqz7gqs4hxak90hshzhwd7n0-clot-peer-reader-1.0.0",
+    "lib": "/nix/store/6yfzfm5agwl6zl8i31wa4a1bszs3m3al-clot-zone-lib",
+    "lib/provider": "/nix/store/mk613bzr3jrlblh3ms9p25xdnxp4fnlz-clot-leaf-provider-1.0.0",
+    "lib/reader": "/nix/store/2094dd126w256hinr06lr8n8rz6gl6p9-clot-peer-reader-1.0.0",
+    "spare": "/nix/store/drz1la5avjhsbp4w5k3qhnsiz7mgqc9m-clot-zone-spare",
+    "spare/native-darwin": "/nix/store/wh8sphgi31sfbrgx2nysa1x7mh4d6hjb-clot-leaf-native-darwin-1.0.0",
+    "typescript": "/nix/store/is8iq9hzs2nhyx1rcfdlmbwh7x0y1jqx-clot-zone-typescript",
+    "typescript/@esbuild/darwin-arm64": "/nix/store/i6m5mw14aajhf719jlazi5g56gkr3zcc-clot-pkg-esbuild-darwin-arm64-0.25.5",
+    "typescript/@restatedev/restate-sdk": "/nix/store/pnrb3rp3d54l59ndq64rplhcjjf2c7hy-clot-pkg-restatedev-restate-sdk-1.18.0",
+    "typescript/@restatedev/restate-sdk-core": "/nix/store/nbzihwsg4ynn61vp9nvszq9ds546a217-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+    "typescript/@types/node": "/nix/store/4i1jx7jnhvqgvpf0rvrl5sff22gqcana-clot-pkg-types-node-22.18.6",
+    "typescript/esbuild": "/nix/store/sar4a9nbr7igcxxkd49qqvnqdap2jcla-clot-pkg-esbuild-0.25.5",
+    "typescript/fsevents": "/nix/store/h5di3vf8y87a2f5j2x9n0l80avg1ccij-clot-pkg-fsevents-2.3.3",
+    "typescript/get-tsconfig": "/nix/store/5cnirqrhn3slyp2hij3zs3ki0z9cm6kz-clot-pkg-get-tsconfig-4.10.0",
+    "typescript/resolve-pkg-maps": "/nix/store/p37w5prx3xbmhbpvlxhpc2a22969xa8d-clot-pkg-resolve-pkg-maps-1.0.0",
+    "typescript/tsx": "/nix/store/q7afsmj3i2p33yjfzp9k71vn361vy7lc-clot-pkg-tsx-4.19.3",
+    "typescript/typescript": "/nix/store/cs8hf8zb8m3mazfpi2gs2qib8zzp30rv-clot-pkg-typescript-5.8.3",
+    "typescript/undici-types": "/nix/store/9x910g77l6wx9khgk1rwjmijr91h04fm-clot-pkg-undici-types-6.21.0",
+    "typescript/zod": "/nix/store/6ahlcyk907064qcs6d471kjnksl6305b-clot-pkg-zod-4.3.5"
+  },
+  "refused": 16,
+  "standalone": {
+    "system": "aarch64-darwin",
+    "inputs_sha256": "05c0214c9be806f0b924533fc11259fbf4ac7343a84207576a27da64609f0ce1",
+    "plan_sha256": "55708086d6aeca1e53eaa038f5087353f840b0f4cdd666ac1d0d45e432994020",
+    "drv": "sx2y65l1vpkan054qvrzw7ihpyw13cw8-clot-portable-tree.drv",
+    "root": "40pgha546h8qb45cpriiy82abiz9031j-clot-portable-tree",
+    "closure_sha256": "a53db62475f9624bb35a8dc62d74af4ddc5827cbeafab600ccba25c6507702e5"
+  }
+}

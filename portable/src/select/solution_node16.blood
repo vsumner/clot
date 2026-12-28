@@ -1,0 +1,55 @@
+namespace clotselect
+
+priv fn scoped_project(name: str) -> bool {
+    name.starts_with("@") && valid_name(name) && name != "@types/node"
+}
+
+priv fn node16_export(exports: std.json.Value, key: str, entry: str, sources: Vec<str>) fails { Invalid } {
+    let paths = field(exports, key)?
+    fields(paths, ["types", "default"])?
+    require(text_field(paths, "types")? == "./dist/$entry.d.ts" &&
+            text_field(paths, "default")? == "./dist/$entry.js" && sources.contains("src/$entry.ts"),
+            "unsupported or absent project export $key")?
+}
+
+priv fn node16_imports(id: str, meta: std.json.Value, importer: std.json.Value,
+                       sources: Vec<str>) -> Vec<Edge> fails { Invalid } {
+    let name = text_field(meta, "name")?
+    require(scoped_project(name) && flag(meta, "private")?, "expected a private scoped project in $id")?
+    let version = text_field(meta, "version")?
+    if id == "root" {
+        fields(meta, ["name", "version", "private", "devDependencies"])?
+        fields(importer, ["devDependencies"])?
+        for record in [meta.clone(), importer.clone()] {
+            fields(field(record, "devDependencies")?, ["@types/node", "typescript"])?
+        }
+        require(version == "0.0.0" &&
+                selected_version(meta, importer, "devDependencies", "@types/node", "^20.10.6")? == "20.10.6" &&
+                selected_version(meta, importer, "devDependencies", "typescript", "~5.6.3")? == "5.6.3",
+                "wrong Node16 root or development dependency")?
+        return [edge_to(id, "typescript", "compiler")]
+    }
+    fields(meta, ["name", "version", "private", "type", "main", "types", "exports", "dependencies"])?
+    let _ = numbers(version, false)?
+    require(name.ends_with("/$id") && text_field(meta, "type")? == "commonjs" &&
+            text_field(meta, "main")? == "./dist/index.js" && text_field(meta, "types")? == "./dist/index.d.ts",
+            "unexpected scoped project entry in $id")?
+    let exports = field(meta, "exports")?
+    fields(exports, [".", "./dom"])?
+    node16_export(exports, ".", "index", sources)?
+    if exports.get_view("./dom").is_some() { node16_export(exports, "./dom", "dom", sources)? }
+
+    fields(importer, ["dependencies"])?
+    let names = keys(optional_map(meta, "dependencies"))?
+    require(names == keys(optional_map(importer, "dependencies"))?, "stale workspace dependencies in $id")?
+    let imports: Vec<Edge> = []
+    for dep in names {
+        require(scoped_project(dep), "expected a scoped workspace dependency in $id")?
+        let target = dep.split("/")[1].clone()
+        require(workspace_name(target) && target != "compiler" &&
+                selected_version(meta, importer, "dependencies", dep, "workspace:^")? == "link:../$target",
+                "wrong workspace link for $dep in $id")?
+        imports.push(edge_to(id, dep, target))
+    }
+    imports
+}

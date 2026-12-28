@@ -1,0 +1,96 @@
+namespace clotplan
+
+test "names cannot inject a path" {
+    assert valid_name("clot-leaf")
+    assert !valid_name("../other")
+    assert !valid_name("node_modules")
+    assert !valid_name("@scope/name")
+}
+
+test "only exact numeric versions" {
+    assert exact("1.0.0")
+    assert !exact("01.2.3")
+    assert !exact("^1.0.0")
+    assert !exact("1.0.0-beta")
+}
+
+priv fn sample(id: str, name: str, version: str) -> Slot {
+    let source = Archive { name: name.clone(), version: version.clone(), integrity: id.clone() }
+    Slot { id: id.clone(), source, dependencies: [] }
+}
+
+test "nearest package wins across generated ancestor chains" (seed: u64, mut t: std.Tape) {
+    let depth = t.pick(12) + 1
+    let shadow = t.pick(depth)
+    let slots: Vec<Slot> = [sample("leaf", "leaf", "1.0.0")]
+    let parent: str = "project"
+    for i in 0..depth {
+        parent.push("/child$i")
+        if i == shadow {
+            slots.push(sample("$parent/leaf", "leaf", "2.0.0"))
+        }
+    }
+    if seed % 2 == 0 { parent.push("/child") }
+    assert nearest(slots, parent, "leaf") == .Some(1)
+    assert nearest(slots, "unrelated", "leaf") == .Some(0)
+    assert nearest(slots, parent, "absent").is_none()
+}
+
+test "a stale request cannot fall back to a matching ancestor" {
+    let slots: Vec<Slot> = [sample("leaf", "leaf", "1.0.0"), sample("a/leaf", "leaf", "2.0.0")]
+    let want: Vec<Pin> = [Pin { name: "leaf", version: "1.0.0" }]
+    assert (try resolve(slots, "a", want, false)).is_err()
+}
+
+test "Bun separators inside strings are data" {
+    let original = "{\"s\":\"x,} y,] z\\\",}\", \"a\":[1,],}"
+    assert text_field(parse_json(without_trailing_commas(original))?, "s")? == "x,} y,] z\",}"
+    assert (try parse_json(without_trailing_commas("[,]"))).is_err()
+}
+
+test "archive reuse never erases a nested location" (seed: u64, mut t: std.Tape) {
+    let policy = Policy { version: 1, registry: "http://127.0.0.1:48737", layout: "isolated", scripts: "deny" }
+    let count = 3 + t.pick(6)
+    let requested: Vec<Pin> = []
+    let slots: Vec<Slot> = []
+    let pins_seen: Vec<str> = []
+    for i in 0..count {
+        let id = "p$i"
+        let version = "${1 + t.pick(2)}.0.0"
+        if !pins_seen.contains(version) { pins_seen.push(version.clone()) }
+        let parent = sample(id, id, "1.0.0")
+        parent.dependencies.push(Pin { name: "leaf", version: version.clone() })
+        let leaf = sample("$id/leaf", "leaf", version)
+        leaf.source.integrity = "leaf-$version"
+        requested.push(Pin { name: id.clone(), version: "1.0.0" })
+        slots.push(parent)
+        slots.push(leaf)
+    }
+    if seed % 2 == 0 { slots.reverse() }
+    let graph = assemble("npm", policy, requested, slots)?
+    assert graph.archives.len() == count + pins_seen.len()
+    assert graph.instances.len() == 2 * count
+    for i in 0..count {
+        assert graph.instances[2 * i].links[0].target == "p$i/leaf"
+        assert graph.instances[2 * i + 1].id == "p$i/leaf"
+    }
+    slots.reverse()
+    assert assemble("npm", policy, requested, slots)? == graph
+}
+
+test "regular pins are invariant across peer bindings" {
+    let first = sample("p@1.0.0(a@1.0.0)", "p", "1.0.0")
+    first.peer = .Some("a")
+    first.dependencies.push(Pin { name: "a", version: "1.0.0" })
+    first.dependencies.push(Pin { name: "b", version: "2.0.0(a@1.0.0)" })
+    let other = first.clone()
+    other.id = "p@1.0.0(a@2.0.0)"
+    other.dependencies[0].version = "2.0.0"
+    other.dependencies[1].version = "2.0.0(a@2.0.0)"
+    assert same_declarations(first, other)
+    other.dependencies[1].version = "3.0.0(a@2.0.0)"
+    assert !same_declarations(first, other)
+    other.dependencies[1].version = "2.0.0(a@2.0.0)"
+    other.dependencies[1].name = "c"
+    assert !same_declarations(first, other)
+}

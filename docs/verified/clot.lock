@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "system": "aarch64-darwin",
+  "adapter": "pnpm",
+  "manifest_sha256": "ca5b0dfdf25b3f3bd98a372d7644fc125513c7039c686659719d0af74a67875e",
+  "upstream_sha256": "d159e362f2210913acb674e553c57ef6730c8ebb89a1712654f905c3ebfa1b1c",
+  "policy_sha256": "8056e5f2c9a8e607abd732d5935dcb4fd757781d19c8ae6ce679d9e09d853d22",
+  "root": "a8hsjryvxfgyrjjv4zzmmsfw9s80pqs2-clot-pnpm-tree"
+}

@@ -1,0 +1,106 @@
+namespace clotplan
+
+priv fn npm_slot(path: str, entry: std.json.Value, policy: Policy) -> Slot fails { Invalid } {
+    fields(entry, ["version", "resolved", "integrity", "dependencies", "license"])?
+    let parts = path.split("/")
+    require(parts.len() % 2 == 0 && !parts.is_empty(), "invalid npm path '$path'")?
+    let names: Vec<str> = []
+    for i in 0..parts.len() {
+        if i % 2 == 0 {
+            require(parts[i] == "node_modules", "invalid npm path '$path'")?
+        } else {
+            require(valid_name(parts[i]), "invalid npm package name in '$path'")?
+            names.push(parts[i].clone())
+        }
+    }
+    let source = archive(names[names.len() - 1], text_field(entry, "version")?, text_field(entry, "integrity")?)?
+    check_registry(source, text_field(entry, "resolved")?, policy)?
+    let dependencies = pins(optional_map(entry, "dependencies"))?
+    Slot { id: std.text.join(names, "/"), source, dependencies }
+}
+
+priv fn whitespace(c: u8) -> bool {
+    c == ' ' || c == '\n' || c == '\t' || c == '\r'
+}
+
+priv fn without_trailing_commas(text: str) -> str {
+    let result: str = ""
+    let start: u64 = 0
+    let quoted = false
+    let escaped = false
+    let previous: u8 = 0
+    for i in 0..text.len() {
+        let c = text.byte(i)
+        if quoted {
+            if escaped { escaped = false }
+            else if c == '\\' { escaped = true }
+            else if c == '"' { quoted = false }
+            continue
+        }
+        if whitespace(c) { continue }
+        if c == '"' { quoted = true }
+        if c == ',' && previous != ',' && previous != '[' && previous != '{' {
+            let j = i + 1
+            while j < text.len() && whitespace(text.byte(j)) { j += 1 }
+            if j < text.len() && (text.byte(j) == '}' || text.byte(j) == ']') {
+                result.push(text[start..i])
+                start = i + 1
+            }
+        }
+        previous = c
+    }
+    result.push(text[start..text.len()])
+    result
+}
+
+priv fn bun_slot(id: str, entry: std.json.Value, policy: Policy) -> Slot fails { Invalid } {
+    let names = id.split("/")
+    for part in names { require(valid_name(part), "invalid Bun package path '$id'")? }
+    require(!names.is_empty() && entry.is_array() && entry.len() == 4, "unsupported Bun tuple '$id'")?
+    let package = string(entry.at(0) ?? .Null)?.split("@")
+    require(package.len() == 2 && package[0] == names[names.len() - 1], "unsupported alias '$id'")?
+    let source = archive(package[0], package[1], string(entry.at(3) ?? .Null)?)?
+    let url = string(entry.at(1) ?? .Null)?
+    if !url.is_empty() || policy.registry != "https://registry.npmjs.org" { check_registry(source, url, policy)? }
+    let metadata = entry.at(2) ?? .Null
+    fields(metadata, ["dependencies"])?
+    let dependencies = pins(optional_map(metadata, "dependencies"))?
+    Slot { id: id.clone(), source, dependencies }
+}
+
+priv fn locations(adapter: str, project: std.json.Value, text: str, policy: Policy) -> Plan fails { Invalid } {
+    let npm = adapter == "npm"
+    let lock = if npm { parse_json(text)? } else { parse_json(without_trailing_commas(text))? }
+    let packages = field(lock, "packages")?
+    let version = field(lock, "lockfileVersion")?.as_u64()
+    let name = text_field(project, "name")?
+    let root = if npm {
+        fields(lock, ["lockfileVersion", "name", "version", "packages", "requires"])?
+        require(version == .Some(3), "expected npm lockfileVersion 3")?
+        require(field(lock, "requires")?.as_bool() == .Some(true), "expected npm requires")?
+        require(text_field(lock, "name")? == name && text_field(lock, "version")? == text_field(project, "version")?,
+                "stale npm project identity")?
+        let package = field(packages, "")?
+        fields(package, ["name", "version", "dependencies", "license"])?
+        require(text_field(package, "version")? == text_field(project, "version")?, "stale npm root version")?
+        package
+    } else {
+        fields(lock, ["lockfileVersion", "configVersion", "workspaces", "packages"])?
+        require(version == .Some(2) && field(lock, "configVersion")?.as_u64() == .Some(1), "unsupported Bun lock version")?
+        let workspaces = field(lock, "workspaces")?
+        fields(workspaces, [""])?
+        let package = field(workspaces, "")?
+        fields(package, ["name", "dependencies"])?
+        package
+    }
+    require(text_field(root, "name")? == name, "stale root name")?
+    let requested = pins(field(project, "dependencies")?)?
+    require(pins(field(root, "dependencies")?)? == requested, "stale root dependencies")?
+    let slots: Vec<Slot> = []
+    for key in keys(packages)? {
+        if npm && key.is_empty() { continue }
+        let entry = field(packages, key)?
+        slots.push(if npm { npm_slot(key, entry, policy)? } else { bun_slot(key, entry, policy)? })
+    }
+    assemble(adapter, policy, requested, slots)?
+}

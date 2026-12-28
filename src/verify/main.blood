@@ -1,0 +1,42 @@
+namespace clotverify
+
+pub struct Files {
+    manifest: str
+    lock: str
+    policy: str
+}
+
+pub fn read(adapter: str, files: Files) -> clotplan.Frozen
+    needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    clotplan.Frozen {
+        adapter: adapter.clone()
+        manifest: std.sys.Fs.read_text(files.manifest)?
+        lock: std.sys.Fs.read_text(files.lock)?
+        config: std.sys.Fs.read_text(files.policy)?
+    }
+}
+
+pub fn emit(args: Vec<str>) needs { std.sys.Fs, std.sys.Stdio }
+    fails { clotplan.Invalid, std.sys.IoError, std.Malformed } {
+    if args.len() != 5 || args[0] != "plan" {
+        fail clotplan.Invalid { reason: "expected plan ADAPTER MANIFEST LOCK POLICY" }
+    }
+    let frozen = read(args[1], Files { manifest: args[2].clone(), lock: args[3].clone(), policy: args[4].clone() })?
+    std.sys.Stdio.write_out(clotplan.render(frozen)?)?
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        emit(std.os.args()) catch {
+            clotplan.Invalid { reason } => {
+                std.sys.Stdio.eprintln("clot: $reason")
+                return 2
+            },
+            _ => {
+                std.sys.Stdio.eprintln("clot: could not read or write plan")
+                return 1
+            }
+        }
+        0
+    }
+}

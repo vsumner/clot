@@ -1,0 +1,148 @@
+{
+  "system": "aarch64-darwin",
+  "native": true,
+  "cases": {
+    "npm/base": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "97784f75217b0e026ebe749485f1a06f917ef74a69cdafe06fd178d4c897ab12",
+        "plan_sha256": "97784f75217b0e026ebe749485f1a06f917ef74a69cdafe06fd178d4c897ab12",
+        "drv": "v723y7xlli48wp9b9m7qnmvkzb5wil23-clot-zones-tree.drv",
+        "root": "n8jjya4a70j606bi0rgcf7banhb1h2kl-clot-zones-tree",
+        "closure_sha256": "4808915588412416db5815cf741896f42289892b295b3f07ac49f392f5c03b7a"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "pnpm/base": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "32c26f5f01e6c9921d6b7fa861075f53b04806fd04809c994d9ef9fb80e23d24",
+        "plan_sha256": "32c26f5f01e6c9921d6b7fa861075f53b04806fd04809c994d9ef9fb80e23d24",
+        "drv": "3bc32d9g4zy5rksz7lldvnhk9h4mpd2x-clot-zones-tree.drv",
+        "root": "vbzl0xdql7qv6j3lqfk8qdp19p765vpy-clot-zones-tree",
+        "closure_sha256": "6e9d2646859189307f6e36589f7c515bad5c888afb2f254b015709abf5149b4b"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "bun/base": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "322713a508d68b9976bfc74835e0d0f77378087f5f42e946893b56c02f302b3a",
+        "plan_sha256": "322713a508d68b9976bfc74835e0d0f77378087f5f42e946893b56c02f302b3a",
+        "drv": "gphrcnridrmqpxb74j697vbhmq1qgc3m-clot-zones-tree.drv",
+        "root": "rxk1iv1cxbfl829g1i1inp8vldhz4jxx-clot-zones-tree",
+        "closure_sha256": "fbee73844c6d48fedb9cbaa8e18e9333f5eda7298b3144d4677fe5a8f7d7ff16"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "npm/change": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.1.0/2.0.0"
+      },
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "ad59f1e2f039102fbeb5dd3270b636e1b58781b10add9e30da87f792fa6c06d5",
+        "plan_sha256": "ad59f1e2f039102fbeb5dd3270b636e1b58781b10add9e30da87f792fa6c06d5",
+        "drv": "4gnsdihj8wrbzm2fcrr5n55ghvhw6v68-clot-zones-tree.drv",
+        "root": "h8g46w1irynwwhdd4nrip52l1wd15bv2-clot-zones-tree",
+        "closure_sha256": "3c283f376454eed1621f078813322c43de935ca654b73b401caf00baae44f351"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "pnpm/change": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.1.0/2.0.0"
+      },
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "0c59b0f2d567675c4658e86c998136c992787f35e3812d6c290ad53d35362768",
+        "plan_sha256": "0c59b0f2d567675c4658e86c998136c992787f35e3812d6c290ad53d35362768",
+        "drv": "0c8fms6izxdw0cvfmymx06q8db4z84d3-clot-zones-tree.drv",
+        "root": "ym6xf2kvlw5n7mfbzlfz8zknwvhi4xs1-clot-zones-tree",
+        "closure_sha256": "217ea5e8b7a20273cdf1e10f288a74c323c7f98174af8a5293dc0bf95961820c"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "bun/change": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.1.0/2.0.0"
+      },
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "3dc90c306f6e64255ce667abb69e259a3ff75f675538229f178fb2ea089a3a07",
+        "plan_sha256": "3dc90c306f6e64255ce667abb69e259a3ff75f675538229f178fb2ea089a3a07",
+        "drv": "1n0y26y4df0d5alciw1xj8561mldm75s-clot-zones-tree.drv",
+        "root": "52rnqvzbbcckjb450cpzdx3mjp5f1sx0-clot-zones-tree",
+        "closure_sha256": "bd9e6a1c6a6917917157fe285ef72534bddb49efa70a2716313a139f79721e92"
+      },
+      "archives": 4,
+      "instances": 4
+    },
+    "pnpm/peers": {
+      "result": {
+        "clot-red": "1.0.0/1.0.0",
+        "clot-blue": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "73adf36c5bc3752c10ae2ebf48d87003a1301a0849d33e16acf46b7062cde8ca",
+        "plan_sha256": "73adf36c5bc3752c10ae2ebf48d87003a1301a0849d33e16acf46b7062cde8ca",
+        "drv": "d1mb916fx5gd7116ylqh6j20isgxnp2b-clot-zones-tree.drv",
+        "root": "f24930rlj22h8kx772wv0axdrmckffs9-clot-zones-tree",
+        "closure_sha256": "b7b3a38393abcf83d18a68a709016b6dd32f08f149ad89a33ba0e1dafb12eeb0"
+      },
+      "archives": 5,
+      "instances": 6
+    },
+    "npm/twins": {
+      "result": {
+        "clot-a": "1.0.0/1.0.0",
+        "clot-b": "1.0.0/2.0.0"
+      },
+      "target": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "b58bb97347c7836aa8e075aa982491c807ab7ed729936f0c172f6572f3cbe676",
+        "plan_sha256": "b58bb97347c7836aa8e075aa982491c807ab7ed729936f0c172f6572f3cbe676",
+        "drv": "8rmkcqzw4k9ds6cssmxi1h99cw8c1y2y-clot-zones-tree.drv",
+        "root": "dqfhr9pinlpj3jn610mfgjf4nzwsyl8c-clot-zones-tree",
+        "closure_sha256": "8b5fc574840fd5566025ec03612b2cd1004874070605162c2ebe51e0784771df"
+      },
+      "archives": 4,
+      "instances": 5
+    }
+  },
+  "packages": {
+    "base": [
+      "/nix/store/34i2i95gzcim7px3liqjg8rfdvkib74c-clot-pkg-clot-leaf-1.0.0",
+      "/nix/store/52sxl5r3m5p5pcmxvbdf9nvck34pczk9-clot-pkg-clot-a-1.0.0",
+      "/nix/store/mfp01s0xddlv8iaq4lgyvcxg2p5275x3-clot-pkg-clot-b-1.0.0",
+      "/nix/store/rq2973ckxl048h7qvz034hgnzyn6pqfs-clot-pkg-clot-leaf-2.0.0"
+    ],
+    "change": [
+      "/nix/store/34i2i95gzcim7px3liqjg8rfdvkib74c-clot-pkg-clot-leaf-1.0.0",
+      "/nix/store/52sxl5r3m5p5pcmxvbdf9nvck34pczk9-clot-pkg-clot-a-1.0.0",
+      "/nix/store/rq2973ckxl048h7qvz034hgnzyn6pqfs-clot-pkg-clot-leaf-2.0.0",
+      "/nix/store/s8wxrkb4xwnazz0k7vgk2nkia26l9b73-clot-pkg-clot-b-1.1.0"
+    ]
+  }
+}

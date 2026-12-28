@@ -1,0 +1,239 @@
+namespace clotselect
+
+@derive(std.Json)
+priv struct SolutionMember {
+    id: str
+    manifest: str
+    sources: Vec<str>
+}
+
+@derive(std.Json)
+priv struct SolutionInput {
+    mode: str
+    manifest: str
+    upstream: str
+    members: Vec<SolutionMember>
+    layered: bool = false
+}
+
+@derive(std.Json, Eq)
+priv struct SolutionCompilation {
+    consumer: str
+    providers: Vec<str>
+}
+
+@derive(std.Json, Eq)
+priv struct SolutionGraph {
+    mode: str
+    upstream: str
+    config: str
+    files: Vec<Observation>
+    @std.Json(omit_empty: true) compilations: Vec<SolutionCompilation> = []
+}
+
+// Derived JSON decoding checks types but permits extra fields.
+priv fn solution_fields(snapshot: str) fails { Invalid } {
+    let document = parse_json(snapshot)?
+    fields(document, ["system", "entry", "members", "wiring", "observations", "workspace", "solution"])?
+    let input = field(document, "solution")?.at(0) ?? .Null
+    fields(input, ["mode", "manifest", "upstream", "members", "layered"])?
+    let members = field(input, "members")?
+    for i in 0..members.len() {
+        fields(members.at(i) ?? .Null, ["id", "manifest", "sources"])?
+    }
+    let observations = field(document, "observations")?
+    for i in 0..observations.len() {
+        fields(observations.at(i) ?? .Null, ["key", "present", "digest"])?
+    }
+}
+
+priv fn solution_manifest(text: str) -> std.json.Value fails { Invalid } {
+    let meta = parse_json(text)?
+    fields(meta, ["name", "version", "private", "description", "keywords", "license", "author", "scripts",
+                  "main", "types", "type", "exports", "dependencies", "devDependencies"])?
+    let _ = numbers(text_field(meta, "version")?, false)?
+    let _ = flag(meta, "private")?
+    for key in ["description", "license", "author", "main", "types", "type"] {
+        if meta.get_view(key).is_some() { let _ = text_field(meta, key)? }
+    }
+    if meta.get_view("keywords").is_some() { let _ = strings(field(meta, "keywords")?)? }
+    let scripts = optional_map(meta, "scripts")
+    for key in keys(scripts)? { let _ = text_field(scripts, key)? }
+    if meta.get_view("exports").is_some() {
+        let exports = field(meta, "exports")?
+        fields(exports, ["."])?
+        let paths = field(exports, ".")?
+        fields(paths, ["types", "import"])?
+        require(text_field(paths, "types")? == text_field(meta, "types")? &&
+                text_field(paths, "import")? == text_field(meta, "main")?, "contradictory project exports")?
+    }
+    meta
+}
+
+priv fn solution_imports(id: str, meta: std.json.Value, importer: std.json.Value) -> Vec<Edge> fails { Invalid } {
+    fields(importer, ["dependencies", "devDependencies"])?
+    let imports: Vec<Edge> = []
+    for group in ["dependencies", "devDependencies"] {
+        let names = keys(optional_map(meta, group))?
+        require(names == keys(optional_map(importer, group))?, "stale $group in $id")?
+        if group == "devDependencies" {
+            require(id != "root" || !names.is_empty(), "missing root TypeScript dependency")?
+            if names.is_empty() { continue }
+            require(names == ["typescript"] && selected_version(meta, importer, group, "typescript", "^5.8.3")? == "5.8.3",
+                    "expected pinned TypeScript development dependency")?
+            imports.push(edge_to(id, "typescript", "compiler"))
+        } else {
+            for name in names {
+                require(id != "root" && name != "root" && name != "compiler" &&
+                        selected_version(meta, importer, group, name, "workspace:*")? == "link:../$name",
+                        "expected a sibling link for $name in $id")?
+                imports.push(edge_to(id, name, name))
+            }
+        }
+    }
+    imports.sort_by { a, b => a.name.cmp(b.name) }
+    imports
+}
+
+priv fn project_zone(request: Request, importers: std.json.Value, id: str, text: str,
+                     node16: bool, sources: Vec<str>, mut reads: Vec<Observation>) -> Zone fails { Invalid } {
+    let root = id == "root"
+    let origin = if root { "root" } else { "packages/$id" }
+    let prefix = if root { "" } else { "$origin/" }
+    let importer = field(importers, if root { "." } else { origin.clone() })?
+    let meta = if node16 { parse_json(text)? } else { solution_manifest(text)? }
+    let name = text_field(meta, "name")?
+    let imports = if node16 {
+        node16_imports(id, meta, importer, sources)?
+    } else {
+        require(valid_name(name) && name != "typescript" && (root || name == id), "invalid project name in $origin")?
+        solution_imports(id, meta, importer)?
+    }
+    let manifest = observe(request, "${prefix}package.json", false, mut reads)?
+    let _ = observe(request, "${prefix}tsconfig.json", false, mut reads)?
+    let packages = Plan {
+        adapter: "pnpm-v9-project", system: request.system.clone(), archives: [], instances: []
+        dependencies: [], devDependencies: [], layout: []
+    }
+    Zone {
+        id: id.clone(), name, origin, manifest, source: "", imports, packages
+    }
+}
+
+// Project references can be disconnected from the root importer. Check every member.
+priv fn solution_compilations(zones: Vec<Zone>, layered: bool) -> Vec<SolutionCompilation> fails { Invalid } {
+    let ready: std.Map<str, str> = std.Map.new()
+    let result: Vec<SolutionCompilation> = []
+    let deep = false
+    while ready.len() < zones.len() {
+        let before = ready.len()
+        for zone in zones {
+            if ready.get_cloned_str(zone.id).is_some() { continue }
+            let complete = true
+            let providers: Vec<str> = []
+            for edge in zone.imports {
+                let .Some(name) = ready.get_cloned_str(edge.target) else {
+                    complete = false
+                    break
+                }
+                require(name == edge.name, "wrong project name for ${edge.target}")?
+                if edge.target == "compiler" { continue }
+                if !providers.contains(edge.target) { providers.push(edge.target.clone()) }
+                for prior in result {
+                    if prior.consumer != edge.target { continue }
+                    deep = true
+                    for item in prior.providers {
+                        if !providers.contains(item) { providers.push(item.clone()) }
+                    }
+                }
+            }
+            if !complete { continue }
+            ready.insert(zone.id.clone(), zone.name.clone())
+            if !providers.is_empty() {
+                providers.sort()
+                result.push(SolutionCompilation { consumer: zone.id.clone(), providers })
+            }
+        }
+        require(ready.len() > before, "missing or cyclic project dependency")?
+    }
+    if deep && !layered { return [] }
+    result.sort_by { a, b => a.consumer.cmp(b.consumer) }
+    result
+}
+
+priv fn source_key(path: str) -> str fails { Invalid } {
+    let bytes: Vec<u8> = []
+    for i in 0..path.len() {
+        let c = path.byte(i)
+        if c >= 'A' && c <= 'Z' { c += 32 }
+        bytes.push(c)
+    }
+    bytes.to_str() catch { std.Malformed {} => fail Invalid { reason: "invalid source path" } }
+}
+
+priv fn solution_source(path: str) -> bool {
+    if !path.starts_with("src/") || !path.ends_with(".ts") || path.len() > 200 ||
+       path.ends_with(".spec.ts") || path.ends_with(".d.ts") { return false }
+    let parts = path.split("/")
+    if parts.len() > 8 { return false }
+    for part in parts {
+        if !component(part) || part.ends_with(".") { return false }
+    }
+    true
+}
+
+priv fn solution_graph(request: Request) -> Answer fails { Invalid } {
+    require(request.solution.len() == 1 && request.workspace.is_empty() && request.entry == "root" &&
+            request.members.is_empty() && request.wiring.is_empty(), "conflicting solution inputs")?
+    let input = request.solution[0]
+    require(input.mode == "frozen" || input.mode == "live", "unsupported solution mode")?
+    require(!input.members.is_empty() && input.members.len() <= 8, "unsupported solution size")?
+    let lock = clotplan.pnpm_lock(input.upstream, true) catch {
+        clotplan.Invalid { reason } => fail Invalid { reason }
+    }
+    let importers = field(lock, "importers")?
+    require(keys(importers)?.len() == input.members.len() + 1, "unexpected solution importer count")?
+    let reads: Vec<Observation> = []
+    let upstream = observe(request, "pnpm-lock.yaml", false, mut reads)?
+    let config = observe(request, "pnpm-workspace.yaml", false, mut reads)?
+    let base = observe(request, "tsconfig.base.json", false, mut reads)?
+    let node16 = base == "e9dbe90900134be2f8b3840785eb562784178296c0a26dc4fbafe2e4c7f4221d"
+    require(!input.layered || node16, "layered compilation requires the Node16 profile")?
+    let root = project_zone(request, importers, "root", input.manifest, node16, [], mut reads)?
+    let zones: Vec<Zone> = [compiler_zone(lock, request.system, node16)?, root.clone()]
+    let previous = ""
+    for item in input.members {
+        let id = item.id
+        require(id > previous && workspace_name(id) && id != "compiler" && id != root.name,
+                "invalid, duplicate or unsorted solution member")?
+        previous = id.clone()
+        let zone = project_zone(request, importers, id, item.manifest, node16, item.sources, mut reads)?
+        require(zone.name != root.name, "workspace member shadows the root")?
+        zones.push(zone)
+    }
+    let compilations = solution_compilations(zones, input.layered)?
+    zones.sort_by { a, b => a.id.cmp(b.id) }
+    let files = reads.clone()
+    for item in input.members {
+        require(!item.sources.is_empty() && item.sources.len() <= 32, "unsupported source count")?
+        let names: Vec<str> = []
+        for path in item.sources {
+            let key = if node16 { source_key(path)? } else { path.clone() }
+            require(path.starts_with("src/") && path.ends_with(".ts") && solution_source(key) && !names.contains(key),
+                    "invalid or duplicate project source")?
+            names.push(key)
+            let _ = observe(request, "packages/${item.id}/$path", false, mut reads)?
+        }
+    }
+    require(reads.len() == request.observations.len(), "unexpected solution observation")?
+    reads.sort_by { a, b => a.key.cmp(b.key) }
+    let graph = SolutionGraph { mode: input.mode.clone(), upstream, config, files }
+    if input.mode == "frozen" {
+        graph.files = reads.clone()
+        if !node16 || input.layered { graph.compilations = compilations }
+    } else {
+        graph.files.sort_by { a, b => a.key.cmp(b.key) }
+    }
+    let product = Product { system: request.system.clone(), entry: "root", zones, solution: [graph] }
+    Answer { product, evidence: reads }
+}

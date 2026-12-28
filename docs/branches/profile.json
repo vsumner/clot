@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "source": {"head":"f2a3bd8d3dd283b92e5654a3537ec56522c5e20c","dirty":false},
+  "cli": "/nix/store/f3l8sq3mrf8i4l0bsn0fj3c52ysyr05a-clot-portable/bin/clot",
+  "start": {"daemon":{"trusted":false,"url":"daemon","version":"2.36.0"},"load":[4.31494140625,3.45751953125,3.111328125],"cores":18,"node":"v26.15.1","npm":"11.21.3"},
+  "end": {"daemon":{"trusted":false,"url":"daemon","version":"2.36.0"},"load":[3.30712890625,3.29052734375,3.06005859375],"cores":18,"node":"v26.15.1","npm":"11.21.3"},
+  "size": 100,
+  "samples": {
+    "plain-admit": {
+      "spans": {
+        "capture": {"calls":600,"sumMs":1170.275,"spanMs":4207.304},
+        "select compile-many": {"calls":1,"sumMs":56.665,"spanMs":56.665},
+        "check_bindings": {"calls":100,"sumMs":15.481,"spanMs":68.134},
+        "archives": {"calls":600,"sumMs":276.538,"spanMs":4054.856},
+        "compile_checkouts": {"calls":1,"sumMs":221.079,"spanMs":221.079},
+        "nix build": {"calls":1,"sumMs":2036.889,"spanMs":2036.889},
+        "nix path-info": {"calls":1,"sumMs":120.545,"spanMs":120.545},
+        "nix store": {"calls":1,"sumMs":132.393,"spanMs":132.393},
+        "verify": {"calls":100,"sumMs":220.506,"spanMs":224.756},
+        "verify_all": {"calls":1,"sumMs":360.832,"spanMs":360.832},
+        "nix-store": {"calls":100,"sumMs":8009.959,"spanMs":1175.715},
+        "admit": {"calls":100,"sumMs":9272.214,"spanMs":1190.136},
+        "realize_many": {"calls":1,"sumMs":3602.869,"spanMs":3602.869},
+        "admitted": {"calls":300,"sumMs":25.909,"spanMs":378.676},
+        "publish": {"calls":100,"sumMs":162.618,"spanMs":162.714},
+        "confirm": {"calls":100,"sumMs":107.223,"spanMs":107.258}
+      },
+      "archives": {"registry":1290,"vendor":500}
+    },
+    "plain-fresh": {
+      "spans": {
+        "capture": {"calls":300,"sumMs":232.659,"spanMs":499.581},
+        "select compile-many": {"calls":1,"sumMs":57.568,"spanMs":57.568},
+        "check_bindings": {"calls":100,"sumMs":15.387,"spanMs":68.541},
+        "archives": {"calls":300,"sumMs":44.202,"spanMs":346.977},
+        "compile_checkouts": {"calls":1,"sumMs":221.626,"spanMs":221.626},
+        "admitted": {"calls":300,"sumMs":24.425,"spanMs":273.87},
+        "publish": {"calls":100,"sumMs":157.77,"spanMs":157.854},
+        "confirm": {"calls":100,"sumMs":108.558,"spanMs":108.59}
+      },
+      "archives": {"registry":0,"vendor":0}
+    },
+    "plain-repeat": {
+      "spans": {
+        "capture": {"calls":300,"sumMs":227.734,"spanMs":447.263},
+        "select compile-many": {"calls":1,"sumMs":56.604,"spanMs":56.604},
+        "check_bindings": {"calls":100,"sumMs":15.681,"spanMs":73.712},
+        "archives": {"calls":300,"sumMs":43.031,"spanMs":295.917},
+        "compile_checkouts": {"calls":1,"sumMs":225.577,"spanMs":225.577},
+        "admitted": {"calls":300,"sumMs":23.978,"spanMs":217.67},
+        "publish": {"calls":100,"sumMs":105.714,"spanMs":105.795},
+        "confirm": {"calls":100,"sumMs":104.515,"spanMs":104.547}
+      },
+      "archives": {"registry":0,"vendor":0}
+    },
+    "batch-admit": {
+      "spans": {
+        "capture": {"calls":600,"sumMs":1161.836,"spanMs":2716.521},
+        "select compile-many": {"calls":1,"sumMs":57.567,"spanMs":57.567},
+        "check_bindings": {"calls":100,"sumMs":15.246,"spanMs":67.718},
+        "archives": {"calls":600,"sumMs":301.04,"spanMs":2564.583},
+        "compile_checkouts": {"calls":1,"sumMs":220.133,"spanMs":220.133},
+        "nix build": {"calls":1,"sumMs":563.912,"spanMs":563.912},
+        "nix path-info": {"calls":1,"sumMs":87.255,"spanMs":87.255},
+        "nix store": {"calls":1,"sumMs":110.06,"spanMs":110.06},
+        "verify": {"calls":100,"sumMs":222.134,"spanMs":226.405},
+        "verify_all": {"calls":1,"sumMs":340.151,"spanMs":340.151},
+        "nix-store": {"calls":100,"sumMs":8047.064,"spanMs":1185.101},
+        "admit": {"calls":100,"sumMs":9350.882,"spanMs":1199.98},
+        "realize_many": {"calls":1,"sumMs":2119.394,"spanMs":2119.394},
+        "admitted": {"calls":300,"sumMs":25.578,"spanMs":371.61},
+        "publish": {"calls":100,"sumMs":159.533,"spanMs":159.623},
+        "confirm": {"calls":100,"sumMs":106.193,"spanMs":106.225}
+      },
+      "archives": {"registry":22,"vendor":500}
+    },
+    "batch-fresh": {
+      "spans": {
+        "capture": {"calls":300,"sumMs":230.931,"spanMs":497.29},
+        "select compile-many": {"calls":1,"sumMs":57.902,"spanMs":57.902},
+        "check_bindings": {"calls":100,"sumMs":15.237,"spanMs":67.878},
+        "archives": {"calls":300,"sumMs":43.721,"spanMs":345.347},
+        "compile_checkouts": {"calls":1,"sumMs":220.318,"spanMs":220.318},
+        "admitted": {"calls":300,"sumMs":24.284,"spanMs":272.932},
+        "publish": {"calls":100,"sumMs":157.696,"spanMs":157.785},
+        "confirm": {"calls":100,"sumMs":107.694,"spanMs":107.725}
+      },
+      "archives": {"registry":0,"vendor":0}
+    },
+    "batch-repeat": {
+      "spans": {
+        "capture": {"calls":300,"sumMs":228.89,"spanMs":449.847},
+        "select compile-many": {"calls":1,"sumMs":56.87,"spanMs":56.87},
+        "check_bindings": {"calls":100,"sumMs":15.647,"spanMs":74.508},
+        "archives": {"calls":300,"sumMs":43.543,"spanMs":298.362},
+        "compile_checkouts": {"calls":1,"sumMs":226.525,"spanMs":226.525},
+        "admitted": {"calls":300,"sumMs":24.248,"spanMs":219.291},
+        "publish": {"calls":100,"sumMs":106.361,"spanMs":106.442},
+        "confirm": {"calls":100,"sumMs":105.338,"spanMs":105.369}
+      },
+      "archives": {"registry":0,"vendor":0}
+    }
+  }
+}

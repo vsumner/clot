@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "adapter": "pnpm",
+  "policy": {
+    "version": 1,
+    "registry": "http://127.0.0.1:48737",
+    "scripts": "deny",
+    "layout": "isolated"
+  },
+  "archives": [
+    {
+      "name": "clot-leaf",
+      "version": "2.0.0",
+      "integrity": "sha512-F5Ub4By06s/XKmsIXMy0o52crAgSENz1PUXewC40Y20bwr7vx6oF+zxY0J6t2yAVfCLa3GUbaU5rJQgJ/paYBg=="
+    },
+    {
+      "name": "clot-blue",
+      "version": "1.0.0",
+      "integrity": "sha512-Px5t4v36RHwKGdcvYFQ8ESnpX7p2POE5/ho97p7iumiKU+IwUofLkFCM+GVpH7xz6Ic9nsRYHXpra5Hafjv5vw=="
+    },
+    {
+      "name": "clot-leaf",
+      "version": "1.0.0",
+      "integrity": "sha512-Q5KMhXTOPJxwHlCMVf4uYLEYzbWSpmOO4laaA7GSPMlZhkrSGJZWcuHfdzTAR3NQn3kxiVE2Xxkf+mNi05NuvA=="
+    },
+    {
+      "name": "clot-red",
+      "version": "1.0.0",
+      "integrity": "sha512-blNM75h38xF6qXjieDnIZPyZGrflfrXUjho7uFdJgJeEZzwKhLBqDxALWdmixl10mbBE5vq88kw9k7LIWXpyBg=="
+    },
+    {
+      "name": "clot-adapter",
+      "version": "1.0.0",
+      "integrity": "sha512-oARFaoxg+7Ho7NIiZDeqmHABZLex9jKvDWUNT0J+zsbQtQ2RBud4w6PTgHz2QKrvSX/xhOhnRTLZUI7pBLX6mQ=="
+    }
+  ],
+  "instances": [
+    {
+      "id": "clot-adapter@1.0.0(clot-leaf@1.0.0)",
+      "archive": "sha512-oARFaoxg+7Ho7NIiZDeqmHABZLex9jKvDWUNT0J+zsbQtQ2RBud4w6PTgHz2QKrvSX/xhOhnRTLZUI7pBLX6mQ==",
+      "links": [
+        {
+          "name": "clot-leaf",
+          "target": "clot-leaf@1.0.0"
+        }
+      ]
+    },
+    {
+      "id": "clot-adapter@1.0.0(clot-leaf@2.0.0)",
+      "archive": "sha512-oARFaoxg+7Ho7NIiZDeqmHABZLex9jKvDWUNT0J+zsbQtQ2RBud4w6PTgHz2QKrvSX/xhOhnRTLZUI7pBLX6mQ==",
+      "links": [
+        {
+          "name": "clot-leaf",
+          "target": "clot-leaf@2.0.0"
+        }
+      ]
+    },
+    {
+      "id": "clot-blue@1.0.0",
+      "archive": "sha512-Px5t4v36RHwKGdcvYFQ8ESnpX7p2POE5/ho97p7iumiKU+IwUofLkFCM+GVpH7xz6Ic9nsRYHXpra5Hafjv5vw==",
+      "links": [
+        {
+          "name": "clot-adapter",
+          "target": "clot-adapter@1.0.0(clot-leaf@2.0.0)"
+        },
+        {
+          "name": "clot-leaf",
+          "target": "clot-leaf@2.0.0"
+        }
+      ]
+    },
+    {
+      "id": "clot-leaf@1.0.0",
+      "archive": "sha512-Q5KMhXTOPJxwHlCMVf4uYLEYzbWSpmOO4laaA7GSPMlZhkrSGJZWcuHfdzTAR3NQn3kxiVE2Xxkf+mNi05NuvA==",
+      "links": []
+    },
+    {
+      "id": "clot-leaf@2.0.0",
+      "archive": "sha512-F5Ub4By06s/XKmsIXMy0o52crAgSENz1PUXewC40Y20bwr7vx6oF+zxY0J6t2yAVfCLa3GUbaU5rJQgJ/paYBg==",
+      "links": []
+    },
+    {
+      "id": "clot-red@1.0.0",
+      "archive": "sha512-blNM75h38xF6qXjieDnIZPyZGrflfrXUjho7uFdJgJeEZzwKhLBqDxALWdmixl10mbBE5vq88kw9k7LIWXpyBg==",
+      "links": [
+        {
+          "name": "clot-adapter",
+          "target": "clot-adapter@1.0.0(clot-leaf@1.0.0)"
+        },
+        {
+          "name": "clot-leaf",
+          "target": "clot-leaf@1.0.0"
+        }
+      ]
+    }
+  ],
+  "roots": [
+    {
+      "name": "clot-blue",
+      "target": "clot-blue@1.0.0"
+    },
+    {
+      "name": "clot-red",
+      "target": "clot-red@1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "before": {
+    "system": "x86_64-linux",
+    "inputs_sha256": "8b0f502979ce85b60451753beba1291878887cf1c47b92dbce5c305b2dfa592a",
+    "plan_sha256": "8b0f502979ce85b60451753beba1291878887cf1c47b92dbce5c305b2dfa592a",
+    "drv": "08hw8apq9kg54wggcyssqs2dgkz9p1lr-clot-zones-tree.drv",
+    "root": "cmyrk17xvqm5klywh0pz9xs2r7x9nvs7-clot-zones-tree",
+    "closure_sha256": "28d7162b6c24852a16dbe6e406358d5db2b2cc9f0d2338c71aadc4482ca9148b"
+  },
+  "after": {
+    "system": "x86_64-linux",
+    "inputs_sha256": "8ea3d90feb96600b0caf9a70fc9e0d6236cffa00f0eeab617598dd3d48c96681",
+    "plan_sha256": "8ea3d90feb96600b0caf9a70fc9e0d6236cffa00f0eeab617598dd3d48c96681",
+    "drv": "x10223623c5wvv9kq80nh9k8sqbzb4mc-clot-zones-tree.drv",
+    "root": "xd1gw14l58xv5478viq6qbmw7pl2bm68-clot-zones-tree",
+    "closure_sha256": "83e25f6e1bc97ca9f0635f0439270e47b81236f66c0f818ed5f8204fca49480f"
+  },
+  "old": {
+    "tag": "initial",
+    "lib": "provider@1.0.0",
+    "binding": "provider@1.0.1",
+    "spare": "native-linux@1.0.0",
+    "version": "0.25.5",
+    "code": "const x = 42;\nexport {\n  x\n};\n"
+  },
+  "new": {
+    "tag": "initial",
+    "lib": "provider@1.0.2",
+    "binding": "provider@1.0.1",
+    "spare": "native-linux@1.0.0",
+    "version": "0.25.5",
+    "code": "const x = 42;\nexport {\n  x\n};\n"
+  },
+  "shared": [
+    "0ldmnd583p1dccm2p4f2mxbyz9r832cd-clot-zone-typescript",
+    "3m63xjgyqwbpgzv82m5q82lpf296n5ka-clot-zone-spare",
+    "51clznjc798gza2z7syr5xxnn6wxqg07-clot-leaf-native-linux-1.0.0",
+    "51r02q1qv4r8gwf6w8r6hv50ng50sn1a-clot-pkg-get-tsconfig-4.10.0",
+    "5dnmgc5hsk1x4f275b0jr1b3jzgcjadb-clot-pkg-esbuild-linux-x64-0.25.5",
+    "9yjjga68k8q7p4xfjq5pmaljjqzbdlc8-clot-pkg-types-node-22.18.6",
+    "c4vl95dzx2vhi95j3xz39mgrxgjvivy7-clot-leaf-provider-1.0.1",
+    "csdfm63jvsrxxcfzg6cdn37pybf0zn3x-clot-zone-binding",
+    "f3amp137xsw3z5xvcfcbz6c26rbsfymf-clot-pkg-esbuild-0.25.5",
+    "j956xzq1rkiv6pxyq3da55q2kmhv4zp4-clot-peer-reader-1.0.0",
+    "kc6s5zvjkafy09akadiv1ln7khxs9q48-clot-pkg-tsx-4.19.3",
+    "knkycji9avcpbivm5yj8bzfpg3gpkhi9-clot-pkg-restatedev-restate-sdk-1.18.0",
+    "rcbiscgfxspcyr7c1bmlky2r4ayrn7rf-clot-pkg-typescript-5.8.3",
+    "rmyrbmjaz18pzzj30c8xhw5j7hz35prz-clot-pkg-zod-4.3.5",
+    "srb5xqzhi76821rlimv9d9vfqpwkzpwx-clot-pkg-undici-types-6.21.0",
+    "w21a3qxxal0lfzy3ysxw0k0hgi9b16rf-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+    "wj824phj920gvlg1d24iq1ymix45g2yz-clot-pkg-resolve-pkg-maps-1.0.0"
+  ],
+  "collected": false,
+  "checkpoints": {
+    "afterKill": {
+      "live": [
+        "0ldmnd583p1dccm2p4f2mxbyz9r832cd-clot-zone-typescript",
+        "3m63xjgyqwbpgzv82m5q82lpf296n5ka-clot-zone-spare",
+        "51clznjc798gza2z7syr5xxnn6wxqg07-clot-leaf-native-linux-1.0.0",
+        "51r02q1qv4r8gwf6w8r6hv50ng50sn1a-clot-pkg-get-tsconfig-4.10.0",
+        "5dnmgc5hsk1x4f275b0jr1b3jzgcjadb-clot-pkg-esbuild-linux-x64-0.25.5",
+        "5r8ad8mq9wbm2w5dri7n5iwkhgmjkp3i-clot-zone-lib",
+        "99n35iqj0p5jmxxgbwbsgnwcasds18dq-clot-leaf-provider-1.0.0",
+        "9yjjga68k8q7p4xfjq5pmaljjqzbdlc8-clot-pkg-types-node-22.18.6",
+        "c4vl95dzx2vhi95j3xz39mgrxgjvivy7-clot-leaf-provider-1.0.1",
+        "cmyrk17xvqm5klywh0pz9xs2r7x9nvs7-clot-zones-tree",
+        "csdfm63jvsrxxcfzg6cdn37pybf0zn3x-clot-zone-binding",
+        "d0wwnzyplbw52vkg124ipk2mlwv8l1g2-clot-leaf-provider-1.0.2",
+        "f3amp137xsw3z5xvcfcbz6c26rbsfymf-clot-pkg-esbuild-0.25.5",
+        "j956xzq1rkiv6pxyq3da55q2kmhv4zp4-clot-peer-reader-1.0.0",
+        "kc6s5zvjkafy09akadiv1ln7khxs9q48-clot-pkg-tsx-4.19.3",
+        "knkycji9avcpbivm5yj8bzfpg3gpkhi9-clot-pkg-restatedev-restate-sdk-1.18.0",
+        "pxx7h2aklxch3zcd90hspvy8c7ykz8mz-clot-zone-lib",
+        "rcbiscgfxspcyr7c1bmlky2r4ayrn7rf-clot-pkg-typescript-5.8.3",
+        "rmyrbmjaz18pzzj30c8xhw5j7hz35prz-clot-pkg-zod-4.3.5",
+        "scmr0qhfkqz1fx7q2rxpsrf8scx32w7v-clot-peer-reader-1.0.0",
+        "srb5xqzhi76821rlimv9d9vfqpwkzpwx-clot-pkg-undici-types-6.21.0",
+        "vw73fzwpig3b8k5kiy4x087pywcanfp2-clot-peer-reader-1.0.0",
+        "w21a3qxxal0lfzy3ysxw0k0hgi9b16rf-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+        "wj824phj920gvlg1d24iq1ymix45g2yz-clot-pkg-resolve-pkg-maps-1.0.0",
+        "xd1gw14l58xv5478viq6qbmw7pl2bm68-clot-zones-tree"
+      ],
+      "released": []
+    },
+    "both": {
+      "live": [
+        "0ldmnd583p1dccm2p4f2mxbyz9r832cd-clot-zone-typescript",
+        "3m63xjgyqwbpgzv82m5q82lpf296n5ka-clot-zone-spare",
+        "51clznjc798gza2z7syr5xxnn6wxqg07-clot-leaf-native-linux-1.0.0",
+        "51r02q1qv4r8gwf6w8r6hv50ng50sn1a-clot-pkg-get-tsconfig-4.10.0",
+        "5dnmgc5hsk1x4f275b0jr1b3jzgcjadb-clot-pkg-esbuild-linux-x64-0.25.5",
+        "5r8ad8mq9wbm2w5dri7n5iwkhgmjkp3i-clot-zone-lib",
+        "99n35iqj0p5jmxxgbwbsgnwcasds18dq-clot-leaf-provider-1.0.0",
+        "9yjjga68k8q7p4xfjq5pmaljjqzbdlc8-clot-pkg-types-node-22.18.6",
+        "c4vl95dzx2vhi95j3xz39mgrxgjvivy7-clot-leaf-provider-1.0.1",
+        "cmyrk17xvqm5klywh0pz9xs2r7x9nvs7-clot-zones-tree",
+        "csdfm63jvsrxxcfzg6cdn37pybf0zn3x-clot-zone-binding",
+        "d0wwnzyplbw52vkg124ipk2mlwv8l1g2-clot-leaf-provider-1.0.2",
+        "f3amp137xsw3z5xvcfcbz6c26rbsfymf-clot-pkg-esbuild-0.25.5",
+        "j956xzq1rkiv6pxyq3da55q2kmhv4zp4-clot-peer-reader-1.0.0",
+        "kc6s5zvjkafy09akadiv1ln7khxs9q48-clot-pkg-tsx-4.19.3",
+        "knkycji9avcpbivm5yj8bzfpg3gpkhi9-clot-pkg-restatedev-restate-sdk-1.18.0",
+        "pxx7h2aklxch3zcd90hspvy8c7ykz8mz-clot-zone-lib",
+        "rcbiscgfxspcyr7c1bmlky2r4ayrn7rf-clot-pkg-typescript-5.8.3",
+        "rmyrbmjaz18pzzj30c8xhw5j7hz35prz-clot-pkg-zod-4.3.5",
+        "scmr0qhfkqz1fx7q2rxpsrf8scx32w7v-clot-peer-reader-1.0.0",
+        "srb5xqzhi76821rlimv9d9vfqpwkzpwx-clot-pkg-undici-types-6.21.0",
+        "vw73fzwpig3b8k5kiy4x087pywcanfp2-clot-peer-reader-1.0.0",
+        "w21a3qxxal0lfzy3ysxw0k0hgi9b16rf-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+        "wj824phj920gvlg1d24iq1ymix45g2yz-clot-pkg-resolve-pkg-maps-1.0.0",
+        "xd1gw14l58xv5478viq6qbmw7pl2bm68-clot-zones-tree"
+      ],
+      "released": []
+    },
+    "one": {
+      "live": [
+        "0ldmnd583p1dccm2p4f2mxbyz9r832cd-clot-zone-typescript",
+        "3m63xjgyqwbpgzv82m5q82lpf296n5ka-clot-zone-spare",
+        "51clznjc798gza2z7syr5xxnn6wxqg07-clot-leaf-native-linux-1.0.0",
+        "51r02q1qv4r8gwf6w8r6hv50ng50sn1a-clot-pkg-get-tsconfig-4.10.0",
+        "5dnmgc5hsk1x4f275b0jr1b3jzgcjadb-clot-pkg-esbuild-linux-x64-0.25.5",
+        "99n35iqj0p5jmxxgbwbsgnwcasds18dq-clot-leaf-provider-1.0.0",
+        "9yjjga68k8q7p4xfjq5pmaljjqzbdlc8-clot-pkg-types-node-22.18.6",
+        "c4vl95dzx2vhi95j3xz39mgrxgjvivy7-clot-leaf-provider-1.0.1",
+        "cmyrk17xvqm5klywh0pz9xs2r7x9nvs7-clot-zones-tree",
+        "csdfm63jvsrxxcfzg6cdn37pybf0zn3x-clot-zone-binding",
+        "f3amp137xsw3z5xvcfcbz6c26rbsfymf-clot-pkg-esbuild-0.25.5",
+        "j956xzq1rkiv6pxyq3da55q2kmhv4zp4-clot-peer-reader-1.0.0",
+        "kc6s5zvjkafy09akadiv1ln7khxs9q48-clot-pkg-tsx-4.19.3",
+        "knkycji9avcpbivm5yj8bzfpg3gpkhi9-clot-pkg-restatedev-restate-sdk-1.18.0",
+        "pxx7h2aklxch3zcd90hspvy8c7ykz8mz-clot-zone-lib",
+        "rcbiscgfxspcyr7c1bmlky2r4ayrn7rf-clot-pkg-typescript-5.8.3",
+        "rmyrbmjaz18pzzj30c8xhw5j7hz35prz-clot-pkg-zod-4.3.5",
+        "scmr0qhfkqz1fx7q2rxpsrf8scx32w7v-clot-peer-reader-1.0.0",
+        "srb5xqzhi76821rlimv9d9vfqpwkzpwx-clot-pkg-undici-types-6.21.0",
+        "w21a3qxxal0lfzy3ysxw0k0hgi9b16rf-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+        "wj824phj920gvlg1d24iq1ymix45g2yz-clot-pkg-resolve-pkg-maps-1.0.0"
+      ],
+      "released": [
+        "5r8ad8mq9wbm2w5dri7n5iwkhgmjkp3i-clot-zone-lib",
+        "d0wwnzyplbw52vkg124ipk2mlwv8l1g2-clot-leaf-provider-1.0.2",
+        "vw73fzwpig3b8k5kiy4x087pywcanfp2-clot-peer-reader-1.0.0",
+        "xd1gw14l58xv5478viq6qbmw7pl2bm68-clot-zones-tree"
+      ]
+    },
+    "none": {
+      "live": [],
+      "released": [
+        "0ldmnd583p1dccm2p4f2mxbyz9r832cd-clot-zone-typescript",
+        "3m63xjgyqwbpgzv82m5q82lpf296n5ka-clot-zone-spare",
+        "51clznjc798gza2z7syr5xxnn6wxqg07-clot-leaf-native-linux-1.0.0",
+        "51r02q1qv4r8gwf6w8r6hv50ng50sn1a-clot-pkg-get-tsconfig-4.10.0",
+        "5dnmgc5hsk1x4f275b0jr1b3jzgcjadb-clot-pkg-esbuild-linux-x64-0.25.5",
+        "99n35iqj0p5jmxxgbwbsgnwcasds18dq-clot-leaf-provider-1.0.0",
+        "9yjjga68k8q7p4xfjq5pmaljjqzbdlc8-clot-pkg-types-node-22.18.6",
+        "c4vl95dzx2vhi95j3xz39mgrxgjvivy7-clot-leaf-provider-1.0.1",
+        "cmyrk17xvqm5klywh0pz9xs2r7x9nvs7-clot-zones-tree",
+        "csdfm63jvsrxxcfzg6cdn37pybf0zn3x-clot-zone-binding",
+        "f3amp137xsw3z5xvcfcbz6c26rbsfymf-clot-pkg-esbuild-0.25.5",
+        "j956xzq1rkiv6pxyq3da55q2kmhv4zp4-clot-peer-reader-1.0.0",
+        "kc6s5zvjkafy09akadiv1ln7khxs9q48-clot-pkg-tsx-4.19.3",
+        "knkycji9avcpbivm5yj8bzfpg3gpkhi9-clot-pkg-restatedev-restate-sdk-1.18.0",
+        "pxx7h2aklxch3zcd90hspvy8c7ykz8mz-clot-zone-lib",
+        "rcbiscgfxspcyr7c1bmlky2r4ayrn7rf-clot-pkg-typescript-5.8.3",
+        "rmyrbmjaz18pzzj30c8xhw5j7hz35prz-clot-pkg-zod-4.3.5",
+        "scmr0qhfkqz1fx7q2rxpsrf8scx32w7v-clot-peer-reader-1.0.0",
+        "srb5xqzhi76821rlimv9d9vfqpwkzpwx-clot-pkg-undici-types-6.21.0",
+        "w21a3qxxal0lfzy3ysxw0k0hgi9b16rf-clot-pkg-restatedev-restate-sdk-core-1.18.0",
+        "wj824phj920gvlg1d24iq1ymix45g2yz-clot-pkg-resolve-pkg-maps-1.0.0"
+      ]
+    }
+  },
+  "runtimeHold": true,
+  "namedRoots": {
+    "afterKill": {
+      "two": 17,
+      "one": 8,
+      "none": 0,
+      "sha256": "7976f65498d594c1fcebdc437ad9e163eba064a61e1dc6fdf05efd082e77059c"
+    },
+    "both": {
+      "two": 17,
+      "one": 8,
+      "none": 0,
+      "sha256": "7976f65498d594c1fcebdc437ad9e163eba064a61e1dc6fdf05efd082e77059c"
+    },
+    "one": {
+      "two": 0,
+      "one": 21,
+      "none": 4,
+      "sha256": "35f9098b4b6b46912fe52a53c73addc9fb73439ab0664df5cfd2c79803eab686"
+    },
+    "none": {
+      "two": 0,
+      "one": 0,
+      "none": 21,
+      "sha256": "387f6438fda5929490ac335382bd993af86c8c843d50018fcca2fce72a4eadbc"
+    }
+  }
+}

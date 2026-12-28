@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Clot · What changed?</title>
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#faf9f5,#171919);--ink:light-dark(#1a2625,#f4f3ed);
+ --sub:light-dark(#586565,#bbbfbb);--line:light-dark(#d6dbd6,#3a4240);
+ --stay:light-dark(#146357,#84d5bb);--new:light-dark(#a53724,#ff9c82);
+ --tint:color-mix(in srgb,var(--new) 7%,var(--paper));--mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+ font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0 auto;padding:0 clamp(16px,5vw,60px) 60px;max-width:1190px}
+header,footer,.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+header,footer{padding:18px 0;border-bottom:1px solid var(--line);font:13px var(--mono);color:var(--sub)}
+header strong{color:var(--new);font-size:20px;letter-spacing:-.08em}a{color:inherit;text-underline-offset:4px}
+main{margin-top:30px}h1,h2,h3,p,ol{margin:0}h1,h2{letter-spacing:-.04em;line-height:1.12;font-weight:600}
+h1{font-size:clamp(30px,4.7vw,58px);margin:20px 0 10px}h2{font-size:clamp(25px,3.3vw,38px)}
+h3{font-size:16px;font-weight:600}p{max-width:74ch;color:var(--sub)}.action{font-size:18px;color:var(--ink);min-height:3em}
+.controls{display:flex;flex-wrap:wrap;gap:12px}label,.eyebrow,small{display:block;font:13px/1.5 var(--mono);color:var(--sub)}
+.eyebrow{text-transform:uppercase;letter-spacing:.06em}select{display:block;font:500 16px system-ui,sans-serif;
+ padding:9px 10px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);
+ margin-top:4px;max-width:100%;min-height:44px}code{font:13px/1.5 var(--mono);overflow-wrap:anywhere}
+.new{color:var(--new)}.same{color:var(--stay)}.marker{font:12px/1.5 var(--mono);font-weight:600;white-space:nowrap}
+#app{margin:20px 0 0;padding:14px 0;border-bottom:2px solid var(--line)}
+#tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 20px}
+.owner{padding:12px;border-left:2px solid var(--line);min-width:0}.owner.updated{background:var(--tint);border-color:var(--new)}
+.owner .row{gap:4px}.owner code{display:block;color:var(--sub);margin:6px 0}
+ul{margin:0;padding:0;list-style:none}li{padding:4px 0;font-size:14px;overflow-wrap:anywhere}
+.stats{display:flex;gap:3px;max-width:100%;margin:10px 0 6px}.stats i{height:8px;background:var(--stay);flex:1}
+.stats i.changed{background:var(--new)}.note{font-size:14px;margin:10px 0 20px}
+details{border-block-start:1px solid var(--line);padding:14px 0}summary{line-height:1.55;font-weight:550}
+summary::marker{color:var(--sub)}.path{display:grid;grid-template-columns:minmax(140px,1fr) 3fr;gap:8px;padding:12px 0;
+ border-bottom:1px solid var(--line);font-size:14px}.path span,.path code{display:block;overflow-wrap:anywhere}
+.path span{font-weight:550}.path code+code{margin-top:6px}#timing{border-top:1px solid var(--line);margin-top:26px;padding:30px 0 18px}
+#timing h2{margin:5px 0}#times{margin:22px 0 18px;display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:185px 1fr 128px;align-items:center;gap:12px;font-size:15px}
+.track{background:color-mix(in srgb,var(--sub) 10%,transparent)}.bar i{display:block;height:15px;background:var(--sub)}
+.best i{background:var(--stay)}.value{text-align:right;font-family:var(--mono);white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 4px;border-bottom:1px solid var(--line);
+ text-align:right;vertical-align:top}th{font-weight:600}tr>:first-child{text-align:left}td{font-family:var(--mono)}
+footer{border:0;border-top:1px solid var(--line);margin-top:20px;line-height:1.6}
+@media(max-width:880px){#tree{grid-template-columns:repeat(2,minmax(0,1fr))}.action{min-height:0}}
+@media(max-width:600px){#tree,.path{grid-template-columns:1fr}.bar{grid-template-columns:1fr auto;gap:4px}
+ .track{grid-row:2;grid-column:1/-1}.controls,label,select{width:100%;min-width:0}.bar i{height:10px}header,footer{font-size:12px}
+ table{font-size:12px}th,td{padding:8px 2px}.owner{padding:10px}.action{font-size:16px}}
+</style>
+</head>
+<body>
+<header><strong>clot</strong><span>Frozen dependency study</span><a href="#timing">Mac timings ↓</a></header>
+<main>
+<div class="controls">
+<label>Native target<select id="platform"><option value="aarch64-darwin">macOS · Apple Silicon</option>
+<option value="x86_64-linux">Linux · x86-64</option></select></label>
+<label>Change to the five-project app<select id="edit">
+<option value="lib">Update the first peer provider</option>
+<option value="binding">Update the second peer provider</option>
+<option value="spare">Update the active native package</option>
+<option value="typescript">Edit the TypeScript wrapper</option>
+<option value="opposite">Update the other platform only</option>
+<option value="base">Show the original installation</option>
+</select></label>
+</div>
+<section aria-live="polite">
+<h1 id="headline"></h1>
+<p id="why" class="action"></p>
+<div id="app" class="row"></div>
+<div id="tree"></div>
+<small id="identity"></small>
+</section>
+<p class="note">Both readers use the same archive. Their separate module directories keep Node bound to the right provider.
+The app entry point ran the same esbuild transform as scripts-off npm in each case.</p>
+<details><summary id="inspect">Inspect Nix paths</summary><div id="paths"></div></details>
+<section id="timing">
+<div class="row">
+<div><span class="eyebrow">Apple Silicon · same Nix daemon</span><h2>Time to install the app</h2></div>
+<label>Include<select id="phase"><option value="ms">All 16 checkouts</option>
+<option value="firstMs">First checkout</option><option value="warmMs">Next 15 checkouts</option></select></label>
+</div>
+<div id="times" aria-live="polite"></div>
+<p id="variation" aria-live="polite"></p>
+<p class="note">Median wall time over 12 balanced rounds with existing Nix objects and a primed npm cache.
+Each Clot group starts with empty local state and shares one read-only tree.
+Each npm checkout installs five independently locked projects into writable directories.
+Git setup and subsequent verification are outside the timer.</p>
+</section>
+<details open><summary>Single commands and fresh builds</summary>
+<table><thead><tr><th scope="col">Median time</th><th scope="col">Explicit Nix</th><th scope="col">Tracked</th></tr></thead>
+<tbody id="paired"></tbody></table>
+<p class="note">Times in milliseconds. The fresh builds used empty disposable stores. New provider versions differ
+between arms on first build. The two arms then installed each other's version and matched paths.</p>
+</details>
+<footer><span>Local experiment · Recorded results</span><code>./check --unified-results --live</code></footer>
+</main>
+<script type="application/json" id="proof">__CLOT_STUDY_JSON__</script>
+<script>
+"use strict"
+const byId = id => document.getElementById(id)
+const data = JSON.parse(byId("proof").textContent)
+function el(tag, text, style = "") {
+  const n = document.createElement(tag)
+  n.className = style
+  if (text !== undefined) n.textContent = text
+  return n
+}
+const brief = path => path.split("/").pop().slice(0, 10)
+function renderTree() {
+  const graph = data.platforms[byId("platform").value]
+  const edit = byId("edit").value
+  const test = graph.cases[edit]
+  const keys = Object.keys(graph.labels)
+  const active = {...graph.labels, ...test.outputs}
+  const changed = key => active[key] !== graph.labels[key]
+  const status = key => changed(key) ? "new" : "same"
+  const mark = key => el("span", changed(key) ? "Changed" : "Reused", "marker " + status(key))
+  const count = keys.filter(changed).length
+  byId("headline").textContent = count + " of " + keys.length + " Nix outputs changed"
+  const peer = edit === "lib" ? "first" : "second"
+  const reasons = {
+    base: "The app imports four producers. Each producer has its own frozen npm lock.",
+    spare: "Node loads " + test.app.spare + ". Only that package, its producer and the app need new paths.",
+    typescript: "The wrapper changed. The installed TypeScript and esbuild packages kept their exact paths.",
+    opposite: "The edited optional package is absent on this platform. The lock changed, but the selected tree stayed identical."
+  }
+  byId("why").textContent = reasons[edit] || "The " + peer + " reader now loads " + test.app[edit] +
+    ". Its module directory, provider, producer and the app changed together."
+  const app = byId("app")
+  app.replaceChildren(el("h3", "App · " + brief(active.app)), el("code", "App lock unchanged · " +
+    graph.commonLock.slice(0, 12)), mark("app"))
+  const tree = byId("tree")
+  tree.replaceChildren()
+  const names = {lib: "First reader", binding: "Second reader", spare: "Native producer", typescript: "Restate"}
+  for (const [owner, name] of Object.entries(names)) {
+    const branch = el("section", undefined, "owner" + (changed(owner) ? " updated" : ""))
+    const title = el("div", undefined, "row")
+    title.append(el("h3", name), mark(owner))
+    branch.append(title, el("code", owner + " · " + brief(active[owner])))
+    const members = keys.filter(k => k.startsWith(owner + "/"))
+    const metrics = el("div", undefined, "stats")
+    metrics.setAttribute("aria-hidden", "true")
+    for (const k of [owner, ...members]) metrics.append(el("i", undefined, changed(k) ? "changed" : ""))
+    branch.append(metrics)
+    if (owner === "typescript") {
+      const binary = members.find(k => k.includes("/@esbuild/")).split("/").pop()
+      branch.append(el("small", members.length + " registry paths reused", "same"),
+                    el("code", "esbuild " + test.app.version + " · " + binary))
+    } else {
+      const list = el("ul")
+      for (const k of members) {
+        const reader = k.endsWith("/reader")
+        const description = reader ? "reader · " + brief(active[k]) : test.app[owner]
+        const item = el("li", (changed(k) ? "Δ " : "= ") + description, status(k))
+        list.append(item)
+      }
+      branch.append(list)
+    }
+    tree.append(branch)
+  }
+  byId("identity").textContent = "Plan SHA-256 · " + test.target.plan_sha256.slice(0, 16) +
+    "   /   " + (keys.length - count) + " paths retained"
+  byId("inspect").textContent = "Inspect all " + keys.length + " Nix paths"
+  const paths = byId("paths")
+  paths.replaceChildren()
+  for (const k of keys.sort((a, b) => Number(changed(b)) - Number(changed(a)))) {
+    const row = el("div", undefined, "path")
+    const cell = el("div")
+    cell.append(el("span", k), mark(k))
+    const files = el("div")
+    if (changed(k)) files.append(el("code", "Before  " + graph.labels[k]))
+    files.append(el("code", (changed(k) ? "After   " : "") + active[k], status(k)))
+    row.append(cell, files)
+    paths.append(row)
+  }
+}
+function renderTiming() {
+  const field = byId("phase").value
+  const costs = data.group.costs
+  const times = byId("times")
+  times.replaceChildren()
+  const high = Math.max(...Object.values(costs).map(x => x[field][1]))
+  const labels = {npm: "npm ci · scripts off", nix: "Clot · explicit Nix", tracked: "Clot · individually", batch: "Clot · grouped"}
+  for (const [mode, title] of Object.entries(labels)) {
+    const ms = costs[mode][field][1]
+    const row = el("div", undefined, "bar" + (mode === "batch" && field !== "firstMs" ? " best" : ""))
+    const track = el("div", undefined, "track")
+    const fill = el("i")
+    fill.style.width = (ms / high * 100) + "%"
+    track.append(fill)
+    row.append(el("span", title), track, el("span", ms.toFixed(1) + " ms", "value"))
+    times.append(row)
+  }
+  const [low, median, top] = costs.batch[field]
+  const ratios = data.group.versusBatch
+  const comparison = field === "firstMs"
+    ? "All three Clot modes perform a full initial admission."
+    : "Median paired speedup for grouping was " + ratios.tracked[field][1].toFixed(2) +
+      "× over individual Clot commands and " + ratios.nix[field][1].toFixed(2) + "× over explicit Nix."
+  byId("variation").textContent = "Grouped Clot ranged from " + low.toFixed(1) + " to " + top.toFixed(1) +
+    " ms, with a median of " + median.toFixed(1) + " ms. " + comparison
+}
+const steps = {cold:"Fresh realization",admit:"First admission",fresh:"New worktree",repeat:"Already active",
+  irrelevant:"Other platform edit",novel:"New provider",crossover:"Crossed versions",revert:"Return to original"}
+for (const [step, name] of Object.entries(steps)) {
+  const row = el("tr")
+  const head = el("th", name)
+  head.scope = "row"
+  row.append(head)
+  for (const arm of ["nix","tracked"]) row.append(el("td", data.pairs[step][arm].ms[1].toFixed(1)))
+  byId("paired").append(row)
+}
+for (const id of ["platform", "edit"]) byId(id).addEventListener("change", renderTree)
+byId("phase").addEventListener("change", renderTiming)
+renderTree()
+renderTiming()
+</script>
+</body>
+</html>

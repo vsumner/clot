@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "registry": "https://registry.npmjs.org",
+  "layout": "flat",
+  "scripts": "deny",
+  "includeDev": true,
+  "requiredOptional": {
+    "aarch64-darwin": ["@esbuild/darwin-arm64", "fsevents"],
+    "x86_64-linux": ["@esbuild/linux-x64"]
+  }
+}

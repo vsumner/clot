@@ -1,0 +1,78 @@
+namespace ledger
+
+priv fn target(system: str, value: str) -> Target {
+    Target {
+        system: system.clone()
+        inputs_sha256: std.text.repeat("d", 64)
+        plan_sha256: std.text.repeat(value, 64)
+        drv: "0123456789abcdfghijklmnpqrsvwxyz-clot-portable-tree.drv"
+        root: "${std.text.repeat(value, 32)}-clot-portable-tree"
+        closure_sha256: std.text.repeat("f", 64)
+    }
+}
+
+priv fn sample(mac: Target, linux: Target, which: u64) -> Lock {
+    let shared = Shared {
+        adapter: "npm-v3-flat"
+        manifest_sha256: std.text.repeat("a", 64)
+        upstream_sha256: std.text.repeat("b", 64)
+        policy_sha256: std.text.repeat("c", 64)
+        recipe_sha256: std.text.repeat("e", 64)
+    }
+    let rows: Vec<Target> = []
+    if which != 2 { rows.push(mac.clone()) }
+    if which != 1 { rows.push(linux.clone()) }
+    Lock { schema: 2, shared, targets: rows }
+}
+
+test "compatible union is ordered commutative associative and idempotent" (seed: u64, mut t: std.Tape) {
+    let mac = target("aarch64-darwin", "${seed % 5}")
+    let linux = target("x86_64-linux", "${5 + t.pick(5)}")
+    let i = 1 + t.pick(3)
+    let j = 1 + t.pick(3)
+    let a = render(sample(mac, linux, i))
+    let b = render(sample(mac, linux, j))
+    let c = render(sample(mac, linux, 1 + t.pick(3)))
+    let union = merge(a, b)?
+    assert union == render(sample(mac, linux, if i == j { i } else { 3 }))
+    assert union == merge(b, a)?
+    assert union == merge(union, union)?
+    assert merge(union, c)? == merge(a, merge(b, c)?)?
+}
+
+test "every strict prefix and mismatched digest is refused" (seed: u64, mut t: std.Tape) {
+    let lock = sample(target("aarch64-darwin", "0"), target("x86_64-linux", "1"), 3)
+    let text = render(lock)
+    assert (try merge(text, text[0..t.pick(text.len())])).is_err()
+    lock.targets[seed % 2].closure_sha256 = std.text.repeat("0", 64)
+    let other = render(lock)
+    assert (try merge(text, other)).is_err()
+    assert (try merge(other, text)).is_err()
+}
+
+test "reject unsupported duplicate or stale targets" {
+    let mac = target("aarch64-darwin", "1")
+    let linux = target("x86_64-linux", "2")
+    let text = render(sample(mac, linux, 1))
+    assert (try merge(text, render(sample(mac, mac, 3)))).is_err()
+    assert (try merge(text, render(sample(linux, mac, 3)))).is_err()
+    assert (try merge(text, text.replace("aarch64-darwin", "i686-linux"))).is_err()
+    let other = sample(mac, linux, 2)
+    other.shared.recipe_sha256 = std.text.repeat("0", 64)
+    assert (try merge(text, render(other))).is_err()
+    linux.inputs_sha256 = std.text.repeat("1", 64)
+    assert (try merge(text, render(sample(mac, linux, 2)))).is_err()
+    assert (try merge(text, render(sample(mac, linux, 3)))).is_err()
+}
+
+test "reject noncanonical bytes malformed hashes and invalid store names" {
+    let lock = sample(target("aarch64-darwin", "1"), target("x86_64-linux", "2"), 3)
+    let text = render(lock)
+    assert (try merge(text, "$text\n")).is_err()
+    assert (try merge(text, text.replace("\"schema\": 2", "\"schema\": 2, \"local\": true"))).is_err()
+    assert (try merge(text, text.replace("\"schema\": 2", "\"schema\": 2, \"schema\": 2"))).is_err()
+    assert (try merge(text, text.replace("abcdf", "abcde"))).is_err()
+    assert (try merge(text, text.replace("-clot-portable-tree", "/clot-portable-tree"))).is_err()
+    assert (try merge(text, text.replace("aaaa", "AAAa"))).is_err()
+    assert (try merge(text, std.text.repeat(" ", 4097))).is_err()
+}

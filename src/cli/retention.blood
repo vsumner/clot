@@ -1,0 +1,193 @@
+namespace clot
+
+priv struct Pins { dir: str, state: str, host: str }
+
+priv fn pin_locations(store: str) -> Pins needs { std.sys.Env, std.sys.Process, std.sys.Fs }
+    fails { InstallError, std.sys.IoError } {
+    let dir = std.sys.Env.var("CLOT_ROOTS") ?? ""
+    let state = std.sys.Env.var("NIX_STATE_DIR") ?? "/nix/var/nix"
+    let remote = std.sys.Env.var("NIX_REMOTE") ?? "daemon"
+    let resources = package_dir(store)?
+    if !dir.is_empty() {
+        let normal = store == "/nix/store" && state == "/nix/var/nix" && remote == "daemon"
+        let isolated = store != "/nix/store" && resources.starts_with("$store/")
+                && state.starts_with("/") && state != "/nix/var/nix"
+                && remote.starts_with("local?store=$store&state=$state&log=")
+        require(normal || isolated, "CLOT_ROOTS requires the qualified local Nix store")?
+    }
+    Pins { dir, state, host: "$resources/host" }
+}
+
+priv fn separate(a: str, b: str) -> bool {
+    a != b && !a.starts_with("$b/") && !b.starts_with("$a/")
+}
+
+priv fn project_pins(job: Install, store: str) -> Pins needs { std.sys.Env, std.sys.Process, std.sys.Fs }
+    fails { InstallError, std.sys.IoError } {
+    let pins = pin_locations(store)?
+    if !pins.dir.is_empty() {
+        if job.source is .Mirror { path, .. } {
+            require(separate(pins.dir, path), "CLOT_ROOTS must be separate from the mirror")?
+        }
+        require(separate(pins.dir, job.project) && !job.policy.starts_with("${pins.dir}/"),
+                "CLOT_ROOTS must be separate from project inputs")?
+    }
+    pins
+}
+
+priv fn anchor_key(name: str) -> Option<str> {
+    let parts = name.split("-")
+    if parts.len() != 5 || parts[0] != "clot" || parts[1] != "v1"
+            || !sha256_digest(parts[2])
+            || !unsigned(parts[3]) || !unsigned(parts[4]) { return .None }
+    .Some(parts[2].clone())
+}
+
+priv struct Anchor { path: str, tree: str, registration: str }
+
+priv fn attach(pins: Pins, path: str, tree: str, dest: str) -> Option<Anchor>
+    needs { std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let root = execute(pins.host, ["attach", pins.state.clone(), path.clone(), tree.clone(), dest.clone()])?
+    if root == "miss" { return .None }
+    require(root.starts_with("${pins.state}/gcroots/auto/"), "unexpected registration path")?
+    .Some(Anchor { path: path.clone(), tree: tree.clone(), registration: root })
+}
+
+// A copied symlink can name the correct store path without protecting the anchor from prune.
+priv fn confirm_lease(anchor: Anchor, link: str, tree: str)
+    needs { std.sys.Fs } fails { InstallError, std.sys.IoError } {
+    let root = std.sys.Fs.stat(anchor.path)?
+    let lease = std.sys.Fs.stat(link)?
+    require(tree == anchor.tree && std.sys.Fs.read_link(anchor.registration)? == anchor.path
+            && root.kind is .Symlink && root.nlink > 1 && root.file_id().is_some()
+            && root.file_id() == lease.file_id() && std.sys.Fs.read_link(anchor.path)? == tree,
+            "retained lease changed during install")?
+}
+
+priv fn admission(path: str) -> str needs { std.sys.Fs } fails { InstallError, std.sys.IoError, std.Malformed } {
+    let info = std.sys.Fs.stat(path)?
+    require(info.kind is .File && info.len <= 2048, "invalid Clot retention record")?
+    std.sys.Fs.read_text(path)?
+}
+
+priv struct Lease { state: str, dest: str }
+
+// An existing direct root can be upgraded without exposing a gap at the live name.
+priv fn enroll(pins: Pins, path: str, tree: str, lease: Lease) -> Option<Anchor>
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let dest = lease.dest
+    if attach(pins, path, tree, dest)? is .Some(anchor) { return .Some(anchor.clone()) }
+    if dest.is_empty() || !root_link_exists(dest, tree)? { return .None }
+    let (pid, seed) = std.sys.Fs.temp_seed("lease")
+    let pending = "${lease.state}/candidate-$pid-$seed"
+    require(!std.sys.Fs.exists(pending)?, "fresh lease path required")?
+    let .Some(held) = attach(pins, path, tree, pending)? else { return .None }
+    defer std.sys.Fs.remove(pending) ?? ()
+    require(root_link_exists(dest, tree)? && root_link_exists(pending, tree)?, "root changed during upgrade")?
+    std.sys.Fs.rename(pending, dest)?
+    .Some(held)
+}
+
+priv struct AdmissionKey { adapter: str, store: str, key: str }
+priv struct PinRecord { path: str, tree: str }
+
+priv fn read_pin(pins: Pins, binding: AdmissionKey)
+    -> PinRecord needs { std.sys.Fs }
+    fails { InstallError, std.sys.IoError, std.Malformed } {
+    let AdmissionKey { adapter, store, key } = binding
+    let lines = admission("${pins.dir}/clot-v1-$key.record")?.split("\n")
+    require(lines.len() == 2 && anchor_key(lines[0]) == .Some(key.clone())
+            && valid_tree(lines[1], store) && lines[1].ends_with("-clot-$adapter-tree"),
+            "invalid Clot retention record")?
+    PinRecord { path: "${pins.dir}/${lines[0]}", tree: lines[1].clone() }
+}
+
+// Activation is lookup only. It cannot seed a record or fall back to direct registration.
+priv fn activate_tree(pins: Pins, binding: AdmissionKey, tree: str, lease: Lease)
+    -> Anchor needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
+    require(!pins.dir.is_empty(), "activate requires CLOT_ROOTS")?
+    let guard = std.sys.Fs.lock_path("${pins.dir}/anchors")?
+    defer guard.release()
+    require(std.sys.Fs.exists("${pins.dir}/clot-v1-${binding.key}.record")?,
+            "no local admission for these inputs and release, run clot lock with the archive mirror")?
+    let record = read_pin(pins, binding)?
+    let missing = "no matching registered generation, run clot install with the archive mirror and --locked"
+    require(record.tree == tree, missing)?
+    let .Some(held) = enroll(pins, record.path, tree, lease)? else {
+        fail InstallError { reason: missing }
+    }
+    held
+}
+
+// The private record binds the exact output to a successful local build. Never replace an
+// anchor inode. Its hardlinks protect the tree even after a worker dies or a checkout moves.
+priv fn shared_tree(pins: Pins, job: Install, store: str, state: str, inputs: clotplan.Frozen,
+                    planned: str, files: Observations, expected: str, dest: str) -> Option<Anchor>
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
+    if pins.dir.is_empty() { return .None }
+    let dir = pins.dir
+    let lease = Lease { state: state.clone(), dest: dest.clone() }
+    let key = files.key
+    let record = "$dir/clot-v1-$key.record"
+    let guard = std.sys.Fs.lock_path("$dir/anchors")?
+    defer guard.release()
+    let required = expected.clone()
+    if std.sys.Fs.exists(record)? {
+        let binding = AdmissionKey { adapter: job.adapter.clone(), store: store.clone(), key: key.clone() }
+        let prior = read_pin(pins, binding)?
+        if !expected.is_empty() && expected != prior.tree { return .None }
+        if std.sys.Fs.exists(prior.path)? { return enroll(pins, prior.path, prior.tree, lease)? }
+        // A lost anchor may be reseeded only at a fresh name for the exact recorded output.
+        required = prior.tree.clone()
+    }
+    let (pid, seed) = std.sys.Fs.temp_seed("anchor")
+    let name = "clot-v1-$key-$pid-$seed"
+    let path = "$dir/$name"
+    require(!std.sys.Fs.exists(path)?, "fresh retained anchor required")?
+    let tree = saved_build(job, store, inputs, planned, path, required)?
+    require(std.sys.Fs.read_text("$tree/clot-plan.json")? == planned
+            && std.sys.Fs.read_text("$tree/package.json")? == inputs.manifest,
+            "generation does not match the frozen inputs")?
+    let .Some(verified) = attach(pins, path, tree, "")? else {
+        std.sys.Fs.remove(path)?
+        return .None
+    }
+    std.sys.Fs.write_atomic(record, "$name\n$tree")?
+    if dest.is_empty() { return .Some(verified) }
+    enroll(pins, path, tree, lease)?
+}
+
+priv fn prune() needs { std.sys.Env, std.sys.Process, std.sys.Fs, std.sys.Stdio }
+    fails { InstallError, std.sys.IoError, std.Malformed } {
+    let store = store_dir()?
+    let pins = pin_locations(store)?
+    let dir = pins.dir
+    require(!dir.is_empty(), "clot prune requires CLOT_ROOTS")?
+    let _ = execute(pins.host, ["private", dir.clone()])?
+    let guard = std.sys.Fs.lock_path("$dir/anchors")?
+    defer guard.release()
+    let count = 0u64
+    for item in std.sys.Fs.list(dir)? {
+        if !(item.kind is .Symlink) { continue }
+        let .Some(key) = anchor_key(item.name) else { continue }
+        let path = "$dir/${item.name}"
+        let tree = std.sys.Fs.read_link(path)?
+        if !valid_tree(tree, store) || std.sys.Fs.stat(path)?.nlink != 1 || attach(pins, path, tree, "")?.is_none() { continue }
+        let record = "$dir/clot-v1-$key.record"
+        if std.sys.Fs.exists(record)? {
+            let current = admission(record)?
+            if current == "${item.name}\n$tree" {
+                std.sys.Fs.remove(record)?
+            } else {
+                // A retry can register the same tree after a writer died before recording its anchor.
+                let parts = current.split("\n")
+                if parts.len() != 2 || anchor_key(parts[0]) != .Some(key.clone())
+                        || current != "${parts[0]}\n$tree"
+                        || attach(pins, "$dir/${parts[0]}", tree, "")?.is_none() { continue }
+            }
+        }
+        std.sys.Fs.remove(path)?
+        count += 1
+    }
+    std.sys.Stdio.write_out("removed $count unused Clot anchors\n")?
+}

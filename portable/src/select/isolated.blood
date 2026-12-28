@@ -1,0 +1,56 @@
+namespace clotselect
+
+priv fn exported(graph: clotplan.Plan, link: clotplan.Link) -> clotplan.Archive fails { Invalid } {
+    for node in graph.instances {
+        if node.id != link.target { continue }
+        for source in graph.archives {
+            if source.integrity == node.archive {
+                require(source.name == link.name, "mismatched import name")?
+                return source.clone()
+            }
+        }
+    }
+    fail Invalid { reason: "missing imported target ${link.target}" }
+}
+
+priv fn isolated(document: Registry, system: str) -> Plan fails { Invalid } {
+    let graph = clotplan.plan(clotplan.Frozen {
+        adapter: document.adapter.clone(), manifest: document.manifest.clone()
+        lock: document.upstream.clone(), config: document.config.clone()
+    }) catch {
+        clotplan.Invalid { reason } => fail Invalid { reason }
+    }
+    let instances: Vec<Instance> = []
+    for node in graph.instances {
+        let links: Vec<str> = []
+        let dependencies: Vec<Pin> = []
+        let peers: Vec<BoundPeer> = []
+        for edge in node.links {
+            let source = exported(graph, edge)?
+            links.push(edge.target.clone())
+            if graph.adapter == "pnpm" && node.id.ends_with("(${edge.target})") {
+                peers.push(BoundPeer {
+                    name: source.name.clone(), spec: "*", version: source.version.clone()
+                    integrity: source.integrity.clone()
+                })
+            } else {
+                dependencies.push(Pin { name: source.name.clone(), spec: source.version.clone() })
+            }
+        }
+        instances.push(Instance {
+            id: node.id.clone(), archive: node.archive.clone(), dependencies
+            optionalDependencies: [], os: [], cpu: [], bins: [], links, peers
+        })
+    }
+    let layout: Vec<str> = []
+    let dependencies: Vec<Pin> = []
+    for edge in graph.roots {
+        let source = exported(graph, edge)?
+        layout.push(edge.target.clone())
+        dependencies.push(Pin { name: source.name.clone(), spec: source.version.clone() })
+    }
+    Plan {
+        adapter: graph.adapter.clone(), system: system.clone(), archives: graph.archives.clone()
+        instances, dependencies, devDependencies: [], layout
+    }
+}

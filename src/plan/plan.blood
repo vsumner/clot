@@ -1,0 +1,25 @@
+namespace clotplan
+
+@derive(Eq)
+pub struct Frozen {
+    adapter: str
+    manifest: str
+    lock: str
+    config: str
+}
+
+pub fn plan(input: Frozen) -> Plan fails { Invalid } {
+    require(input.manifest.len() <= 65536 && input.lock.len() <= 1048576 && input.config.len() <= 4096,
+            "input exceeds prototype limit")?
+    let policy = policy_from(input.config)?
+    let project = project_from(input.manifest)?
+    match input.adapter {
+        "pnpm" => pnpm(project, input.lock, policy)?,
+        "npm" | "bun" => locations(input.adapter, project, input.lock, policy)?,
+        _ => fail Invalid { reason: "unsupported lock adapter '${input.adapter}'" }
+    }
+}
+
+pub fn render(input: Frozen) -> str fails { Invalid } {
+    "${std.json.encode_pretty(plan(input)?)}\n"
+}

@@ -1,0 +1,41 @@
+namespace clotselect
+
+test "the snapshot selects the reader instance, even with identical injection requests" (seed: u64, mut t: std.Tape) {
+    let left = "consumer-$seed"
+    let right = "other-$seed"
+    let graph = WorkspaceGraph {
+        mode: "live", reader: "shared", peer: "dep"
+        anchor: if t.pick(2) == 0 { left.clone() } else { right.clone() }
+        upstream: "", config: ""
+    }
+    for owner in [left.clone(), right.clone()] {
+        let pin = "file:$owner/vendor/dep.tgz"
+        let link = "link:../shared"
+        let injected = "file:shared(dep@$pin)"
+        assert access(graph, owner, pin, false, link)? is .Link
+        assert access(graph, owner, pin, true, injected)? is .Injected
+        assert (try access(graph, owner, pin, true, link)).is_err() == (owner != graph.anchor)
+        assert (try access(graph, owner, pin, false, injected)).is_err()
+        let foreign = if owner == left { right } else { left }
+        assert (try access(graph, foreign, "file:$foreign/vendor/dep.tgz", true, injected)).is_err()
+    }
+}
+
+test "directory names cannot masquerade as generated instances" (seed: u64, mut t: std.Tape) {
+    let id = "folder-$seed"
+    assert workspace_name(id)
+    let prefix = ["pin-", "ctx-", "../", ".hidden-", "a/b-", "2-"]
+    assert !workspace_name("${prefix[t.pick(prefix.len())]}$id")
+    assert !workspace_name("root")
+}
+
+test "workspace reader refuses the other provider even for identical owner declarations" {
+    let graph = WorkspaceGraph {
+        mode: "live", reader: "widget", peer: "runtime", anchor: "left", upstream: "", config: ""
+    }
+    let pin = "file:right/vendor/runtime.tgz"
+    let wrong = "file:widget(runtime@file:left/vendor/runtime.tgz)"
+    assert (try access(graph, "right", pin, true, wrong)).is_err()
+    assert (try access(graph, "right", pin, true, "link:../widget")).is_err()
+    assert access(graph, "right", pin, true, "file:widget(runtime@$pin)")? is .Injected
+}

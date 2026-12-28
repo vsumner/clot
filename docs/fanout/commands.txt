@@ -1,0 +1,284 @@
+# Each line ends with the SHA-256 printed by that original invocation.
+# Run on a separate prepared checkout. See docs/consumer-fanout.md.
+# The current harness can replay the sequence. New timings have new digests.
+
+# Original harness 331095128444f1642c3901a1eabb92bfdbd75968
+./check --ts-fanout native sweep --width 1 --size 20 --stable 0  # b62a4281b1a23b123d3a38e6f92eccff6c9f6b1219a546fecf11657846d23eae
+./check --ts-fanout profile sweep --width 1 --size 20 --stable 0  # 3e22e8943d5de7a47c8765fa9278dec14e66856bc3aa614ec05738e687eea103
+./check --ts-fanout pairs sweep --width 1 --size 20 --stable 0  # cf5df5a7b2049b7a2976b153472ee8d293665b66958714ba7b9baa23f3909010
+./check --ts-fanout native sweep --width 2 --size 20 --stable 0  # 4cc3d3e4bb7fe6b453a881378957fa095d656a8739e0a8229e7580f3b6389ac7
+./check --ts-fanout profile sweep --width 2 --size 20 --stable 0  # cd62af55004f3a0ffe119616375152dffc8035645864436a56ad05c3a306384a
+./check --ts-fanout pairs sweep --width 2 --size 20 --stable 0  # 222bf7a7fefbf470a6a10d69fced9cb1cb70e3346422b04b4404ce935804a40a
+./check --ts-fanout native sweep --width 4 --size 20 --stable 0  # dd01f62b047e52611a57fea46cd751f0e8a6c9523f0ab00ecd9dbf9401b92990
+./check --ts-fanout profile sweep --width 4 --size 20 --stable 0  # ba864fcf505f70814e6053fcbc310dc89632ba79a7d1d49bc3da705fbc5509d2
+./check --ts-fanout pairs sweep --width 4 --size 20 --stable 0  # fc715ea426ffde1b541c199f2e8d1d89231fb6116182bbc7a3db839d2284f71e
+./check --ts-fanout native sweep --width 7 --size 20 --stable 0  # 3fe75b7fa9cb6aa4511083be6e1fc17804f852c9356b1fb84a832cbdde9d8f09
+./check --ts-fanout profile sweep --width 7 --size 20 --stable 0  # d5bea7546a9a2c6de85b4567fdd031ad2a2d82503eca5c256066d5d03665f5ef
+./check --ts-fanout pairs sweep --width 7 --size 20 --stable 0  # d534cb70cb8a1335b7eb91935a00d81102eed098817867d6e033bbdcc01da5da
+./check --ts-fanout native sweep --width 2 --size 20 --stable 4  # 641ba98b872a12f259e566b6bfa1a9fe19d3072a66dd4a6623e32c6238280111
+./check --ts-fanout profile sweep --width 2 --size 20 --stable 4  # 12fd5ffbd40f46612d1f9b01151f3175d71fc61a1614112c335274d128dd8b16
+./check --ts-fanout pairs sweep --width 2 --size 20 --stable 4  # edc1e3b3aa8ae87b757a962811c89aeeddc8c20b726f618b661772c4caa7e09b
+./check --ts-fanout native sweep --width 4 --size 20 --stable 4  # bd7f5da0e7fae57aba5a844789bca04a525dd2cd4e83cb2cb58177cff8e80177
+./check --ts-fanout profile sweep --width 4 --size 20 --stable 4  # afa698d09fed5afd3cfb112304cbec99fc9d834c69c284bc87b79d9d7c5ecf82
+./check --ts-fanout pairs sweep --width 4 --size 20 --stable 4  # 3c4bc820b2c6e646f239d9d452ea99437d1cece8dbeba9c27281652394503afe
+./check --ts-fanout native sweep --width 7 --size 20 --stable 4  # a70634f1772d871b13b9060a03e610c8611f93eef38448c4f794be9b1b316c1e
+./check --ts-fanout profile sweep --width 7 --size 20 --stable 4  # b022e8731b3b2c03a13472f458abe4aa3aa07dcd7251c182eafc17da34af863c
+./check --ts-fanout pairs sweep --width 7 --size 20 --stable 4  # 710dab9569eb40d181b4947b67eedf4fe7460d2c1ba07ead095b4b2ce643140e
+./check --ts-fanout native sweep --width 1 --size 20 --stable 4  # 623eecf627c67ef06e06c5aea776ce0d0c299f223b4aca1b071461ad130f7b8c
+./check --ts-fanout profile sweep --width 1 --size 20 --stable 4  # 9c7b96cf2a6ae924a017e71a622d327bacf2fea1110c517388ce36a6de5b421f
+./check --ts-fanout pairs sweep --width 1 --size 20 --stable 4  # 6daa6d9bb00bd4cee6b3e96ddfe33a0b9bd23d9c43aa8efa8fe2b9bcc55862db
+./check --ts-fanout native sweep --width 4 --size 20 --stable 1  # 465007b51b31c5e674779b5551da8565187b84cf0b0168fa4a885e771f71bbae
+./check --ts-fanout profile sweep --width 4 --size 20 --stable 1  # bdaeaeb9e6d6ca03f63c42a35959f22dd2c809802e815789460b4087ec28c3ce
+./check --ts-fanout pairs sweep --width 4 --size 20 --stable 1  # f4be5a482343514f4b3f859360dbb614f6cc2ca4d85053e590bf15a5bb22e54c
+./check --ts-fanout native sweep --width 7 --size 20 --stable 1  # 68b01daa1f73d334fb9222df56f44b9cba0bb489c5197ef055f90ae2a6991b51
+./check --ts-fanout profile sweep --width 7 --size 20 --stable 1  # 122e218d437adaf41746ce596e1cfe839e916017a2e3d4db6bfb1b2a020f5c02
+./check --ts-fanout pairs sweep --width 7 --size 20 --stable 1  # d082573f882c7b454d81caed6d42875cc250959d1f29bfc3a927cca00c3cf089
+./check --ts-fanout native sweep --width 1 --size 20 --stable 1  # 476888abab1ab467828709e10d9ede71051279c10883745aac79b105872a44e6
+./check --ts-fanout profile sweep --width 1 --size 20 --stable 1  # 501bd1c1ddf4118437e749ce6f79015e43cef423a1eeae62c02c1aec322d7084
+./check --ts-fanout pairs sweep --width 1 --size 20 --stable 1  # 664a5fd09badb3067b0b7939ee6eccb1431056251ff4fb014af64b8856ebc63a
+./check --ts-fanout native sweep --width 2 --size 20 --stable 1  # 40835df2dfd805d30d3b502698dbb559efbff6b7098de0664902f50899d4fdfb
+./check --ts-fanout profile sweep --width 2 --size 20 --stable 1  # ae72787be06c901d331ee52a055cb42e2718b8adf4879b400a6ea4b3686e10c4
+./check --ts-fanout pairs sweep --width 2 --size 20 --stable 1  # 334d57c2635899684b4f5bdc9e4a841c8bb9460df86791209204c339c60ade35
+./check --ts-fanout native sweep --width 7 --size 20 --stable 8  # 5f4157be825e70115227b18bf9d374539a5e7d3a75658af7dcac6e50802e4dcc
+./check --ts-fanout profile sweep --width 7 --size 20 --stable 8  # 6beef2331836ae20a8bed2ced827fdb948a233e250ad1ae44b1a270684068fdb
+./check --ts-fanout pairs sweep --width 7 --size 20 --stable 8  # 974e1dec3b8f5d8552e703c0abfd3122980907105f171535e27b948d9687883b
+./check --ts-fanout native sweep --width 1 --size 20 --stable 8  # 977140a7208ea9e33793188a26dfacb031c2b71cae76ba037443109b5c3bad15
+./check --ts-fanout profile sweep --width 1 --size 20 --stable 8  # 17135f990157e6343a65aa1f99198dcfe10f6802a1e76903da7e166e3684842f
+./check --ts-fanout pairs sweep --width 1 --size 20 --stable 8  # e4ae602e166a56baa21e2d06d217812e9abe5a31ea577b8981de54f3fa3a0cbb
+./check --ts-fanout native sweep --width 2 --size 20 --stable 8  # 7b3522d783e861f5ebeb38776998e71160f1e59a2de7af138bf6f7586281952f
+./check --ts-fanout profile sweep --width 2 --size 20 --stable 8  # 412a44bba2db856eb1ab7b40a27de0f2c24f4da95ee42b3e847123ed33b4bdef
+./check --ts-fanout pairs sweep --width 2 --size 20 --stable 8  # d0f6bbef298978402048ff9a12cad6ea584b2bfdfd9a3e52d120614482d805b0
+./check --ts-fanout native sweep --width 4 --size 20 --stable 8  # 87d860c0d36a72eda6aaa45669077614ed83dd8078be5234cff8453a72a2adae
+./check --ts-fanout profile sweep --width 4 --size 20 --stable 8  # aabe30ffde50dcaea557e6eee8a570f0257bca52a52a3bad8425a18e503d27f9
+./check --ts-fanout pairs sweep --width 4 --size 20 --stable 8  # 2bff13c6613c443d76a8423a75ce85ef59d74a4281be2004f77937b8ffcd3bb3
+./check --ts-fanout native sweep --width 1 --size 20 --stable 2  # 3f06718b6b7941d4e99a4511be11a3f549c03110c41b897472d91e24e4c13b7b
+./check --ts-fanout profile sweep --width 1 --size 20 --stable 2  # be123da939ffe122cee3b63fcb681d9d2b7a7ed1ff4108a9b7471d8cd7416f5c
+./check --ts-fanout pairs sweep --width 1 --size 20 --stable 2  # ecfc20dd6eed68a160638cc456515a441379bfd9fa431bcbd116799dffc51c03
+./check --ts-fanout native sweep --width 2 --size 20 --stable 2  # db5e126d2d09e35ef49a70a46f55f4dfc86c0903d134a4fcb3fc6f9300f0cf55
+./check --ts-fanout profile sweep --width 2 --size 20 --stable 2  # 897e8dafac2089c58afc276ccd4d536a092c39a7980e7cec3f6ca7e6011bac50
+./check --ts-fanout pairs sweep --width 2 --size 20 --stable 2  # b6fd53ec58577f81582575ee7a98e13bf8da4044220e43b7cc5d99a75f5ecf37
+./check --ts-fanout native sweep --width 4 --size 20 --stable 2  # 377ebea6d92faa19817f2c8f31ec0713de69a0431b84e42407183db15c361191
+./check --ts-fanout profile sweep --width 4 --size 20 --stable 2  # de20a985f7cc6a6dcc6b747e5b93bbd1aaa4900d9c9cb4a9626edcdf8eb31855
+./check --ts-fanout pairs sweep --width 4 --size 20 --stable 2  # 8e3cbff0435f869b6a429420c2ae1931fb2629ac7db25e662e0da54f174448b0
+./check --ts-fanout native sweep --width 7 --size 20 --stable 2  # 64dd2e31d3748369de19ae8b4747db3bada848e1de7c38863b6b59cf430ed592
+./check --ts-fanout profile sweep --width 7 --size 20 --stable 2  # 3a80105eab75f5fbb33deed34c55073e6fb58ae9a19179861fb61118191b16c4
+./check --ts-fanout pairs sweep --width 7 --size 20 --stable 2  # 2cb752e5a098ad0bc987feaae25be8aba8cfd5da8945cefa75ff793e82d335db
+./check --ts-fanout native sweep --width 2 --size 20 --stable 20  # 8c3fc678736f4252ca5569b956f1e6d44b64c0752f835b6a74e4c8dbd3190f85
+./check --ts-fanout profile sweep --width 2 --size 20 --stable 20  # 82bd78ce459b33f9b4e924fa6b6d24dc63eca8b4281fe9ec55078fed3d718d4b
+./check --ts-fanout pairs sweep --width 2 --size 20 --stable 20  # 8e3d50cdd800e3233801c0e95171f2e0ba9877fbb258ba35fd9fc01835efcf42
+./check --ts-fanout native sweep --width 4 --size 20 --stable 20  # 4d59484d9259e50a65fa67138be9eec4766d294922df12c71ca639934f2dbc02
+./check --ts-fanout profile sweep --width 4 --size 20 --stable 20  # e529864c9c622d3d756905e7724ec7a88f79655b74aa3d091eb018c82c919672
+./check --ts-fanout pairs sweep --width 4 --size 20 --stable 20  # 502beb1c1ab64e7d91cc8e32b3718979a0e989aa4294241dae82d5c0f1f205dc
+./check --ts-fanout native sweep --width 7 --size 20 --stable 20  # ed8b37db0da28cac4af298aafa46b2cb9d0a8dac56698baf25fdc3d805225794
+./check --ts-fanout profile sweep --width 7 --size 20 --stable 20  # 4e74833a9cc4df2d4addc122f7470ea9bc600ec0b08b84c045ff799a50b82ac3
+./check --ts-fanout pairs sweep --width 7 --size 20 --stable 20  # de15a90eb5b19ad348fa82f00c26d216b5071163955bea10aad3579323692295
+./check --ts-fanout native sweep --width 1 --size 20 --stable 20  # 06cbff9490adebe7ee067918ca69c4acc9d89be77659190b0d4209a09468cb89
+./check --ts-fanout profile sweep --width 1 --size 20 --stable 20  # 12698a2ebf511e49dba0927250e01b6eb53ab98bcb4b687b55de21c7381f556d
+./check --ts-fanout pairs sweep --width 1 --size 20 --stable 20  # cfae0f0cadfde9b8018b2148e040ed21c4302842e062d6ca7248357474c1bb60
+/usr/bin/nice -n 15 ./check --ts-fanout native mixed --width 7 --size 100  # 3beb565f3e6d972d2869afe19e4cf347df11670c61dd015383236a2f21a4f4c7
+/usr/bin/nice -n 15 ./check --ts-fanout native types --width 7 --size 100  # fd8fdc923d702aca38060d60d6dc6c62421189b7347003065777878e0a54af30
+/usr/bin/nice -n 15 ./check --ts-fanout native types --width 1 --size 100  # 091ec6e2c614c2e42d049f7f49c2b9d6a6a69fa1d75307c34f62759c1a267914
+/usr/bin/nice -n 15 ./check --ts-fanout native mixed --width 1 --size 100  # 3053ead24ea34ae4ae10f33f8d5861492bc0f4e68c576c245fa67115a93a6974
+/usr/bin/nice -n 15 ./check --ts-fanout native mixed --width 4 --size 100  # 5d78f0d8e698770088602fcf85f52b78bc97019d597c5ebffcced6abab658826
+/usr/bin/nice -n 15 ./check --ts-fanout native types --width 4 --size 100  # 9def32d4652884119c5919901927493777956b37675ac4203694e5f351337410
+/usr/bin/nice -n 15 ./check --ts-fanout native types --width 2 --size 100  # a61c7cb9a8826a5d11a71a77a6c0504d7c71a28bf32527656d4f39a169697f6a
+/usr/bin/nice -n 15 ./check --ts-fanout native mixed --width 2 --size 100  # e6149775a330b41164197cd8fb3ef0278fa16a527216e69fe548214627d94f13
+./check --ts-fanout qualify mixed --width 1 --size 100  # f2bffff7715bd40d70135597d8a0d85eb7452bd2c1b6540a536185794a6b4f94
+./check --ts-fanout qualify types --width 1 --size 100  # 264ec79103419f706cd3f16c6e457df0a376a9d992aaf275801f155495d4fae1
+./check --ts-fanout qualify types --width 2 --size 100  # d975e6701db8c03b95d942fde713f1ba532840da4e560e37712aede6fe6f2e86
+./check --ts-fanout qualify mixed --width 2 --size 100  # 8e910ed4410e73307ec9689be18484f9b048641daefd77f4666ff27a2f22138f
+./check --ts-fanout qualify mixed --width 4 --size 100  # 0905765ac60056a9b6c8d330e4db7119d09a6b14f7b0d920b637410c1c30e257
+./check --ts-fanout qualify types --width 4 --size 100  # 4779eb452d824296e615c81d73303df2e24b806c3791f3b5591736d1fd16f50d
+./check --ts-fanout qualify --keep types --width 7 --size 100  # 822c15db3ffd210ebce115726f0b6471255b762faf3a08f497dbe508b0a27014
+./check --ts-fanout qualify --keep mixed --width 7 --size 100  # ea5aac30e5634ad6d4abcb394fffbc32c83fc3dbb34184758b9d37057cb1b478
+./check --ts-fanout profile mixed --width 7 --size 100  # b0cfcf01a19c9b5642293e0fbfa81c7c7bb65b3925c843f8d55057a2d4a93800
+./check --ts-fanout pairs mixed --width 7 --size 100  # 95c69d184646dc1776f738416805b6377e4fd4939574b24af04b641bf3d1e75d
+./check --ts-fanout profile types --width 7 --size 100  # df7b42437f69a75fb78394495a6aab3b9f8fb8f6cc2f44235b7959316c9bc09f
+./check --ts-fanout pairs types --width 7 --size 100  # 6dada021e2ecbb4694fc462a38ebe5c798bf090e3bb5f987895077751fede654
+./check --ts-fanout pairs --reverse sweep --width 7 --size 20 --stable 2  # d8ead70cbe3f89d21dcb6e9b31c0a76908f0f32bb388dc59ea6a4e05e8841b3f
+./check --ts-fanout pairs --reverse sweep --width 4 --size 20 --stable 2  # 988d9c4eeafc092a796158ba06d615daee8154ac650ea8091925b09cbe48acea
+./check --ts-fanout pairs --reverse sweep --width 2 --size 20 --stable 2  # 478be349ce22297f811567a6a2212b7c82c0101cb71dc55fdd921e10aeebf0d7
+./check --ts-fanout pairs --reverse sweep --width 1 --size 20 --stable 2  # 01fd59337239146f5f2b73e41910fc6b044f64040e34cb70989e7acd9c40174d
+./check --ts-fanout pairs --reverse sweep --width 2 --size 20 --stable 1  # 152f5161be0f445135fe70355962245b6da25a29b100a1391c00e942ce743265
+./check --ts-fanout pairs --reverse sweep --width 1 --size 20 --stable 1  # ef67b3604899e0946c21bd248b51aa74509eb9cef9dd7d1b98cc8dbf23c76608
+./check --ts-fanout pairs --reverse sweep --width 7 --size 20 --stable 1  # 53c1475fd996da2cdd4582d1e2f4bf01a21547c11cd19847cf90e76688ef148b
+./check --ts-fanout pairs --reverse sweep --width 4 --size 20 --stable 1  # e011ee79836cc778cd8f99a7cebbe6ae4aad25d70af46cfd79232994eb8c9d22
+./check --ts-fanout pairs --reverse sweep --width 1 --size 20 --stable 4  # 0a523622010ae5657dd93da9ab86eea2905eb71f5f2cf19ba666016c23b3171d
+./check --ts-fanout pairs --reverse sweep --width 7 --size 20 --stable 0  # 5799185590261d0b25442885f3ef01e4abb7acf17b710d6e5ac1978bc141a6c9
+./check --ts-fanout pairs --reverse sweep --width 4 --size 20 --stable 0  # 3902a3c9ad6a5efae58ae6b5b64be987f5fc25ce9ad79c974bf36669153933e7
+./check --ts-fanout pairs --reverse sweep --width 2 --size 20 --stable 0  # 9ccf76a3468e2d0ff38796e144e2b9baa1fd5cb53abfd5a3bb6142bcfc745098
+./check --ts-fanout pairs --reverse sweep --width 1 --size 20 --stable 20  # ea20cc73d6b4139aa0b5736371eb60bbfbbf9c05824b86869b73184a94ccc82f
+./check --ts-fanout pairs --reverse sweep --width 2 --size 20 --stable 20  # 74d361d77d0874ab3706bb4aff33fc4f4a92bcc5c361feef2d07099ad4d0e319
+./check --ts-fanout pairs --reverse sweep --width 4 --size 20 --stable 20  # b362eb13c8ee05db3ccd7e59fed52129d044c7cd20c5894de5297b1630549920
+./check --ts-fanout pairs --reverse sweep --width 7 --size 20 --stable 20  # 7e78b7be93a265667907efa58d63af64568afed960f9c3569b46eff1324c9e28
+./check --ts-fanout native sweep --width 7 --size 20 --stable 3  # 402f05484906bff80ac86847a1b37d6372d2c902e5b86f671a3f3d2542907b4d
+./check --ts-fanout profile sweep --width 7 --size 20 --stable 3  # d1d74c9cd72329b84d94eafaaa38d08c9333700869816ffd8d5fd68783c85fca
+./check --ts-fanout pairs sweep --width 7 --size 20 --stable 3  # 16155537eb19672164479b8fad171701ae722d19ca76edc7e60af56b0840eb72
+./check --ts-fanout native sweep --width 1 --size 20 --stable 3  # 3f9b0375c7336bd472c9e3eaea649bac9f5e944895145372354d3beef6d47382
+./check --ts-fanout profile sweep --width 1 --size 20 --stable 3  # 0c4b705fa1a516e4daf121bd008c8f45c95d7ed131169e9605d6adf8dc89ead2
+./check --ts-fanout pairs sweep --width 1 --size 20 --stable 3  # 19b5c643b3d6eab3363b376cbe857a5738bff3cbce7b183135db8f40e34a119a
+./check --ts-fanout pairs --reverse sweep --width 1 --size 20 --stable 3  # 22214465053a4aea3d15117d059e7580590b870ec7d175bf42439a644c88e7e9
+./check --ts-fanout native sweep --width 2 --size 20 --stable 3  # 97fc0f84de91dd4152bb075eb8cbef1d978e7c51a0f478dd5061a23afdeac00e
+./check --ts-fanout profile sweep --width 2 --size 20 --stable 3  # 185aaa2d3dc50a98524410f89c50d021a181d4467e50af5cd65a1c5309720621
+./check --ts-fanout pairs sweep --width 2 --size 20 --stable 3  # 51fb694d4f2bc0647c5fb2e0b1bec0abc829c79f4160a30b3bc1567a5761422f
+./check --ts-fanout native sweep --width 4 --size 20 --stable 3  # 61fe4d0a1a8035c0fb51f454447897bcf8dec97e4e419c2143cbab92020412c5
+./check --ts-fanout profile sweep --width 4 --size 20 --stable 3  # f249a45e5a7de86ffb56e63938e9adef6cb0e2bfd48865df5e0ea30d2dace960
+./check --ts-fanout pairs sweep --width 4 --size 20 --stable 3  # 6025026696c2c5f5504eddc987d4e0c52812bcc8307677ad9f579e2fd7004bae
+./check --ts-fanout profile types --width 1 --size 100  # 0ab9df2e6e62a6a0269b62156589d7a87cd7af920934f1d5cfb85de76d125344
+./check --ts-fanout pairs types --width 1 --size 100  # a8c41f51e2ebe9c62f1a379744cc88609c8f1828adf31646921f2bbbb6cf0565
+./check --ts-fanout profile mixed --width 1 --size 100  # 48c658e26021f3510457089ba677c0f964b5df2108ca23aa50c59fb865be19e2
+./check --ts-fanout pairs mixed --width 1 --size 100  # bc67d84d8b397f8664de3780823572c52a06764354a81dbe547068b795478405
+./check --ts-fanout profile mixed --width 4 --size 100  # dea749a81040f72443de75ca5c9e98939097310e46db23d804b4cf95904c852e
+./check --ts-fanout pairs mixed --width 4 --size 100  # ed9e27537cebec4bde43186aa734f625acc8b6d6b07f72131857c63843da0d26
+./check --ts-fanout profile types --width 4 --size 100  # 099e1cdabe3d676104ffc9e9c69baaded8ebf7b3e013b17ae83327947a2fc854
+./check --ts-fanout pairs types --width 4 --size 100  # cb903d8328c05356168b92e5a6757ae7f7c1713b954445c7ac448cfc44bab044
+./check --ts-fanout profile types --width 2 --size 100  # f1f558afc179f256eedd5046f6ce0f1c9c3962530c90fa7d0af08f0d37dfd0f6
+./check --ts-fanout pairs types --width 2 --size 100  # b10a6f0bf483b74665841620578c14a7c307fd89e5f24cc3a09968d583d08df8
+./check --ts-fanout profile mixed --width 2 --size 100  # aa3299ac08e2148da4c6124cc51a5f2df06d94f324bdeb186bcaad4f2082c3b0
+./check --ts-fanout pairs mixed --width 2 --size 100  # 27d18540d599d524503635d2318faefdb45e4534ab4f0fcec5d74fe1f5649495
+
+# Original harness bbde40baaa02d4fc7795c3c1c62b7f42fc302913
+./check --ts-fanout --repeat-set native types --width 7 --size 100  # fa7d41d9b717a23447e12158a466ca248508d9472a49b3d40db07b888bb98e79
+./check --ts-fanout --repeat-set profile types --width 7 --size 100  # e3f8a88df33085bf255f0187a101f155635327dabf9b37f6270981d860484959
+./check --ts-fanout --repeat-set pairs --reverse types --width 7 --size 100  # 136d9167aa99c6b239df7c77fd641f2b6c49ecccab71e5fd50fb7088c93cff1c
+./check --ts-fanout --repeat-set native mixed --width 7 --size 100  # 27ade2097745d21cd8e0df6107d453f0a88fccc61fce516c65ce41969acdb45c
+./check --ts-fanout --repeat-set profile mixed --width 7 --size 100  # 76f7e20ea934ba4553bb58dde7eefcb6f9b84e9dc6b0168282e038a3584aef40
+./check --ts-fanout --repeat-set pairs --reverse mixed --width 7 --size 100  # 2f4b5357c2abb7cc0a46728af8cde0b362b49b33c083de23aa42cbf651a2f296
+./check --ts-fanout --repeat-set native mixed --width 2 --size 100  # 53b8fcede876580c49eead98005b8b55762bcce0e099845a349a2adb6742af06
+./check --ts-fanout --repeat-set profile mixed --width 2 --size 100  # 6409d1f175fd0af7e6d93ba948082af383698856804a7684123b5e0109be3c08
+./check --ts-fanout --repeat-set pairs --reverse mixed --width 2 --size 100  # 2058091f2eb981510e304a9e0ff4175a604e91056749d032e983290fdbb5b838
+./check --ts-fanout --repeat-set native types --width 2 --size 100  # f70e05cb80116fd602a6884a282d3eb2cd6e2d49fb9cc4cc3bd63f22d448f83a
+./check --ts-fanout --repeat-set profile types --width 2 --size 100  # 4b16f62a6b12ddd733c8d6966c823ff11a04f9c1222bb29bcc07ff1522e23a74
+./check --ts-fanout --repeat-set pairs --reverse types --width 2 --size 100  # 762178daf54db2694a51a124a41658da9bb3edb4113435654bd13cd3db4ac43d
+./check --ts-fanout --repeat-set native types --width 4 --size 100  # 7130434922134e9ddcba15f22c1bab1aef6bb3f0ba86819541f70e8677ce68fe
+./check --ts-fanout --repeat-set profile types --width 4 --size 100  # 680ed7f01f37a1f16037f369ebe4cf9395349079449f1edcbb153c25839a4de9
+./check --ts-fanout --repeat-set pairs --reverse types --width 4 --size 100  # 6fdce57698c46af370a5bd8bcb44612b0ea00bbb9f52eaedbc27e225ec31b079
+./check --ts-fanout --repeat-set native mixed --width 4 --size 100  # bd8ac6f9f6e3cf767885da66653b58c018acb42c0ad71521371fa53bbb16f25c
+./check --ts-fanout --repeat-set profile mixed --width 4 --size 100  # dd0773ed437c556c20f9759c019bfb89a1f0bfc34bb1453de50892405feaeedd
+./check --ts-fanout --repeat-set pairs --reverse mixed --width 4 --size 100  # b5fae88cf71e9f8069d6c1aa341cb124d830381b42e2b68c378f6453e7065eca
+./check --ts-fanout --repeat-set native mixed --width 1 --size 100  # dda658337b11e9add8eebb53b1d23a6ed19937c2613f296638486a86e7f0f301
+./check --ts-fanout --repeat-set profile mixed --width 1 --size 100  # efa8c705b8afa967ca8e8f1c11076b5ee7f74730c9f3237447d678f6fd0d2dc5
+./check --ts-fanout --repeat-set pairs --reverse mixed --width 1 --size 100  # 9f674ffaec7c4f6f7525ab9ffea878b7d062e169ba41730a109ac9c9ce46d58e
+./check --ts-fanout --repeat-set native types --width 1 --size 100  # 1a88462e2feade326f939fd3f16ac32d18541c24666a65c8c772834d7ed31849
+./check --ts-fanout --repeat-set profile types --width 1 --size 100  # 060c3c91dc41cb385ab754f68359cf3049158351c0cddeb74f3e9be24fd50499
+./check --ts-fanout --repeat-set pairs --reverse types --width 1 --size 100  # d88f84e22e012cdecb7f3ebd54824d5c8b616aa1ab92dce8ad3d839c1f0cd1ee
+./check --ts-fanout --repeat-set native sweep --width 2 --size 20 --stable 1  # 34baf16ee48fe383008ce1179e348066d6b381369bfcab34a9a8accf1a4b17b6
+./check --ts-fanout --repeat-set profile sweep --width 2 --size 20 --stable 1 --jobs 8  # bf81c1adff07b7a4a81039cfc23e4f1e70d07c80c74f77605eaab97f48f263c5
+./check --ts-fanout --repeat-set pairs sweep --width 2 --size 20 --stable 1 --jobs 8  # d09dd4459a59d6ef1f0bd2123b19b20120c298c798fb19bff8d7dfd362dbd366
+./check --ts-fanout --repeat-set native sweep --width 7 --size 20 --stable 0  # fbb8034f6d83fd16a8a1c8930b26ecf6b3707a330566a21f4c7afa6fe309f8c8
+./check --ts-fanout --repeat-set profile sweep --width 7 --size 20 --stable 0 --jobs 8  # 0f06b288a0f7f14aad3f1f598b60d509df1a112a82e56d304406d6b1286e8771
+./check --ts-fanout --repeat-set pairs sweep --width 7 --size 20 --stable 0 --jobs 8  # 687b2f671fe1d6e87d53379f5c926ae005b198eac29ef514114c0588aad763b4
+./check --ts-fanout --repeat-set native sweep --width 7 --size 20 --stable 1  # fd21957e9a551df62cfb329c9feea7bf53c2da08136f53356e3a7220eb7b1429
+./check --ts-fanout --repeat-set profile sweep --width 7 --size 20 --stable 1 --jobs 8  # e8cfe3884a514188514e5364d5b19df1a01408d89706a86201a1b39aa0f95396
+./check --ts-fanout --repeat-set pairs sweep --width 7 --size 20 --stable 1 --jobs 8  # fc919d97ac0f1c0b2b1509f566b62b4d08c1370c958d4bbc9f4e0d55373837be
+./check --ts-fanout --repeat-set native sweep --width 7 --size 20 --stable 2  # 01a47b5aa06d25a0e63bbe1c6240e19dcaecc1662094e244c665fc98b50605c2
+./check --ts-fanout --repeat-set profile sweep --width 7 --size 20 --stable 2 --jobs 8  # fc995a7454adf379903660f531cfd17ff66011ab6aaeccd59e6e8ebdce11b36f
+./check --ts-fanout --repeat-set pairs sweep --width 7 --size 20 --stable 2 --jobs 8  # 938fc89b00a35e83deb8ff90406f1d0d97e6d0a40fd480ab6703ef3bc0ced1a0
+./check --ts-fanout --repeat-set native sweep --width 7 --size 20 --stable 4  # aaf85f0eb06f9ebd8547506b641f2da1d75b1e370868dbd67b4d34c1bb8e2901
+./check --ts-fanout --repeat-set profile sweep --width 7 --size 20 --stable 4 --jobs 8  # 930d1865203653714425e484b70bbec16736b4643b9c52dcf737f43ec3c97ba2
+./check --ts-fanout --repeat-set pairs sweep --width 7 --size 20 --stable 4 --jobs 8  # aaa5204d150feca7b7daccf357547ea0640aa3b43f23bee862d1bf4a9bc2be49
+./check --ts-fanout --repeat-set native sweep --width 4 --size 20 --stable 1  # 45deb1837f5a904a946e3dd70738779440266a995c3c03de5659dcf8c78a7a4e
+./check --ts-fanout --repeat-set profile sweep --width 4 --size 20 --stable 1 --jobs 8  # dab828dd4a7029ab7fec33653cff7bb1126373d3eae1ff181c1ebcb125c67386
+./check --ts-fanout --repeat-set pairs sweep --width 4 --size 20 --stable 1 --jobs 8  # 6d1507ecc79e8e9a6bc722ffe5a07bb1d0df4d5f465ab9009b9b4ca9663b6075
+./check --ts-fanout --repeat-set native sweep --width 1 --size 20 --stable 2  # 9736b4358f203cbc69c4a0ccadd42d595c0831b45cb8004463deee5f214bcbbc
+./check --ts-fanout --repeat-set profile sweep --width 1 --size 20 --stable 2 --jobs 8  # 68a5893526bfc1b312682b1d826e563c2c9e6352c26a2296db21eb02db1df183
+./check --ts-fanout --repeat-set pairs sweep --width 1 --size 20 --stable 2 --jobs 8  # d08b0b3942af4940f3a70e129f7bc4f9de35ca222209f2c719f11e337e6a37a7
+./check --ts-fanout --repeat-set profile mixed --width 7 --size 100 --jobs 8  # efeb293be77a69a40377244b1c3eba2dfd71b91673e6d1d9b4dd2ef41919fdd6
+./check --ts-fanout --repeat-set pairs mixed --width 7 --size 100 --jobs 8  # f5bb0b763960d6fc67f764ff9624bb6f43580604bb0584086379f2843c5e2dbc
+./check --ts-fanout --repeat-set profile types --width 7 --size 100 --jobs 8  # 908875b3c4b3e6768892d85714811ccbb28bc06c1349e0a140b3e0d3150af844
+./check --ts-fanout --repeat-set pairs types --width 7 --size 100 --jobs 8  # b574c33a105d04646ce48aa17f77edcbb8cd8ba89ddeef38cd36656456d80262
+./check --ts-fanout --repeat-set pairs --reverse sweep --width 7 --size 20 --stable 2 --jobs 8  # 6b916d7ee0e606102df57cf3163f89cfd850a3904589a8e806179a718909fcad
+./check --ts-fanout --repeat-set pairs --reverse sweep --width 7 --size 20 --stable 1 --jobs 8  # ddaf15c2e2541b6520126c6f036eb7cd6e0d123ab637149699d125f3a1a4f662
+./check --ts-fanout --repeat-set pairs --reverse sweep --width 2 --size 20 --stable 1 --jobs 8  # df65b86a40d1b8e685a5ae8003ca3a5fc1af70d68bcde93350a328342c0f1ab1
+./check --ts-fanout --repeat-set pairs --reverse sweep --width 1 --size 20 --stable 2 --jobs 8  # ed73e699590421ef43aa790e850821aad8bb950f15e5174677da2c616d42bc45
+./check --ts-fanout --source-key native sweep --width 7 --size 20 --stable 0  # 0b98795543adccfe8036e9a4abd26c543c787f6fffe61278ce15b82c26b9943f
+./check --ts-fanout --source-key profile sweep --width 7 --size 20 --stable 0  # 4c04c0e7098bf1274e57c8d722a91c23b15bb9bf7f7f56270a7b790477d19bb0
+./check --ts-fanout --source-key pairs sweep --width 7 --size 20 --stable 0  # 42c38458c562cbcb7c10f6565dbeede5eb195a322a52297fc70f22034d0b8186
+./check --ts-fanout --source-key native sweep --width 1 --size 20 --stable 0  # 2dd5db3cc1ba517736a2b0fd623910be6159c890453bb9174e3f1fa6a56288dc
+./check --ts-fanout --source-key profile sweep --width 1 --size 20 --stable 0  # 5c9ba4e517d8fec25777786cad51c99d86b77d01d05b68c50ea237844bef7749
+./check --ts-fanout --source-key pairs sweep --width 1 --size 20 --stable 0  # 09908c879e2970c069714acba9aa16b587479c74d1b4bbc69a8e83c4509813e5
+./check --ts-fanout --source-key native sweep --width 4 --size 20 --stable 0  # 4937e5cd2716a3f09cb3a7bc432a054e99d2372f6306c0510819ad792ba16392
+./check --ts-fanout --source-key profile sweep --width 4 --size 20 --stable 0  # 4985220eab9d5c6b731eef0f9b90492d5a744bec4b8d5bb361bbb4f2d2654623
+./check --ts-fanout --source-key pairs sweep --width 4 --size 20 --stable 0  # 24d0d6323b8d14138c71e29a2a056841a7c2970b1ccf3fd71bce9397f5e9deca
+./check --ts-fanout --source-key native sweep --width 2 --size 20 --stable 0  # d5e42974edb53193de59c6ff73d0dc14a215f2359cc22f51971ebdc59be52c3d
+./check --ts-fanout --source-key profile sweep --width 2 --size 20 --stable 0  # 137fffe63719920edb7780479e926b63acba9c96082f975ca1e6eba9f3df8b05
+./check --ts-fanout --source-key pairs sweep --width 2 --size 20 --stable 0  # c6b32a87d0018dd65637a880ea22ba486e5d27ce5b0b136ac12939c5b72f1a25
+./check --ts-fanout --source-key native sweep --width 1 --size 20 --stable 1  # 2b5fbda40f0c2373c73a0300af8b0ac738916ed8e13c5cd85fde109c00931ed5
+./check --ts-fanout --source-key profile sweep --width 1 --size 20 --stable 1  # 6e97043c98d1e50dfb3ae04bc50311123a57222e0e27fac2540e2b839595d22b
+./check --ts-fanout --source-key pairs sweep --width 1 --size 20 --stable 1  # e6b7672ea434f4a6f57decb100c85460bc32002c886531879994c1bb90471fed
+./check --ts-fanout --source-key native sweep --width 4 --size 20 --stable 1  # d5488528372ad94ae4db4e18846fed3e19d6cdb93fd521b7380371e649641f2b
+./check --ts-fanout --source-key profile sweep --width 4 --size 20 --stable 1  # 0c1800b5d260e8d6a693d8488660af1a047bea4344e911819715541224157dae
+./check --ts-fanout --source-key pairs sweep --width 4 --size 20 --stable 1  # 8a9749aec7016676a484ac7094139baec60e51f79f35705d626360b053824eb7
+./check --ts-fanout --source-key native sweep --width 2 --size 20 --stable 1  # 6654d891733fc67c70db50e8692c2f0ccd965b127a4921921a1e8cf524204b1a
+./check --ts-fanout --source-key profile sweep --width 2 --size 20 --stable 1  # 6178c514f05cdfda3e04f89602403b856d1649092e14b4f0e04a63d40691c858
+./check --ts-fanout --source-key pairs sweep --width 2 --size 20 --stable 1  # af06fb92c73d60aae9f9aa840e59dcf6f4d98b8679d344c024a9cf85af9d7511
+./check --ts-fanout --source-key native sweep --width 7 --size 20 --stable 1  # 54b5cbb33b8a01bb298c7b42f2808d95ae7e648f47a5ae8d35c91f6e444c1577
+./check --ts-fanout --source-key profile sweep --width 7 --size 20 --stable 1  # c7aae18df5af01b45777462c17c5ca34e8cad901ec09572525295c973de29770
+./check --ts-fanout --source-key pairs sweep --width 7 --size 20 --stable 1  # b8c5f5af3c4f5e63f14c22ffe90927648487beffa9d4c6c77a52b885b4cbd356
+./check --ts-fanout --source-key native sweep --width 4 --size 20 --stable 2  # c62fae6eea518f5762a2e6debb7e077969c8830185179e70b406610adca771f4
+./check --ts-fanout --source-key profile sweep --width 4 --size 20 --stable 2  # 6f1e84f8800305cc131279dfbded072b0ea7ee7cbbec7e295d9da0431a006cf8
+./check --ts-fanout --source-key pairs sweep --width 4 --size 20 --stable 2  # ff73194029f9066019eb0d47614404fc22fcad2cc5705091db2d931faec3284f
+./check --ts-fanout --source-key native sweep --width 2 --size 20 --stable 2  # 651f7e2da308a874831c7dc0f02051c4c56a46df920698bd4b5ab6bb4ab4d239
+./check --ts-fanout --source-key profile sweep --width 2 --size 20 --stable 2  # cc10189b1e6a84e7803353bb25c692ab2248e99928eb3f8ebe53eb6af15c6d33
+./check --ts-fanout --source-key pairs sweep --width 2 --size 20 --stable 2  # 021cef29968b6edfcaf113555bb9c18e494333fd44fdb42722f18828f8b3e250
+./check --ts-fanout --source-key native sweep --width 7 --size 20 --stable 2  # 00bb6a8cf4fc459280d2c48060a0e6452dbc4814df950f2c275210f7861c15fe
+./check --ts-fanout --source-key profile sweep --width 7 --size 20 --stable 2  # 3b0131955174dbdbcf268d82d6ecc86936f63143d767ed075c21a492cadae371
+./check --ts-fanout --source-key pairs sweep --width 7 --size 20 --stable 2  # 8f188f0591a641ee06706d28ae82eabc85c0266b43d779defcbb624488c1e197
+./check --ts-fanout --source-key native sweep --width 1 --size 20 --stable 2  # 4e64fa1de7a7efee468baaf74539654c18c4c855dc4fb338aa31397a167f2545
+./check --ts-fanout --source-key profile sweep --width 1 --size 20 --stable 2  # 4b0fa1ace2250364cc48060805ecb20b24e5b2c7ac2d25eb529052ae4cdcea3b
+./check --ts-fanout --source-key pairs sweep --width 1 --size 20 --stable 2  # 8ff7def9c128124095d1315fe03ed752b40b136aa8bb3bf2f4621ffd874084c8
+./check --ts-fanout --source-key native sweep --width 1 --size 20 --stable 3  # f00de1c4a11087701ed08c42068d73843fcae10f0d83c201d90702635b1939a0
+./check --ts-fanout --source-key profile sweep --width 1 --size 20 --stable 3  # dd2449569f7d2d9776c515f996f96014f9c2c40a99155189b5af7169fb98837c
+./check --ts-fanout --source-key pairs sweep --width 1 --size 20 --stable 3  # 39acceec1b88e3e8689810052db10fad1481cfe47c2d1e56d5c7c858bd8d3e3c
+./check --ts-fanout --source-key native sweep --width 7 --size 20 --stable 3  # 11bac635bf493abe92257720e15419b6feccdb01d7efd059a7897b37452bb542
+./check --ts-fanout --source-key profile sweep --width 7 --size 20 --stable 3  # 2c0de3038c6135ecea5b01aa78fbfca0e524d4bab5181230c9dfbe078ca9b214
+./check --ts-fanout --source-key pairs sweep --width 7 --size 20 --stable 3  # 9fbed91ce92c5ee0df1a25fc8681b0fb46f135163d15bb47071d49cd044fcf92
+./check --ts-fanout --source-key native sweep --width 2 --size 20 --stable 3  # e8812a05bd8ba79dbb71324aa98e3e2edce3bfb4e2f867179f843ecea8a23bfb
+./check --ts-fanout --source-key profile sweep --width 2 --size 20 --stable 3  # b6443f07b25abbf1afb28567b30485ef2631278a2cd0404c993a7f2cd7819ba0
+./check --ts-fanout --source-key pairs sweep --width 2 --size 20 --stable 3  # 0b149cf72789c01c8157ae90035fcfda450ece627863ec414e4f9800ead22024
+./check --ts-fanout --source-key native sweep --width 4 --size 20 --stable 3  # 1f6b7ab26362a5f062fec47208153a060db3cc6d971d6cc55317225053e79d7a
+./check --ts-fanout --source-key profile sweep --width 4 --size 20 --stable 3  # ffec68ed1fd280404dfdc61155749f91c753950b2ae56683a6461696c5f37205
+./check --ts-fanout --source-key pairs sweep --width 4 --size 20 --stable 3  # 9ce6971e590048296cbe201431bbca0ea9cf1711bf4fd54c0420b7001eb3964a
+./check --ts-fanout --source-key native sweep --width 2 --size 20 --stable 4  # def87804888c9e0e89fcb022cc8481c0f5db4690fc169c4eb988d589299e9008
+./check --ts-fanout --source-key profile sweep --width 2 --size 20 --stable 4  # 9dae3f70725de8ffc1c82635fd82e06dc2def7a0d067f6b7841cde072a9aab6e
+./check --ts-fanout --source-key pairs sweep --width 2 --size 20 --stable 4  # a786e997e4558f27e05218f11f23bcd642e47c85e0e7411a8775cdd99d476f7c
+./check --ts-fanout --source-key native sweep --width 7 --size 20 --stable 4  # 5e5a4fe9d8b537fffacaf484618779e86a6d126402dd45c9690e9eba501b51af
+./check --ts-fanout --source-key profile sweep --width 7 --size 20 --stable 4  # 2e969c94103a1bd1f3e02d361d231bead6a31ef164bcf5b086a3e0b97d0189dd
+./check --ts-fanout --source-key pairs sweep --width 7 --size 20 --stable 4  # 92c1b30ce2d2f14c98e6e71607ad0b202582af32a33e56577d2b2f91abf000fc
+./check --ts-fanout --source-key native sweep --width 1 --size 20 --stable 4  # 0938e2b66d12c6ac217f2dd1fe01350889eaf12c601a0c1e7252f2a339c8cb06
+./check --ts-fanout --source-key profile sweep --width 1 --size 20 --stable 4  # dd30cb65aa7d5df839b48ab9391b0084a6dd092abb7212ed375ba7fd328cd794
+./check --ts-fanout --source-key pairs sweep --width 1 --size 20 --stable 4  # 72f6017ba9e3f4344313e00394834f459dec3d7b4d65a8ab9e0cd3bcce9309ea
+./check --ts-fanout --source-key native sweep --width 4 --size 20 --stable 4  # ba5831cefd1bbb49746fed7173ed0d57f3275528c1a5e1e86add12769d527010
+./check --ts-fanout --source-key profile sweep --width 4 --size 20 --stable 4  # fd1ba341defeeac1e27772153d650ca36dfcf2cf1c1761b1581a3c7b2fd2a68f
+./check --ts-fanout --source-key pairs sweep --width 4 --size 20 --stable 4  # c9d39e2c818dd95d1a9a007876449d229b86d697596dd65abee6792a99ceb888
+./check --ts-fanout --source-key native mixed --width 7 --size 100  # 6fccc73f0503a0235905bc6193d0af3fda10fbe79a80a56eb0a1f50cefa1fa89
+./check --ts-fanout --source-key profile mixed --width 7 --size 100  # ea32a9b878fb2c4020a888383cb305f910bd8ea72b35d64048a6a0521f0d8895
+./check --ts-fanout --source-key pairs mixed --width 7 --size 100  # 7327bff17c28c58c3e11446b6ba767c6e6e8fcccadf6bad18d9df8ed16ee4bb5
+./check --ts-fanout --source-key native types --width 7 --size 100  # c24b9f4aa532747caf033533e3f9cdf556badc480d2502acf4e7c61ac5e748f9
+./check --ts-fanout --source-key profile types --width 7 --size 100  # 1646b2a6a5f0f3d0c4dc3941f422cfeeb6f9afecfed3c9036e52a983b66005d4
+./check --ts-fanout --source-key pairs types --width 7 --size 100  # 694c7e39fdb49fd547f3868c6605e46b1bd85f51bc34cc0e12d96196f4c656d4
+./check --ts-fanout --repeat-set native sweep --width 7 --size 20 --stable 3  # 591b1ef4f149ae129c45f140cb297a3580f33e14fa2a9c8f04d2c410501f9588
+./check --ts-fanout --repeat-set profile sweep --width 7 --size 20 --stable 3 --jobs 8  # b94b15be6dafc1a01e382dcecdb413842b886e3bb78e64702f34102612ce869b
+./check --ts-fanout --repeat-set pairs sweep --width 7 --size 20 --stable 3 --jobs 8  # 8e844e597418d5ea6eaa6e45b81f38caddf62fed36a987d512e6d57b12bac33b
+./check --ts-fanout --repeat-set pairs --reverse sweep --width 7 --size 20 --stable 3 --jobs 8  # b3aa99141673c78768091a1b110a795e6dc7acf68ca92dddbbf6b56061d3112d
+./check --ts-fanout --repeat-set native sweep --width 1 --size 20 --stable 4  # a10ce3e4364e6a69c2006d592183eb496094afdb34ab00bf2e6cdfa84f0736ba
+./check --ts-fanout --repeat-set profile sweep --width 1 --size 20 --stable 4 --jobs 8  # 0473d07feb558c0a4d5aad06ffd82084942385b0c6ac7d83aa999d36ec596d07
+./check --ts-fanout --repeat-set pairs sweep --width 1 --size 20 --stable 4 --jobs 8  # d213ca27d12dbc301a9bd1538d3ca0259ff2ac93c318bd489390b845ba4f1979
+./check --ts-fanout --repeat-set native sweep --width 2 --size 20 --stable 4  # 9da6074c9cdeef3ea508e0cdb35bf8b560b7efa5af887d4406e60740e5c65198
+./check --ts-fanout --repeat-set profile sweep --width 2 --size 20 --stable 4 --jobs 8  # ffecc18ff1ec033efdb05e6ee51f86301446af813736866d4561aff3776a02b6
+./check --ts-fanout --repeat-set pairs sweep --width 2 --size 20 --stable 4 --jobs 8  # ad6232654108d60fbe0d68977a8b82b5a9fdae6cfbf291e51aef5347ecc6c0b0
+./check --ts-fanout --repeat-set native sweep --width 4 --size 20 --stable 4  # 0a63530f45fb304a63cbd5edc5635e1947f310d1753ad362a6698b8c59d24819
+./check --ts-fanout --repeat-set profile sweep --width 4 --size 20 --stable 4 --jobs 8  # 7c073c84243ceb6747147ce4d135ed6db4cf5cdb34265b1d8616072e9cef669a
+./check --ts-fanout --repeat-set pairs sweep --width 4 --size 20 --stable 4 --jobs 8  # d01033300502c30ee3e83f7926d865bc3bcad6947c24cd8518efa1d5c67103a7
+./check --ts-fanout --repeat-set pairs --reverse sweep --width 7 --size 20 --stable 4 --jobs 8  # cefdb58bbfa52888fc7bad3eb49e9519c3da86cea9c538cd5306d7f2e1edcc5e
+./check --ts-fanout --source-key pairs --reverse sweep --width 7 --size 20 --stable 2  # 7821713edcfc01de9da986b21aac16f2b48aa075a3bb217bd79982a8d64c7b87
+./check --ts-fanout --source-key pairs --reverse sweep --width 4 --size 20 --stable 2  # e55d7b21d404c7c3bf704ccbca4689df29c56a14a40e69fcf8bea1ddeb1bb604
+./check --ts-fanout --source-key pairs --reverse sweep --width 2 --size 20 --stable 2  # 09c34a29847a63f27d0dff77b2df4e6375fc8685c6c9a98dc97188df4422f6d8
+./check --ts-fanout --source-key pairs --reverse sweep --width 1 --size 20 --stable 2  # b52f40cfa17d9b245002aaf8b499ab22e00a69548f374b6c6b6c03fac1a7b6a2
+./check --ts-fanout --source-key pairs --reverse sweep --width 1 --size 20 --stable 3  # 8896b3fb0f8433f3a92a9437829ab12713cec30969d2914458c81d5b89a86e88
+./check --ts-fanout --source-key pairs --reverse sweep --width 2 --size 20 --stable 3  # 24a64f8418a27d1cc0fbca3d39be3215a5e8fa7d2287fbeac1040a124e24a2b5
+./check --ts-fanout --source-key pairs --reverse sweep --width 4 --size 20 --stable 3  # dcfcf51080117ee684760f0c6eed037b431809d3a13ca3b343499775860395cc
+./check --ts-fanout --source-key pairs --reverse sweep --width 7 --size 20 --stable 3  # 18b1502a2e0812f2fb03bc22f4ff318de96153aa1718ee69bc28a2b217d4d5e9
+./check --ts-fanout --source-key pairs --reverse sweep --width 4 --size 20 --stable 1  # ead7d7907100aa0031221a9da3529b5309c9937ea78496a1cdb4b7d722e65fc3
+./check --ts-fanout --source-key pairs --reverse sweep --width 7 --size 20 --stable 1  # c435281b4c6134340b8e3ac2e98501dc3c698cc587d8c9b986ab1319aeb8b0d4
+./check --ts-fanout --source-key pairs --reverse sweep --width 1 --size 20 --stable 4  # 1ba55bd10bcb8020d0cd49eb6d27dd6afbecf05ec74805e2e05fb2d84ce2da8a

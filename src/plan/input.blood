@@ -1,0 +1,83 @@
+namespace clotplan
+
+priv fn parse_json(text: str) -> std.json.Value fails { Invalid } {
+    std.json.Value.parse(text) catch {
+        std.json.Bad { .. } => fail Invalid { reason: "malformed JSON" }
+    }
+}
+
+priv fn keys(value: std.json.Value) -> Vec<str> fails { Invalid } {
+    let .Object { keys: names, .. } = value else { fail Invalid { reason: "expected a mapping" } }
+    require(names.len() <= 129, "mapping exceeds prototype limit")?
+    let result: Vec<str> = []
+    for i in 0..names.len() {
+        let name = names.get(i)
+        require(!result.contains(name), "duplicate key '$name'")?
+        result.push(name.clone())
+    }
+    result.sort()
+    result
+}
+
+priv fn fields(value: std.json.Value, allowed: Vec<str>) fails { Invalid } {
+    for key in keys(value)? {
+        require(allowed.contains(key), "unsupported field '$key'")?
+    }
+}
+
+priv fn field(value: std.json.Value, key: str) -> std.json.Value fails { Invalid } {
+    value.get(key) catch {
+        NotFound {} => fail Invalid { reason: "missing '$key'" }
+    }
+}
+
+priv fn string(value: std.json.Value) -> str fails { Invalid } {
+    let .Some(text) = value.as_str() else { fail Invalid { reason: "expected text" } }
+    text
+}
+
+priv fn text_field(value: std.json.Value, key: str) -> str fails { Invalid } {
+    string(field(value, key)?)?
+}
+
+priv fn optional_map(value: std.json.Value, key: str) -> std.json.Value {
+    value.get(key) ?? std.json.object().finish()
+}
+
+priv fn pins(value: std.json.Value) -> Vec<Pin> fails { Invalid } {
+    let result: Vec<Pin> = []
+    for name in keys(value)? {
+        let version = text_field(value, name)?
+        require(valid_name(name) && exact(version), "unsupported dependency $name@$version")?
+        result.push(Pin { name: name.clone(), version })
+    }
+    result
+}
+
+priv fn policy_from(text: str) -> Policy fails { Invalid } {
+    let obj = parse_json(text)?
+    fields(obj, ["version", "registry", "layout", "scripts"])?
+    require(field(obj, "version")?.as_u64() == .Some(1), "unsupported policy version")?
+    let registry = text_field(obj, "registry")?
+    let scripts = text_field(obj, "scripts")?
+    let layout = text_field(obj, "layout")?
+    require(registry == "http://127.0.0.1:48737" || registry == "https://registry.npmjs.org", "unsupported registry")?
+    require(layout == "isolated" && scripts == "deny", "unsupported layout or lifecycle policy")?
+    Policy { version: 1, registry, layout, scripts }
+}
+
+priv fn project_from(text: str) -> std.json.Value fails { Invalid } {
+    let project = parse_json(text)?
+    fields(project, ["name", "version", "private", "dependencies", "license", "description"])?
+    let _ = text_field(project, "name")?
+    let _ = text_field(project, "version")?
+    if project.get_view("private").is_some() {
+        require(field(project, "private")?.is_bool(), "expected boolean private flag")?
+    }
+    project
+}
+
+priv fn check_registry(source: Archive, url: str, policy: Policy) fails { Invalid } {
+    let expected = "${policy.registry}/${source.name}/-/${source.name}-${source.version}.tgz"
+    require(url == expected, "unexpected archive URL for ${source.name}")?
+}

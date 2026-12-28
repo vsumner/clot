@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Where TypeScript reuse pays off · Clot</title>
+<style>
+:root{--paper:#f8f7f3;--ink:#142b31;--dim:#4b6265;--rule:#c6d0ca;--primary:#087459;--second:#9a472e;--sans:system-ui,sans-serif;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:0 auto;padding:28px 4vw 50px}
+a{color:inherit;text-underline-offset:3px}
+header,.heading,.inline,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+header{border-bottom:2px solid var(--ink);padding-bottom:14px;margin-bottom:38px}
+.brand{font:700 23px/1 Georgia,serif;letter-spacing:-1px}
+code,.tag,header span{font:600 12px/1.6 var(--mono)}
+.tag,header span{text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.035em;font-weight:400;text-wrap:balance}
+h1{font-size:clamp(38px,5.5vw,66px);line-height:1.02;margin:.2em 0}
+h2{font-size:clamp(24px,3vw,34px);line-height:1.12}
+h3{font:600 16px/1.25 var(--sans)}
+p{max-width:86ch;color:var(--dim);margin:8px 0}
+section{border-top:1px solid var(--rule);padding:25px 0}
+.controls{margin:24px 0 12px;justify-content:flex-start}
+label{font-size:13px;font-weight:600}
+select{appearance:none;display:block;min-height:42px;max-width:100%;padding:9px 32px 9px 12px;margin-top:5px;border:1px solid #758a88;border-radius:5px;color:var(--ink);background-color:#fff;font:inherit;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 15px) 51%,calc(100% - 10px) 51%;background-size:5px 5px;background-repeat:no-repeat}
+select:hover{border-color:var(--primary)}
+@media(forced-colors:active){select{appearance:auto}}
+select:disabled{opacity:.75;cursor:default}
+:focus-visible{outline:3px solid #df7628;outline-offset:3px}
+#comparison{border-top:0}
+#branchView{overflow-wrap:anywhere}
+#intro{min-height:3.2em}
+.win{color:var(--primary)}.loss{color:var(--second)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:24px 0 12px}
+.metrics div{border-top:1px solid var(--ink);padding:9px 0}
+strong{font-weight:650}
+.big{display:block;font:500 clamp(26px,4vw,44px)/1.12 Georgia,serif;letter-spacing:-.03em}
+.row{display:grid;grid-template-columns:minmax(120px,21%) 1fr minmax(205px,30%);align-items:center;gap:12px;margin:11px 0}
+.track{position:relative;background:#e1e6e0;height:24px}
+.bar{height:100%;background:var(--ink)}
+.b .bar{background:var(--primary)}
+.range{position:absolute;height:8px;top:8px;border-left:2px solid #543c1b;border-right:2px solid #543c1b;background:#f9cc72}
+.val{font:500 13px/1.4 var(--mono)}
+.small{font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;text-align:right;white-space:nowrap;font-size:14px}
+th,td{border-bottom:1px solid var(--rule);padding:9px 12px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead th{color:var(--dim);font-weight:600}
+caption{text-align:left}
+summary{font-size:14px;font-weight:600;cursor:pointer;padding:10px 0}
+details{margin-top:12px}
+footer{border-top:2px solid var(--ink);padding:16px 0;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:670px){.metrics{grid-template-columns:1fr;gap:4px}.metrics div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px 12px}.row{grid-template-columns:1fr auto;gap:5px}.track{grid-row:2;grid-column:1/-1}.val{font-size:12px}.controls,label,select{width:100%}header span{font-size:10px}#intro{min-height:0}}
+@media print{body{background:white}section,.metrics{break-inside:avoid}.track{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<main>
+<header><b class="brand">Clot</b><span>Local experiment · Floating UI · Apple silicon</span></header>
+<div class="tag">TypeScript project references</div>
+<h1>Where does reuse pay off?</h1>
+<p>Change one file in each linked worktree. Compare two ways to build the same frozen dependency tree. Both must reproduce pnpm’s generated files and pass the same Node and TypeScript checks.</p>
+<div class="controls">
+<label>Workload<select id="case">
+<option value="mixed-100">100 · Mixed edits</option>
+<option value="leaf-100">100 · Implementation only</option>
+<option value="types-100">100 · Public type only</option>
+<option value="mixed-100-uneven">100 · Mixed with unequal consumers</option>
+<option value="leaf-20-uneven">20 · Same build count, different costs</option>
+</select></label>
+<label>Comparison<select id="strategy"></select></label>
+<label>Timed work<select id="phase"><option value="edits">Apply edits</option><option value="seed">Install shared base</option><option value="both">Base plus edits</option></select></label>
+<label>Run order<select id="order"></select></label>
+</div>
+<div id="intro"></div>
+<section id="comparison" aria-live="polite"></section>
+<section id="projects"></section>
+<section>
+<div class="heading"><h2>Inspect a retained worktree</h2><label>Linked Git branch<select id="branch"></select></label></div>
+<div id="branchView"></div>
+</section>
+<section id="replay"></section>
+<section id="storage"></section>
+<section>
+<h2>What the comparisons cover</h2>
+<div class="scroll"><table><thead><tr><th>Workload</th><th>Projects compiled</th><th>Direct</th><th>Layered</th><th>Paired change</th></tr></thead><tbody id="matrix"></tbody></table></div>
+<p class="small">The table uses four Nix jobs and the original six edited pairs. A positive change means less time. Use the controls above to inspect the other runs.</p>
+<details><summary>Scope and interpretation</summary>
+<p>Floating UI’s utils, core and dom projects have 44 original TypeScript sources. DOM imports both core and utils. The unequal cases add light and heavy test consumers that import only DOM. Their JavaScript agrees, but their declaration workloads differ.</p>
+<p>pnpm 9.6.0 installed a production filter of the original lock and a focused projection, with scripts disabled. Clot reads the projection. Both references used a strict Node16/CommonJS build with TypeScript 5.6.3. Tests cover declarations, source maps and positioning with simulated geometry. Rollup, browsers and the rest of the upstream repository are outside the experiment.</p>
+<p>Every private pair uses the same empty store path for each arm, preinstalled tools, a prepared mirror, one core per Nix job, and warm host caches. Times include the real CLI from lock import through publication. Postchecks and compiler tracing run outside those times. Numbers compare two Clot strategies. pnpm supplied the correctness reference.</p>
+<p>A material result needs at least 5% median paired change and five of six pairs in the same direction. The timing bars show medians. The gold markers show the range. A close or inconsistent result is a reason to repeat the test.</p>
+</details>
+</section>
+<footer>Local source <code id="revision"></code><br>Review with <code>./check --depth-results --faults</code> or <code>./check --depth-results --kept mixed-100</code>.</footer>
+</main>
+<script>
+'use strict';
+const {source,matrix,views}=__DATA__;
+const get=id=>document.getElementById(id);
+const names={direct:'Direct',layered:'Layered',source:'Source keys','hold-heavy':'Reuse heavy','hold-light':'Reuse light'};
+const strategies={'base-4':'Direct vs layered · 4 jobs','base-8':'Direct vs layered · 8 jobs','cost-4':'Which consumer to reuse · 4 jobs','source-4':'Source vs declaration keys · 4 jobs'};
+const edits={
+  'mixed-100':'25 changes each to utils behavior, core behavior, DOM behavior, and the public Strategy type in utils.',
+  'leaf-100':'Every branch changes utils behavior. Its public declarations stay the same.',
+  'types-100':'Each branch adds a distinct Strategy literal to utils. JavaScript stays the same, and the change passes through unchanged core and DOM declaration files.',
+  'mixed-100-uneven':'The same 100 mixed edits, plus two synthetic consumers with the same JavaScript and different type-checking costs.',
+  'leaf-20-uneven':'Both arms reuse the public consumer builds. Each forces one synthetic consumer to see the changed utils source. This keeps the number of compilations constant.'
+};
+const descriptions={
+  base:'Direct passes full provider outputs to each consumer. Layered passes the reachable declarations and binds the correct runtime dependencies afterward.',
+  source:'Both arms use the same stages. The source control adds provider source hashes to each consumer’s compile key.',
+  cost:'The first arm recompiles the heavy consumer. The second recompiles the light one.'
+};
+const n=x=>x.toLocaleString('en-US');
+const pct=x=>Math.abs(x)<.05?'0.0%':(x>0?'+':'')+x.toFixed(1)+'%';
+const sec=x=>(x/1000).toFixed(2)+' s';
+const counts=obj=>Object.values(obj).reduce((a,b)=>a+b,0);
+const metric=(title,value)=>'<div><span class="tag">'+title+'</span><span class="big">'+value+'</span></div>';
+const table=(headers,rows)=>'<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><th scope="row">'+r[0]+'</th>'+r.slice(1).map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+function bar(name,values,limit,cls){
+  const [mid,low,high]=values;
+  const width=v=>(v*100/limit).toFixed(2)+'%';
+  return '<div class="row '+cls+'"><strong>'+name+'</strong><div class="track" aria-hidden="true"><div class="bar" style="width:'+width(mid)+'"></div><span class="range" style="left:'+width(low)+';width:'+width(high-low)+'"></span></div><div class="val">'+sec(mid)+' ['+sec(low)+'–'+sec(high)+']</div></div>';
+}
+function choices(id,values){
+  const el=get(id),prev=el.value;
+  el.replaceChildren(...Object.entries(values).map(([key,text])=>new Option(text,key)));
+  if(Object.hasOwn(values,prev))el.value=prev;
+  el.disabled=el.options.length===1;
+}
+function inspectBranch(){
+  const item=views[get('case').value], name=get('branch').value;
+  const direct=item.direct.branches[name], layered=item.layered.branches[name];
+  const render=(arm,member)=>{
+    const value=item[arm].branches[name].compiled[member],same=value===item[arm].initial[member];
+    return (same?'Reused':'Changed')+' <code title="'+value+'">'+value.slice(0,10)+'</code>';
+  };
+  const owner={leaf:'utils',types:'utils',middle:'core',outer:'dom'}[layered.kind];
+  const explain=member=>{
+    if(member===owner)return 'Own source changed';
+    if(direct.compiled[member]===item.direct.initial[member])return 'Outside the edited dependency chain';
+    return layered.changed.some(path=>path.endsWith('.d.ts'))?
+      'Reads a changed '+owner+' declaration':'Provider declarations unchanged';
+  };
+  const rows=['utils','core','dom','light','heavy'].filter(k=>Object.hasOwn(layered.compiled,k))
+    .map(k=>[k,render('direct',k),render('layered',k),explain(k)]);
+  const label={leaf:'utils implementation',middle:'core implementation',outer:'DOM implementation',types:'Strategy type'}[layered.kind];
+  get('branchView').innerHTML='<p>Edited the '+label+' on <code>'+layered.head.slice(0,12)+'</code>. These Mac daemon paths compare each compiler output with its own base, independent of the timing controls.</p>'+
+    table(['Project','Direct','Layered','Why the layered result changed or stayed'],rows)+
+    '<p class="small">Recheck this branch locally with <code>./check --depth-results --branch '+get('case').value+' '+name+'</code>.</p>'+
+    '<details><summary>Frozen roots and changed files</summary><p class="small" style="overflow-wrap:anywhere">Direct <code>/nix/store/'+direct.root+'</code><br>Layered <code>/nix/store/'+layered.root+'</code></p>'+
+    '<p class="small">Generated files that differed from the base</p><code>'+layered.changed.join('<br>')+'</code></details>';
+}
+get('branch').addEventListener('change',inspectBranch);
+function draw(){
+  const key=get('case').value, data=matrix[key], tests=data.tests;
+  choices('strategy',Object.fromEntries(Object.keys(tests).map(k=>[k,strategies[k]])));
+  const strategy=get('strategy').value, test=tests[strategy], arms=test.arms, [a,b]=arms;
+  choices('order',test.runs.length===2?{0:'Original pairs',1:'Reversed pairs'}:{0:'Original pairs'});
+  const phase=get('phase').value,run=test.runs[Number(get('order').value)],timing=run[phase];
+  const limit=Math.max(...arms.map(k=>timing.ms[k][2]))*1.04;
+  const verdict={win:'Faster',loss:'Slower',inconclusive:'Inconclusive'};
+  const relative=timing.savedPercent[0];
+  get('intro').innerHTML='<p>'+edits[key]+' '+descriptions[strategy.split('-')[0]]+'</p>';
+  get('comparison').innerHTML='<div class="heading"><h2>'+names[b]+' vs '+names[a].toLowerCase()+'</h2><span class="tag">Fresh private stores · batch time</span></div>'+
+    '<div class="metrics">'+metric('Paired change',pct(relative))+metric('Faster pairs',timing.wins+' / '+timing.n)+metric('This series','<span class="'+timing.verdict+'">'+verdict[timing.verdict]+'</span>')+'</div>'+
+    bar(names[a],timing.ms[a],limit,'a')+bar(names[b],timing.ms[b],limit,'b')+
+    '<p class="small">Median [range] for the whole batch. Positive percentages mean time saved. The paired change uses each matched pair individually.</p>'+
+    (test.runs.length>1?'<p class="small"><strong>Edit result across both orders</strong> · '+verdict[test.verdict]+'</p>':'');
+  const pairs=timing.pairs.map(({first,ms,load},i)=>{
+    const delta=100*(1-ms[b]/ms[a]);
+    return [i+1,names[first],sec(ms[a]),sec(ms[b]),
+      '<strong class="'+(delta>0?'win':delta<0?'loss':'')+'">'+pct(delta)+'</strong>',load.map(v=>v.toFixed(1)).join('–')];
+  });
+  get('comparison').insertAdjacentHTML('beforeend','<details id="pairs"><summary>Inspect all six pairs</summary>'+
+    table(['Pair','Ran first',names[a],names[b],'Time saved','System load'],pairs)+
+    '<p class="small">One-minute system load at the start and end of the measured steps. The Mac has '+timing.cores+' cores. All pairs count toward the result.</p></details>');
+  const units=['utils','core','dom','light','heavy'].filter(k=>Object.hasOwn(run.new[a],k));
+  const cost=(arm,k)=>run.traces[arm].members[k]?.cpu[0].toFixed(0)??'—';
+  const rows=units.map(k=>[k,run.new[a][k],run.new[b][k],cost(a,k),cost(b,k)]);
+  const work=arms.map(k=>counts(run.new[k]));
+  const labels=arms.map(k=>names[k]);
+  get('projects').innerHTML='<h2>What changed after the edits?</h2><p>Both arms matched '+n(data.checks.files)+' generated files across '+data.checks.linked+' worktrees. Counts below exclude the shared base.</p>'+
+    '<div class="metrics">'+metric('Project compilations',work.join(' → '))+metric('All Nix builds',run.builds[a]+' → '+run.builds[b])+metric('Nix build calls',run.traces[a].calls+' → '+run.traces[b].calls)+'</div>'+
+    table(['Project',...labels.map(t=>t+' builds'),...labels.map(t=>t+' CPU ms')],rows)+
+    '<p class="small">The CPU columns show median compiler CPU time per newly compiled project in a separate instrumented run. A dash means no compiler ran. Nix also builds the final trees and any temporary indexes used to retain providers between phases.</p>';
+  const durations=[['Blood planning','plannerMs'],['Nix build calls','nixMs'],['Verify batch','verifyMs'],
+    ['Admit roots','admissionMs'],['Publish links','publishMs'],['Whole command','wallMs']];
+  get('projects').insertAdjacentHTML('beforeend','<details id="spans"><summary>Where did the time go?</summary>'+
+    table(['Edit trace',...labels],durations.map(([title,k])=>[title,...arms.map(arm=>sec(run.traces[arm][k]))]))+
+    '<p class="small">One instrumented batch per arm, outside the timed pairs. Admission and publication show the span from the first start to the last completion. The listed steps omit some work, including file capture and final checks.</p></details>');
+  choices('branch',Object.fromEntries(Object.keys(views[key].direct.branches).map(k=>[k,k])));
+  inspectBranch();
+  const warm=data.warm;
+  const agents=['direct','layered'];
+  const replayRows=agents.flatMap(k=>['live','frozen'].map(mode=>[names[k]+' · '+mode,...['nix','tracked'].map(route=>{
+    const ms=warm[[k,mode,route].join('-')];return sec(ms[0])+' ['+sec(ms[1])+'–'+sec(ms[2])+']';
+  })]));
+  get('replay').innerHTML='<h2>What if nothing has changed?</h2><p>Warm replay on the Mac Nix daemon. All paths were already available. Forcing Nix checked the existing trees. The tracked route checked local proofs with Nix unavailable. Both built zero new outputs.</p>'+
+    table(['Existing checkouts','Force Nix','Tracked'],replayRows)+
+    '<p class="small">'+(key==='leaf-20-uneven'?'One qualifying run per route, for context only.':'Six runs per route. Each entry is a median with its range for 100 worktrees.')+' The daemon comparison always uses direct and layered builds.</p>';
+  const {direct,layered}=data.held;
+  const size=arm=>(arm.narBytes/1e6).toFixed(2)+' MB';
+  get('storage').innerHTML='<h2>What stayed in the store?</h2>'+
+    table(['Retained on the Mac','Direct','Layered','Change'],[
+      ['Distinct store paths',n(direct.paths),n(layered.paths),pct(100*(layered.paths/direct.paths-1))],
+      ['Serialized Nix archive size',size(direct),size(layered),pct(100*(layered.narBytes/direct.narBytes-1))]])+
+    '<p class="small">Counts cover live and edited frozen trees, counting each referenced path once per arm. A positive change means more storage. The layered trees copy generated files to preserve Node resolution and retain their compiler outputs. Actual disk usage can differ.</p>';
+}
+get('revision').textContent=source;
+for(const [key,name] of Object.entries({'mixed-100':'Mixed','leaf-100':'Implementation','types-100':'Type','mixed-100-uneven':'Unequal consumers'})){
+  const r=matrix[key].tests['base-4'].runs[0], edits=r.edits;
+  get('matrix').insertAdjacentHTML('beforeend','<tr><th scope="row">'+name+'</th><td>'+counts(r.new.direct)+' → '+counts(r.new.layered)+'</td><td>'+sec(edits.ms.direct[0])+'</td><td>'+sec(edits.ms.layered[0])+'</td><td>'+pct(edits.savedPercent[0])+'</td></tr>');
+}
+for(const id of ['case','strategy','phase','order'])get(id).addEventListener('change',draw);
+draw();
+</script>
+</body>
+</html>

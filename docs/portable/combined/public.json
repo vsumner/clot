@@ -1,0 +1,1279 @@
+{
+  "start": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      21.6376953125,
+      18.0302734375,
+      11.6015625
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "end": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      22.76171875,
+      20.20166015625,
+      13.69287109375
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "cli": "/nix/store/r22790kyw6zg1w5dnxv35q4a9m90jvl4-clot-portable/bin/clot",
+  "errors": 0,
+  "samples": [
+    {
+      "round": 0,
+      "order": 0,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 1214.793,
+      "cpuMs": 1122.038,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 0,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 683.841,
+      "cpuMs": 1099.004,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 1,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 508.416,
+      "cpuMs": 404.608,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 1,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 510.38,
+      "cpuMs": 383.217,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 2,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 56.602,
+      "cpuMs": 51.152,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 2,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 62.897,
+      "cpuMs": 56.746,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 3,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 66.891,
+      "cpuMs": 59.072,
+      "builds": 0
+    },
+    {
+      "round": 0,
+      "order": 3,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 70.359,
+      "cpuMs": 58.684,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 0,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 65.647,
+      "cpuMs": 55.193,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 0,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 63.691,
+      "cpuMs": 59.594,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 1,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 55.906,
+      "cpuMs": 47.821,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 1,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 47.525,
+      "cpuMs": 44.134,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 2,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 553.1,
+      "cpuMs": 373.149,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 2,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 541.918,
+      "cpuMs": 381.829,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 3,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 564.877,
+      "cpuMs": 855.013,
+      "builds": 0
+    },
+    {
+      "round": 1,
+      "order": 3,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 609.462,
+      "cpuMs": 980.317,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 0,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 409.826,
+      "cpuMs": 347.413,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 0,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 463.032,
+      "cpuMs": 369.261,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 1,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 47.403,
+      "cpuMs": 43.38,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 1,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 57.007,
+      "cpuMs": 47.165,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 2,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 55.149,
+      "cpuMs": 50.737,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 2,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 49.079,
+      "cpuMs": 46.109,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 3,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 616.771,
+      "cpuMs": 883.415,
+      "builds": 0
+    },
+    {
+      "round": 2,
+      "order": 3,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 1038.85,
+      "cpuMs": 1168.523,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 0,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 693.031,
+      "cpuMs": 918.375,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 0,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 752.048,
+      "cpuMs": 1083.656,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 1,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 66.061,
+      "cpuMs": 58.973,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 1,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 59.751,
+      "cpuMs": 51.986,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 2,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 45.436,
+      "cpuMs": 42.245,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 2,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 44.448,
+      "cpuMs": 40.869,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 3,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 454.771,
+      "cpuMs": 368.425,
+      "builds": 0
+    },
+    {
+      "round": 3,
+      "order": 3,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 659.577,
+      "cpuMs": 390.911,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 0,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 48.379,
+      "cpuMs": 44.713,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 0,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 61.694,
+      "cpuMs": 56.141,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 1,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 83.436,
+      "cpuMs": 59.902,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 1,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 69.399,
+      "cpuMs": 59.374,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 2,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 627.465,
+      "cpuMs": 913.5,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 2,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 958.793,
+      "cpuMs": 1131.132,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 3,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 443.013,
+      "cpuMs": 378.976,
+      "builds": 0
+    },
+    {
+      "round": 4,
+      "order": 3,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 566.343,
+      "cpuMs": 393.71,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 0,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 627.007,
+      "cpuMs": 388.21,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 0,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 496.537,
+      "cpuMs": 387.662,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 1,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 823.403,
+      "cpuMs": 974.746,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 1,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 691.651,
+      "cpuMs": 1073.79,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 2,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 60.609,
+      "cpuMs": 57.067,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 2,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 64.053,
+      "cpuMs": 58.935,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 3,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 45.826,
+      "cpuMs": 42.52,
+      "builds": 0
+    },
+    {
+      "round": 5,
+      "order": 3,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 50.62,
+      "cpuMs": 46.775,
+      "builds": 0
+    },
+    {
+      "round": 6,
+      "order": 0,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 63.026,
+      "cpuMs": 58.444,
+      "builds": 0
+    },
+    {
+      "round": 6,
+      "order": 0,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 62.911,
+      "cpuMs": 58.086,
+      "builds": 0
+    },
+    {
+      "round": 6,
+      "order": 1,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 552.6,
+      "cpuMs": 942.485,
+      "builds": 0
+    },
+    {
+      "round": 6,
+      "order": 1,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 947.389,
+      "cpuMs": 1252.86,
+      "builds": 0
+    },
+    {
+      "round": 6,
+      "order": 2,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 490.034,
+      "cpuMs": 360.476,
+      "builds": 0
+    },
+    {
+      "round": 6,
+      "order": 2,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 454.884,
+      "cpuMs": 382.847,
+      "builds": 0
+    },
+    {
+      "round": 6,
+      "order": 3,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 60.254,
+      "cpuMs": 55.525,
+      "builds": 0
+    },
+    {
+      "round": 6,
+      "order": 3,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 61.959,
+      "cpuMs": 56.322,
+      "builds": 0
+    },
+    {
+      "round": 7,
+      "order": 0,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 47.999,
+      "cpuMs": 43.89,
+      "builds": 0
+    },
+    {
+      "round": 7,
+      "order": 0,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 52.615,
+      "cpuMs": 48.242,
+      "builds": 0
+    },
+    {
+      "round": 7,
+      "order": 1,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 689.776,
+      "cpuMs": 403.384,
+      "builds": 0
+    },
+    {
+      "round": 7,
+      "order": 1,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 505.847,
+      "cpuMs": 386.585,
+      "builds": 0
+    },
+    {
+      "round": 7,
+      "order": 2,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 870.244,
+      "cpuMs": 1008.476,
+      "builds": 0
+    },
+    {
+      "round": 7,
+      "order": 2,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 1054.15,
+      "cpuMs": 1230.929,
+      "builds": 0
+    },
+    {
+      "round": 7,
+      "order": 3,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 68.123,
+      "cpuMs": 61.136,
+      "builds": 0
+    },
+    {
+      "round": 7,
+      "order": 3,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 59.226,
+      "cpuMs": 55.18,
+      "builds": 0
+    },
+    {
+      "round": 8,
+      "order": 0,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 549.032,
+      "cpuMs": 854.148,
+      "builds": 0
+    },
+    {
+      "round": 8,
+      "order": 0,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 1306.571,
+      "cpuMs": 1247.917,
+      "builds": 0
+    },
+    {
+      "round": 8,
+      "order": 1,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 1137.311,
+      "cpuMs": 420.652,
+      "builds": 0
+    },
+    {
+      "round": 8,
+      "order": 1,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 899.994,
+      "cpuMs": 436.674,
+      "builds": 0
+    },
+    {
+      "round": 8,
+      "order": 2,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 62.765,
+      "cpuMs": 53.5,
+      "builds": 0
+    },
+    {
+      "round": 8,
+      "order": 2,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 52.061,
+      "cpuMs": 48.122,
+      "builds": 0
+    },
+    {
+      "round": 8,
+      "order": 3,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 70.125,
+      "cpuMs": 63.536,
+      "builds": 0
+    },
+    {
+      "round": 8,
+      "order": 3,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 68.928,
+      "cpuMs": 60.515,
+      "builds": 0
+    },
+    {
+      "round": 9,
+      "order": 0,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 74.874,
+      "cpuMs": 64.809,
+      "builds": 0
+    },
+    {
+      "round": 9,
+      "order": 0,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 73.034,
+      "cpuMs": 66.253,
+      "builds": 0
+    },
+    {
+      "round": 9,
+      "order": 1,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 102.556,
+      "cpuMs": 74.577,
+      "builds": 0
+    },
+    {
+      "round": 9,
+      "order": 1,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 62.666,
+      "cpuMs": 57.846,
+      "builds": 0
+    },
+    {
+      "round": 9,
+      "order": 2,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 1755.783,
+      "cpuMs": 446.909,
+      "builds": 0
+    },
+    {
+      "round": 9,
+      "order": 2,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 1465.682,
+      "cpuMs": 516.999,
+      "builds": 0
+    },
+    {
+      "round": 9,
+      "order": 3,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 1850.197,
+      "cpuMs": 1251.388,
+      "builds": 0
+    },
+    {
+      "round": 9,
+      "order": 3,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 1378.719,
+      "cpuMs": 1351.155,
+      "builds": 0
+    },
+    {
+      "round": 10,
+      "order": 0,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 807.803,
+      "cpuMs": 433.652,
+      "builds": 0
+    },
+    {
+      "round": 10,
+      "order": 0,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 622.759,
+      "cpuMs": 423.886,
+      "builds": 0
+    },
+    {
+      "round": 10,
+      "order": 1,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 63.833,
+      "cpuMs": 57.845,
+      "builds": 0
+    },
+    {
+      "round": 10,
+      "order": 1,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 54.632,
+      "cpuMs": 50.22,
+      "builds": 0
+    },
+    {
+      "round": 10,
+      "order": 2,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 79.196,
+      "cpuMs": 65.855,
+      "builds": 0
+    },
+    {
+      "round": 10,
+      "order": 2,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 77.158,
+      "cpuMs": 65.899,
+      "builds": 0
+    },
+    {
+      "round": 10,
+      "order": 3,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 1231.615,
+      "cpuMs": 1078.483,
+      "builds": 0
+    },
+    {
+      "round": 10,
+      "order": 3,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 1103.14,
+      "cpuMs": 1229.596,
+      "builds": 0
+    },
+    {
+      "round": 11,
+      "order": 0,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 725.499,
+      "cpuMs": 965.739,
+      "builds": 0
+    },
+    {
+      "round": 11,
+      "order": 0,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 1729.411,
+      "cpuMs": 1403.295,
+      "builds": 0
+    },
+    {
+      "round": 11,
+      "order": 1,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 74.175,
+      "cpuMs": 65.575,
+      "builds": 0
+    },
+    {
+      "round": 11,
+      "order": 1,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 66.515,
+      "cpuMs": 61.755,
+      "builds": 0
+    },
+    {
+      "round": 11,
+      "order": 2,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 63.302,
+      "cpuMs": 56.406,
+      "builds": 0
+    },
+    {
+      "round": 11,
+      "order": 2,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 63.464,
+      "cpuMs": 58.144,
+      "builds": 0
+    },
+    {
+      "round": 11,
+      "order": 3,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 565.181,
+      "cpuMs": 422.054,
+      "builds": 0
+    },
+    {
+      "round": 11,
+      "order": 3,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 876.723,
+      "cpuMs": 432.548,
+      "builds": 0
+    },
+    {
+      "round": 12,
+      "order": 0,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 56.288,
+      "cpuMs": 52.259,
+      "builds": 0
+    },
+    {
+      "round": 12,
+      "order": 0,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 57.823,
+      "cpuMs": 50.163,
+      "builds": 0
+    },
+    {
+      "round": 12,
+      "order": 1,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 64.643,
+      "cpuMs": 58.559,
+      "builds": 0
+    },
+    {
+      "round": 12,
+      "order": 1,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 67.062,
+      "cpuMs": 62.459,
+      "builds": 0
+    },
+    {
+      "round": 12,
+      "order": 2,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 1078.964,
+      "cpuMs": 1099.833,
+      "builds": 0
+    },
+    {
+      "round": 12,
+      "order": 2,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 2006.134,
+      "cpuMs": 1455.57,
+      "builds": 0
+    },
+    {
+      "round": 12,
+      "order": 3,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 513.32,
+      "cpuMs": 417.766,
+      "builds": 0
+    },
+    {
+      "round": 12,
+      "order": 3,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 685.834,
+      "cpuMs": 405.635,
+      "builds": 0
+    },
+    {
+      "round": 13,
+      "order": 0,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 673.341,
+      "cpuMs": 424.329,
+      "builds": 0
+    },
+    {
+      "round": 13,
+      "order": 0,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 643.938,
+      "cpuMs": 400.412,
+      "builds": 0
+    },
+    {
+      "round": 13,
+      "order": 1,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 1112.742,
+      "cpuMs": 1106.704,
+      "builds": 0
+    },
+    {
+      "round": 13,
+      "order": 1,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 909.86,
+      "cpuMs": 1239.885,
+      "builds": 0
+    },
+    {
+      "round": 13,
+      "order": 2,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 69.423,
+      "cpuMs": 63.57,
+      "builds": 0
+    },
+    {
+      "round": 13,
+      "order": 2,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 52.311,
+      "cpuMs": 48.431,
+      "builds": 0
+    },
+    {
+      "round": 13,
+      "order": 3,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 62.822,
+      "cpuMs": 53.828,
+      "builds": 0
+    },
+    {
+      "round": 13,
+      "order": 3,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 62.171,
+      "cpuMs": 53.886,
+      "builds": 0
+    },
+    {
+      "round": 14,
+      "order": 0,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 63.123,
+      "cpuMs": 57.784,
+      "builds": 0
+    },
+    {
+      "round": 14,
+      "order": 0,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 74.403,
+      "cpuMs": 63.058,
+      "builds": 0
+    },
+    {
+      "round": 14,
+      "order": 1,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 1053.673,
+      "cpuMs": 1059.271,
+      "builds": 0
+    },
+    {
+      "round": 14,
+      "order": 1,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 1110.341,
+      "cpuMs": 1239.904,
+      "builds": 0
+    },
+    {
+      "round": 14,
+      "order": 2,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 729.053,
+      "cpuMs": 416.983,
+      "builds": 0
+    },
+    {
+      "round": 14,
+      "order": 2,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 485.623,
+      "cpuMs": 403.93,
+      "builds": 0
+    },
+    {
+      "round": 14,
+      "order": 3,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 54.306,
+      "cpuMs": 50.725,
+      "builds": 0
+    },
+    {
+      "round": 14,
+      "order": 3,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 45.1,
+      "cpuMs": 42.044,
+      "builds": 0
+    },
+    {
+      "round": 15,
+      "order": 0,
+      "arm": "local",
+      "phase": "fresh",
+      "ms": 49.043,
+      "cpuMs": 45.821,
+      "builds": 0
+    },
+    {
+      "round": 15,
+      "order": 0,
+      "arm": "local",
+      "phase": "repeat",
+      "ms": 61.875,
+      "cpuMs": 56.363,
+      "builds": 0
+    },
+    {
+      "round": 15,
+      "order": 1,
+      "arm": "full",
+      "phase": "fresh",
+      "ms": 499.72,
+      "cpuMs": 381.482,
+      "builds": 0
+    },
+    {
+      "round": 15,
+      "order": 1,
+      "arm": "full",
+      "phase": "repeat",
+      "ms": 459.921,
+      "cpuMs": 386.966,
+      "builds": 0
+    },
+    {
+      "round": 15,
+      "order": 2,
+      "arm": "npm",
+      "phase": "fresh",
+      "ms": 631.104,
+      "cpuMs": 930.893,
+      "builds": 0
+    },
+    {
+      "round": 15,
+      "order": 2,
+      "arm": "npm",
+      "phase": "repeat",
+      "ms": 825.785,
+      "cpuMs": 1155.874,
+      "builds": 0
+    },
+    {
+      "round": 15,
+      "order": 3,
+      "arm": "locked",
+      "phase": "fresh",
+      "ms": 60.452,
+      "cpuMs": 55.493,
+      "builds": 0
+    },
+    {
+      "round": 15,
+      "order": 3,
+      "arm": "locked",
+      "phase": "repeat",
+      "ms": 73.106,
+      "cpuMs": 65.495,
+      "builds": 0
+    }
+  ],
+  "setup": [
+    {
+      "ms": 787.155,
+      "cpuMs": 462.852,
+      "builds": 0
+    },
+    {
+      "ms": 714.423,
+      "cpuMs": 435.729,
+      "builds": 0
+    },
+    {
+      "ms": 560.762,
+      "cpuMs": 385.815,
+      "builds": 0
+    },
+    {
+      "ms": 710.831,
+      "cpuMs": 431.216,
+      "builds": 0
+    },
+    {
+      "ms": 664.831,
+      "cpuMs": 411.585,
+      "builds": 0
+    },
+    {
+      "ms": 701.667,
+      "cpuMs": 423.728,
+      "builds": 0
+    },
+    {
+      "ms": 676.609,
+      "cpuMs": 449.32,
+      "builds": 0
+    },
+    {
+      "ms": 762.608,
+      "cpuMs": 458.336,
+      "builds": 0
+    },
+    {
+      "ms": 1183.543,
+      "cpuMs": 464.82,
+      "builds": 0
+    },
+    {
+      "ms": 1999.194,
+      "cpuMs": 489.286,
+      "builds": 0
+    },
+    {
+      "ms": 1020.945,
+      "cpuMs": 482.452,
+      "builds": 0
+    },
+    {
+      "ms": 909.706,
+      "cpuMs": 437.572,
+      "builds": 0
+    },
+    {
+      "ms": 852.358,
+      "cpuMs": 460.12,
+      "builds": 0
+    },
+    {
+      "ms": 1797.858,
+      "cpuMs": 466.189,
+      "builds": 0
+    },
+    {
+      "ms": 737.007,
+      "cpuMs": 424.059,
+      "builds": 0
+    },
+    {
+      "ms": 592.038,
+      "cpuMs": 419.423,
+      "builds": 0
+    }
+  ],
+  "target": {
+    "system": "aarch64-darwin",
+    "inputs_sha256": "b26e9be435c9c592008924bfd9416413d772ed36d984d38ddbb10c95ee8653f3",
+    "plan_sha256": "4a2828766cd124beb63244ae37b06e891d0bee28c189bc3b1654ea022571e7d5",
+    "drv": "60517vlavrd6ykc3y9w3cnrs1y31k76c-clot-portable-tree.drv",
+    "root": "mc1z8rj0hdplq7n4z4i92rsvgk9qd08j-clot-portable-tree",
+    "closure_sha256": "f80c823670c1430f53b28ef9693e064b54050c9d0d7c82e81a0a28fa3e85167f"
+  },
+  "companionBytes": 904
+}

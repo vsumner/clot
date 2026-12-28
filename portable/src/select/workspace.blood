@@ -1,0 +1,297 @@
+namespace clotselect
+
+@derive(std.Json)
+priv struct WorkspaceMember {
+    id: str
+    manifest: str
+}
+
+@derive(std.Json)
+priv struct WorkspaceInput {
+    mode: str
+    manifest: str
+    upstream: str
+    members: Vec<WorkspaceMember>
+}
+
+@derive(std.Json, Eq)
+priv struct WorkspaceGraph {
+    mode: str
+    upstream: str
+    config: str
+    reader: str
+    peer: str
+    anchor: str
+}
+
+priv struct Directory {
+    id: str
+    name: str
+    manifest: str
+    source: str
+    metadata: std.json.Value
+}
+
+priv fn workspace_name(id: str) -> bool {
+    if !component(id) || id.len() > 40 || id == "root" || id.starts_with("pin-") || id.starts_with("ctx-") {
+        return false
+    }
+    for i in 0..id.len() {
+        let c = id.byte(i)
+        if (c < 'a' || c > 'z') && (i == 0 || (!digit(c) && c != '-')) { return false }
+    }
+    true
+}
+
+priv fn directory_manifest(text: str) -> std.json.Value fails { Invalid } {
+    let obj = parse_json(text)?
+    require(flag(obj, "private")?, "expected a private workspace member")?
+    let _ = numbers(text_field(obj, "version")?, false)?
+    obj
+}
+
+priv fn directory(items: Vec<Directory>, id: str) -> Directory fails { Invalid } {
+    for item in items {
+        if item.id == id { return item.clone() }
+    }
+    fail Invalid { reason: "unknown workspace '$id'" }
+}
+
+priv fn directory_zone(item: Directory, id: str, system: str, imports: Vec<Edge>) -> Zone {
+    let packages = Plan {
+        adapter: "pnpm-v9-directory", system: system.clone(), archives: [], instances: []
+        dependencies: [], devDependencies: [], layout: []
+    }
+    Zone {
+        id: id.clone(), name: item.name.clone(), origin: item.id.clone()
+        source: item.source.clone(), manifest: item.manifest.clone(), imports: imports.clone(), packages
+    }
+}
+
+priv fn selected_version(project: std.json.Value, importer: std.json.Value, group: str, name: str, spec: str) -> str fails { Invalid } {
+    let pin = field(field(importer, group)?, name)?
+    fields(pin, ["specifier", "version"])?
+    require(text_field(field(project, group)?, name)? == spec && text_field(pin, "specifier")? == spec,
+            "stale workspace declaration for $name")?
+    text_field(pin, "version")?
+}
+
+priv fn edge_to(owner: str, name: str, target: str) -> Edge {
+    Edge { owner: owner.clone(), name: name.clone(), target: target.clone() }
+}
+
+priv fn file_zone(graph: WorkspaceGraph, system: str, owner: str, pin: str, lock: std.json.Value) -> Zone fails { Invalid } {
+    let peer = graph.peer
+    let id = "$peer@$pin"
+    let meta = field(field(lock, "packages")?, id)?
+    fields(meta, ["resolution", "version"])?
+    let resolution = field(meta, "resolution")?
+    fields(resolution, ["integrity", "tarball"])?
+    require(text_field(resolution, "tarball")? == pin, "wrong peer archive path")?
+    fields(field(field(lock, "snapshots")?, id)?, [])?
+    let version = text_field(meta, "version")?
+    let source = archive(peer, version, text_field(resolution, "integrity")?)?
+    let slot = "node_modules/$peer"
+    let node = Instance {
+        id: slot.clone(), archive: source.integrity.clone(), dependencies: []
+        optionalDependencies: [], os: [], cpu: [], bins: [], links: []
+    }
+    let packages = Plan {
+        adapter: "pnpm-v9-file", system: system.clone(), archives: [source], instances: [node]
+        dependencies: [], devDependencies: [], layout: [slot]
+    }
+    Zone {
+        id: "pin-$owner", name: peer.clone(), origin: owner.clone()
+        manifest: "", source: "", imports: [], packages
+    }
+}
+
+priv fn injection(meta: std.json.Value, reader: str) -> bool fails { Invalid } {
+    if !meta.get_view("dependenciesMeta").is_some() { return false }
+    let table = field(meta, "dependenciesMeta")?
+    fields(table, [reader.clone()])?
+    let entry = field(table, reader)?
+    fields(entry, ["injected"])?
+    require(flag(entry, "injected")?, "unsupported workspace metadata")?
+    true
+}
+
+@derive(Copy, Eq)
+priv enum Access {
+    Link
+    Injected
+}
+
+priv fn access(graph: WorkspaceGraph, owner: str, pin: str, requested: bool, version: str) -> Access fails { Invalid } {
+    if version == "link:../${graph.reader}" {
+        require(!requested || owner == graph.anchor, "injected peer context collapsed to a link")?
+        return .Link
+    }
+    require(requested && version == "file:${graph.reader}(${graph.peer}@$pin)", "wrong workspace peer context")?
+    .Injected
+}
+
+priv fn snapshot_peer(lock: std.json.Value, graph: WorkspaceGraph, version: str, pin: str, spec: str) fails { Invalid } {
+    let name = graph.reader
+    let key = "$name@file:$name"
+    let meta = field(field(lock, "packages")?, key)?
+    fields(meta, ["resolution", "peerDependencies"])?
+    let resolution = field(meta, "resolution")?
+    fields(resolution, ["directory", "type"])?
+    require(text_field(resolution, "directory")? == name && text_field(resolution, "type")? == "directory",
+            "wrong injected directory")?
+    let peers = field(meta, "peerDependencies")?
+    fields(peers, [graph.peer.clone()])?
+    require(text_field(peers, graph.peer)? == spec, "stale injected peer declaration")?
+    let snapshot = field(field(lock, "snapshots")?, "$name@$version")?
+    fields(snapshot, ["dependencies"])?
+    let deps = field(snapshot, "dependencies")?
+    fields(deps, [graph.peer.clone()])?
+    require(text_field(deps, graph.peer)? == pin, "wrong injected snapshot provider")?
+}
+
+priv fn consume(graph: WorkspaceGraph, item: Directory, lock: std.json.Value, spec: str, system: str,
+                reader: Directory, mut zones: Vec<Zone>) -> bool fails { Invalid } {
+    let owner = item.id
+    let meta = item.metadata
+    let importer = field(field(lock, "importers")?, owner)?
+    fields(meta, ["name", "version", "private", "dependencies", "dependenciesMeta"])?
+    fields(importer, ["dependencies", "dependenciesMeta"])?
+    for record in [meta.clone(), importer.clone()] {
+        fields(field(record, "dependencies")?, [graph.peer.clone(), graph.reader.clone()])?
+    }
+    let requested = injection(meta, graph.reader)?
+    require(injection(importer, graph.reader)? == requested, "stale injection metadata")?
+    let pin = selected_version(meta, importer, "dependencies", graph.peer, "file:vendor/${graph.peer}.tgz")?
+    require(pin == "file:$owner/vendor/${graph.peer}.tgz", "wrong provider location")?
+    let provider = file_zone(graph, system, owner, pin, lock)?
+    let version = selected_version(meta, importer, "dependencies", graph.reader, "workspace:*")?
+    let contextual = access(graph, owner, pin, requested, version)? is .Injected
+    if contextual || owner == graph.anchor {
+        require(accepts(spec, provider.packages.archives[0].version)?, "incompatible workspace peer")?
+    }
+    zones.push(provider)
+    let target = graph.reader.clone()
+    if contextual {
+        snapshot_peer(lock, graph, version, pin, spec)?
+        target = "ctx-$owner"
+        zones.push(directory_zone(reader, target, system, [edge_to(target, graph.peer, "pin-$owner")]))
+    }
+    zones.push(directory_zone(item, owner, system, [
+        edge_to(owner, graph.peer, "pin-$owner")
+        edge_to(owner, graph.reader, target)
+    ]))
+    contextual
+}
+
+priv fn reader_anchor(reader: Directory, lock: std.json.Value, peer: str) -> str fails { Invalid } {
+    let importer = field(field(lock, "importers")?, reader.id)?
+    fields(importer, ["devDependencies"])?
+    for record in [reader.metadata.clone(), importer.clone()] {
+        fields(field(record, "devDependencies")?, [peer.clone()])?
+    }
+    let spec = text_field(field(reader.metadata, "devDependencies")?, peer)?
+    let parts = spec.split("/")
+    require(parts.len() == 4 && workspace_name(parts[1]), "expected sibling provider")?
+    let id = parts[1]
+    let file = "$id/vendor/$peer.tgz"
+    let pin = selected_version(reader.metadata, importer, "devDependencies", peer, "file:../$file")?
+    require(pin == "file:$file", "stale development provider")?
+    id.clone()
+}
+
+priv fn workspace_zones(lock: std.json.Value, items: Vec<Directory>, graph: WorkspaceGraph, system: str,
+                        root: Directory) -> Vec<Zone> fails { Invalid } {
+    let importers = field(lock, "importers")?
+    fields(field(importers, ".")?, [])?
+    require(keys(importers)?.len() == items.len() + 1, "unexpected workspace importer count")?
+    let app = directory(items, "app")?
+    let reader = directory(items, graph.reader)?
+    let spec = text_field(field(reader.metadata, "peerDependencies")?, graph.peer)?
+    let entry = field(importers, app.id)?
+    fields(app.metadata, ["name", "version", "private", "dependencies"])?
+    fields(entry, ["dependencies"])?
+    let names = keys(field(app.metadata, "dependencies")?)?
+    require(names.len() + 2 == items.len() && keys(field(entry, "dependencies")?)? == names,
+            "stale app dependencies")?
+    let zones: Vec<Zone> = [directory_zone(root, root.id, system, [edge_to(root.id, app.name, app.id)])]
+    let edges: Vec<Edge> = []
+    let contexts: u64 = 0
+    let found = false
+    for name in names {
+        require(name.starts_with("@zone/"), "expected a scoped consumer")?
+        let owner = name[6..name.len()].clone()
+        let item = directory(items, owner)?
+        require(item.name == name && owner != app.id && owner != reader.id, "unexpected consumer name")?
+        let target = selected_version(app.metadata, entry, "dependencies", name, "workspace:*")?
+        require(target == "link:../$owner", "wrong workspace link")?
+        edges.push(edge_to(app.id, name, owner))
+        if consume(graph, item, lock, spec, system, reader, mut zones)? { contexts += 1 }
+        if owner == graph.anchor { found = true }
+    }
+    require(found, "development provider outside consumer set")?
+    zones.push(directory_zone(app, app.id, system, edges))
+    if contexts < names.len() {
+        zones.push(directory_zone(reader, reader.id, system, [edge_to(reader.id, graph.peer, "pin-${graph.anchor}")]))
+    }
+    let extra: u64 = if contexts == 0 { 0 } else { 1 }
+    require(keys(field(lock, "snapshots")?)?.len() == names.len() + contexts &&
+            keys(field(lock, "packages")?)?.len() == names.len() + extra, "unexpected workspace package inventory")?
+    zones.sort_by { a, b => a.id.cmp(b.id) }
+    zones
+}
+
+priv fn workspace_graph(request: Request) -> Answer fails { Invalid } {
+    require(request.workspace.len() == 1 && request.entry == "root" && request.members.is_empty() &&
+            request.wiring.is_empty(), "conflicting workspace inputs")?
+    let input = request.workspace[0]
+    require(input.mode == "frozen" || input.mode == "live", "unsupported workspace mode")?
+    require(input.members.len() >= 3 && input.members.len() <= 10, "unsupported workspace size")?
+    let lock = clotplan.pnpm_lock(input.upstream, false) catch {
+        clotplan.Invalid { reason } => fail Invalid { reason }
+    }
+    let reads: Vec<Observation> = []
+    let root_meta = directory_manifest(input.manifest)?
+    fields(root_meta, ["name", "version", "private"])?
+    let root = Directory {
+        id: "root", name: text_field(root_meta, "name")?, metadata: root_meta
+        manifest: observe(request, "package.json", false, mut reads)?, source: ""
+    }
+    require(valid_name(root.name), "invalid root package name")?
+    let items: Vec<Directory> = []
+    let names: Vec<str> = []
+    let shared = ""
+    for item in input.members {
+        let id = item.id
+        require(workspace_name(id) && !names.contains(id), "invalid or repeated workspace directory")?
+        names.push(id.clone())
+        let metadata = directory_manifest(item.manifest)?
+        let name = text_field(metadata, "name")?
+        if metadata.get_view("peerDependencies").is_some() {
+            require(id != "app" && shared.is_empty() && name == id, "expected one unscoped workspace reader")?
+            fields(metadata, ["name", "version", "private", "peerDependencies", "devDependencies"])?
+            shared = id.clone()
+        } else {
+            require(name == "@zone/$id", "workspace name differs from directory")?
+        }
+        let source = read(request, id, .Source, mut reads)?
+        items.push(Directory {
+            id: id.clone(), name, metadata, manifest: read(request, id, .Manifest, mut reads)?
+            source: if input.mode == "live" { "" } else { source }
+        })
+    }
+    let reader = directory(items, shared)?
+    let peers = keys(field(reader.metadata, "peerDependencies")?)?
+    require(peers.len() == 1 && workspace_name(peers[0]) && peers[0] != shared, "expected one workspace peer")?
+    let graph = WorkspaceGraph {
+        mode: input.mode.clone(), reader: shared, peer: peers[0].clone()
+        anchor: reader_anchor(reader, lock, peers[0])?
+        upstream: observe(request, "pnpm-lock.yaml", false, mut reads)?
+        config: observe(request, "pnpm-workspace.yaml", false, mut reads)?
+    }
+    let zones = workspace_zones(lock, items, graph, request.system, root)?
+    require(reads.len() == request.observations.len(), "unexpected workspace observation")?
+    reads.sort_by { a, b => a.key.cmp(b.key) }
+    let product = Product { system: request.system.clone(), entry: "root", zones, workspace: [graph] }
+    Answer { product, evidence: reads }
+}

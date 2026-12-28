@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "adapter": "bun",
+  "policy": {
+    "version": 1,
+    "registry": "http://127.0.0.1:48737",
+    "scripts": "deny",
+    "layout": "isolated"
+  },
+  "archives": [
+    {
+      "name": "clot-leaf",
+      "version": "2.0.0",
+      "integrity": "sha512-F5Ub4By06s/XKmsIXMy0o52crAgSENz1PUXewC40Y20bwr7vx6oF+zxY0J6t2yAVfCLa3GUbaU5rJQgJ/paYBg=="
+    },
+    {
+      "name": "clot-leaf",
+      "version": "1.0.0",
+      "integrity": "sha512-Q5KMhXTOPJxwHlCMVf4uYLEYzbWSpmOO4laaA7GSPMlZhkrSGJZWcuHfdzTAR3NQn3kxiVE2Xxkf+mNi05NuvA=="
+    },
+    {
+      "name": "clot-b",
+      "version": "1.1.0",
+      "integrity": "sha512-xFI3grhLvMD40tJ4pV9Z1MvrzpJ1kM7pIrlifw1k28XebcGYHYak0599bPI5aQxDKCgqhjkPdnhexW6O6NtNNA=="
+    },
+    {
+      "name": "clot-a",
+      "version": "1.0.0",
+      "integrity": "sha512-xNirV3sQUnUJ0wt/tACGBPW2JXsnNdMjKefZkFxg+yquh/bQESLWW7G6PtpgF41s4q/1KX2m1K17oZLOJUyl+Q=="
+    }
+  ],
+  "instances": [
+    {
+      "id": "clot-a",
+      "archive": "sha512-xNirV3sQUnUJ0wt/tACGBPW2JXsnNdMjKefZkFxg+yquh/bQESLWW7G6PtpgF41s4q/1KX2m1K17oZLOJUyl+Q==",
+      "links": [
+        {
+          "name": "clot-leaf",
+          "target": "clot-leaf"
+        }
+      ]
+    },
+    {
+      "id": "clot-b",
+      "archive": "sha512-xFI3grhLvMD40tJ4pV9Z1MvrzpJ1kM7pIrlifw1k28XebcGYHYak0599bPI5aQxDKCgqhjkPdnhexW6O6NtNNA==",
+      "links": [
+        {
+          "name": "clot-leaf",
+          "target": "clot-b/clot-leaf"
+        }
+      ]
+    },
+    {
+      "id": "clot-b/clot-leaf",
+      "archive": "sha512-F5Ub4By06s/XKmsIXMy0o52crAgSENz1PUXewC40Y20bwr7vx6oF+zxY0J6t2yAVfCLa3GUbaU5rJQgJ/paYBg==",
+      "links": []
+    },
+    {
+      "id": "clot-leaf",
+      "archive": "sha512-Q5KMhXTOPJxwHlCMVf4uYLEYzbWSpmOO4laaA7GSPMlZhkrSGJZWcuHfdzTAR3NQn3kxiVE2Xxkf+mNi05NuvA==",
+      "links": []
+    }
+  ],
+  "roots": [
+    {
+      "name": "clot-a",
+      "target": "clot-a"
+    },
+    {
+      "name": "clot-b",
+      "target": "clot-b"
+    }
+  ]
+}

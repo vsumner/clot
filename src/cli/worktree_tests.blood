@@ -1,0 +1,134 @@
+namespace clot
+
+@derive(Copy, Eq, Hash)
+priv enum BatchPhase { Idle, First, Last, Checking, Installed, Proved }
+
+@derive(Copy, Eq, Hash)
+priv struct Worktrees {
+    phase: BatchPhase = .Idle
+    first: bool = false
+    last: bool = false
+    edited: bool = false
+}
+
+@derive(Copy, Eq, Show)
+priv enum WorktreeStep { Begin, Inspect, Advance, Acknowledge, Interrupt, Edit, Unlink }
+
+@derive(Copy)
+priv struct Fences {
+    preflight_only: bool = false
+    initial_lease_only: bool = false
+}
+
+priv fn batch_step(m: Fences, s: Worktrees, a: WorktreeStep) -> Worktrees {
+    let next = s
+    match a {
+        .Begin => next.phase = .First,
+        .Inspect => next.phase = .Checking,
+        .Acknowledge | .Interrupt => next.phase = .Idle,
+        .Edit => next.edited = !s.edited,
+        .Unlink => next.last = false,
+        .Advance => match s.phase {
+            .First => {
+                next.first = true
+                next.phase = .Last
+            },
+            .Last => {
+                if !s.edited || m.preflight_only {
+                    next.last = true
+                    next.phase = .Installed
+                } else { next.phase = .Idle }
+            },
+            .Checking => {
+                next.phase = if !s.edited && (s.last || m.initial_lease_only) { .Proved } else { .Idle }
+            },
+            _ => {}
+        }
+    }
+    next
+}
+
+impl verify.Model<Worktrees, WorktreeStep> for Fences {
+    fn init(_m: Self, mut out: Vec<Worktrees>) {
+        out.push(Worktrees {})
+    }
+
+    fn actions(_m: Self, s: Worktrees, mut out: Vec<WorktreeStep>) {
+        if s.phase == .Installed || s.phase == .Proved {
+            out.push(.Acknowledge)
+            return
+        }
+        if s.phase == .Idle {
+            if !s.edited {
+                out.push(.Begin)
+                if s.last { out.push(.Inspect) }
+            }
+        } else {
+            out.push(.Advance)
+            out.push(.Interrupt)
+        }
+        out.push(.Edit)
+        if s.last { out.push(.Unlink) }
+    }
+
+    fn step(m: Self, s: Worktrees, a: WorktreeStep) -> Option<Worktrees> {
+        let enabled: Vec<WorktreeStep> = []
+        verify.Model.actions(m, s, mut enabled)
+        if enabled.contains(a) { .Some(batch_step(m, s, a)) } else { .None }
+    }
+
+    fn check(_m: Self, s: Worktrees, mut broken: Vec<verify.FailureId>) {
+        if s.phase == .Installed && (!s.first || !s.last || s.edited) {
+            broken.push(verify.FailureId.invariant("batch", .Custom("published stale inputs")))
+        }
+        if s.phase == .Proved && (!s.last || s.edited) {
+            broken.push(verify.FailureId.invariant("proof", .Custom("reported a missing or stale lease")))
+        }
+    }
+}
+
+test "publication rechecks the last worktree and retries an interrupted prefix" {
+    let m = Fences {}
+    let result = verify.spec<Fences, Worktrees, WorktreeStep>(m).try_explore(.{ name: "batch" })
+    result.verdict.assert_proved()
+    assert result.space.is_exhausted()
+    assert result.space.states_len() == 22
+    assert result.space.generated_edges() == 62
+    let prefixes = 0u64
+    for i in 0..result.space.states_len() {
+        let .Some(s) = result.space.get_cloned(i) else {
+            assert false
+            return
+        }
+        if s.first && !s.last { prefixes += 1 }
+        let retry = s
+        if s.phase == .Installed || s.phase == .Proved { retry = batch_step(m, retry, .Acknowledge) }
+        else if s.phase != .Idle { retry = batch_step(m, retry, .Interrupt) }
+        if retry.edited { retry = batch_step(m, retry, .Edit) }
+        for action in [WorktreeStep.Begin, .Advance, .Advance] {
+            let .Some(next) = verify.Model.step(m, retry, action) else {
+                assert false
+                return
+            }
+            retry = next
+        }
+        assert retry.phase == .Installed && retry.first && retry.last
+    }
+    assert prefixes == 8
+}
+
+priv fn stale(m: Fences, expected: Vec<WorktreeStep>) needs { std.test.Asserts } {
+    let result = verify.spec<Fences, Worktrees, WorktreeStep>(m).try_explore(.{ name: "stale" })
+    result.verdict.assert_violated()
+    let .Violated { witness: .Trace { steps, .. }, .. } = result.verdict else {
+        assert false
+        return
+    }
+    assert steps == expected
+}
+
+test "publication detects a late dependency edit and an unlink during proof" {
+    stale(Fences { preflight_only: true }, [.Begin, .Advance, .Edit, .Advance])
+    stale(Fences { initial_lease_only: true },
+          [.Begin, .Advance, .Advance, .Acknowledge, .Inspect, .Unlink, .Advance])
+}

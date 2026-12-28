@@ -1,0 +1,133 @@
+namespace clotselect
+
+priv fn find(slots: Vec<Slot>, name: str) -> u64 fails { Invalid } {
+    for i in 0..slots.len() {
+        if slots[i].source.name == name { return i }
+    }
+    fail Invalid { reason: "missing locked package $name" }
+}
+
+priv fn checked(slots: Vec<Slot>, pin: Pin, optional: bool) -> u64 fails { Invalid } {
+    let i = find(slots, pin.name)?
+    let slot = slots[i]
+    require(accepts(pin.spec, slot.source.version)?, "locked version mismatch for ${pin.name}")?
+    require(slot.optional == optional, "inconsistent optional flag for ${pin.name}")?
+    i
+}
+
+priv fn edges(slots: Vec<Slot>, node: Instance) -> Vec<str> fails { Invalid } {
+    let links: Vec<str> = []
+    for pin in node.dependencies {
+        let i = checked(slots, pin, false)?
+        links.push(slots[i].node.id.clone())
+    }
+    for pin in node.optionalDependencies {
+        let i = checked(slots, pin, true)?
+        if slots[i].selected { links.push(slots[i].node.id.clone()) }
+    }
+    links.sort()
+    links
+}
+
+priv fn visit(slots: Vec<Slot>, i: u64, mut stack: Vec<u64>, mut seen: Vec<u64>) fails { Invalid } {
+    if seen.contains(i) { return }
+    require(!stack.contains(i), "cyclic dependency at ${slots[i].source.name}")?
+    stack.push(i)
+    for pin in slots[i].node.dependencies {
+        visit(slots, checked(slots, pin, false)?, mut stack, mut seen)?
+    }
+    for pin in slots[i].node.optionalDependencies {
+        visit(slots, checked(slots, pin, true)?, mut stack, mut seen)?
+    }
+    let _ = stack.pop() catch { NotFound {} => fail Invalid { reason: "invalid traversal" } }
+    seen.push(i)
+}
+
+priv fn check_graph(slots: Vec<Slot>, prod: Vec<Pin>, dev: Vec<Pin>) fails { Invalid } {
+    let seen: Vec<u64> = []
+    let stack: Vec<u64> = []
+    for pin in prod {
+        visit(slots, checked(slots, pin, false)?, mut stack, mut seen)?
+    }
+    let production = seen.len()
+    for pin in dev {
+        for prior in prod { require(prior.name != pin.name, "duplicate project declaration")? }
+        visit(slots, checked(slots, pin, false)?, mut stack, mut seen)?
+    }
+    require(seen.len() == slots.len(), "unreachable locked package")?
+    for i in 0..seen.len() {
+        let slot = slots[seen[i]]
+        require(slot.dev == (i >= production), "incorrect dev flag for ${slot.source.name}")?
+    }
+}
+
+pub struct Frozen {
+    system: str
+    manifest: str
+    upstream: str
+    config: str
+}
+
+priv fn record_archive(slot: Slot, mut known: Vec<Slot>) fails { Invalid } {
+    for prior in known {
+        if prior.source.integrity != slot.source.integrity { continue }
+        require(prior.source == slot.source && prior.node == slot.node,
+                "conflicting declarations for one archive: ${slot.source.name}")?
+        return
+    }
+    known.push(slot.clone())
+}
+
+priv fn plan(input: Frozen, mut known: Vec<Slot>) -> Plan fails { Invalid } {
+    require(input.manifest.len() <= 65536 && input.upstream.len() <= 1048576 && input.config.len() <= 4096,
+            "input exceeds prototype limit")?
+    let target = platform(input.system)?
+    let required = policy(input.config, input.system)?
+    let project = parse_json(input.manifest)?
+    let packages = read_packages(project, parse_json(input.upstream)?)?
+    let dependencies = declarations(project, "dependencies")?
+    let dev = declarations(project, "devDependencies")?
+    let slots: Vec<Slot> = []
+    for path in keys(packages)? {
+        if path.is_empty() { continue }
+        let slot = package(path, field(packages, path)?, target)?
+        for other in slots {
+            require(slot.source.integrity != other.source.integrity, "conflicting archive metadata")?
+        }
+        record_archive(slot, mut known)?
+        slots.push(slot)
+    }
+    check_graph(slots, dependencies, dev)?
+    for name in required {
+        let i = find(slots, name)?
+        require(slots[i].optional && slots[i].selected, "required optional package excluded: $name")?
+    }
+    let archives: Vec<clotplan.Archive> = []
+    let instances: Vec<Instance> = []
+    let executables: Vec<str> = []
+    let layout: Vec<str> = []
+    for slot in slots {
+        if !slot.selected { continue }
+        let node = slot.node.clone()
+        node.links = edges(slots, node)?
+        for bin in node.bins {
+            require(!executables.contains(bin.name), "ambiguous executable ${bin.name}")?
+            executables.push(bin.name.clone())
+        }
+        archives.push(slot.source.clone())
+        layout.push(node.id.clone())
+        instances.push(node)
+    }
+    Plan { system: input.system.clone(), archives, instances, dependencies, devDependencies: dev, layout }
+}
+
+pub fn select(input: Frozen) -> str fails { Invalid } {
+    let known: Vec<Slot> = []
+    let packages = plan(input, mut known)?
+    let name = text_field(parse_json(input.manifest)?, "name")?
+    let zone = Zone {
+        id: "root", name, manifest: "", source: "", imports: [], packages
+    }
+    let product = Product { system: input.system.clone(), entry: "root", zones: [zone] }
+    "${std.json.encode_pretty(product)}\n"
+}

@@ -1,0 +1,44 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      clot-a:
+        specifier: 1.0.0
+        version: 1.0.0
+      clot-b:
+        specifier: 1.0.0
+        version: 1.0.0
+
+packages:
+
+  clot-a@1.0.0:
+    resolution: {integrity: sha512-xNirV3sQUnUJ0wt/tACGBPW2JXsnNdMjKefZkFxg+yquh/bQESLWW7G6PtpgF41s4q/1KX2m1K17oZLOJUyl+Q==}
+
+  clot-b@1.0.0:
+    resolution: {integrity: sha512-GD6hVO9kUYH+g9KTRSqKx4N2PBr4Ov7aETdJPF3xADCNxvgoHw/OTKjJyXQTK4oPSTVbRMYFNwVk6cMm+iIwIA==}
+
+  clot-leaf@1.0.0:
+    resolution: {integrity: sha512-Q5KMhXTOPJxwHlCMVf4uYLEYzbWSpmOO4laaA7GSPMlZhkrSGJZWcuHfdzTAR3NQn3kxiVE2Xxkf+mNi05NuvA==}
+
+  clot-leaf@2.0.0:
+    resolution: {integrity: sha512-F5Ub4By06s/XKmsIXMy0o52crAgSENz1PUXewC40Y20bwr7vx6oF+zxY0J6t2yAVfCLa3GUbaU5rJQgJ/paYBg==}
+
+snapshots:
+
+  clot-a@1.0.0:
+    dependencies:
+      clot-leaf: 1.0.0
+
+  clot-b@1.0.0:
+    dependencies:
+      clot-leaf: 2.0.0
+
+  clot-leaf@1.0.0: {}
+
+  clot-leaf@2.0.0: {}

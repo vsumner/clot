@@ -1,0 +1,248 @@
+{
+  "0": {
+    "archive_bytes": 16782,
+    "cases": {
+      "17-npm": {
+        "derivations": {
+          "/nix/store/1jjq0d7crgl8snb5i75rfx3mh0gcqixg-clot-clot-leaf-2.0.0": "/nix/store/5r7gg912rlxw281cxllrpjjshgj9w2h4-clot-clot-leaf-2.0.0.drv",
+          "/nix/store/57jrzy8bbzaqrax9mmdr4yiskqxnzkxj-clot-clot-entry-03-1.0.0": "/nix/store/1hwzc05rj9zmr1hksz2xsfy0iczwrwfs-clot-clot-entry-03-1.0.0.drv",
+          "/nix/store/7gaxjs3jyp2nrlm2d3k4xfi6sxfbpsy7-clot-clot-leaf-1.0.0": "/nix/store/236avqsrywwys8di0v6dw6s5x4ic91zs-clot-clot-leaf-1.0.0.drv",
+          "/nix/store/8svhz8a2rd9kf3xa2gz9ci353i53pfax-clot-clot-entry-04-1.0.0": "/nix/store/3lq3yk3hql6x16vdkjl0gxir9dpjg781-clot-clot-entry-04-1.0.0.drv",
+          "/nix/store/9nlprz2l9byr4bjpql1y633hs80fbikx-clot-clot-entry-09-1.0.0": "/nix/store/bf05aykrgf9p8wi1xksibq072kbb2lld-clot-clot-entry-09-1.0.0.drv",
+          "/nix/store/agv1insymgf8nim04vpfzbsyyyssi1jx-clot-clot-common-1.0.0": "/nix/store/1148m6xc3s9dwkxf8iabi8vzbvdzx0j5-clot-clot-common-1.0.0.drv",
+          "/nix/store/bcfig0x1mjxda62jvilpdjdcrw6sys3j-clot-clot-entry-08-1.0.0": "/nix/store/mscd6n6xczn21n20dxp6g13hr4sm4as2-clot-clot-entry-08-1.0.0.drv",
+          "/nix/store/cdzv1gikjqx0zsyr6k7znzk1ydns6mbs-clot-clot-entry-06-1.0.0": "/nix/store/6x5wmh711rrh3r8j1hp4zzkjkzw6xxix-clot-clot-entry-06-1.0.0.drv",
+          "/nix/store/fh12l491vk4a0nwjxjr7ga3i11zc57vf-clot-npm-tree": "/nix/store/n7rbb2k6f92wgxwq96blj7rwab554rmi-clot-npm-tree.drv",
+          "/nix/store/h7f99ff462lyxp1fvflmyq0xj8x70sp3-clot-clot-a-1.0.0": "/nix/store/nw36s7mfdiw6nm1biz1krlaj5zxrz3i1-clot-clot-a-1.0.0.drv",
+          "/nix/store/iak8fk3l790k8i9rqdjljszk7hd8ipij-clot-clot-entry-00-1.0.0": "/nix/store/bmdvrgrdi0jl0lk6h782n0fxvc5fdchn-clot-clot-entry-00-1.0.0.drv",
+          "/nix/store/iwbpfqsz06vamqmixkqmh9yw5h1vnri4-clot-clot-entry-11-1.0.0": "/nix/store/lz10mjzrw9shcs6i73sb626dkx058lcr-clot-clot-entry-11-1.0.0.drv",
+          "/nix/store/kqd5m5y505m3gw1g8qdbl7vy5ban496g-clot-clot-entry-02-1.0.0": "/nix/store/k1yb0bp47rqbhsjzlpic16qz4v92h2qs-clot-clot-entry-02-1.0.0.drv",
+          "/nix/store/ng0hpxf9hl758hqyp9djzhb4vxriai5q-clot-clot-b-1.0.0": "/nix/store/qfsplpfs9nr3lm6czqqdahvkkxrdamkc-clot-clot-b-1.0.0.drv",
+          "/nix/store/pgy0q2h8k24sq9kbzbwafij6irc12qk1-clot-clot-entry-05-1.0.0": "/nix/store/1109ppr90gghvwrq73hkwj4bih8sinjk-clot-clot-entry-05-1.0.0.drv",
+          "/nix/store/vcaslw085668wdkink7axvwb7rrjyysd-clot-clot-entry-07-1.0.0": "/nix/store/5wdxmsxq52036yw27k573h3gzngzs0mh-clot-clot-entry-07-1.0.0.drv",
+          "/nix/store/w1aflcj35x1ic2iarj3n3br241niqhvj-clot-clot-entry-10-1.0.0": "/nix/store/rwmrrz5rb19lh29i26ksx6g80c2i9vvm-clot-clot-entry-10-1.0.0.drv",
+          "/nix/store/x0b4yw954kbblnz0vcizr6pibqi2g296-clot-clot-entry-01-1.0.0": "/nix/store/82r8xkfk7fdz7gw7ns2pq6qgzlf4sfya-clot-clot-entry-01-1.0.0.drv"
+        },
+        "hashes": {
+          "/nix/store/1jjq0d7crgl8snb5i75rfx3mh0gcqixg-clot-clot-leaf-2.0.0": "sha256-AxL7P1dTmHdLPQFdV+oCJyyQZM5zV+VCwbLNX5blcVo=",
+          "/nix/store/57jrzy8bbzaqrax9mmdr4yiskqxnzkxj-clot-clot-entry-03-1.0.0": "sha256-AUjRUEmIhxmM9HZCLklbCTQN1oMQu7S8tCQE5qIeTVI=",
+          "/nix/store/7gaxjs3jyp2nrlm2d3k4xfi6sxfbpsy7-clot-clot-leaf-1.0.0": "sha256-bU/eDAbJEnFn9uopsy2mgYw01XokCSuT9rl8XNg8R1g=",
+          "/nix/store/8svhz8a2rd9kf3xa2gz9ci353i53pfax-clot-clot-entry-04-1.0.0": "sha256-TtjMbJszeafAxun22S8GGhZB7Ejm9wTnQeUc+YB6I6g=",
+          "/nix/store/9nlprz2l9byr4bjpql1y633hs80fbikx-clot-clot-entry-09-1.0.0": "sha256-QBMI9JpOWAqqFfLCDZkNC/2z0uUaIhGeZ6z2Swy8o9c=",
+          "/nix/store/agv1insymgf8nim04vpfzbsyyyssi1jx-clot-clot-common-1.0.0": "sha256-DjaMPFkCCoT0l/Bm3qMLn+Y1iWk9oT3Aqh3+RE/WbVs=",
+          "/nix/store/bcfig0x1mjxda62jvilpdjdcrw6sys3j-clot-clot-entry-08-1.0.0": "sha256-4UZ6l1fOretFTj/WD3KToVTPWJVu6WxE7WubtesaiY0=",
+          "/nix/store/cdzv1gikjqx0zsyr6k7znzk1ydns6mbs-clot-clot-entry-06-1.0.0": "sha256-4B0m8XowIFtZyZmAhQuuDm/6H1GSFhQobYrw8z80jOc=",
+          "/nix/store/fh12l491vk4a0nwjxjr7ga3i11zc57vf-clot-npm-tree": "sha256-Ztjx0tLv0nT7+91WkNjZSv9c3ilhCandOlIR6RdyeV8=",
+          "/nix/store/h7f99ff462lyxp1fvflmyq0xj8x70sp3-clot-clot-a-1.0.0": "sha256-Ge8t+uYtSEHV1fpimJFEvQRV49NtUcmSss0P5nP6vpA=",
+          "/nix/store/iak8fk3l790k8i9rqdjljszk7hd8ipij-clot-clot-entry-00-1.0.0": "sha256-bEKmNI6sPLqjXWMHQ+c8tuH7SK0Oo1quJrgpcnF0Qy0=",
+          "/nix/store/iwbpfqsz06vamqmixkqmh9yw5h1vnri4-clot-clot-entry-11-1.0.0": "sha256-xTebp0t8cTWFEZ8a+sgztoW+O5LcqHW/h09CdklIwe0=",
+          "/nix/store/kqd5m5y505m3gw1g8qdbl7vy5ban496g-clot-clot-entry-02-1.0.0": "sha256-tDsgv3wHy1Ce+OY6rvYHhz8U5CpVzUsLCi2t5jBQcDo=",
+          "/nix/store/ng0hpxf9hl758hqyp9djzhb4vxriai5q-clot-clot-b-1.0.0": "sha256-u9sIoSS6hgldAE5C5X2L+GHCkWNI64eoPmakSvkLubI=",
+          "/nix/store/pgy0q2h8k24sq9kbzbwafij6irc12qk1-clot-clot-entry-05-1.0.0": "sha256-6Yer6i0RsHN+8hpYgH5iuiG414F/0R6ZB7/3p9WEPpw=",
+          "/nix/store/vcaslw085668wdkink7axvwb7rrjyysd-clot-clot-entry-07-1.0.0": "sha256-0I3uEQbsmQ93GanP5x3cWSXkjTtXkHcYxuk+zQNuqLA=",
+          "/nix/store/w1aflcj35x1ic2iarj3n3br241niqhvj-clot-clot-entry-10-1.0.0": "sha256-cizIth3n8DRSqubeH+SOk0CBWkw++HymQraqtIea3qE=",
+          "/nix/store/x0b4yw954kbblnz0vcizr6pibqi2g296-clot-clot-entry-01-1.0.0": "sha256-K0ENXCnSZyejKJEdGfWYJNUg15NzFpl+gNXS7pzOfsc="
+        },
+        "proof": "8b1c1fe0e1c8911727a14dbb4a2447c2de17ceb1da04bb7eb43a0539c49cd474",
+        "root": "/nix/store/fh12l491vk4a0nwjxjr7ga3i11zc57vf-clot-npm-tree"
+      }
+    },
+    "cli": "/nix/store/62kbaw7hw4bqj21xy8vhh71iszwnamsy-clot/bin/clot",
+    "client": "nix (Nix) 2.36.0",
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "plan": "28dbf63635b865e0ce8984259eb18e220332801a2e31a461eafdad969c4b45f7",
+    "revision": "583cdcac6435055836c6e2ac0ab07cbc0d16a713",
+    "seed": {
+      "builds": 0,
+      "ms": 338.911,
+      "rss_bytes": 33652736
+    },
+    "tar_sha256": {
+      "clot-a-1.0.0.tgz": "c48c9e0370ee82c65638bde3ddaaeaeb09889df7c17b073ce0378307998a3c97",
+      "clot-b-1.0.0.tgz": "98a314607db87f10b26704b0c68a24344417d763a3d71199b30c24b56c760bcb",
+      "clot-common-1.0.0.tgz": "f35885df9e4ac6c1ec3371d5453551a61d82c307146a108e430e4ce0847653c4",
+      "clot-entry-00-1.0.0.tgz": "d410e476d2169274c4b381ecc6ccb8e53b335d4eaadcbfff729d477fdf748040",
+      "clot-entry-01-1.0.0.tgz": "6c17a04bb976ba91b8e27a72dabf491de731d996c4da47d77f0846b0bf9c3120",
+      "clot-entry-02-1.0.0.tgz": "a2bbc039c3267d74ec3d62118cebc162a8fd38ce1f6dca88c42d915b4774781d",
+      "clot-entry-03-1.0.0.tgz": "71a1e45b8fc98587676f11b3c7503b11d22b20e39d18ed9d18cb7fad636b1dae",
+      "clot-entry-04-1.0.0.tgz": "d88e60941b8a555f4fad75b39b989d6b5527d9949d11716416cebee49447328f",
+      "clot-entry-05-1.0.0.tgz": "e072a4eb67c43101dc445c81554c8a1f2e9bbbd298eb27c4ddbf82efc73c5b43",
+      "clot-entry-06-1.0.0.tgz": "e797bde9ff349b29aba975e98d60d4e5a80f0f1958611bd434a6df0cbe0b1040",
+      "clot-entry-07-1.0.0.tgz": "363ea478ed9dec7b120dd00b312bb735a8f52891225255ad1b47e60612d5589e",
+      "clot-entry-08-1.0.0.tgz": "53060caf77f22128a7592bd0bcf5516cdd4e4069c31468cb680a9a0a946025f5",
+      "clot-entry-09-1.0.0.tgz": "3884d5e8ffd07b5fd07dd33ff41557cfb6e067324f1ab58ea8dc2b741b5ac80a",
+      "clot-entry-10-1.0.0.tgz": "f7f06f2e84413ca97d08c84b30f9e8442f86e179eefae26b2373f8c29135f32f",
+      "clot-entry-11-1.0.0.tgz": "5b590a10d2532003d805ca6e249ba6b13b76684f427c852a98182b9116b8028c",
+      "clot-leaf-1.0.0.tgz": "c9ef42b93dfd93f9cf66c0498b544575ee1684eabd64bb32e6b75a993b304ec8",
+      "clot-leaf-2.0.0.tgz": "5d8cf7c8c979e385c15722a0f41168df98cb4b07d02b6b0e6d38921b028d6015"
+    }
+  },
+  "3": {
+    "archive_bytes": 3177349,
+    "cases": {
+      "17-npm": {
+        "derivations": {
+          "/nix/store/1jjq0d7crgl8snb5i75rfx3mh0gcqixg-clot-clot-leaf-2.0.0": "/nix/store/5r7gg912rlxw281cxllrpjjshgj9w2h4-clot-clot-leaf-2.0.0.drv",
+          "/nix/store/57jrzy8bbzaqrax9mmdr4yiskqxnzkxj-clot-clot-entry-03-1.0.0": "/nix/store/1hwzc05rj9zmr1hksz2xsfy0iczwrwfs-clot-clot-entry-03-1.0.0.drv",
+          "/nix/store/7gaxjs3jyp2nrlm2d3k4xfi6sxfbpsy7-clot-clot-leaf-1.0.0": "/nix/store/236avqsrywwys8di0v6dw6s5x4ic91zs-clot-clot-leaf-1.0.0.drv",
+          "/nix/store/8svhz8a2rd9kf3xa2gz9ci353i53pfax-clot-clot-entry-04-1.0.0": "/nix/store/3lq3yk3hql6x16vdkjl0gxir9dpjg781-clot-clot-entry-04-1.0.0.drv",
+          "/nix/store/9nlprz2l9byr4bjpql1y633hs80fbikx-clot-clot-entry-09-1.0.0": "/nix/store/bf05aykrgf9p8wi1xksibq072kbb2lld-clot-clot-entry-09-1.0.0.drv",
+          "/nix/store/ab7n2iirvp3h8zzaa3wb8808y1jprm0f-clot-clot-entry-02-1.0.0": "/nix/store/xsy9b0qv24vpy7jyx281bxxwza9s1z37-clot-clot-entry-02-1.0.0.drv",
+          "/nix/store/agv1insymgf8nim04vpfzbsyyyssi1jx-clot-clot-common-1.0.0": "/nix/store/1148m6xc3s9dwkxf8iabi8vzbvdzx0j5-clot-clot-common-1.0.0.drv",
+          "/nix/store/bcfig0x1mjxda62jvilpdjdcrw6sys3j-clot-clot-entry-08-1.0.0": "/nix/store/mscd6n6xczn21n20dxp6g13hr4sm4as2-clot-clot-entry-08-1.0.0.drv",
+          "/nix/store/cdzv1gikjqx0zsyr6k7znzk1ydns6mbs-clot-clot-entry-06-1.0.0": "/nix/store/6x5wmh711rrh3r8j1hp4zzkjkzw6xxix-clot-clot-entry-06-1.0.0.drv",
+          "/nix/store/d1knqgp7r9xjjv5hpjvpa2k6v9wmasb7-clot-clot-entry-01-1.0.0": "/nix/store/gi6ds8yknvcapj7l3s3hafkmdgq8hiww-clot-clot-entry-01-1.0.0.drv",
+          "/nix/store/h7f99ff462lyxp1fvflmyq0xj8x70sp3-clot-clot-a-1.0.0": "/nix/store/nw36s7mfdiw6nm1biz1krlaj5zxrz3i1-clot-clot-a-1.0.0.drv",
+          "/nix/store/iwbpfqsz06vamqmixkqmh9yw5h1vnri4-clot-clot-entry-11-1.0.0": "/nix/store/lz10mjzrw9shcs6i73sb626dkx058lcr-clot-clot-entry-11-1.0.0.drv",
+          "/nix/store/ls1rrdi7wdcnmy1y52p3khrq0r2b19ca-clot-clot-entry-00-1.0.0": "/nix/store/7zgd3hs9rxkn3rr9jc0q24x5qcf3i5i4-clot-clot-entry-00-1.0.0.drv",
+          "/nix/store/ng0hpxf9hl758hqyp9djzhb4vxriai5q-clot-clot-b-1.0.0": "/nix/store/qfsplpfs9nr3lm6czqqdahvkkxrdamkc-clot-clot-b-1.0.0.drv",
+          "/nix/store/pgy0q2h8k24sq9kbzbwafij6irc12qk1-clot-clot-entry-05-1.0.0": "/nix/store/1109ppr90gghvwrq73hkwj4bih8sinjk-clot-clot-entry-05-1.0.0.drv",
+          "/nix/store/ss5g8lgdy56qjk57fwabgmyccbczv18f-clot-npm-tree": "/nix/store/dbcwrqchprmw9yichvl2mxp6j3g2wmfr-clot-npm-tree.drv",
+          "/nix/store/vcaslw085668wdkink7axvwb7rrjyysd-clot-clot-entry-07-1.0.0": "/nix/store/5wdxmsxq52036yw27k573h3gzngzs0mh-clot-clot-entry-07-1.0.0.drv",
+          "/nix/store/w1aflcj35x1ic2iarj3n3br241niqhvj-clot-clot-entry-10-1.0.0": "/nix/store/rwmrrz5rb19lh29i26ksx6g80c2i9vvm-clot-clot-entry-10-1.0.0.drv"
+        },
+        "hashes": {
+          "/nix/store/1jjq0d7crgl8snb5i75rfx3mh0gcqixg-clot-clot-leaf-2.0.0": "sha256-AxL7P1dTmHdLPQFdV+oCJyyQZM5zV+VCwbLNX5blcVo=",
+          "/nix/store/57jrzy8bbzaqrax9mmdr4yiskqxnzkxj-clot-clot-entry-03-1.0.0": "sha256-AUjRUEmIhxmM9HZCLklbCTQN1oMQu7S8tCQE5qIeTVI=",
+          "/nix/store/7gaxjs3jyp2nrlm2d3k4xfi6sxfbpsy7-clot-clot-leaf-1.0.0": "sha256-bU/eDAbJEnFn9uopsy2mgYw01XokCSuT9rl8XNg8R1g=",
+          "/nix/store/8svhz8a2rd9kf3xa2gz9ci353i53pfax-clot-clot-entry-04-1.0.0": "sha256-TtjMbJszeafAxun22S8GGhZB7Ejm9wTnQeUc+YB6I6g=",
+          "/nix/store/9nlprz2l9byr4bjpql1y633hs80fbikx-clot-clot-entry-09-1.0.0": "sha256-QBMI9JpOWAqqFfLCDZkNC/2z0uUaIhGeZ6z2Swy8o9c=",
+          "/nix/store/ab7n2iirvp3h8zzaa3wb8808y1jprm0f-clot-clot-entry-02-1.0.0": "sha256-tDsgv3wHy1Ce+OY6rvYHhz8U5CpVzUsLCi2t5jBQcDo=",
+          "/nix/store/agv1insymgf8nim04vpfzbsyyyssi1jx-clot-clot-common-1.0.0": "sha256-DjaMPFkCCoT0l/Bm3qMLn+Y1iWk9oT3Aqh3+RE/WbVs=",
+          "/nix/store/bcfig0x1mjxda62jvilpdjdcrw6sys3j-clot-clot-entry-08-1.0.0": "sha256-4UZ6l1fOretFTj/WD3KToVTPWJVu6WxE7WubtesaiY0=",
+          "/nix/store/cdzv1gikjqx0zsyr6k7znzk1ydns6mbs-clot-clot-entry-06-1.0.0": "sha256-4B0m8XowIFtZyZmAhQuuDm/6H1GSFhQobYrw8z80jOc=",
+          "/nix/store/d1knqgp7r9xjjv5hpjvpa2k6v9wmasb7-clot-clot-entry-01-1.0.0": "sha256-K0ENXCnSZyejKJEdGfWYJNUg15NzFpl+gNXS7pzOfsc=",
+          "/nix/store/h7f99ff462lyxp1fvflmyq0xj8x70sp3-clot-clot-a-1.0.0": "sha256-Ge8t+uYtSEHV1fpimJFEvQRV49NtUcmSss0P5nP6vpA=",
+          "/nix/store/iwbpfqsz06vamqmixkqmh9yw5h1vnri4-clot-clot-entry-11-1.0.0": "sha256-xTebp0t8cTWFEZ8a+sgztoW+O5LcqHW/h09CdklIwe0=",
+          "/nix/store/ls1rrdi7wdcnmy1y52p3khrq0r2b19ca-clot-clot-entry-00-1.0.0": "sha256-bEKmNI6sPLqjXWMHQ+c8tuH7SK0Oo1quJrgpcnF0Qy0=",
+          "/nix/store/ng0hpxf9hl758hqyp9djzhb4vxriai5q-clot-clot-b-1.0.0": "sha256-u9sIoSS6hgldAE5C5X2L+GHCkWNI64eoPmakSvkLubI=",
+          "/nix/store/pgy0q2h8k24sq9kbzbwafij6irc12qk1-clot-clot-entry-05-1.0.0": "sha256-6Yer6i0RsHN+8hpYgH5iuiG414F/0R6ZB7/3p9WEPpw=",
+          "/nix/store/ss5g8lgdy56qjk57fwabgmyccbczv18f-clot-npm-tree": "sha256-zTupSalKnDeu52O9CwZb4Gl1tpeYogNuZBsfvMf37JI=",
+          "/nix/store/vcaslw085668wdkink7axvwb7rrjyysd-clot-clot-entry-07-1.0.0": "sha256-0I3uEQbsmQ93GanP5x3cWSXkjTtXkHcYxuk+zQNuqLA=",
+          "/nix/store/w1aflcj35x1ic2iarj3n3br241niqhvj-clot-clot-entry-10-1.0.0": "sha256-cizIth3n8DRSqubeH+SOk0CBWkw++HymQraqtIea3qE="
+        },
+        "proof": "f25fdaed3d4bc315bbdb2af5b2ceeb6f7dbc4ac0f8eb13de5c92fd13cae80b39",
+        "root": "/nix/store/ss5g8lgdy56qjk57fwabgmyccbczv18f-clot-npm-tree"
+      }
+    },
+    "cli": "/nix/store/62kbaw7hw4bqj21xy8vhh71iszwnamsy-clot/bin/clot",
+    "client": "nix (Nix) 2.36.0",
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "plan": "4cb5a7ab0ca0b5c91ae63d4c8e3323c66f896bc1bc2c66bb24b537dd726a4f51",
+    "revision": "583cdcac6435055836c6e2ac0ab07cbc0d16a713",
+    "seed": {
+      "builds": 0,
+      "ms": 453.414,
+      "rss_bytes": 36683776
+    },
+    "tar_sha256": {
+      "clot-a-1.0.0.tgz": "c48c9e0370ee82c65638bde3ddaaeaeb09889df7c17b073ce0378307998a3c97",
+      "clot-b-1.0.0.tgz": "98a314607db87f10b26704b0c68a24344417d763a3d71199b30c24b56c760bcb",
+      "clot-common-1.0.0.tgz": "f35885df9e4ac6c1ec3371d5453551a61d82c307146a108e430e4ce0847653c4",
+      "clot-entry-00-1.0.0.tgz": "d410e476d2169274c4b381ecc6ccb8e53b335d4eaadcbfff729d477fdf748040",
+      "clot-entry-01-1.0.0.tgz": "6c17a04bb976ba91b8e27a72dabf491de731d996c4da47d77f0846b0bf9c3120",
+      "clot-entry-02-1.0.0.tgz": "a2bbc039c3267d74ec3d62118cebc162a8fd38ce1f6dca88c42d915b4774781d",
+      "clot-entry-03-1.0.0.tgz": "71a1e45b8fc98587676f11b3c7503b11d22b20e39d18ed9d18cb7fad636b1dae",
+      "clot-entry-04-1.0.0.tgz": "d88e60941b8a555f4fad75b39b989d6b5527d9949d11716416cebee49447328f",
+      "clot-entry-05-1.0.0.tgz": "e072a4eb67c43101dc445c81554c8a1f2e9bbbd298eb27c4ddbf82efc73c5b43",
+      "clot-entry-06-1.0.0.tgz": "e797bde9ff349b29aba975e98d60d4e5a80f0f1958611bd434a6df0cbe0b1040",
+      "clot-entry-07-1.0.0.tgz": "363ea478ed9dec7b120dd00b312bb735a8f52891225255ad1b47e60612d5589e",
+      "clot-entry-08-1.0.0.tgz": "53060caf77f22128a7592bd0bcf5516cdd4e4069c31468cb680a9a0a946025f5",
+      "clot-entry-09-1.0.0.tgz": "3884d5e8ffd07b5fd07dd33ff41557cfb6e067324f1ab58ea8dc2b741b5ac80a",
+      "clot-entry-10-1.0.0.tgz": "f7f06f2e84413ca97d08c84b30f9e8442f86e179eefae26b2373f8c29135f32f",
+      "clot-entry-11-1.0.0.tgz": "5b590a10d2532003d805ca6e249ba6b13b76684f427c852a98182b9116b8028c",
+      "clot-leaf-1.0.0.tgz": "c9ef42b93dfd93f9cf66c0498b544575ee1684eabd64bb32e6b75a993b304ec8",
+      "clot-leaf-2.0.0.tgz": "5d8cf7c8c979e385c15722a0f41168df98cb4b07d02b6b0e6d38921b028d6015"
+    }
+  },
+  "12": {
+    "archive_bytes": 12659047,
+    "cases": {
+      "17-npm": {
+        "derivations": {
+          "/nix/store/1jjq0d7crgl8snb5i75rfx3mh0gcqixg-clot-clot-leaf-2.0.0": "/nix/store/5r7gg912rlxw281cxllrpjjshgj9w2h4-clot-clot-leaf-2.0.0.drv",
+          "/nix/store/7gaxjs3jyp2nrlm2d3k4xfi6sxfbpsy7-clot-clot-leaf-1.0.0": "/nix/store/236avqsrywwys8di0v6dw6s5x4ic91zs-clot-clot-leaf-1.0.0.drv",
+          "/nix/store/7in61mnlj67n0m9j2y8pcrpjg9kzgf13-clot-clot-entry-03-1.0.0": "/nix/store/bw88zapbbsbhi5zg29f338nm8yc1rz8f-clot-clot-entry-03-1.0.0.drv",
+          "/nix/store/88lq9rrzn1knns88bgfkv798zfgysd0f-clot-npm-tree": "/nix/store/4xbin9j8kgqr73mj8nzj7crhnifqjhgq-clot-npm-tree.drv",
+          "/nix/store/ab7g9526sk82qzvmqllz2zm4h3dk220r-clot-clot-entry-09-1.0.0": "/nix/store/2ivgxa7gjl4qgfvk0xza8pa74jxl7i5x-clot-clot-entry-09-1.0.0.drv",
+          "/nix/store/ab7n2iirvp3h8zzaa3wb8808y1jprm0f-clot-clot-entry-02-1.0.0": "/nix/store/xsy9b0qv24vpy7jyx281bxxwza9s1z37-clot-clot-entry-02-1.0.0.drv",
+          "/nix/store/agv1insymgf8nim04vpfzbsyyyssi1jx-clot-clot-common-1.0.0": "/nix/store/1148m6xc3s9dwkxf8iabi8vzbvdzx0j5-clot-clot-common-1.0.0.drv",
+          "/nix/store/c7k1hm00jr0mk7vin1ps4gbdc3s9f0k5-clot-clot-entry-04-1.0.0": "/nix/store/yk4ckgk5jqli9ah0is845vqa7ki8i71d-clot-clot-entry-04-1.0.0.drv",
+          "/nix/store/d1knqgp7r9xjjv5hpjvpa2k6v9wmasb7-clot-clot-entry-01-1.0.0": "/nix/store/gi6ds8yknvcapj7l3s3hafkmdgq8hiww-clot-clot-entry-01-1.0.0.drv",
+          "/nix/store/f9dnx6ygfkj42d7ilsdpa9qvp34dcjy5-clot-clot-entry-10-1.0.0": "/nix/store/q0l15nycapn5951h7sb8damig46kbvpn-clot-clot-entry-10-1.0.0.drv",
+          "/nix/store/h7f99ff462lyxp1fvflmyq0xj8x70sp3-clot-clot-a-1.0.0": "/nix/store/nw36s7mfdiw6nm1biz1krlaj5zxrz3i1-clot-clot-a-1.0.0.drv",
+          "/nix/store/hp4vsq40z7i3pc3ihy988zmnpl9il9hk-clot-clot-entry-07-1.0.0": "/nix/store/xh0ink6i3jycf6g0wq2n7mfgy0010l4v-clot-clot-entry-07-1.0.0.drv",
+          "/nix/store/iay7l994qvhyzkkvd0p54carz59q8rrn-clot-clot-entry-08-1.0.0": "/nix/store/b1f8k4hv9r2j8ks6mmf2nx5snragdzcl-clot-clot-entry-08-1.0.0.drv",
+          "/nix/store/iym8cp1sncgn8ac1mfx41743x54fl6kp-clot-clot-entry-05-1.0.0": "/nix/store/57frb77fy4x9r8l365xqavhvpbp5zjhj-clot-clot-entry-05-1.0.0.drv",
+          "/nix/store/ls1rrdi7wdcnmy1y52p3khrq0r2b19ca-clot-clot-entry-00-1.0.0": "/nix/store/7zgd3hs9rxkn3rr9jc0q24x5qcf3i5i4-clot-clot-entry-00-1.0.0.drv",
+          "/nix/store/ng0hpxf9hl758hqyp9djzhb4vxriai5q-clot-clot-b-1.0.0": "/nix/store/qfsplpfs9nr3lm6czqqdahvkkxrdamkc-clot-clot-b-1.0.0.drv",
+          "/nix/store/q06i6a3wxzwlbdi3f90nw9gvixw8c5rv-clot-clot-entry-11-1.0.0": "/nix/store/bqqs88w6r440sf6rdv8hpg8hv4i0cf1f-clot-clot-entry-11-1.0.0.drv",
+          "/nix/store/rfrkqhl264p4nwfazj5i0cz22885iii8-clot-clot-entry-06-1.0.0": "/nix/store/wzy9gm6pcgwzn1g1xzhwrq17ygs5yy00-clot-clot-entry-06-1.0.0.drv"
+        },
+        "hashes": {
+          "/nix/store/1jjq0d7crgl8snb5i75rfx3mh0gcqixg-clot-clot-leaf-2.0.0": "sha256-AxL7P1dTmHdLPQFdV+oCJyyQZM5zV+VCwbLNX5blcVo=",
+          "/nix/store/7gaxjs3jyp2nrlm2d3k4xfi6sxfbpsy7-clot-clot-leaf-1.0.0": "sha256-bU/eDAbJEnFn9uopsy2mgYw01XokCSuT9rl8XNg8R1g=",
+          "/nix/store/7in61mnlj67n0m9j2y8pcrpjg9kzgf13-clot-clot-entry-03-1.0.0": "sha256-AUjRUEmIhxmM9HZCLklbCTQN1oMQu7S8tCQE5qIeTVI=",
+          "/nix/store/88lq9rrzn1knns88bgfkv798zfgysd0f-clot-npm-tree": "sha256-Shih7OzGxEvcBIqihqBQZ/nXWc4zGFbaGyA14Tscn40=",
+          "/nix/store/ab7g9526sk82qzvmqllz2zm4h3dk220r-clot-clot-entry-09-1.0.0": "sha256-QBMI9JpOWAqqFfLCDZkNC/2z0uUaIhGeZ6z2Swy8o9c=",
+          "/nix/store/ab7n2iirvp3h8zzaa3wb8808y1jprm0f-clot-clot-entry-02-1.0.0": "sha256-tDsgv3wHy1Ce+OY6rvYHhz8U5CpVzUsLCi2t5jBQcDo=",
+          "/nix/store/agv1insymgf8nim04vpfzbsyyyssi1jx-clot-clot-common-1.0.0": "sha256-DjaMPFkCCoT0l/Bm3qMLn+Y1iWk9oT3Aqh3+RE/WbVs=",
+          "/nix/store/c7k1hm00jr0mk7vin1ps4gbdc3s9f0k5-clot-clot-entry-04-1.0.0": "sha256-TtjMbJszeafAxun22S8GGhZB7Ejm9wTnQeUc+YB6I6g=",
+          "/nix/store/d1knqgp7r9xjjv5hpjvpa2k6v9wmasb7-clot-clot-entry-01-1.0.0": "sha256-K0ENXCnSZyejKJEdGfWYJNUg15NzFpl+gNXS7pzOfsc=",
+          "/nix/store/f9dnx6ygfkj42d7ilsdpa9qvp34dcjy5-clot-clot-entry-10-1.0.0": "sha256-cizIth3n8DRSqubeH+SOk0CBWkw++HymQraqtIea3qE=",
+          "/nix/store/h7f99ff462lyxp1fvflmyq0xj8x70sp3-clot-clot-a-1.0.0": "sha256-Ge8t+uYtSEHV1fpimJFEvQRV49NtUcmSss0P5nP6vpA=",
+          "/nix/store/hp4vsq40z7i3pc3ihy988zmnpl9il9hk-clot-clot-entry-07-1.0.0": "sha256-0I3uEQbsmQ93GanP5x3cWSXkjTtXkHcYxuk+zQNuqLA=",
+          "/nix/store/iay7l994qvhyzkkvd0p54carz59q8rrn-clot-clot-entry-08-1.0.0": "sha256-4UZ6l1fOretFTj/WD3KToVTPWJVu6WxE7WubtesaiY0=",
+          "/nix/store/iym8cp1sncgn8ac1mfx41743x54fl6kp-clot-clot-entry-05-1.0.0": "sha256-6Yer6i0RsHN+8hpYgH5iuiG414F/0R6ZB7/3p9WEPpw=",
+          "/nix/store/ls1rrdi7wdcnmy1y52p3khrq0r2b19ca-clot-clot-entry-00-1.0.0": "sha256-bEKmNI6sPLqjXWMHQ+c8tuH7SK0Oo1quJrgpcnF0Qy0=",
+          "/nix/store/ng0hpxf9hl758hqyp9djzhb4vxriai5q-clot-clot-b-1.0.0": "sha256-u9sIoSS6hgldAE5C5X2L+GHCkWNI64eoPmakSvkLubI=",
+          "/nix/store/q06i6a3wxzwlbdi3f90nw9gvixw8c5rv-clot-clot-entry-11-1.0.0": "sha256-xTebp0t8cTWFEZ8a+sgztoW+O5LcqHW/h09CdklIwe0=",
+          "/nix/store/rfrkqhl264p4nwfazj5i0cz22885iii8-clot-clot-entry-06-1.0.0": "sha256-4B0m8XowIFtZyZmAhQuuDm/6H1GSFhQobYrw8z80jOc="
+        },
+        "proof": "f7d91447639f9c4ed4283254f98a3c4d5ff2082639af7b04a6a47f1b652dabd8",
+        "root": "/nix/store/88lq9rrzn1knns88bgfkv798zfgysd0f-clot-npm-tree"
+      }
+    },
+    "cli": "/nix/store/62kbaw7hw4bqj21xy8vhh71iszwnamsy-clot/bin/clot",
+    "client": "nix (Nix) 2.36.0",
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "plan": "533dc835795cf5f5dca6de7830263210184ea90d2a2decbf6967c7c0b681d5d5",
+    "revision": "583cdcac6435055836c6e2ac0ab07cbc0d16a713",
+    "seed": {
+      "builds": 0,
+      "ms": 642.451,
+      "rss_bytes": 35717120
+    },
+    "tar_sha256": {
+      "clot-a-1.0.0.tgz": "c48c9e0370ee82c65638bde3ddaaeaeb09889df7c17b073ce0378307998a3c97",
+      "clot-b-1.0.0.tgz": "98a314607db87f10b26704b0c68a24344417d763a3d71199b30c24b56c760bcb",
+      "clot-common-1.0.0.tgz": "f35885df9e4ac6c1ec3371d5453551a61d82c307146a108e430e4ce0847653c4",
+      "clot-entry-00-1.0.0.tgz": "d410e476d2169274c4b381ecc6ccb8e53b335d4eaadcbfff729d477fdf748040",
+      "clot-entry-01-1.0.0.tgz": "6c17a04bb976ba91b8e27a72dabf491de731d996c4da47d77f0846b0bf9c3120",
+      "clot-entry-02-1.0.0.tgz": "a2bbc039c3267d74ec3d62118cebc162a8fd38ce1f6dca88c42d915b4774781d",
+      "clot-entry-03-1.0.0.tgz": "71a1e45b8fc98587676f11b3c7503b11d22b20e39d18ed9d18cb7fad636b1dae",
+      "clot-entry-04-1.0.0.tgz": "d88e60941b8a555f4fad75b39b989d6b5527d9949d11716416cebee49447328f",
+      "clot-entry-05-1.0.0.tgz": "e072a4eb67c43101dc445c81554c8a1f2e9bbbd298eb27c4ddbf82efc73c5b43",
+      "clot-entry-06-1.0.0.tgz": "e797bde9ff349b29aba975e98d60d4e5a80f0f1958611bd434a6df0cbe0b1040",
+      "clot-entry-07-1.0.0.tgz": "363ea478ed9dec7b120dd00b312bb735a8f52891225255ad1b47e60612d5589e",
+      "clot-entry-08-1.0.0.tgz": "53060caf77f22128a7592bd0bcf5516cdd4e4069c31468cb680a9a0a946025f5",
+      "clot-entry-09-1.0.0.tgz": "3884d5e8ffd07b5fd07dd33ff41557cfb6e067324f1ab58ea8dc2b741b5ac80a",
+      "clot-entry-10-1.0.0.tgz": "f7f06f2e84413ca97d08c84b30f9e8442f86e179eefae26b2373f8c29135f32f",
+      "clot-entry-11-1.0.0.tgz": "5b590a10d2532003d805ca6e249ba6b13b76684f427c852a98182b9116b8028c",
+      "clot-leaf-1.0.0.tgz": "c9ef42b93dfd93f9cf66c0498b544575ee1684eabd64bb32e6b75a993b304ec8",
+      "clot-leaf-2.0.0.tgz": "5d8cf7c8c979e385c15722a0f41168df98cb4b07d02b6b0e6d38921b028d6015"
+    }
+  }
+}

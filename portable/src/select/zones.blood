@@ -1,0 +1,339 @@
+namespace clotselect
+
+@derive(std.Json, Eq)
+priv struct Observation {
+    key: str
+    present: bool
+    digest: str
+}
+
+@derive(std.Json, Eq)
+priv struct Edge {
+    owner: str
+    name: str
+    target: str
+}
+
+@derive(std.Json, Eq)
+priv struct Binding {
+    edge: Edge
+    declaration: str
+}
+
+@derive(std.Json, Eq)
+priv struct PeerRequest {
+    reader: str
+    name: str
+    spec: str
+}
+
+@derive(std.Json, Eq)
+priv struct BoundPeer {
+    name: str
+    spec: str
+    version: str
+    integrity: str
+}
+
+@derive(std.Json, Eq)
+priv struct Leaf {
+    name: str
+    version: str
+    integrity: str
+    optional: bool
+    os: Vec<str>
+    cpu: Vec<str>
+    @std.Json(omit_empty: true) peers: Vec<BoundPeer> = []
+}
+
+@derive(std.Json, Eq)
+priv struct Registry {
+    adapter: str
+    manifest: str
+    upstream: str
+    config: str
+}
+
+@derive(std.Json, Eq)
+priv struct Member {
+    id: str
+    name: str
+    declaration: str
+    bindings: Vec<Binding>
+    leaves: Vec<Leaf>
+    @std.Json(omit_empty: true) requests: Vec<PeerRequest> = []
+    @std.Json(omit_empty: true) registry: Vec<Registry> = []
+}
+
+@derive(std.Json)
+priv struct Request {
+    system: str
+    entry: str
+    members: Vec<Member>
+    wiring: Vec<Edge>
+    observations: Vec<Observation>
+    @std.Json(omit_empty: true) workspace: Vec<WorkspaceInput> = []
+    @std.Json(omit_empty: true) solution: Vec<SolutionInput> = []
+}
+
+@derive(std.Json, Eq)
+priv struct Zone {
+    id: str
+    name: str
+    manifest: str
+    source: str
+    imports: Vec<Edge>
+    packages: Plan
+    policy: str = ""
+    @std.Json(omit_empty: true) origin: str = ""
+}
+
+@derive(std.Json, Eq)
+priv struct Product {
+    version: u64 = 2
+    system: str
+    entry: str
+    zones: Vec<Zone>
+    @std.Json(omit_empty: true) workspace: Vec<WorkspaceGraph> = []
+    @std.Json(omit_empty: true) solution: Vec<SolutionGraph> = []
+}
+
+@derive(std.Json)
+priv struct Answer {
+    product: Product
+    evidence: Vec<Observation>
+}
+
+@derive(Copy)
+priv enum Facet { Manifest, Lock, Pnpm, Bun, Source, Main, Policy, Composition, Companion }
+
+priv fn observation_key(id: str, kind: Facet) -> str {
+    match kind {
+        .Manifest => "$id/package.json",
+        .Lock => "$id/package-lock.json",
+        .Pnpm => "$id/pnpm-lock.yaml",
+        .Bun => "$id/bun.lock",
+        .Source => "$id/index.js",
+        .Main => "$id/app.js",
+        .Policy => "$id/@policy",
+        .Composition => "clot.zones.json",
+        .Companion => "$id/clot.lock"
+    }
+}
+
+priv fn hash_text(value: str) -> bool {
+    if value.len() != 64 { return false }
+    for i in 0..value.len() {
+        let b = value.byte(i)
+        if !(b >= '0' && b <= '9') && !(b >= 'a' && b <= 'f') { return false }
+    }
+    true
+}
+
+priv fn read(request: Request, id: str, kind: Facet, mut seen: Vec<Observation>) -> str fails { Invalid } {
+    observe(request, observation_key(id, kind), kind is .Composition || kind is .Companion, mut seen)?
+}
+
+priv fn observe(request: Request, key: str, optional: bool, mut seen: Vec<Observation>) -> str fails { Invalid } {
+    for row in request.observations {
+        if row.key != key { continue }
+        if row.present {
+            require(hash_text(row.digest), "invalid observation for $key")?
+        } else {
+            require(optional && row.digest.is_empty(), "absent required input $key")?
+        }
+        seen.push(row.clone())
+        return row.digest.clone()
+    }
+    fail Invalid { reason: "unobserved input $key" }
+}
+
+priv fn member(request: Request, id: str) -> Member fails { Invalid } {
+    for item in request.members {
+        if item.id == id { return item.clone() }
+    }
+    fail Invalid { reason: "missing producer '$id'" }
+}
+
+priv fn direct(leaves: Vec<Leaf>, name: str) -> u64 fails { Invalid } {
+    for i in 0..leaves.len() {
+        let leaf = leaves[i]
+        if leaf.name == name {
+            require(!leaf.optional && leaf.os.is_empty() && leaf.cpu.is_empty(),
+                    "peer requires unconditional direct packages")?
+            return i
+        }
+    }
+    fail Invalid { reason: "missing direct peer package $name" }
+}
+
+priv fn bind(requests: Vec<PeerRequest>, mut leaves: Vec<Leaf>) fails { Invalid } {
+    for request in requests {
+        let reader = direct(leaves, request.reader)?
+        require(leaves[reader].peers.is_empty(), "multiple peer declarations")?
+        for other in requests {
+            require(request.name != other.reader, "chained or cyclic peer binding")?
+        }
+        let provider = leaves[direct(leaves, request.name)?].clone()
+        let parts = provider.version.split(".")
+        require(parts.len() == 3, "expected a numeric provider version")?
+        let major = parts[0]
+        require(request.spec == provider.version || (major != "0" && request.spec == "^${major}.0.0"),
+                "unsupported or incompatible peer range")?
+        leaves[reader].peers.push(BoundPeer {
+            name: provider.name.clone()
+            spec: request.spec.clone()
+            version: provider.version.clone()
+            integrity: provider.integrity.clone()
+        })
+    }
+}
+
+priv fn local_packages(m: Member, system: str) -> Plan fails { Invalid } {
+    let target = platform(system)?
+    let chosen: Vec<Leaf> = []
+    let alternatives = false
+    let matches: u64 = 0
+    let names: Vec<str> = []
+    let identities: Vec<str> = []
+    for leaf in m.leaves {
+        require(!names.contains(leaf.name) && leaf.peers.is_empty(), "ambiguous or prebound package")?
+        names.push(leaf.name.clone())
+        require(!identities.contains(leaf.integrity), "conflicting archive metadata")?
+        identities.push(leaf.integrity.clone())
+        require(leaf.os.len() <= 1 && leaf.cpu.len() <= 1, "only singleton selectors supported")?
+        if leaf.optional { alternatives = true }
+        let valid = allows(leaf.os, target.os) && allows(leaf.cpu, target.cpu)
+        require(valid || leaf.optional, "incompatible required leaf")?
+        if !valid { continue }
+        if leaf.optional { matches += 1 }
+        chosen.push(leaf.clone())
+    }
+    require(!alternatives || matches == 1, "expected one compatible optional variant")?
+    bind(m.requests, mut chosen)?
+    chosen.sort_by { a, b => a.name.cmp(b.name) }
+    let archives: Vec<clotplan.Archive> = []
+    let instances: Vec<Instance> = []
+    let layout: Vec<str> = []
+    for leaf in chosen {
+        let id = "node_modules/${leaf.name}"
+        let links: Vec<str> = []
+        for peer in leaf.peers { links.push("node_modules/${peer.name}") }
+        archives.push(clotplan.Archive { name: leaf.name.clone(), version: leaf.version.clone(), integrity: leaf.integrity.clone() })
+        layout.push(id.clone())
+        instances.push(Instance {
+            id, archive: leaf.integrity.clone(), dependencies: [], optionalDependencies: []
+            os: leaf.os.clone(), cpu: leaf.cpu.clone(), bins: [], links, peers: leaf.peers.clone()
+        })
+    }
+    Plan { adapter: "npm-v3-vendor", system: system.clone(), archives, instances, dependencies: [], devDependencies: [], layout }
+}
+
+priv struct Wave {
+    catalog: Vec<Slot> = []
+    active: Vec<str> = []
+    outputs: Vec<Zone> = []
+    reads: Vec<Observation> = []
+    edges: Vec<Edge> = []
+}
+
+priv fn visit_zone(request: Request, id: str, mut wave: Wave) fails { Invalid } {
+    for zone in wave.outputs { if zone.id == id { return } }
+    require(!wave.active.contains(id), "cyclic zone binding at $id")?
+    wave.active.push(id.clone())
+    let provider = member(request, id)?
+    let manifest = read(request, id, .Manifest, mut wave.reads)?
+    let lock = if provider.registry.is_empty() { Facet.Lock } else {
+        match provider.registry[0].adapter {
+            "pnpm" => Facet.Pnpm,
+            "bun" => Facet.Bun,
+            _ => Facet.Lock
+        }
+    }
+    let _ = read(request, id, lock, mut wave.reads)?
+    let companion = read(request, id, .Companion, mut wave.reads)?
+    require(companion.is_empty(), "unsupported zone companion at $id")?
+    let source = ""
+    let config = ""
+    let packages = if provider.registry.is_empty() {
+        if id != request.entry { source = read(request, id, .Source, mut wave.reads)? }
+        local_packages(provider, request.system)?
+    } else {
+        require(provider.registry.len() == 1 && provider.bindings.is_empty() && provider.leaves.is_empty() &&
+                provider.requests.is_empty(), "conflicting registry producer")?
+        let document = provider.registry[0]
+        require(text_field(parse_json(document.manifest)?, "name")? == provider.name, "registry name mismatch")?
+        config = read(request, id, .Policy, mut wave.reads)?
+        if document.adapter == "npm-v3-flat" {
+            require(id != request.entry, "use select for a standalone registry project")?
+            source = read(request, id, .Main, mut wave.reads)?
+            plan(Frozen {
+                system: request.system.clone(), manifest: document.manifest.clone()
+                upstream: document.upstream.clone(), config: document.config.clone()
+            }, mut wave.catalog)?
+        } else {
+            require(id == request.entry, "isolated adapter expects a standalone project")?
+            isolated(document, request.system)?
+        }
+    }
+    let imports: Vec<Edge> = []
+    for binding in provider.bindings {
+        let edge = binding.edge
+        require(edge.owner == id, "binding owner mismatch")?
+        let dependency = member(request, edge.target)?
+        require(dependency.name == edge.name && dependency.declaration == binding.declaration,
+                "stale producer binding ${edge.name} in $id")?
+        visit_zone(request, edge.target, mut wave)?
+        wave.edges.push(edge.clone())
+        imports.push(edge.clone())
+    }
+    imports.sort_by { a, b => a.name.cmp(b.name) }
+    wave.outputs.push(Zone {
+        id: id.clone()
+        name: provider.name.clone()
+        manifest: if id == request.entry { provider.declaration.clone() } else { manifest }
+        source
+        imports
+        packages
+        policy: config
+    })
+    let _ = wave.active.pop() catch { NotFound {} => fail Invalid { reason: "invalid traversal" } }
+}
+
+priv fn evaluate(request: Request) -> Answer fails { Invalid } {
+    let _ = platform(request.system)?
+    if !request.solution.is_empty() { return solution_graph(request)? }
+    if !request.workspace.is_empty() { return workspace_graph(request)? }
+    require(!request.members.is_empty() && request.members.len() <= 32, "unsupported zone count")?
+    let registries: u64 = 0
+    for m in request.members {
+        if !m.registry.is_empty() { registries += 1 }
+    }
+    require(registries <= 2, "at most two registry producers")?
+    let wave = Wave {}
+    let composition = read(request, "", .Composition, mut wave.reads)?
+    visit_zone(request, request.entry, mut wave)?
+    require(wave.outputs.len() == request.members.len(), "duplicate or unreachable zone")?
+    require(wave.reads.len() == request.observations.len(), "duplicate, contradictory or unused observation")?
+    wave.reads.sort_by { a, b => a.key.cmp(b.key) }
+    wave.outputs.sort_by { a, b => a.id.cmp(b.id) }
+    wave.edges.sort_by { a, b =>
+        if a.owner == b.owner { a.name.cmp(b.name) } else { a.owner.cmp(b.owner) }
+    }
+    if composition.is_empty() {
+        require(request.wiring.is_empty(), "edges without a composition file")?
+    } else {
+        require(request.wiring == wave.edges, "composition conflicts with upstream links")?
+    }
+    let product = Product { system: request.system.clone(), entry: request.entry.clone(), zones: wave.outputs }
+    Answer { product, evidence: wave.reads }
+}
+
+pub fn render(snapshot: str) -> str fails { Invalid } {
+    require(snapshot.len() <= 1048576, "oversized zone input")?
+    let request = std.json.decode<Request>(snapshot) catch {
+        std.json.Bad { .. } => fail Invalid { reason: "malformed zone observations" }
+    }
+    if !request.solution.is_empty() { solution_fields(snapshot)? }
+    "${std.json.encode_pretty(evaluate(request)?)}\n"
+}

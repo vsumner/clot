@@ -1,0 +1,236 @@
+namespace clot
+
+@derive(Copy, Eq, Hash)
+priv enum Phase { Idle, Claimed, Ready, Built, Retained, Released, Staged }
+
+@derive(Copy, Eq, Hash)
+priv enum Owner { None, Left, Right, Both }
+
+@derive(Copy, Eq, Hash)
+priv enum Orphan { None, Pending, Held }
+
+@derive(Copy, Eq, Hash)
+priv struct Publication {
+    phase: Phase = .Idle
+    writer: Owner = .None
+    orphan: Orphan = .None
+    current: bool = false
+    dangling: bool = false
+    temporary: bool = false
+    complete: bool = false
+    retained: bool = false
+    staged: bool = false
+    published: bool = false
+}
+
+@derive(Copy, Eq, Show)
+priv enum Action { Left, Right, Recover, Build, Retain, DropHold, Refresh, Pin, Confirm, Stage, Rename, Interrupt, LeaveChild, FinishChild, Collect }
+
+@derive(Copy)
+priv struct Protocol {
+    skip_retention: bool = false
+    skip_lock: bool = false
+    trust_link: bool = false
+    trust_pin: bool = false
+    keep_dangling: bool = false
+    share_hold: bool = false
+}
+
+priv fn progress(m: Protocol, s: Publication) -> Action {
+    match s.phase {
+        .Idle => .Left,
+        .Claimed => .Recover,
+        .Ready => if s.current && s.complete { .Refresh } else { .Build },
+        .Built => if m.skip_retention { .DropHold } else { .Retain },
+        .Retained => .DropHold,
+        .Released => if s.current { .Confirm } else { .Stage },
+        .Staged => .Rename,
+    }
+}
+
+priv fn claim(m: Protocol, s: Publication, writer: Owner) -> Publication {
+    let next = s
+    if s.writer == .None {
+        next.writer = writer
+        next.phase = .Claimed
+    } else if m.skip_lock { next.writer = .Both }
+    next
+}
+
+priv fn transition(m: Protocol, s: Publication, a: Action) -> Publication {
+    let next = s
+    match a {
+        .Left => return claim(m, s, .Left),
+        .Right => return claim(m, s, .Right),
+        .Recover => {
+            if !m.keep_dangling { next.dangling = false }
+            if s.orphan == .Held { next.orphan = .None }
+            next.staged = false
+            next.temporary = false
+            next.phase = .Ready
+        },
+        .Build => {
+            next.complete = true
+            next.temporary = true
+            next.phase = .Built
+        },
+        .Retain => {
+            next.retained = true
+            next.phase = .Retained
+        },
+        .DropHold => {
+            next.temporary = false
+            next.phase = .Released
+        },
+        .Refresh => {
+            if !m.trust_link { next.retained = true }
+            next.phase = .Released
+        },
+        .Pin => {
+            next.complete = true
+            if !m.trust_pin { next.retained = true }
+            next.phase = .Released
+        },
+        .Confirm => {
+            next.published = true
+            next.phase = .Idle
+            next.writer = .None
+        },
+        .Stage => {
+            next.staged = true
+            next.phase = .Staged
+        },
+        .Rename => {
+            next.published = next.staged
+            next.staged = false
+            next.phase = .Idle
+            next.writer = .None
+        },
+        .Interrupt => {
+            next.phase = .Idle
+            next.writer = .None
+        },
+        .LeaveChild => {
+            next.orphan = .Pending
+            next.phase = .Idle
+            next.writer = .None
+        },
+        .FinishChild => {
+            next.orphan = .Held
+            if m.share_hold && s.phase == .Built { next.temporary = false }
+        },
+        .Collect => next.complete = false,
+    }
+    next
+}
+
+impl verify.Model<Publication, Action> for Protocol {
+    fn init(_m: Self, mut out: Vec<Publication>) {
+        out.push(Publication {})
+        out.push(Publication { dangling: true })
+        out.push(Publication { dangling: true, complete: true })
+        out.push(Publication { current: true, complete: true, retained: true })
+        out.push(Publication { current: true, complete: true })
+    }
+
+    fn actions(m: Self, s: Publication, mut out: Vec<Action>) {
+        if !s.published {
+            if s.writer != .Left { out.push(.Left) }
+            if s.writer != .Right { out.push(.Right) }
+            if s.phase != .Idle {
+                out.push(progress(m, s))
+                out.push(.Interrupt)
+                if s.phase == .Ready && !s.current { out.push(.Pin) }
+                if s.phase == .Ready && progress(m, s) == .Build && s.orphan == .None { out.push(.LeaveChild) }
+            }
+        }
+        if s.orphan == .Pending { out.push(.FinishChild) }
+        if s.complete && !s.temporary && !s.retained { out.push(.Collect) }
+    }
+
+    fn step(m: Self, s: Publication, a: Action) -> Option<Publication> {
+        let actions: Vec<Action> = []
+        verify.Model.actions(m, s, mut actions)
+        if actions.contains(a) { .Some(transition(m, s, a)) } else { .None }
+    }
+
+    fn check(_m: Self, s: Publication, mut broken: Vec<verify.FailureId>) {
+        if s.writer == .Both {
+            broken.push(verify.FailureId.invariant("writer", .Custom("overlapping installs")))
+        }
+        if s.phase == .Built && !s.temporary {
+            broken.push(verify.FailureId.invariant("candidate", .Custom("lost the active writer's hold")))
+        }
+        if s.dangling && s.retained {
+            broken.push(verify.FailureId.invariant("node_modules", .Custom("visible before input checks")))
+        }
+        if s.published && (!s.complete || !s.retained) {
+            broken.push(verify.FailureId.invariant("node_modules", .Custom("unretained tree")))
+        }
+    }
+}
+
+test "publication excludes a second writer and recovers every interrupted phase" {
+    let protocol = Protocol {}
+    let spec = verify.spec<Protocol, Publication, Action>(protocol)
+    let explored = spec.try_explore(.{ name: "publication" })
+    explored.verdict.assert_proved()
+    assert explored.space.is_exhausted()
+    let late = 0u64
+    for i in 0..explored.space.states_len() {
+        let .Some(state) = explored.space.get_cloned(i) else {
+            assert false
+            return
+        }
+        if state.published {
+            if state.orphan == .Held { late += 1 }
+            continue
+        }
+        let restart = transition(protocol, state, .Interrupt)
+        if restart.orphan == .Pending { restart = transition(protocol, restart, .FinishChild) }
+        for _ in 0..7 {
+            if restart.published { break }
+            restart = transition(protocol, restart, progress(protocol, restart))
+        }
+        assert restart.published && restart.complete && restart.retained
+        assert !restart.staged && !restart.temporary && restart.writer == .None && restart.orphan == .None
+    }
+    assert late == 2
+    assert explored.space.states_len() == 195
+    assert explored.space.generated_edges() == 654
+}
+
+priv fn counterexample(protocol: Protocol, expected: Vec<Action>) needs { std.test.Asserts } {
+    let mutant = verify.spec<Protocol, Publication, Action>(protocol)
+    let result = mutant.try_explore(.{ name: "mutant" })
+    result.verdict.assert_violated()
+    let .Violated { witness: .Trace { steps, .. }, .. } = result.verdict else {
+        assert false
+        return
+    }
+    assert steps == expected
+}
+
+test "publication requires a permanent root before releasing the hold" {
+    counterexample(Protocol { skip_retention: true }, [.Left, .Recover, .Build, .DropHold, .Stage, .Rename])
+}
+
+test "publication requires mutual exclusion" {
+    counterexample(Protocol { skip_lock: true }, [.Left, .Right])
+}
+
+test "publication cannot trust a moved symlink for retention" {
+    counterexample(Protocol { trust_link: true }, [.Left, .Recover, .Refresh, .Confirm])
+}
+
+test "publication cannot treat an expected generation as a retained root" {
+    counterexample(Protocol { trust_pin: true }, [.Left, .Recover, .Pin, .Stage, .Rename])
+}
+
+test "publication detaches a broken pointer before repairing the root" {
+    counterexample(Protocol { keep_dangling: true }, [.Left, .Recover, .Pin])
+}
+
+test "publication needs a private hold when an earlier Nix child survives" {
+    counterexample(Protocol { share_hold: true }, [.Left, .Recover, .LeaveChild, .Left, .Recover, .Build, .FinishChild])
+}

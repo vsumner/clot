@@ -1,0 +1,37 @@
+{
+  "nodes": {
+    "blood": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798184699,
+        "narHash": "sha256-C40fsI6Ntp9S4sW0sI/bCtBG4T1dXuRvnLr0YodxAQE=",
+        "type": "tarball",
+        "url": "https://codeload.github.com/anomalyco/blood/tar.gz/refs/tags/v0.0.23"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://codeload.github.com/anomalyco/blood/tar.gz/refs/tags/v0.0.23"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1798117420,
+        "narHash": "sha256-3JbMOm22c9+edqJPdHHyrNy2zn7h1H2W5NJuYBT8C/M=",
+        "type": "tarball",
+        "url": "https://codeload.github.com/NixOS/nixpkgs/tar.gz/c6886d43ba48ee635b6fdd0959ce725b4d72efd2"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://codeload.github.com/NixOS/nixpkgs/tar.gz/c6886d43ba48ee635b6fdd0959ce725b4d72efd2"
+      }
+    },
+    "root": {
+      "inputs": {
+        "blood": "blood",
+        "nixpkgs": "nixpkgs"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}

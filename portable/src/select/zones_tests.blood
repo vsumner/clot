@@ -1,0 +1,205 @@
+namespace clotselect
+
+priv fn seen(key: str) -> Observation {
+    Observation { key: key.clone(), present: true, digest: std.text.repeat("f", 64) }
+}
+
+priv fn native(os: str, cpu: str) -> Leaf {
+    Leaf {
+        name: "native-$os"
+        version: "1.0.0"
+        integrity: "base-$os"
+        optional: true
+        os: [os.clone()]
+        cpu: [cpu.clone()]
+    }
+}
+
+priv fn sample() -> Request {
+    let edge = Edge { owner: "app", name: "@zone/b", target: "b" }
+    let binding = Binding { edge, declaration: "original" }
+    let top = Member { id: "app", name: "@zone/app", declaration: "app", bindings: [binding], leaves: [] }
+    let lib = Member { id: "b", name: "@zone/b", declaration: "original", bindings: [],
+                       leaves: [native("darwin", "arm64"), native("linux", "x64")] }
+    Request {
+        system: "aarch64-darwin"
+        entry: "app"
+        members: [top, lib]
+        wiring: []
+        observations: [
+            Observation { key: "clot.zones.json", present: false, digest: "" }
+            seen("app/package.json")
+            seen("app/package-lock.json")
+            seen("b/package.json")
+            seen("b/package-lock.json")
+            seen("b/index.js")
+            Observation { key: "b/clot.lock", present: false, digest: "" }
+            Observation { key: "app/clot.lock", present: false, digest: "" }
+        ]
+    }
+}
+
+test "only the selected native leaf moves the product" (seed: u64, mut t: std.Tape) {
+    let r = sample()
+    let linux = seed % 2 == 1
+    if linux { r.system = "x86_64-linux" }
+    let before = evaluate(r)?
+    let i = t.pick(2)
+    r.members[1].leaves[i].integrity = "new-$seed"
+    r.observations[4].digest = std.text.repeat("a", 64)
+    r.members.reverse()
+    r.observations.reverse()
+    let after = evaluate(r)?
+    assert before.evidence != after.evidence
+    assert (before.product == after.product) == ((i == 1) != linux)
+}
+
+test "missing observations never become a confirmed absence" (seed: u64, mut t: std.Tape) {
+    let r = sample()
+    let i = t.pick(r.observations.len())
+    let copy = r.observations[i].clone()
+    r.observations[i].key = "unknown"
+    assert (try evaluate(r)).is_err()
+    r.observations[i] = copy.clone()
+    if seed % 2 == 0 { copy.digest = std.text.repeat("b", 64) }
+    r.observations.push(copy)
+    assert (try evaluate(r)).is_err()
+}
+
+test "a composition file constrains the frozen links" {
+    let r = sample()
+    let absent = evaluate(r)?
+    r.observations[6] = seen("b/clot.lock")
+    assert (try evaluate(r)).is_err()
+    r.observations[6] = Observation { key: "b/clot.lock", present: false, digest: "" }
+    r.observations[0] = seen("clot.zones.json")
+    assert (try evaluate(r)).is_err()
+    r.wiring.push(r.members[0].bindings[0].edge.clone())
+    let declared = evaluate(r)?
+    assert declared.product == absent.product
+    assert declared.evidence != absent.evidence
+    r.wiring[0].target = "elsewhere"
+    assert (try evaluate(r)).is_err()
+}
+
+test "reject a stale export a cycle and a missing provider" {
+    let r = sample()
+    r.members[1].declaration = "changed"
+    assert (try evaluate(r)).is_err()
+    r.members[1].declaration = "original"
+    let reverse = Edge { owner: "b", name: "@zone/app", target: "app" }
+    r.members[1].bindings.push(Binding { edge: reverse, declaration: "app" })
+    assert (try evaluate(r)).is_err()
+    r.members[0].bindings[0].edge.target = "unknown"
+    assert (try evaluate(r)).is_err()
+}
+
+test "observe the entry bytes but retain only its validated declaration in the product" {
+    let r = sample()
+    let original = evaluate(r)?
+    r.observations[1].digest = std.text.repeat("e", 64)
+    let reformatted = evaluate(r)?
+    assert reformatted.evidence != original.evidence
+    assert reformatted.product == original.product
+    r.members[0].declaration = "changed"
+    assert evaluate(r)?.product != original.product
+    r.members[0].declaration = "app"
+    r.observations[3].digest = std.text.repeat("d", 64)
+    assert evaluate(r)?.product != original.product
+}
+
+priv fn reader_request() -> Request {
+    let r = sample()
+    let reader = Leaf { name: "reader", version: "1.0.0", integrity: "reader", optional: false, os: [], cpu: [] }
+    let provider = Leaf { name: "provider", version: "1.0.1", integrity: "provider", optional: false, os: [], cpu: [] }
+    r.members[1].leaves = [provider, reader]
+    r.members[1].requests = [PeerRequest { reader: "reader", name: "provider", spec: "^1.0.0" }]
+    r
+}
+
+test "peer binding follows the actual provider even at the same version" (seed: u64, mut t: std.Tape) {
+    let r = reader_request()
+    let before = evaluate(r)?
+    r.members[1].leaves[0].integrity = "new-$seed"
+    if t.pick(2) == 1 { r.members[1].leaves.reverse() }
+    let after = evaluate(r)?
+    let a = before.product.zones[1].packages.instances[1]
+    let b = after.product.zones[1].packages.instances[1]
+    assert a.archive == b.archive
+    assert a.peers[0].version == b.peers[0].version
+    assert a.peers[0].integrity != b.peers[0].integrity
+    assert b.peers[0].integrity == "new-$seed"
+}
+
+test "peer declarations cannot resolve missing optional chained or conflicting providers" {
+    let r = reader_request()
+    r.members[1].requests[0].name = "absent"
+    assert (try evaluate(r)).is_err()
+    r = reader_request()
+    r.members[1].leaves[0].optional = true
+    assert (try evaluate(r)).is_err()
+    r = reader_request()
+    r.members[1].requests[0].spec = "^0.0.0"
+    r.members[1].leaves[0].version = "0.0.1"
+    assert (try evaluate(r)).is_err()
+    r.members[1].requests[0].spec = "0.0.1"
+    let _ = evaluate(r)?
+    r.members[1].requests.push(PeerRequest { reader: "provider", name: "reader", spec: "1.0.0" })
+    assert (try evaluate(r)).is_err()
+    r = reader_request()
+    let duplicate = r.members[1].leaves[0].clone()
+    r.members[1].leaves.push(duplicate)
+    assert (try evaluate(r)).is_err()
+}
+
+test "one archive cannot name two direct packages" {
+    let r = reader_request()
+    r.members[1].leaves[1].integrity = "provider"
+    assert (try evaluate(r)).is_err()
+}
+
+test "a shared archive fixes its intrinsic fields even when the target excludes it" (seed: u64, mut t: std.Tape) {
+    let source = clotplan.Archive { name: "sample", version: "1.0.0", integrity: "same-$seed" }
+    let node = Instance {
+        id: "node_modules/sample", archive: source.integrity.clone(), dependencies: []
+        optionalDependencies: [], os: ["darwin"], cpu: [], bins: [], links: []
+    }
+    let slot = Slot { source, node, dev: false, optional: true, selected: true }
+    let known: Vec<Slot> = []
+    record_archive(slot, mut known)?
+    slot.dev = true
+    slot.optional = false
+    record_archive(slot, mut known)?
+    assert known.len() == 1
+    slot.selected = false
+    let change = t.pick(3)
+    if change == 0 {
+        slot.node.os[0] = "linux"
+    } else if change == 1 {
+        slot.source.version = "1.0.1"
+    } else {
+        slot.node.dependencies.push(Pin { name: "extra", spec: "1.0.0" })
+    }
+    assert (try record_archive(slot, mut known)).is_err()
+    assert known.len() == 1
+}
+
+test "proof chains are rooted, deterministic and independent of observation order" (seed: u64, mut t: std.Tape) {
+    let r = reader_request()
+    r.members[1].leaves[0].integrity = "proof-$seed"
+    let graph = evaluate(r)?.product
+    let rows = origins(graph)?
+    for item in rows {
+        if item.id == "b/reader" {
+            assert item.via == ["app", "b", "b/reader"]
+            assert item.dependencies == ["b/provider"]
+        }
+        if item.id == "b/provider" { assert item.via == ["app", "b", "b/provider"] }
+    }
+    assert rows.len() == 4
+    if t.pick(2) == 0 { r.members.reverse() } else { r.observations.reverse() }
+    assert rows == origins(evaluate(r)?.product)?
+    let absent = graph.clone()
+    absent.zones[0].imports = []
+    assert (try origins(absent)).is_err()
+}

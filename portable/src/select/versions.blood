@@ -1,0 +1,70 @@
+namespace clotselect
+
+priv fn digit(c: u8) -> bool { c >= '0' && c <= '9' }
+
+priv fn component(name: str) -> bool {
+    if name.is_empty() || name.len() > 214 || name == "node_modules" { return false }
+    for i in 0..name.len() {
+        let c = name.byte(i)
+        if digit(c) || (c >= 'a' && c <= 'z') { continue }
+        if i == 0 || (c != '-' && c != '_' && c != '.') { return false }
+    }
+    true
+}
+
+priv fn valid_name(name: str) -> bool {
+    if name.len() > 214 || name == "favicon.ico" { return false }
+    if !name.starts_with("@") { return component(name) }
+    let parts = name[1..name.len()].clone().split("/")
+    parts.len() == 2 && component(parts[0]) && component(parts[1])
+}
+
+priv fn numbers(version: str, partial: bool) -> Vec<u64> fails { Invalid } {
+    let parts = version.split(".")
+    require(parts.len() == 3 || (partial && parts.len() == 2), "unsupported version '$version'")?
+    let result: Vec<u64> = []
+    for part in parts {
+        require(!part.is_empty() && part.len() <= 9 && (part.len() == 1 || part.byte(0) != '0'),
+                "invalid version '$version'")?
+        let n: u64 = 0
+        for i in 0..part.len() {
+            let b = part.byte(i)
+            require(digit(b), "unsupported version '$version'")?
+            n = n * 10 + (b - '0').to_u64()
+        }
+        result.push(n)
+    }
+    if result.len() == 2 {
+        require(result[0] > 0, "unsupported partial major zero")?
+        result.push(0)
+    }
+    result
+}
+
+priv fn accepts(spec: str, version: str) -> bool fails { Invalid } {
+    let pinned = numbers(version, false)?
+    let caret = spec.starts_with("^")
+    let tilde = spec.starts_with("~")
+    if !caret && !tilde {
+        let _ = numbers(spec, false)?
+        return spec == version
+    }
+    let lower = numbers(spec[1..spec.len()], caret)?
+    if pinned[0] != lower[0] || pinned[1] < lower[1] { return false }
+    if pinned[1] == lower[1] && pinned[2] < lower[2] { return false }
+    if caret && lower[0] > 0 { return true }
+    if pinned[1] != lower[1] { return false }
+    tilde || lower[1] > 0 || pinned[2] == lower[2]
+}
+
+priv fn archive(name: str, version: str, integrity: str) -> clotplan.Archive fails { Invalid } {
+    require(valid_name(name), "unsupported package name $name")?
+    let _ = numbers(version, false)?
+    require(integrity.len() == 95 && integrity.starts_with("sha512-"), "expected SHA-512 for $name")?
+    let payload = integrity[7..integrity.len()]
+    let bytes = std.enc.base64_decode_vec(payload, .Standard) catch {
+        std.Malformed {} => fail Invalid { reason: "invalid integrity for $name" }
+    }
+    require(bytes.len() == 64 && std.enc.base64_str(bytes, .Standard) == payload, "invalid integrity for $name")?
+    clotplan.Archive { name: name.clone(), version: version.clone(), integrity: integrity.clone() }
+}

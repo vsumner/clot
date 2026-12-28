@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "source": {
+    "head": "e47f7ea2897e3913eae43926a1e750447c44e7f1",
+    "dirty": false
+  },
+  "cli": "/nix/store/8r8zxblc7q7gyxaxk2mdqrhlwh0625an-clot-portable/bin/clot",
+  "size": 2,
+  "start": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      1.65771484375,
+      1.8818359375,
+      1.9697265625
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "end": {
+    "daemon": {
+      "trusted": false,
+      "url": "daemon",
+      "version": "2.36.0"
+    },
+    "load": [
+      1.84521484375,
+      1.9169921875,
+      1.9814453125
+    ],
+    "cores": 18,
+    "node": "v26.15.1",
+    "npm": "11.21.3"
+  },
+  "preparationMs": 237.74,
+  "references": {
+    "base": {
+      "readers": 4,
+      "providers": 4,
+      "digest": "b7fb9b9e45a79b3618aa369003548eee621355df34a8ecb194b4e3588056058f"
+    },
+    "write": {
+      "readers": 4,
+      "providers": 4,
+      "digest": "a2d26aaf7f5014286696cb928e9418a44c0be13bffde353fa765008acb9879bc"
+    },
+    "replace": {
+      "readers": 4,
+      "providers": 4,
+      "digest": "816ea1caa743513059a3b2fd272a14c4f5c08515b39d83329f17c7de4c4920fc"
+    },
+    "refresh": {
+      "readers": 4,
+      "providers": 4,
+      "digest": "db2b3f02f60cf6da743cac577768fe0508223521268e2e2dd22b2f9736e0cee3"
+    }
+  },
+  "observed": {
+    "base": {
+      "live": {
+        "readers": 4,
+        "providers": 4,
+        "digest": "b7fb9b9e45a79b3618aa369003548eee621355df34a8ecb194b4e3588056058f"
+      },
+      "frozen": {
+        "readers": 4,
+        "providers": 4,
+        "digest": "b7fb9b9e45a79b3618aa369003548eee621355df34a8ecb194b4e3588056058f"
+      }
+    },
+    "write": {
+      "live": {
+        "readers": 4,
+        "providers": 4,
+        "digest": "a2d26aaf7f5014286696cb928e9418a44c0be13bffde353fa765008acb9879bc"
+      },
+      "frozen": {
+        "readers": 4,
+        "providers": 4,
+        "digest": "b7fb9b9e45a79b3618aa369003548eee621355df34a8ecb194b4e3588056058f"
+      }
+    },
+    "replace": {
+      "live": {
+        "readers": 4,
+        "providers": 4,
+        "digest": "816ea1caa743513059a3b2fd272a14c4f5c08515b39d83329f17c7de4c4920fc"
+      },
+      "frozen": {
+        "readers": 4,
+        "providers": 4,
+        "digest": "b7fb9b9e45a79b3618aa369003548eee621355df34a8ecb194b4e3588056058f"
+      }
+    },
+    "refresh": {
+      "live": {
+        "readers": 4,
+        "providers": 4,
+        "digest": "db2b3f02f60cf6da743cac577768fe0508223521268e2e2dd22b2f9736e0cee3"
+      },
+      "frozen": {
+        "readers": 4,
+        "providers": 4,
+        "digest": "b7fb9b9e45a79b3618aa369003548eee621355df34a8ecb194b4e3588056058f"
+      }
+    }
+  },
+  "counts": {
+    "app": 2,
+    "binding": 2,
+    "ctx-binding": 1,
+    "ctx-lib": 1,
+    "lib": 2,
+    "pin-binding": 2,
+    "pin-lib": 2,
+    "reader": 2,
+    "root": 2
+  },
+  "cases": {
+    "work-001": {
+      "head": "33aa1ccca26b2b2d8f5fd9a4f3cfde5c11a724e5",
+      "tree": "c93a2a6d2a4c7da271c2d59d16e630d920bc8608",
+      "lock": "b7a5f90453579612592065e76be7e01ff612ce9fc2b02fe24af0e365850e3110",
+      "patch": [
+        100,
+        200
+      ],
+      "anchor": "lib",
+      "observed": "d19c64cddb457465783345225b82ed9722aee6f7d9bb29c36b43cdb98fd04e01",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "fce69b4dabb11041ef2e128dc7b77def5671494f04099d64facd3f31e232b3b5",
+        "plan_sha256": "fce69b4dabb11041ef2e128dc7b77def5671494f04099d64facd3f31e232b3b5",
+        "drv": "hzsbbk79zgs6ljvzfawp8jyc5p76nnid-clot-zones-tree.drv",
+        "root": "1wk555ajwvk089r5mfqhhdv1vm6zba7z-clot-zones-tree",
+        "closure_sha256": "0ed6d4e38818acc8eebce0b41fb60697cfd80b8a8725a1f32c32214041a4d0f0"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "e51d527869a3af5516baee3f1c9628294fa9998d319bd760dd3392c38f2f3dcf",
+        "plan_sha256": "e51d527869a3af5516baee3f1c9628294fa9998d319bd760dd3392c38f2f3dcf",
+        "drv": "nydqc7j6wjha7y3bcplj0iig6p4dq3hi-clot-zones-tree.drv",
+        "root": "hj4y54caim47s3aypv59khf0kr0xyqrl-clot-zones-tree",
+        "closure_sha256": "a99ae8a0d46c036470e229ed75af5ee5a1d84d720af1f791a3a7b97134da6c13"
+      },
+      "outputs": {
+        "root": "/nix/store/hj4y54caim47s3aypv59khf0kr0xyqrl-clot-zones-tree",
+        "app": "/nix/store/cd99rmgckcyf6lh3ky6mvv5xs48xv1zy-clot-zone-app",
+        "binding": "/nix/store/ccg037vpz3yp6vaf0s63nvl6pq0sgyjs-clot-zone-binding",
+        "pin-binding": "/nix/store/jv2pzw6k64lzb41xiwkn9hzy0b98y1z6-clot-pin-binding-provider-1.0.200",
+        "ctx-binding": "/nix/store/rgc13gajkr8alfz61cdjcrdhaayvjjxd-clot-zone-ctx-binding",
+        "lib": "/nix/store/idw0mjhsy4g8pyaz13i34pvkn7p4ifk8-clot-zone-lib",
+        "pin-lib": "/nix/store/nd99cqakkbp0dngfkkc3w13fjqmjbsva-clot-pin-lib-provider-1.0.100",
+        "reader": "/nix/store/qmybcmvqydfw3saxpbxr2h5f43rb1qfm-clot-zone-reader"
+      },
+      "edited": "3ed61b6db73faa5214bf5006ef470bb36539f9987a27f1ea285dbf7842e6df2f"
+    },
+    "work-002": {
+      "head": "4eb1df86f21e3ddaa6d6ba387bf887651c5eb68a",
+      "tree": "9e21e30b9b32e846ebad8bebb05c4201bd64ecb2",
+      "lock": "dacccb5b457283be91d20f3199193f51bfcc8de8dcd02320b4d41efb1518d377",
+      "patch": [
+        101,
+        201
+      ],
+      "anchor": "binding",
+      "observed": "33c181d0d022e1ce743a9b67b4e6856ea339e922bac2bb32c0e0f8669c5c75c9",
+      "live": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "a3c8c361dfde5ba2b7ddcb77ebd6af7fd9b16497fd90df4318aee67e4a096e38",
+        "plan_sha256": "a3c8c361dfde5ba2b7ddcb77ebd6af7fd9b16497fd90df4318aee67e4a096e38",
+        "drv": "ln4zr69kvi7g7qj56g92whajvqnrz6wv-clot-zones-tree.drv",
+        "root": "51annnysvjpasg9k30d1j7pyji6hldf8-clot-zones-tree",
+        "closure_sha256": "b9292a4c8414d48d21a4be4a1a6a6085c831086c289c7a568b0a78f258c332bc"
+      },
+      "frozen": {
+        "system": "aarch64-darwin",
+        "inputs_sha256": "24efab1a275a1fdb002b30ffbb8ff88d09d351f991a9a74fac4590848373637b",
+        "plan_sha256": "24efab1a275a1fdb002b30ffbb8ff88d09d351f991a9a74fac4590848373637b",
+        "drv": "8gj73habjk9nxpsv34m5zj70mw15jm08-clot-zones-tree.drv",
+        "root": "llsm39qlz73q3x398n6fd0cnq80ac187-clot-zones-tree",
+        "closure_sha256": "9a4e45f6bd5a4f3a329ae06af99015722465a00dfc3175532001382438eeea4e"
+      },
+      "outputs": {
+        "root": "/nix/store/llsm39qlz73q3x398n6fd0cnq80ac187-clot-zones-tree",
+        "app": "/nix/store/6vnzk56hz3hr4w9cnxnd9a988csignp2-clot-zone-app",
+        "binding": "/nix/store/nbsbpzafka8v4pnshyamahn81ra7qb9q-clot-zone-binding",
+        "pin-binding": "/nix/store/90lj9vy3iklgvlppsdfhqwpfjhhkmf6v-clot-pin-binding-provider-1.0.201",
+        "reader": "/nix/store/ygqwngy3h10wgq51x6y19wigyy0p663w-clot-zone-reader",
+        "lib": "/nix/store/2snjn8sd50m04zbhf8f0l2saf9mcnsg0-clot-zone-lib",
+        "pin-lib": "/nix/store/vx5y9xjqcndbzybp6g5r5z5p80379d76-clot-pin-lib-provider-1.0.101",
+        "ctx-lib": "/nix/store/6iix7sg48cf7pvrvh7svdvrg6824dr2p-clot-zone-ctx-lib"
+      },
+      "edited": "00c2a91d593dc871a6b8ce52490725665183ad2db682ab4f2451abfeae011ac5"
+    }
+  },
+  "costs": {
+    "live": {
+      "ms": 400.551,
+      "cpuMs": 290.204,
+      "builds": 0,
+      "code": 0,
+      "built": [],
+      "changed": 2,
+      "routes": 2,
+      "targets": "bdd403ab135c7a324cf1886df7550d7ee83f406d87cac10526a046e70fecbf06"
+    },
+    "frozen": {
+      "ms": 345.802,
+      "cpuMs": 273.323,
+      "builds": 0,
+      "code": 0,
+      "built": [],
+      "changed": 2,
+      "routes": 2,
+      "targets": "c73bfa8b52a33f930f957f6f36f4e451c6e00080744a79553dba17089c3992a5"
+    },
+    "refresh": {
+      "ms": 65.451,
+      "cpuMs": 62.529,
+      "builds": 0,
+      "code": 0,
+      "built": [],
+      "changed": 2,
+      "routes": 2,
+      "targets": "bdd403ab135c7a324cf1886df7550d7ee83f406d87cac10526a046e70fecbf06"
+    },
+    "warm": {
+      "ms": 56.565,
+      "cpuMs": 53.696,
+      "builds": 0,
+      "code": 0,
+      "built": [],
+      "changed": 0,
+      "routes": 2,
+      "targets": "bdd403ab135c7a324cf1886df7550d7ee83f406d87cac10526a046e70fecbf06"
+    }
+  }
+}

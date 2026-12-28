@@ -1,0 +1,100 @@
+namespace ledger
+
+@derive(Show)
+pub struct Invalid { reason: str }
+
+@derive(std.Json, Eq)
+priv struct Shared {
+    adapter: str
+    manifest_sha256: str
+    upstream_sha256: str
+    policy_sha256: str
+    recipe_sha256: str
+}
+
+@derive(std.Json, Eq)
+priv struct Target {
+    system: str
+    inputs_sha256: str
+    plan_sha256: str
+    drv: str
+    root: str
+    closure_sha256: str
+}
+
+@derive(std.Json)
+priv struct Lock {
+    schema: u64
+    shared: Shared
+    targets: Vec<Target>
+}
+
+priv fn require(ok: bool, reason: str) fails { Invalid } {
+    if !ok { fail Invalid { reason: reason.clone() } }
+}
+
+priv fn sha256(value: str) -> bool {
+    if value.len() != 64 { return false }
+    for i in 0..64 {
+        let b = value.byte(i)
+        if !(b >= '0' && b <= '9') && !(b >= 'a' && b <= 'f') { return false }
+    }
+    true
+}
+
+priv fn store_name(name: str, suffix: str) -> bool {
+    if name.len() != 32 + suffix.len() || !name.ends_with(suffix) { return false }
+    for i in 0..32 {
+        let b = name.byte(i)
+        if b >= '0' && b <= '9' { continue }
+        if b < 'a' || b > 'z' || b == 'e' || b == 'o' || b == 't' || b == 'u' { return false }
+    }
+    true
+}
+
+priv fn render(lock: Lock) -> str {
+    "${std.json.encode_pretty(lock)}\n"
+}
+
+priv fn parse(text: str) -> Lock fails { Invalid } {
+    require(text.len() <= 4096, "oversized clot.lock")?
+    let lock = std.json.decode<Lock>(text) catch {
+        std.json.Bad { .. } => fail Invalid { reason: "malformed clot.lock" }
+    }
+    require(lock.schema == 2 && lock.shared.adapter == "npm-v3-flat", "unsupported lock schema or adapter")?
+    require(sha256(lock.shared.manifest_sha256) && sha256(lock.shared.upstream_sha256)
+            && sha256(lock.shared.policy_sha256) && sha256(lock.shared.recipe_sha256), "invalid shared digest")?
+    let rows = lock.targets
+    require(rows.len() == 1 || rows.len() == 2, "expected one or two targets")?
+    for row in rows {
+        require(row.system == "aarch64-darwin" || row.system == "x86_64-linux", "unsupported target")?
+        require(sha256(row.inputs_sha256) && sha256(row.plan_sha256) && sha256(row.closure_sha256),
+                "invalid target digest")?
+        require(store_name(row.drv, "-clot-portable-tree.drv") && store_name(row.root, "-clot-portable-tree"),
+                "invalid Nix store name")?
+        require(row.inputs_sha256 == rows[0].inputs_sha256, "inconsistent target inputs")?
+    }
+    require(rows.len() == 1 || rows[0].system < rows[1].system, "duplicate or unsorted targets")?
+    require(render(lock) == text, "noncanonical clot.lock")?
+    lock
+}
+
+// The host binds inputs_sha256 to the shared pins. Merge never selects a winner for conflicting rows.
+pub fn merge(left: str, right: str) -> str fails { Invalid } {
+    let a = parse(left)?
+    let b = parse(right)?
+    require(a.shared == b.shared && a.targets[0].inputs_sha256 == b.targets[0].inputs_sha256,
+            "different lock inputs")?
+    for row in b.targets {
+        let found = false
+        for prior in a.targets {
+            if prior.system == row.system {
+                require(prior == row, "conflicting target ${row.system}")?
+                found = true
+            }
+        }
+        if !found { a.targets.push(row.clone()) }
+    }
+    if a.targets.len() == 2 && a.targets[0].system > a.targets[1].system { a.targets.reverse() }
+    render(a)
+}

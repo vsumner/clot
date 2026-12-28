@@ -1,0 +1,6 @@
+Package {
+    name: "combine"
+    entry: "combine.main"
+    caps: [.Env, .Fs, .Stdio]
+    deps: [Dep { name: "ledger", caps: [] }]
+}

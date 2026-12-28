@@ -1,0 +1,189 @@
+namespace clot
+
+@derive(std.Json)
+priv struct Companion {
+    schema: u64
+    system: str
+    adapter: str
+    manifest_sha256: str
+    upstream_sha256: str
+    policy_sha256: str
+    root: str
+}
+
+@derive(Eq)
+priv struct Observations { manifest: str, upstream: str, policy: str, key: str }
+
+priv fn render_companion(adapter: str, files: Observations, name: str) -> str {
+    let lock = Companion {
+        schema: 1
+        system: "aarch64-darwin"
+        adapter: adapter.clone()
+        manifest_sha256: files.manifest.clone()
+        upstream_sha256: files.upstream.clone()
+        policy_sha256: files.policy.clone()
+        root: name.clone()
+    }
+    "${std.json.encode_pretty(lock)}\n"
+}
+
+priv fn read_companion(path: str) -> str needs { std.sys.Fs }
+    fails { InstallError, std.sys.IoError, std.Malformed } {
+    require(std.sys.Fs.exists(path)?, "missing clot.lock")?
+    let info = std.sys.Fs.stat(path)?
+    require(info.kind is .File && info.len > 0 && info.len <= 4096, "expected a regular clot.lock")?
+    std.sys.Fs.read_text(path)?
+}
+
+priv fn sha256_digest(value: str) -> bool {
+    value.len() == 64 && std.enc.is_lower_hex(value)
+}
+
+priv fn managed_companion(record: Companion) -> bool {
+    record.schema == 1 && record.system == "aarch64-darwin" && generation_name(record.root)
+        && record.root.ends_with("-clot-${record.adapter}-tree")
+        && sha256_digest(record.manifest_sha256) && sha256_digest(record.upstream_sha256)
+        && sha256_digest(record.policy_sha256)
+}
+
+priv fn companion_name(saved: str, adapter: str, files: Observations) -> str fails { InstallError } {
+    let record = decoded<Companion>(saved)?
+    require(managed_companion(record)
+            && saved == render_companion(adapter, files, record.root), "stale or unsupported clot.lock")?
+    record.root
+}
+
+priv struct ArchiveCheck { filename: str, sha512: str }
+
+priv fn archive_checks(planned: str) -> Vec<ArchiveCheck> fails { InstallError, std.Malformed } {
+    let plan = decoded<Recorded>(planned)?
+    let checks: Vec<ArchiveCheck> = []
+    for item in plan.archives {
+        let sri = item.integrity
+        let bytes = std.enc.base64_decode_vec(sri[7..sri.len()], .Standard)?
+        checks.push(ArchiveCheck { filename: "${item.name}-${item.version}.tgz", sha512: std.enc.hex_str(bytes) })
+    }
+    checks
+}
+
+priv fn fingerprints(job: Install, store: str, inputs: clotplan.Frozen, checks: Vec<ArchiveCheck>, roots: str) -> Observations
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    require(std.sys.Fs.resolve(job.given.project)? == job.project
+            && std.sys.Fs.resolve(job.given.policy)? == job.policy, "frozen input location changed")?
+    require(job.policy.ends_with("/policy.json"), "locked installs require a file named policy.json")?
+    let resources = package_dir(store)?
+    let lock = lock_name(job.adapter)?
+    let args: Vec<str> = ["observe", roots.clone(), resources.clone(), job.adapter.clone(),
+                "${job.project}/package.json", "${job.project}/$lock", job.policy.clone()]
+    if job.source is .Mirror { given, path } {
+        require(std.sys.Fs.resolve(given)? == path, "frozen input location changed")?
+        for check in checks { args.push("$path/${check.filename}") }
+    } else {
+        require(checks.is_empty(), "unexpected activation inputs")?
+    }
+    let observed = execute("$resources/host", args)?
+    let prefix = "${inputs.manifest.len()}:${inputs.manifest}${inputs.lock.len()}:${inputs.lock}${inputs.config.len()}:${inputs.config}"
+    require(observed.starts_with(prefix), "frozen inputs changed during observation")?
+    let values = observed[prefix.len()..observed.len()].clone().split("\n")
+    require(values.len() == 4 + checks.len(), "incomplete archive observation")?
+    for i in 0..checks.len() {
+        require(checks[i].sha512 == values[4+i], "locked archive integrity mismatch")?
+    }
+    Observations { manifest: values[0].clone(), upstream: values[1].clone(), policy: values[2].clone(), key: values[3].clone() }
+}
+
+priv fn streamed_build(arguments: Vec<str>, snapshot: str) -> str needs { std.sys.Process }
+    fails { InstallError, std.sys.IoError } {
+    let cmd = std.sys.command("nix")
+    cmd.args = arguments.clone()
+    cmd.args.push("--arg-from-stdin")
+    cmd.args.push("snapshot")
+    cmd.args.push("locked")
+    let options = std.sys.SpawnOptions.piped()
+    options.stderr = .Inherit
+    let child = std.sys.spawn_io(cmd, options)?
+    child.write_all(snapshot) catch {
+        std.sys.IoError { .. } => {
+            child.abort()
+            fail InstallError { reason: "nix failed to read frozen input" }
+        }
+    }
+    let result = child.close()?
+    require(result.status == .Code { code: 0 }, "nix failed")?
+    result.stdout.trim()
+}
+
+priv fn saved_build(job: Install, store: str, inputs: clotplan.Frozen, planned: str, link: str, expected: str) -> str
+    needs { std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError } {
+    let .Some(tree) = build(job, store, link, expected, frozen_packet(inputs, planned))? else {
+        fail InstallError { reason: "clot.lock does not match the calculated Nix output" }
+    }
+    require(valid_tree(tree, store) && tree.ends_with("-clot-${job.adapter}-tree")
+            && (expected.is_empty() || tree == expected) && std.sys.Fs.read_link(link)? == tree,
+            "unexpected locked output")?
+    tree
+}
+
+priv fn write_companion(job: Install) needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio }
+    fails { clotplan.Invalid, InstallError, std.sys.IoError, std.Malformed } {
+    let .Some(writer) = std.sys.Fs.try_lock_path("${job.project}/node_modules")? else {
+        fail InstallError { reason: "another install is active" }
+    }
+    defer writer.release()
+    let dest = "${job.project}/clot.lock"
+    let prior = if std.sys.Fs.exists(dest)? { read_companion(dest)? } else { "" }
+    if !prior.is_empty() {
+        let old = decoded<Companion>(prior)?
+        require(managed_companion(old) && prior == "${std.json.encode_pretty(old)}\n",
+                "refusing to overwrite foreign clot.lock")?
+    }
+    let inputs = frozen_inputs(job)?
+    let planned = clotplan.render(inputs)?
+    let checks = archive_checks(planned)?
+    let state = "${job.project}/.clot"
+    managed_dir(state)?
+    let store = store_dir()?
+    recover_scratch(state, store)?
+    let pins = project_pins(job, store)?
+    let files = fingerprints(job, store, inputs, checks, pins.dir)?
+    let (pid, seed) = std.sys.Fs.temp_seed("candidate")
+    let link = "$state/candidate-$pid-$seed"
+    require(!std.sys.Fs.exists(link)?, "fresh candidate path required")?
+    let anchor = shared_tree(pins, job, store, state, inputs, planned, files, "", "")?
+    let tree = if anchor is .Some(found) { found.tree.clone() } else {
+        saved_build(job, store, inputs, planned, link, "")?
+    }
+    defer { if anchor.is_none() { std.sys.Fs.remove(link) ?? () } }
+    require(frozen_inputs(job)? == inputs && std.sys.Fs.read_text("$tree/clot-plan.json")? == planned
+            && std.sys.Fs.read_text("$tree/package.json")? == inputs.manifest
+            && fingerprints(job, store, inputs, checks, "")? == files, "frozen inputs changed during lock")?
+    let name = tree[store.len()+1..tree.len()]
+    let text = render_companion(job.adapter, files, name)
+    let current = if std.sys.Fs.exists(dest)? { read_companion(dest)? } else { "" }
+    require(prior == current, "clot.lock changed during lock")?
+    if prior != text { std.sys.Fs.write_atomic(dest, text)? }
+    require(current_inputs(job, inputs)? && read_companion(dest)? == text,
+            "inputs changed at publication, rerun lock")?
+    std.sys.Stdio.write_out("$dest -> $name\n")?
+}
+
+priv fn realize_companion(job: Install, session: Session, snapshot: Snapshot) -> Realized
+    needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { InstallError, std.sys.IoError, std.Malformed } {
+    let pins = project_pins(job, session.store)?
+    let files = fingerprints(job, session.store, snapshot.inputs, snapshot.checks, pins.dir)?
+    let name = companion_name(snapshot.companion, job.adapter, files)?
+    let tree = "${session.store}/$name"
+    let root = "${session.state}/roots/$name"
+    let _ = root_link_exists(root, tree)?
+    if job.source is .Admission {
+        let lease = Lease { state: session.state.clone(), dest: root.clone() }
+        let binding = AdmissionKey { adapter: job.adapter.clone(), store: session.store.clone(), key: files.key.clone() }
+        let held = activate_tree(pins, binding, tree, lease)?
+        return Realized { permit: Permit {}, tree: tree.clone(), temporary: .None, anchor: .Some(held) }
+    }
+    let anchor = shared_tree(pins, job, session.store, session.state, snapshot.inputs, snapshot.planned, files, tree, root)?
+    let output = if anchor is .Some(found) { found.tree.clone() } else {
+        saved_build(job, session.store, snapshot.inputs, snapshot.planned, root, tree)?
+    }
+    Realized { permit: Permit {}, tree: output, temporary: .None, anchor }
+}

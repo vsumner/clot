@@ -1,0 +1,122 @@
+namespace clotselect
+
+@derive(std.Json, Eq)
+priv struct Pin {
+    name: str
+    spec: str
+}
+
+@derive(std.Json, Eq)
+priv struct Bin {
+    name: str
+    path: str
+}
+
+@derive(std.Json, Eq)
+priv struct Instance {
+    id: str
+    archive: str
+    dependencies: Vec<Pin>
+    optionalDependencies: Vec<Pin>
+    os: Vec<str>
+    cpu: Vec<str>
+    bins: Vec<Bin>
+    links: Vec<str>
+    @std.Json(omit_empty: true) peers: Vec<BoundPeer> = []
+}
+
+priv struct Slot {
+    source: clotplan.Archive
+    node: Instance
+    dev: bool
+    optional: bool
+    selected: bool
+}
+
+@derive(std.Json, Eq)
+priv struct Plan {
+    schema: u64 = 2
+    adapter: str = "npm-v3-flat"
+    system: str
+    archives: Vec<clotplan.Archive>
+    instances: Vec<Instance>
+    dependencies: Vec<Pin>
+    devDependencies: Vec<Pin>
+    layout: Vec<str>
+}
+
+priv fn declarations(value: std.json.Value, key: str) -> Vec<Pin> fails { Invalid } {
+    let object = optional_map(value, key)
+    let result: Vec<Pin> = []
+    for name in keys(object)? {
+        require(valid_name(name), "invalid dependency name '$name'")?
+        result.push(Pin { name: name.clone(), spec: text_field(object, name)? })
+    }
+    result
+}
+
+priv fn bins(entry: std.json.Value) -> Vec<Bin> fails { Invalid } {
+    let result: Vec<Bin> = []
+    let bin = optional_map(entry, "bin")
+    for name in keys(bin)? {
+        require(component(name), "invalid executable name")?
+        let path = text_field(bin, name)?
+        require(!path.is_empty() && path.len() <= 512, "invalid executable path")?
+        for part in path.split("/") { require(component(part), "invalid executable path")? }
+        result.push(Bin { name: name.clone(), path })
+    }
+    result
+}
+
+priv fn package(path: str, entry: std.json.Value, target: Platform) -> Slot fails { Invalid } {
+    fields(entry, ["version", "resolved", "integrity", "dev", "license", "engines", "funding", "hasInstallScript",
+                   "dependencies", "optionalDependencies", "bin", "cpu", "os", "optional"])?
+    require(path.starts_with("node_modules/"), "invalid flat location")?
+    let name = path[13..path.len()].clone()
+    let source = archive(name, text_field(entry, "version")?, text_field(entry, "integrity")?)?
+    let parts = name.split("/")
+    let file = parts[parts.len() - 1]
+    require(text_field(entry, "resolved")? == "https://registry.npmjs.org/$name/-/$file-${source.version}.tgz",
+            "invalid archive URL for $name")?
+    let _ = flag(entry, "hasInstallScript")?
+    let optional = flag(entry, "optional")?
+    let os = selectors(entry, "os")?
+    let cpu = selectors(entry, "cpu")?
+    let selected = allows(os, target.os) && allows(cpu, target.cpu)
+    require(selected || optional, "required package incompatible with target: $name")?
+    let dependencies = declarations(entry, "dependencies")?
+    let extras = declarations(entry, "optionalDependencies")?
+    require(!optional || (dependencies.is_empty() && extras.is_empty()), "only leaf optional packages supported")?
+    let node = Instance {
+        id: path.clone()
+        archive: source.integrity.clone()
+        dependencies
+        optionalDependencies: extras
+        os
+        cpu
+        bins: bins(entry)?
+        links: []
+    }
+    Slot { source, node, dev: flag(entry, "dev")?, optional, selected }
+}
+
+priv fn read_packages(project: std.json.Value, lock: std.json.Value) -> std.json.Value fails { Invalid } {
+    fields(project, ["name", "version", "private", "license", "description", "type", "main", "scripts",
+                     "dependencies", "devDependencies"])?
+    fields(lock, ["name", "version", "lockfileVersion", "requires", "packages"])?
+    require(field(lock, "lockfileVersion")?.as_u64() == .Some(3) && flag(lock, "requires")?, "expected npm v3")?
+    let packages = field(lock, "packages")?
+    let root = field(packages, "")?
+    fields(root, ["name", "version", "license", "dependencies", "devDependencies"])?
+    let _ = numbers(text_field(project, "version")?, false)?
+    require(valid_name(text_field(project, "name")?), "invalid project name")?
+    for field_name in ["name", "version"] {
+        let value = text_field(project, field_name)?
+        require(value == text_field(root, field_name)? && value == text_field(lock, field_name)?,
+                "stale project $field_name")?
+    }
+    for key in ["dependencies", "devDependencies"] {
+        require(declarations(root, key)? == declarations(project, key)?, "stale root $key")?
+    }
+    packages
+}
