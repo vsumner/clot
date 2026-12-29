@@ -30,9 +30,18 @@ priv fn render_companion(adapter: str, files: Observations, name: str) -> str {
 priv fn read_companion(path: str) -> str needs { std.sys.Fs }
     fails { InstallError, std.sys.IoError, std.Malformed } {
     require(std.sys.Fs.exists(path)?, "missing clot.lock")?
-    let info = std.sys.Fs.stat(path)?
+    let fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadNonBlockNoFollow)?
+    defer std.sys.Fs.close(move fd) ?? ()
+    let info = std.sys.Fs.stat_fd(fd)?
     require(info.kind is .File && info.len > 0 && info.len <= 4096, "expected a regular clot.lock")?
-    std.sys.Fs.read_text(path)?
+    let buf = std.bytes.Bytes.with_capacity(info.len)
+    while buf.len() <= 4096u64 {
+        let room = 4097u64 - buf.len()
+        let n = std.sys.Fs.read_some_max(fd, mut buf, room)?
+        if n == 0u64 { break }
+    }
+    require(buf.len() == info.len && buf.len() <= 4096u64, "expected a regular clot.lock")?
+    buf.to_str()?
 }
 
 priv fn sha256_digest(value: str) -> bool {
