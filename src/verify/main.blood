@@ -6,13 +6,37 @@ pub struct Files {
     policy: str
 }
 
+priv fn refuse(path: str) -> std.sys.IoError {
+    std.sys.IoError { kind: .Invalid, path: path.clone() }
+}
+
+// Match portable/inputs.py: nofollow, nonblocking open, regular file, size cap, exact read.
+priv fn read_bounded(path: str, limit: u64) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let fd = std.sys.Fs.open(path, std.sys.OpenHow.ReadNonBlockNoFollow)?
+    defer std.sys.Fs.close(move fd) ?? ()
+    let info = std.sys.Fs.stat_fd(fd)?
+    if !(info.kind is .File) || info.len == 0u64 || info.len > limit {
+        fail refuse(path)
+    }
+    let buf = std.bytes.Bytes.with_capacity(info.len)
+    while buf.len() <= limit {
+        let room = limit + 1u64 - buf.len()
+        let n = std.sys.Fs.read_some_max(fd, mut buf, room)?
+        if n == 0u64 { break }
+    }
+    if buf.len() != info.len || buf.len() > limit {
+        fail refuse(path)
+    }
+    buf.to_str()?
+}
+
 pub fn read(adapter: str, files: Files) -> clotplan.Frozen
     needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     clotplan.Frozen {
         adapter: adapter.clone()
-        manifest: std.sys.Fs.read_text(files.manifest)?
-        lock: std.sys.Fs.read_text(files.lock)?
-        config: std.sys.Fs.read_text(files.policy)?
+        manifest: read_bounded(files.manifest, 65536u64)?
+        lock: read_bounded(files.lock, 1048576u64)?
+        config: read_bounded(files.policy, 4096u64)?
     }
 }
 
