@@ -1,6 +1,7 @@
 set -euo pipefail
 mkdir "$out"
 if [[ -n "${tarball:-}" ]]; then
+  "$node/bin/node" "$inspect" "$tarball"
   tar -tvzf "$tarball" | awk '$1 !~ /^[-d]/ { exit 1 }'
   tar -xzf "$tarball" -C "$out" --strip-components=1 --no-same-owner --no-same-permissions
   if find "$out" \( -name node_modules -o -name binding.gyp -o -name '*.node' \) -print -quit | grep -q .; then

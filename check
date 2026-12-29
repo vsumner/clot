@@ -79,6 +79,7 @@ if [ "$mode" = --isolated ]; then
 fi
 python3 -B tests/plans.py .clot/build/bin/clot
 python3 -B tests/install.py
+python3 -B tests/archive_caps.py
 python3 -B tests/recovery.py .clot/build/bin/clot
 python3 -B tests/store.py
 python3 -B tests/incremental.py

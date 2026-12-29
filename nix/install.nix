@@ -5,6 +5,7 @@ let
   build = name: inputs: runCommand name (inputs // {
     inherit policy;
     linker = ./link.cjs;
+    inspect = ./inspect-archive.cjs;
   }) ''
     bash ${./build.sh}
   '';
